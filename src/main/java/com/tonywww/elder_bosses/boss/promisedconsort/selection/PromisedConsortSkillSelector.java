@@ -15,7 +15,11 @@ import java.util.Set;
 
 public final class PromisedConsortSkillSelector {
     private final PromisedConsortActionCatalog catalog;
-    private final PromisedConsortCombatConfigSnapshot.Selector config;
+    private PromisedConsortCombatConfigSnapshot.Selector config;
+
+    public void configure(PromisedConsortCombatConfigSnapshot.Selector config) {
+        this.config = Objects.requireNonNull(config);
+    }
 
     public PromisedConsortSkillSelector(
             PromisedConsortActionCatalog catalog,

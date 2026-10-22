@@ -1,0 +1,2271 @@
+{
+  "date": "2026-10-13",
+  "method": {
+    "scope": "Actual Minecraft client + integrated server. Same platform dependencies retained; project classes/resources removed in baseline.",
+    "jvm": "Xms256M, Xmx8G, G1, NativeMemoryTracking=summary, OmitStackTraceInFastThrow disabled",
+    "scene": "Seed 7 flat worlds, render distance 4, simulation distance 5, max 60 FPS; first world idle 60 seconds, three resource reloads, three world sessions.",
+    "metric": "HeapMXBean at 60-second idle checkpoint, 20 client ticks after explicit full GC. One independent A/B pair per platform, no statistical confidence interval.",
+    "sampling": "Heap every 100 ms after title initialization; Windows process counters every 200 ms. GC log covers initial loading too. Histograms/NMT collected near named checkpoints; transitions can occur before attachment, so they are not exact synchronous checkpoint snapshots.",
+    "extensions": "Mod-only boss spawn/render/discard cycles and three-rune Curios front/back/inventory preview. These are not a full fight or long-session stress test.",
+    "forge_final_scope": "Main steady-state numbers use postfix-with. Only controller_speed disconnect cleanup was added afterward and verified separately in retention-final-with; it does not change the idle/loading metric."
+  },
+  "comparisons": {
+    "forge": {
+      "without": {
+        "directory": "build/memory-client/1.20.1-forge/ab1-without",
+        "java": "17.0.5+9-LTS-191",
+        "idle_heap_bytes": 441093016,
+        "idle_nonheap_bytes": 215213672,
+        "gc_observed_heap_peak_mib": 1109,
+        "checkpoints": [
+          {
+            "seconds": 8.7489866,
+            "heap_used": 347157104,
+            "heap_committed": 1233125376,
+            "heap_max": 8589934592,
+            "nonheap_used": 162752576,
+            "buffers": {
+              "mapped": 0,
+              "direct": 3971876,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 24,
+            "gc_ms": 210,
+            "label": "title",
+            "world": 0,
+            "mod_present": false,
+            "old_client_worlds_retained": 0
+          },
+          {
+            "seconds": 23.6130843,
+            "heap_used": 445265072,
+            "heap_committed": 1233125376,
+            "heap_max": 8589934592,
+            "nonheap_used": 215674536,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4221837,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 32,
+            "gc_ms": 490,
+            "label": "world-idle-200",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 43.6125181,
+            "heap_used": 441086408,
+            "heap_committed": 1233125376,
+            "heap_max": 8589934592,
+            "nonheap_used": 216650640,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4221837,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 33,
+            "gc_ms": 578,
+            "label": "world-idle-600",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 73.6015316,
+            "heap_used": 441093016,
+            "heap_committed": 1233125376,
+            "heap_max": 8589934592,
+            "nonheap_used": 215213672,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4207089,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 34,
+            "gc_ms": 676,
+            "label": "world-idle-1200",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 79.6579908,
+            "heap_used": 438533680,
+            "heap_committed": 1233125376,
+            "heap_max": 8589934592,
+            "nonheap_used": 217090808,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4140425,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 38,
+            "gc_ms": 838,
+            "label": "reload-1",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 85.6942122,
+            "heap_used": 439099312,
+            "heap_committed": 1233125376,
+            "heap_max": 8589934592,
+            "nonheap_used": 218659800,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4191704,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 41,
+            "gc_ms": 945,
+            "label": "reload-2",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 91.7193969,
+            "heap_used": 439551976,
+            "heap_committed": 1233125376,
+            "heap_max": 8589934592,
+            "nonheap_used": 219422080,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4230027,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 44,
+            "gc_ms": 1048,
+            "label": "reload-3",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 99.3253815,
+            "heap_used": 363474872,
+            "heap_committed": 1258291200,
+            "heap_max": 8589934592,
+            "nonheap_used": 219503424,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4210945,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 47,
+            "gc_ms": 1190,
+            "label": "disconnected-1",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0
+          },
+          {
+            "seconds": 110.8720156,
+            "heap_used": 440759256,
+            "heap_committed": 1258291200,
+            "heap_max": 8589934592,
+            "nonheap_used": 223911432,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4354397,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 52,
+            "gc_ms": 1360,
+            "label": "world-idle-200",
+            "world": 2,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 130.8748244,
+            "heap_used": 444958736,
+            "heap_committed": 1258291200,
+            "heap_max": 8589934592,
+            "nonheap_used": 224043512,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4354397,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 53,
+            "gc_ms": 1448,
+            "label": "world-idle-600",
+            "world": 2,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 138.3803677,
+            "heap_used": 379846480,
+            "heap_committed": 1258291200,
+            "heap_max": 8589934592,
+            "nonheap_used": 224228368,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4344590,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 56,
+            "gc_ms": 1558,
+            "label": "disconnected-2",
+            "world": 2,
+            "mod_present": false,
+            "old_client_worlds_retained": 0
+          },
+          {
+            "seconds": 149.8737156,
+            "heap_used": 444393096,
+            "heap_committed": 1509949440,
+            "heap_max": 8589934592,
+            "nonheap_used": 226032376,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4417511,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 62,
+            "gc_ms": 1750,
+            "label": "world-idle-200",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 169.8768808,
+            "heap_used": 444400648,
+            "heap_committed": 1509949440,
+            "heap_max": 8589934592,
+            "nonheap_used": 226312912,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4417511,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 63,
+            "gc_ms": 1823,
+            "label": "world-idle-600",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 188.8821908,
+            "heap_used": 440332216,
+            "heap_committed": 1509949440,
+            "heap_max": 8589934592,
+            "nonheap_used": 226579560,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4417511,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 64,
+            "gc_ms": 1927,
+            "label": "entity-cycle-1",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 208.8843209,
+            "heap_used": 440334840,
+            "heap_committed": 1509949440,
+            "heap_max": 8589934592,
+            "nonheap_used": 225846280,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4209615,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 65,
+            "gc_ms": 2023,
+            "label": "entity-cycle-2",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 228.8753234,
+            "heap_used": 444532304,
+            "heap_committed": 1509949440,
+            "heap_max": 8589934592,
+            "nonheap_used": 225868728,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4209615,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 66,
+            "gc_ms": 2112,
+            "label": "entity-cycle-3",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 1
+          },
+          {
+            "seconds": 237.3367919,
+            "heap_used": 379924008,
+            "heap_committed": 1329594368,
+            "heap_max": 8589934592,
+            "nonheap_used": 226299480,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4202559,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 68,
+            "gc_ms": 2211,
+            "label": "disconnected-3",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 0
+          }
+        ],
+        "process": {
+          "peak_working_set": 2452332544,
+          "sampled_peak_private": 4836810752,
+          "checkpoints": [
+            {
+              "seconds": 0.00014670000382466242,
+              "working_set": 2020823040,
+              "private": 2979856384,
+              "peak_working_set": 2229760000,
+              "peak_commit": 3007324160,
+              "label": "title",
+              "world": 0
+            },
+            {
+              "seconds": 7.751226000000315,
+              "working_set": 1918746624,
+              "private": 2877390848,
+              "peak_working_set": 2229760000,
+              "peak_commit": 3007324160,
+              "label": "world-idle-200",
+              "world": 1
+            },
+            {
+              "seconds": 27.736543200000597,
+              "working_set": 1962536960,
+              "private": 2923679744,
+              "peak_working_set": 2229760000,
+              "peak_commit": 3007324160,
+              "label": "world-idle-600",
+              "world": 1
+            },
+            {
+              "seconds": 57.80806209999719,
+              "working_set": 1974231040,
+              "private": 2939850752,
+              "peak_working_set": 2229760000,
+              "peak_commit": 3007324160,
+              "label": "world-idle-1200",
+              "world": 1
+            },
+            {
+              "seconds": 63.7769219000038,
+              "working_set": 2113622016,
+              "private": 3083853824,
+              "peak_working_set": 2229760000,
+              "peak_commit": 3134529536,
+              "label": "reload-1",
+              "world": 1
+            },
+            {
+              "seconds": 69.8393894999972,
+              "working_set": 2068721664,
+              "private": 3038208000,
+              "peak_working_set": 2229760000,
+              "peak_commit": 3134529536,
+              "label": "reload-2",
+              "world": 1
+            },
+            {
+              "seconds": 75.89321480000217,
+              "working_set": 2127740928,
+              "private": 3094589440,
+              "peak_working_set": 2229760000,
+              "peak_commit": 3148853248,
+              "label": "reload-3",
+              "world": 1
+            },
+            {
+              "seconds": 83.47483479999937,
+              "working_set": 2164736000,
+              "private": 3132080128,
+              "peak_working_set": 2401955840,
+              "peak_commit": 3418746880,
+              "label": "disconnected-1",
+              "world": 1
+            },
+            {
+              "seconds": 95.02219599999808,
+              "working_set": 2107662336,
+              "private": 3762135040,
+              "peak_working_set": 2401955840,
+              "peak_commit": 3831074816,
+              "label": "world-idle-200",
+              "world": 2
+            },
+            {
+              "seconds": 115.01239260000148,
+              "working_set": 2134888448,
+              "private": 3786698752,
+              "peak_working_set": 2401955840,
+              "peak_commit": 3841814528,
+              "label": "world-idle-600",
+              "world": 2
+            },
+            {
+              "seconds": 122.54213490000257,
+              "working_set": 2144989184,
+              "private": 3796017152,
+              "peak_working_set": 2401955840,
+              "peak_commit": 3851603968,
+              "label": "disconnected-2",
+              "world": 2
+            },
+            {
+              "seconds": 134.0573740999971,
+              "working_set": 2286718976,
+              "private": 4772683776,
+              "peak_working_set": 2401955840,
+              "peak_commit": 4829216768,
+              "label": "world-idle-200",
+              "world": 3
+            },
+            {
+              "seconds": 154.04301490000216,
+              "working_set": 2366337024,
+              "private": 4775145472,
+              "peak_working_set": 2401955840,
+              "peak_commit": 4832030720,
+              "label": "world-idle-600",
+              "world": 3
+            },
+            {
+              "seconds": 173.02904500000295,
+              "working_set": 2412740608,
+              "private": 4779921408,
+              "peak_working_set": 2416472064,
+              "peak_commit": 4836818944,
+              "label": "entity-cycle-1",
+              "world": 3
+            },
+            {
+              "seconds": 193.0220668999973,
+              "working_set": 2407448576,
+              "private": 4773847040,
+              "peak_working_set": 2416472064,
+              "peak_commit": 4836818944,
+              "label": "entity-cycle-2",
+              "world": 3
+            },
+            {
+              "seconds": 213.01606609999726,
+              "working_set": 2407493632,
+              "private": 4774068224,
+              "peak_working_set": 2416472064,
+              "peak_commit": 4836818944,
+              "label": "entity-cycle-3",
+              "world": 3
+            },
+            {
+              "seconds": 221.49758889999794,
+              "working_set": 2034073600,
+              "private": 4331200512,
+              "peak_working_set": 2452332544,
+              "peak_commit": 4836818944,
+              "label": "disconnected-3",
+              "world": 3
+            }
+          ]
+        }
+      },
+      "with": {
+        "directory": "build/memory-client/1.20.1-forge/postfix-with",
+        "java": "17.0.5+9-LTS-191",
+        "idle_heap_bytes": 2167953080,
+        "idle_nonheap_bytes": 224790392,
+        "gc_observed_heap_peak_mib": 6269,
+        "checkpoints": [
+          {
+            "seconds": 10.0008764,
+            "heap_used": 1944849072,
+            "heap_committed": 6601834496,
+            "heap_max": 8589934592,
+            "nonheap_used": 165813696,
+            "buffers": {
+              "mapped": 0,
+              "direct": 5054206,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 45,
+            "gc_ms": 1041,
+            "label": "title",
+            "world": 0,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": []
+          },
+          {
+            "seconds": 28.862928499,
+            "heap_used": 2172265040,
+            "heap_committed": 6601834496,
+            "heap_max": 8589934592,
+            "nonheap_used": 224926392,
+            "buffers": {
+              "mapped": 0,
+              "direct": 5316881,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 51,
+            "gc_ms": 1402,
+            "label": "world-idle-200",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 48.866006,
+            "heap_used": 2159558432,
+            "heap_committed": 6601834496,
+            "heap_max": 8589934592,
+            "nonheap_used": 224930376,
+            "buffers": {
+              "mapped": 0,
+              "direct": 5316881,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 52,
+            "gc_ms": 1607,
+            "label": "world-idle-600",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 78.8548307,
+            "heap_used": 2167953080,
+            "heap_committed": 6601834496,
+            "heap_max": 8589934592,
+            "nonheap_used": 224790392,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4656146,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 53,
+            "gc_ms": 1822,
+            "label": "world-idle-1200",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 85.570465899,
+            "heap_used": 2164675936,
+            "heap_committed": 7243563008,
+            "heap_max": 8589934592,
+            "nonheap_used": 227104720,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4750376,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 62,
+            "gc_ms": 2772,
+            "label": "reload-1",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 91.8248413,
+            "heap_used": 2166058408,
+            "heap_committed": 7272923136,
+            "heap_max": 8589934592,
+            "nonheap_used": 228178112,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4865918,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 69,
+            "gc_ms": 3384,
+            "label": "reload-2",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 98.0875212,
+            "heap_used": 2161318536,
+            "heap_committed": 7285506048,
+            "heap_max": 8589934592,
+            "nonheap_used": 228715848,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4905125,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 78,
+            "gc_ms": 4039,
+            "label": "reload-3",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 105.6980963,
+            "heap_used": 1965660488,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 228748544,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4886044,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 80,
+            "gc_ms": 4402,
+            "label": "disconnected-1",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": []
+          },
+          {
+            "seconds": 121.2131354,
+            "heap_used": 2173742176,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 233071560,
+            "buffers": {
+              "mapped": 0,
+              "direct": 5028390,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 87,
+            "gc_ms": 4815,
+            "label": "world-idle-200",
+            "world": 2,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 141.2178941,
+            "heap_used": 2165364800,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 233527888,
+            "buffers": {
+              "mapped": 0,
+              "direct": 5028390,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 88,
+            "gc_ms": 5021,
+            "label": "world-idle-600",
+            "world": 2,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 148.7690479,
+            "heap_used": 1982533464,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 233361648,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4954214,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 89,
+            "gc_ms": 5207,
+            "label": "disconnected-2",
+            "world": 2,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": []
+          },
+          {
+            "seconds": 164.1930039,
+            "heap_used": 2169972488,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 234571784,
+            "buffers": {
+              "mapped": 0,
+              "direct": 5080519,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 96,
+            "gc_ms": 5609,
+            "label": "world-idle-200",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 184.1897991,
+            "heap_used": 2169980248,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 234849576,
+            "buffers": {
+              "mapped": 0,
+              "direct": 5080519,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 97,
+            "gc_ms": 5811,
+            "label": "world-idle-600",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 203.196619,
+            "heap_used": 2174610896,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 240030400,
+            "buffers": {
+              "mapped": 0,
+              "direct": 8448236,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 99,
+            "gc_ms": 6025,
+            "label": "entity-cycle-1",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [
+              "query.ground_speed.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_on_ground.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_in_water_or_rain.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_on_fire.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.yaw_speed.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.moon_phase.valueSupplier.supplier.arg$1 -> ClientLevel",
+              "query.is_in_water.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.actor_count.valueSupplier.supplier.arg$1 -> ClientLevel",
+              "query.distance_from_camera.valueSupplier.supplier.arg$2 -> entity.elder_bosses.malenia removed=true",
+              "query.max_health.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.health.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.controller_speed.valueSupplier.arg$1.animatable -> entity.elder_bosses.malenia removed=true"
+            ],
+            "entities": 1
+          },
+          {
+            "seconds": 223.1964871,
+            "heap_used": 2174622960,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 241443960,
+            "buffers": {
+              "mapped": 0,
+              "direct": 8304961,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 100,
+            "gc_ms": 6234,
+            "label": "entity-cycle-2",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [
+              "query.ground_speed.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_on_ground.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_in_water_or_rain.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_on_fire.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.yaw_speed.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.moon_phase.valueSupplier.supplier.arg$1 -> ClientLevel",
+              "query.is_in_water.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.actor_count.valueSupplier.supplier.arg$1 -> ClientLevel",
+              "query.distance_from_camera.valueSupplier.supplier.arg$2 -> entity.elder_bosses.malenia removed=true",
+              "query.max_health.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.health.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.controller_speed.valueSupplier.arg$1.animatable -> entity.elder_bosses.malenia removed=true"
+            ],
+            "entities": 1
+          },
+          {
+            "seconds": 243.182893099,
+            "heap_used": 2170455760,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 242188168,
+            "buffers": {
+              "mapped": 0,
+              "direct": 8370497,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 101,
+            "gc_ms": 6444,
+            "label": "entity-cycle-3",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "retained_world_indices": [],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [
+              "query.ground_speed.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_on_ground.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_in_water_or_rain.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.is_on_fire.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.yaw_speed.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.moon_phase.valueSupplier.supplier.arg$1 -> ClientLevel",
+              "query.is_in_water.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.actor_count.valueSupplier.supplier.arg$1 -> ClientLevel",
+              "query.distance_from_camera.valueSupplier.supplier.arg$2 -> entity.elder_bosses.malenia removed=true",
+              "query.max_health.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.health.valueSupplier.supplier.arg$1 -> entity.elder_bosses.malenia removed=true",
+              "query.controller_speed.valueSupplier.arg$1.animatable -> entity.elder_bosses.malenia removed=true"
+            ],
+            "entities": 1
+          },
+          {
+            "seconds": 251.730423,
+            "heap_used": 1984343392,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 242607496,
+            "buffers": {
+              "mapped": 0,
+              "direct": 8297337,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 102,
+            "gc_ms": 6644,
+            "label": "disconnected-3",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "retained_world_indices": [
+              3
+            ],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [
+              "query.controller_speed.valueSupplier.arg$1.animatable -> entity.elder_bosses.malenia removed=true"
+            ]
+          },
+          {
+            "seconds": 259.7336936,
+            "heap_used": 1984344784,
+            "heap_committed": 6585057280,
+            "heap_max": 8589934592,
+            "nonheap_used": 242674824,
+            "buffers": {
+              "mapped": 0,
+              "direct": 8297337,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 104,
+            "gc_ms": 6986,
+            "label": "disconnect-final",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "retained_world_indices": [
+              3
+            ],
+            "old_integrated_servers_retained": 0,
+            "gecko_query_references": [
+              "query.controller_speed.valueSupplier.arg$1.animatable -> entity.elder_bosses.malenia removed=true"
+            ]
+          }
+        ],
+        "process": {
+          "peak_working_set": 10613456896,
+          "sampled_peak_private": 11700768768,
+          "checkpoints": [
+            {
+              "seconds": 6.45623730000807,
+              "working_set": 7680761856,
+              "private": 8373170176,
+              "peak_working_set": 7850852352,
+              "peak_commit": 8648450048,
+              "label": "title",
+              "world": 0
+            },
+            {
+              "seconds": 25.326380500002415,
+              "working_set": 8072998912,
+              "private": 9088876544,
+              "peak_working_set": 8175849472,
+              "peak_commit": 9189367808,
+              "label": "world-idle-200",
+              "world": 1
+            },
+            {
+              "seconds": 45.32445440000447,
+              "working_set": 8125136896,
+              "private": 9141665792,
+              "peak_working_set": 8175849472,
+              "peak_commit": 9197903872,
+              "label": "world-idle-600",
+              "world": 1
+            },
+            {
+              "seconds": 75.41419759999553,
+              "working_set": 8420655104,
+              "private": 9502433280,
+              "peak_working_set": 8440246272,
+              "peak_commit": 9515008000,
+              "label": "world-idle-1200",
+              "world": 1
+            },
+            {
+              "seconds": 82.06231870000192,
+              "working_set": 9139851264,
+              "private": 10302091264,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11678101504,
+              "label": "reload-1",
+              "world": 1
+            },
+            {
+              "seconds": 88.36568930000067,
+              "working_set": 9312358400,
+              "private": 10371088384,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11678101504,
+              "label": "reload-2",
+              "world": 1
+            },
+            {
+              "seconds": 94.64258050000353,
+              "working_set": 9262649344,
+              "private": 10291130368,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "reload-3",
+              "world": 1
+            },
+            {
+              "seconds": 102.15490740000678,
+              "working_set": 8537075712,
+              "private": 9563312128,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "disconnected-1",
+              "world": 1
+            },
+            {
+              "seconds": 117.7631279000052,
+              "working_set": 8552067072,
+              "private": 10260344832,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "world-idle-200",
+              "world": 2
+            },
+            {
+              "seconds": 137.75442060000205,
+              "working_set": 8552955904,
+              "private": 10259755008,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "world-idle-600",
+              "world": 2
+            },
+            {
+              "seconds": 145.22401780000655,
+              "working_set": 8553295872,
+              "private": 10260119552,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "disconnected-2",
+              "world": 2
+            },
+            {
+              "seconds": 160.58539370000653,
+              "working_set": 8559484928,
+              "private": 10949746688,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "world-idle-200",
+              "world": 3
+            },
+            {
+              "seconds": 180.6052450999996,
+              "working_set": 8560975872,
+              "private": 10953920512,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "world-idle-600",
+              "world": 3
+            },
+            {
+              "seconds": 199.62095360000967,
+              "working_set": 8511520768,
+              "private": 10922283008,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "entity-cycle-1",
+              "world": 3
+            },
+            {
+              "seconds": 219.63711480000347,
+              "working_set": 8552595456,
+              "private": 10965213184,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "entity-cycle-2",
+              "world": 3
+            },
+            {
+              "seconds": 239.62973620000412,
+              "working_set": 8557318144,
+              "private": 10970042368,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "entity-cycle-3",
+              "world": 3
+            },
+            {
+              "seconds": 248.11584389999916,
+              "working_set": 8562884608,
+              "private": 10975371264,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "disconnected-3",
+              "world": 3
+            },
+            {
+              "seconds": 256.26214930000424,
+              "working_set": 8560119808,
+              "private": 10971627520,
+              "peak_working_set": 10613456896,
+              "peak_commit": 11864715264,
+              "label": "disconnect-final",
+              "world": 3
+            }
+          ]
+        }
+      },
+      "idle_increment_bytes": 1726860064
+    },
+    "neoforge": {
+      "without": {
+        "directory": "build/memory-client/1.21.1-neoforge/ab1-without",
+        "java": "21.0.9+10-LTS",
+        "idle_heap_bytes": 348250968,
+        "idle_nonheap_bytes": 203301032,
+        "gc_observed_heap_peak_mib": 960,
+        "checkpoints": [
+          {
+            "seconds": 8.269653101,
+            "heap_used": 271848432,
+            "heap_committed": 641728512,
+            "heap_max": 8589934592,
+            "nonheap_used": 172029712,
+            "buffers": {
+              "mapped": 0,
+              "direct": 3589253,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 44,
+            "gc_ms": 246,
+            "label": "title",
+            "world": 0,
+            "mod_present": false,
+            "old_client_worlds_retained": 0
+          },
+          {
+            "seconds": 21.805120301,
+            "heap_used": 352409464,
+            "heap_committed": 645922816,
+            "heap_max": 8589934592,
+            "nonheap_used": 227801328,
+            "buffers": {
+              "mapped": 0,
+              "direct": 12252439,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 56,
+            "gc_ms": 407,
+            "label": "world-idle-200",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 4
+          },
+          {
+            "seconds": 41.810586001,
+            "heap_used": 352439328,
+            "heap_committed": 645922816,
+            "heap_max": 8589934592,
+            "nonheap_used": 213436984,
+            "buffers": {
+              "mapped": 0,
+              "direct": 12252439,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 57,
+            "gc_ms": 466,
+            "label": "world-idle-600",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 4
+          },
+          {
+            "seconds": 71.810056701,
+            "heap_used": 348250968,
+            "heap_committed": 645922816,
+            "heap_max": 8589934592,
+            "nonheap_used": 203301032,
+            "buffers": {
+              "mapped": 0,
+              "direct": 12216069,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 61,
+            "gc_ms": 521,
+            "label": "world-idle-1200",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 4
+          },
+          {
+            "seconds": 77.736080201,
+            "heap_used": 356461912,
+            "heap_committed": 855638016,
+            "heap_max": 8589934592,
+            "nonheap_used": 195449552,
+            "buffers": {
+              "mapped": 0,
+              "direct": 12198577,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 69,
+            "gc_ms": 669,
+            "label": "reload-1",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 4
+          },
+          {
+            "seconds": 83.771428801,
+            "heap_used": 357338824,
+            "heap_committed": 855638016,
+            "heap_max": 8589934592,
+            "nonheap_used": 196838848,
+            "buffers": {
+              "mapped": 0,
+              "direct": 12232791,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 75,
+            "gc_ms": 753,
+            "label": "reload-2",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 4
+          },
+          {
+            "seconds": 89.853457901,
+            "heap_used": 361880832,
+            "heap_committed": 1317011456,
+            "heap_max": 8589934592,
+            "nonheap_used": 196808880,
+            "buffers": {
+              "mapped": 0,
+              "direct": 12267147,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 81,
+            "gc_ms": 824,
+            "label": "reload-3",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 0,
+            "entities": 4
+          },
+          {
+            "seconds": 97.306144401,
+            "heap_used": 310471808,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 197946720,
+            "buffers": {
+              "mapped": 0,
+              "direct": 12183066,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 83,
+            "gc_ms": 912,
+            "label": "disconnected-1",
+            "world": 1,
+            "mod_present": false,
+            "old_client_worlds_retained": 1
+          },
+          {
+            "seconds": 108.560993101,
+            "heap_used": 379813584,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 208309904,
+            "buffers": {
+              "mapped": 0,
+              "direct": 20712705,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 88,
+            "gc_ms": 999,
+            "label": "world-idle-200",
+            "world": 2,
+            "mod_present": false,
+            "old_client_worlds_retained": 1,
+            "entities": 1
+          },
+          {
+            "seconds": 128.5657796,
+            "heap_used": 379825544,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 204727088,
+            "buffers": {
+              "mapped": 0,
+              "direct": 20712705,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 89,
+            "gc_ms": 1045,
+            "label": "world-idle-600",
+            "world": 2,
+            "mod_present": false,
+            "old_client_worlds_retained": 1,
+            "entities": 1
+          },
+          {
+            "seconds": 135.753856001,
+            "heap_used": 335256192,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 202528608,
+            "buffers": {
+              "mapped": 0,
+              "direct": 20704514,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 93,
+            "gc_ms": 1093,
+            "label": "disconnected-2",
+            "world": 2,
+            "mod_present": false,
+            "old_client_worlds_retained": 1
+          },
+          {
+            "seconds": 146.682251201,
+            "heap_used": 398138784,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 207803648,
+            "buffers": {
+              "mapped": 0,
+              "direct": 29223733,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 98,
+            "gc_ms": 1176,
+            "label": "world-idle-200",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 1,
+            "entities": 1
+          },
+          {
+            "seconds": 166.6807443,
+            "heap_used": 398144152,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 206125624,
+            "buffers": {
+              "mapped": 0,
+              "direct": 29223733,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 99,
+            "gc_ms": 1225,
+            "label": "world-idle-600",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 1,
+            "entities": 1
+          },
+          {
+            "seconds": 185.6690293,
+            "heap_used": 399438216,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 208834880,
+            "buffers": {
+              "mapped": 0,
+              "direct": 29223734,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 100,
+            "gc_ms": 1277,
+            "label": "entity-cycle-1",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 1,
+            "entities": 1
+          },
+          {
+            "seconds": 205.6721215,
+            "heap_used": 399436680,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 206831976,
+            "buffers": {
+              "mapped": 0,
+              "direct": 28942703,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 101,
+            "gc_ms": 1324,
+            "label": "entity-cycle-2",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 1,
+            "entities": 1
+          },
+          {
+            "seconds": 225.6744533,
+            "heap_used": 399446776,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 206969664,
+            "buffers": {
+              "mapped": 0,
+              "direct": 28942703,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 102,
+            "gc_ms": 1367,
+            "label": "entity-cycle-3",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 1,
+            "entities": 1
+          },
+          {
+            "seconds": 233.825310701,
+            "heap_used": 353922080,
+            "heap_committed": 1119879168,
+            "heap_max": 8589934592,
+            "nonheap_used": 205222928,
+            "buffers": {
+              "mapped": 0,
+              "direct": 28935495,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 106,
+            "gc_ms": 1419,
+            "label": "disconnected-3",
+            "world": 3,
+            "mod_present": false,
+            "old_client_worlds_retained": 1
+          }
+        ],
+        "process": {
+          "peak_working_set": 2217664512,
+          "sampled_peak_private": 2739126272,
+          "checkpoints": [
+            {
+              "seconds": 6.4802551999891875,
+              "working_set": 1156128768,
+              "private": 1758203904,
+              "peak_working_set": 1214521344,
+              "peak_commit": 1850572800,
+              "label": "title",
+              "world": 0
+            },
+            {
+              "seconds": 20.025479299991275,
+              "working_set": 1361178624,
+              "private": 1833144320,
+              "peak_working_set": 1436442624,
+              "peak_commit": 1908547584,
+              "label": "world-idle-200",
+              "world": 1
+            },
+            {
+              "seconds": 40.0108695999952,
+              "working_set": 1383616512,
+              "private": 1857490944,
+              "peak_working_set": 1436442624,
+              "peak_commit": 1908547584,
+              "label": "world-idle-600",
+              "world": 1
+            },
+            {
+              "seconds": 70.09676149999723,
+              "working_set": 1418244096,
+              "private": 1894612992,
+              "peak_working_set": 1436442624,
+              "peak_commit": 1919942656,
+              "label": "world-idle-1200",
+              "world": 1
+            },
+            {
+              "seconds": 75.9944625999924,
+              "working_set": 1633546240,
+              "private": 2130862080,
+              "peak_working_set": 1710604288,
+              "peak_commit": 2212749312,
+              "label": "reload-1",
+              "world": 1
+            },
+            {
+              "seconds": 82.0534578999941,
+              "working_set": 1748484096,
+              "private": 2226290688,
+              "peak_working_set": 1770848256,
+              "peak_commit": 2296274944,
+              "label": "reload-2",
+              "world": 1
+            },
+            {
+              "seconds": 88.10691869999573,
+              "working_set": 1769287680,
+              "private": 2698764288,
+              "peak_working_set": 1803210752,
+              "peak_commit": 2786230272,
+              "label": "reload-3",
+              "world": 1
+            },
+            {
+              "seconds": 95.54698089999147,
+              "working_set": 1929842688,
+              "private": 2415378432,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "disconnected-1",
+              "world": 1
+            },
+            {
+              "seconds": 106.85254959999293,
+              "working_set": 2009296896,
+              "private": 2489282560,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "world-idle-200",
+              "world": 2
+            },
+            {
+              "seconds": 126.83961259998614,
+              "working_set": 2010992640,
+              "private": 2490134528,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "world-idle-600",
+              "world": 2
+            },
+            {
+              "seconds": 134.10507539998798,
+              "working_set": 1958531072,
+              "private": 2438574080,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "disconnected-2",
+              "world": 2
+            },
+            {
+              "seconds": 145.01613579998957,
+              "working_set": 2022940672,
+              "private": 2507415552,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "world-idle-200",
+              "world": 3
+            },
+            {
+              "seconds": 165.00556259999576,
+              "working_set": 2023239680,
+              "private": 2508234752,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "world-idle-600",
+              "world": 3
+            },
+            {
+              "seconds": 183.99354019999737,
+              "working_set": 2028097536,
+              "private": 2519306240,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "entity-cycle-1",
+              "world": 3
+            },
+            {
+              "seconds": 203.98230299999705,
+              "working_set": 2026246144,
+              "private": 2516799488,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "entity-cycle-2",
+              "world": 3
+            },
+            {
+              "seconds": 223.96941409999272,
+              "working_set": 2026311680,
+              "private": 2516865024,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "entity-cycle-3",
+              "world": 3
+            },
+            {
+              "seconds": 232.04619939999247,
+              "working_set": 1847312384,
+              "private": 2332106752,
+              "peak_working_set": 2217664512,
+              "peak_commit": 2786230272,
+              "label": "disconnected-3",
+              "world": 3
+            }
+          ]
+        }
+      },
+      "with": {
+        "directory": "build/memory-client/1.21.1-neoforge/ab1-with",
+        "java": "21.0.9+10-LTS",
+        "idle_heap_bytes": 1899907136,
+        "idle_nonheap_bytes": 218936784,
+        "gc_observed_heap_peak_mib": 5623,
+        "checkpoints": [
+          {
+            "seconds": 9.302538399,
+            "heap_used": 1692159784,
+            "heap_committed": 5733613568,
+            "heap_max": 8589934592,
+            "nonheap_used": 181594864,
+            "buffers": {
+              "mapped": 0,
+              "direct": 4490994,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 59,
+            "gc_ms": 917,
+            "label": "title",
+            "world": 0,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "gecko_query_references": []
+          },
+          {
+            "seconds": 26.3406887,
+            "heap_used": 1904278712,
+            "heap_committed": 5733613568,
+            "heap_max": 8589934592,
+            "nonheap_used": 224545720,
+            "buffers": {
+              "mapped": 0,
+              "direct": 13618308,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 71,
+            "gc_ms": 1474,
+            "label": "world-idle-200",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "gecko_query_references": [],
+            "entities": 3
+          },
+          {
+            "seconds": 46.3255789,
+            "heap_used": 1900083696,
+            "heap_committed": 5733613568,
+            "heap_max": 8589934592,
+            "nonheap_used": 225853240,
+            "buffers": {
+              "mapped": 0,
+              "direct": 13618308,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 72,
+            "gc_ms": 1633,
+            "label": "world-idle-600",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "gecko_query_references": [],
+            "entities": 3
+          },
+          {
+            "seconds": 76.3283562,
+            "heap_used": 1899907136,
+            "heap_committed": 5733613568,
+            "heap_max": 8589934592,
+            "nonheap_used": 218936784,
+            "buffers": {
+              "mapped": 0,
+              "direct": 12940331,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 73,
+            "gc_ms": 1796,
+            "label": "world-idle-1200",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "gecko_query_references": [],
+            "entities": 3
+          },
+          {
+            "seconds": 83.258745799,
+            "heap_used": 1918716560,
+            "heap_committed": 6404702208,
+            "heap_max": 8589934592,
+            "nonheap_used": 222667592,
+            "buffers": {
+              "mapped": 0,
+              "direct": 13058713,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 87,
+            "gc_ms": 2632,
+            "label": "reload-1",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "gecko_query_references": [],
+            "entities": 3
+          },
+          {
+            "seconds": 89.3519931,
+            "heap_used": 1907746000,
+            "heap_committed": 6404702208,
+            "heap_max": 8589934592,
+            "nonheap_used": 209543896,
+            "buffers": {
+              "mapped": 0,
+              "direct": 13085935,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 95,
+            "gc_ms": 3143,
+            "label": "reload-2",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "gecko_query_references": [],
+            "entities": 3
+          },
+          {
+            "seconds": 95.406827,
+            "heap_used": 1912630744,
+            "heap_committed": 6434062336,
+            "heap_max": 8589934592,
+            "nonheap_used": 207136968,
+            "buffers": {
+              "mapped": 0,
+              "direct": 13094113,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 106,
+            "gc_ms": 3641,
+            "label": "reload-3",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 0,
+            "gecko_query_references": [],
+            "entities": 3
+          },
+          {
+            "seconds": 102.7632049,
+            "heap_used": 1737642936,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 208492168,
+            "buffers": {
+              "mapped": 0,
+              "direct": 13001673,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 108,
+            "gc_ms": 3945,
+            "label": "disconnected-1",
+            "world": 1,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": []
+          },
+          {
+            "seconds": 117.3505514,
+            "heap_used": 1934352752,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 221115184,
+            "buffers": {
+              "mapped": 0,
+              "direct": 21531413,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 113,
+            "gc_ms": 4238,
+            "label": "world-idle-200",
+            "world": 2,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 137.3595491,
+            "heap_used": 1930177192,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 218786864,
+            "buffers": {
+              "mapped": 0,
+              "direct": 21531413,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 114,
+            "gc_ms": 4404,
+            "label": "world-idle-600",
+            "world": 2,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 144.5101247,
+            "heap_used": 1758459464,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 218574792,
+            "buffers": {
+              "mapped": 0,
+              "direct": 21457685,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 115,
+            "gc_ms": 4555,
+            "label": "disconnected-2",
+            "world": 2,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": []
+          },
+          {
+            "seconds": 158.6714716,
+            "heap_used": 1947572776,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 223590240,
+            "buffers": {
+              "mapped": 0,
+              "direct": 29950908,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 120,
+            "gc_ms": 4842,
+            "label": "world-idle-200",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": [],
+            "entities": 2
+          },
+          {
+            "seconds": 178.6696561,
+            "heap_used": 1947589184,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 221684920,
+            "buffers": {
+              "mapped": 0,
+              "direct": 29950908,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 121,
+            "gc_ms": 5007,
+            "label": "world-idle-600",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": [],
+            "entities": 2
+          },
+          {
+            "seconds": 197.678568299,
+            "heap_used": 1964271720,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 225681424,
+            "buffers": {
+              "mapped": 0,
+              "direct": 33746378,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 125,
+            "gc_ms": 5231,
+            "label": "entity-cycle-1",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": [],
+            "entities": 2
+          },
+          {
+            "seconds": 217.6704428,
+            "heap_used": 1964351440,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 226249720,
+            "buffers": {
+              "mapped": 0,
+              "direct": 33464387,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 126,
+            "gc_ms": 5400,
+            "label": "entity-cycle-2",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 237.6785765,
+            "heap_used": 1964369064,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 224137824,
+            "buffers": {
+              "mapped": 0,
+              "direct": 33464387,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 127,
+            "gc_ms": 5576,
+            "label": "entity-cycle-3",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": [],
+            "entities": 1
+          },
+          {
+            "seconds": 245.8721027,
+            "heap_used": 1787395016,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 224189384,
+            "buffers": {
+              "mapped": 0,
+              "direct": 33444062,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 128,
+            "gc_ms": 5738,
+            "label": "disconnected-3",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": []
+          },
+          {
+            "seconds": 253.8751125,
+            "heap_used": 1787404680,
+            "heap_committed": 5859442688,
+            "heap_max": 8589934592,
+            "nonheap_used": 221379256,
+            "buffers": {
+              "mapped": 0,
+              "direct": 33444062,
+              "mapped - 'non-volatile memory'": 0
+            },
+            "gc_count": 130,
+            "gc_ms": 6063,
+            "label": "disconnect-final",
+            "world": 3,
+            "mod_present": true,
+            "old_client_worlds_retained": 1,
+            "gecko_query_references": []
+          }
+        ],
+        "process": {
+          "peak_working_set": 9299714048,
+          "sampled_peak_private": 9877225472,
+          "checkpoints": [
+            {
+              "seconds": 6.45862719998695,
+              "working_set": 6889250816,
+              "private": 7532560384,
+              "peak_working_set": 7043256320,
+              "peak_commit": 7715020800,
+              "label": "title",
+              "world": 0
+            },
+            {
+              "seconds": 23.647470899988548,
+              "working_set": 7101558784,
+              "private": 7649492992,
+              "peak_working_set": 7146352640,
+              "peak_commit": 7715020800,
+              "label": "world-idle-200",
+              "world": 1
+            },
+            {
+              "seconds": 43.639955299993744,
+              "working_set": 7100235776,
+              "private": 7648169984,
+              "peak_working_set": 7146352640,
+              "peak_commit": 7715020800,
+              "label": "world-idle-600",
+              "world": 1
+            },
+            {
+              "seconds": 73.52275709999958,
+              "working_set": 7125164032,
+              "private": 7684300800,
+              "peak_working_set": 7146352640,
+              "peak_commit": 7720366080,
+              "label": "world-idle-1200",
+              "world": 1
+            },
+            {
+              "seconds": 80.57229529999313,
+              "working_set": 8242962432,
+              "private": 8874401792,
+              "peak_working_set": 8989175808,
+              "peak_commit": 11051962368,
+              "label": "reload-1",
+              "world": 1
+            },
+            {
+              "seconds": 86.64164750000054,
+              "working_set": 8301125632,
+              "private": 8885030912,
+              "peak_working_set": 8989175808,
+              "peak_commit": 11051962368,
+              "label": "reload-2",
+              "world": 1
+            },
+            {
+              "seconds": 92.70578009999008,
+              "working_set": 8251981824,
+              "private": 8787660800,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "reload-3",
+              "world": 1
+            },
+            {
+              "seconds": 99.91381899999396,
+              "working_set": 7597080576,
+              "private": 8138502144,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "disconnected-1",
+              "world": 1
+            },
+            {
+              "seconds": 114.55074239999522,
+              "working_set": 7665610752,
+              "private": 8200933376,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "world-idle-200",
+              "world": 2
+            },
+            {
+              "seconds": 134.54640669999935,
+              "working_set": 7666405376,
+              "private": 8202039296,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "world-idle-600",
+              "world": 2
+            },
+            {
+              "seconds": 141.8137757999939,
+              "working_set": 7613853696,
+              "private": 8148283392,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "disconnected-2",
+              "world": 2
+            },
+            {
+              "seconds": 155.9479805999872,
+              "working_set": 7676379136,
+              "private": 8216072192,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "world-idle-200",
+              "world": 3
+            },
+            {
+              "seconds": 175.94862139999168,
+              "working_set": 7679705088,
+              "private": 8222855168,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "world-idle-600",
+              "world": 3
+            },
+            {
+              "seconds": 194.94234949999372,
+              "working_set": 7697141760,
+              "private": 8247431168,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "entity-cycle-1",
+              "world": 3
+            },
+            {
+              "seconds": 214.94285209999362,
+              "working_set": 7692468224,
+              "private": 8241451008,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "entity-cycle-2",
+              "world": 3
+            },
+            {
+              "seconds": 234.9547431999963,
+              "working_set": 7693303808,
+              "private": 8242307072,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "entity-cycle-3",
+              "world": 3
+            },
+            {
+              "seconds": 243.0371860999876,
+              "working_set": 7693209600,
+              "private": 8242659328,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "disconnected-3",
+              "world": 3
+            },
+            {
+              "seconds": 251.15890379999473,
+              "working_set": 7688675328,
+              "private": 8237088768,
+              "peak_working_set": 9299714048,
+              "peak_commit": 11051962368,
+              "label": "disconnect-final",
+              "world": 3
+            }
+          ]
+        }
+      },
+      "idle_increment_bytes": 1551656168
+    }
+  },
+  "retention_fix": {
+    "complete": true,
+    "last": {
+      "seconds": 104.9738315,
+      "heap_used": 1976679184,
+      "heap_committed": 6585057280,
+      "heap_max": 8589934592,
+      "nonheap_used": 234708304,
+      "buffers": {
+        "mapped": 0,
+        "direct": 8013926,
+        "mapped - 'non-volatile memory'": 0
+      },
+      "gc_count": 57,
+      "gc_ms": 2580,
+      "label": "disconnect-final",
+      "world": 1,
+      "mod_present": true,
+      "old_client_worlds_retained": 0,
+      "retained_world_indices": [],
+      "old_integrated_servers_retained": 0,
+      "gecko_query_references": []
+    }
+  },
+  "render_compatibility": {
+    "complete": true,
+    "last": {
+      "seconds": 104.564889,
+      "heap_used": 2019817000,
+      "heap_committed": 6727663616,
+      "heap_max": 8589934592,
+      "nonheap_used": 247267800,
+      "buffers": {
+        "mapped": 0,
+        "direct": 7956788,
+        "mapped - 'non-volatile memory'": 0
+      },
+      "gc_count": 56,
+      "gc_ms": 2460,
+      "label": "disconnect-final",
+      "world": 1,
+      "mod_present": true,
+      "old_client_worlds_retained": 0,
+      "retained_world_indices": [],
+      "old_integrated_servers_retained": 0,
+      "gecko_query_references": []
+    },
+    "scope": "Unmodified Embeddium 0.3.31, Oculus 1.8.0 with shaders off, Flerovium 1.2.16 and Curios 5.14.1. EMF/ETF/Fresh Moves are not part of this successful target.",
+    "halo-buffer-probe.json": {
+      "consumer": "me.jellysquid.mods.sodium.client.render.vertex.buffer.SodiumBufferBuilder",
+      "path": "isolated-direct",
+      "entity_format_preserved": true,
+      "before": "format: 7 elements: Position=3,Position,Float Color=4,Vertex Color,Unsigned Byte UV0=2,UV,Float UV1=2,UV,Short UV2=2,UV,Short Normal=3,Normal,Byte Padding=1,Padding,Byte",
+      "after": "format: 7 elements: Position=3,Position,Float Color=4,Vertex Color,Unsigned Byte UV0=2,UV,Float UV1=2,UV,Short UV2=2,UV,Short Normal=3,Normal,Byte Padding=1,Padding,Byte",
+      "retained_consumer_write": "completed"
+    },
+    "halo-buffer-probe-legacy.json": {
+      "consumer": "me.jellysquid.mods.sodium.client.render.vertex.buffer.SodiumBufferBuilder",
+      "path": "original-shared",
+      "entity_format_preserved": false,
+      "before": "format: 7 elements: Position=3,Position,Float Color=4,Vertex Color,Unsigned Byte UV0=2,UV,Float UV1=2,UV,Short UV2=2,UV,Short Normal=3,Normal,Byte Padding=1,Padding,Byte",
+      "after": "format: 3 elements: Position=3,Position,Float UV0=2,UV,Float Color=4,Vertex Color,Unsigned Byte",
+      "retained_consumer_write": "completed"
+    }
+  },
+  "blocked_emf_etf_compatibility": {
+    "versions": "EMF 3.2.4, ETF 7.1, Fresh Moves 3.1 No Animated Eyes",
+    "reason": "Release EMF/ETF omit refmaps and target SRG literals. The named development JVM could not reliably apply their mixins. Test-only mapping attempts still failed on a shoulder-parrot injection; no complete compatible runtime was validated.",
+    "scope": "Development-fixture failures, not reproductions of the supplied player-render exception. Third-party releases and project release dependencies were not modified."
+  },
+  "shader_regression": {
+    "forge": {
+      "passed": true,
+      "result": "SHADER_CHECK PASS: all 9 custom programs linked/drawn; production holy columns, scene distortion and through-wall indicator rendered; frames=636; halo captures/draws/restores/gui=619/636/637/17",
+      "scope": "Existing isolated Photon fixture; all 9 custom programs, halo capture/replay/GUI, model-view restore, world effects and framebuffer checks."
+    },
+    "neo": {
+      "passed": true,
+      "result": "SHADER_CHECK PASS: all 9 custom programs linked/drawn; production holy columns, scene distortion and through-wall indicator rendered; frames=640; halo captures/draws/restores/gui=625/648/641/23",
+      "scope": "Existing isolated Photon fixture; all 9 custom programs, halo capture/replay/GUI, model-view restore, world effects and framebuffer checks."
+    }
+  },
+  "crash": {
+    "exception": "ArrayIndexOutOfBoundsException during LocalPlayer rendering, no internal throw-site stack in supplied report",
+    "heap_used_bytes": 4534164648,
+    "heap_max_bytes": 12482248704,
+    "interpretation": "Not an OutOfMemoryError. Exact original throw site remains unconfirmed.",
+    "fix": "Verified shared-vertex-buffer format corruption is removed by isolated rune buffers; exceptions retain our render entry point for future diagnosis."
+  },
+  "limits": [
+    "Small controlled development installation, not the supplied hundreds-of-mods pack.",
+    "Steady overhead is dominated by eager animation objects. High load/reload peaks leave less headroom in large packs; no OOM in these 8-GiB runs.",
+    "NeoForge retains one client world in both baseline and project runs. This is not an additional project-only world retention in this experiment; the shared cause was not resolved here.",
+    "No observed monotonic per-reload increase equivalent to another animation bank; a few short cycles cannot exclude long-session or real-fight leaks.",
+    "Process working set, private commit, used heap and VRAM are different measurements. Driver/VRAM totals were not measured."
+  ],
+  "source_sha256": {
+    "tools/shared/memory_client.init.gradle": "14cbc956a06e8e2295feedde1736b3cb18c7fa3c12efcdac86e7569cf36625ee",
+    "tools/shared/memory/client/baseline-forge/META-INF/mods.toml": "c4dc614939158690d5c47f5e8b1fdc053168ba0797320a175ed17d005afac73e",
+    "tools/shared/memory/client/baseline-neo/META-INF/neoforge.mods.toml": "efd5947d21f3b5491aaaad995ac7cc16fab883293732ef8fea189a8c0a3bd1e6",
+    "tools/shared/memory/client/forge/com/tonywww/elder_bosses/memorycheck/MemoryCheckMod.java": "16a4d71a0e0a4a85b3a4d7819f034630ace1daf7e3d1274308ad8962776eb26c",
+    "tools/shared/memory/client/java/com/tonywww/elder_bosses/memorycheck/MemoryClient.java": "47b7f04230c0d3f55d09fe946b2c0db419500303a1007fe50af7e899996ec10e",
+    "tools/shared/memory/client/java/com/tonywww/elder_bosses/memorycheck/mixin/MemoryClientMixin.java": "76a81fdd09ba9c7ff11303f980ec2947f2fdb6421087828a27a994394011171b",
+    "tools/shared/memory/client/neo/com/tonywww/elder_bosses/memorycheck/MemoryCheckMod.java": "dd1294d3b9c1d1c297aa102c80876845c3f937de24f68d81d5bf04558cdd87ff",
+    "tools/shared/memory/client/resources/elder_memory_check.mixins.json": "8d4b0694dd61c220c4f7af48b63aef9bfbcace1b1dfd77634a94648c627f280a",
+    "src/main/java/com/tonywww/elder_bosses/platforms/client/PlatformAnimationQueryCleanup.java": "41016988f684675ca2f89869a9e507ab23e1a6c079f11e0a411d69afb05883db",
+    "src/main/java/com/tonywww/elder_bosses/platforms/client/GreatRuneHaloRenderer.java": "f2821d782db391294df73738d20edb139d9e5bca03703d482c8cd0aa073daf2e",
+    "src/main/java/com/tonywww/elder_bosses/platforms/client/GreatRuneArcRenderer.java": "4ce9ba7d2fc61b5602d3906becdced953ed3f418f9d97478800d6cc1d3d6e79d"
+  },
+  "delivery": {
+    "default_build": "passed; clean build --offline without any test init script",
+    "jars": [
+      {
+        "jar": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\versions\\1.20.1-forge\\build\\libs\\elder_bosses-forge-0.1.0+1.20.1.jar",
+        "bytes": 152596908,
+        "sha256": "ceb2eaea2c814274423878dcf20d886cf92bd515f983ddb56d39fb6e1a92e462",
+        "animation_hashes_verified": 137,
+        "test_entries": [],
+        "query_cleanup_class": true
+      },
+      {
+        "jar": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\versions\\1.21.1-neoforge\\build\\libs\\elder_bosses-neoforge-0.1.0+1.21.1.jar",
+        "bytes": 152564753,
+        "sha256": "2b5562ec6bc47ca16c7572edd5ebcf0078dc92d03a08ad1d5c907476e0e95659",
+        "animation_hashes_verified": 137,
+        "test_entries": [],
+        "query_cleanup_class": true
+      }
+    ]
+  }
+}

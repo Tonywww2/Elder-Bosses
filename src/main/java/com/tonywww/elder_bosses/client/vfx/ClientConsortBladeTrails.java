@@ -40,6 +40,7 @@ public final class ClientConsortBladeTrails {
     }
 
     public static void capture(PromisedConsortEntity entity, GeoModel<PromisedConsortEntity> model, float partialTick) {
+        if (ClientShaderWorldPass.renderingShadow()) return;
         boolean intro = entity.combatState() == PromisedConsortCombatState.INTRO;
         if (!ElderBossesCommonConfig.VALUES.skillVfx().enabled() || entity.actionId().isEmpty() && !intro) {
             TRAILS.remove(entity);

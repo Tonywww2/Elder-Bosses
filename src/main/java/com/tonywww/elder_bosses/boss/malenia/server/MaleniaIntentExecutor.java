@@ -1,9 +1,15 @@
 package com.tonywww.elder_bosses.boss.malenia.server;
 
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaGrounding;
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSpatial;
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceApproach;
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceCollision;
 import com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId;
 import com.tonywww.elder_bosses.boss.malenia.execution.MaleniaServerIntent;
 import com.tonywww.elder_bosses.boss.malenia.execution.MaleniaServerIntent.HitSpec;
 import com.tonywww.elder_bosses.boss.malenia.runtime.MaleniaActionSnapshot;
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank;
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourcePose;
 import com.tonywww.elder_bosses.combat.damage.DamageChannel;
 import com.tonywww.elder_bosses.combat.damage.ModDamageSources;
 import com.tonywww.elder_bosses.combat.geometry.Annulus;
@@ -19,12 +25,10 @@ import com.tonywww.elder_bosses.combat.hit.ShieldBlockProbe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -44,6 +48,34 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class MaleniaIntentExecutor {
+    private static final Set<UUID> HELD_PLAYERS=new HashSet<>();
+    public void configure(com.tonywww.elder_bosses.boss.malenia.config.MaleniaSkillConfigSnapshot skills,
+                          com.tonywww.elder_bosses.boss.malenia.config.MaleniaCombatConfigSnapshot combat) {
+        configure(new GeometryDefaults(skills.singleSlash().arcDegrees(),skills.thrust().width()),combat.performance().maxRotZones());
+        var grab = skills.grabImpale();
+        if (grabImpaleHit != null) grabImpaleHit = new HitSpec(grabImpaleHit.hitIdSuffix(),grab.impaleDamage(),grabImpaleHit.channel(),
+                grabImpaleHit.rotBuildup(),grab.healProfile(),false,grabImpaleHit.maxHitsPerTarget());
+        if (grabThrowHit != null) grabThrowHit = new HitSpec(grabThrowHit.hitIdSuffix(),grab.throwDamage(),grabThrowHit.channel(),
+                grabThrowHit.rotBuildup(),grab.healProfile(),false,grabThrowHit.maxHitsPerTarget());
+        var aeonia = skills.scarletAeonia();
+        double baseRadius = MaleniaSpatial.SCALE*skills.tuning(MaleniaActionId.SCARLET_AEONIA).rangeMultiplier()*aeonia.radius();
+        activeRotZones.replaceAll((key,zone) -> {
+            double radius=baseRadius*MaleniaSpatial.skillRangeMultiplier(zone.openingAeonia());
+            var circle = new Circle(zone.center().x,zone.center().z,radius);
+            var hit = new HitSpec(zone.hit().hitIdSuffix(),aeonia.zoneDamage(),zone.hit().channel(),aeonia.zoneRotBuildup(),
+                    aeonia.healProfile(),false,zone.hit().maxHitsPerTarget());
+            return new ActiveRotZone(zone.zoneId(),zone.actionSequence(),zone.actionTick(),zone.startedGameTick(),
+                    aeonia.zoneDurationTicks(),aeonia.zoneIntervalTicks(),hit,zone.center(),radius,
+                    new StrikeVolume(circle,zone.volume().minY(),zone.volume().maxY()),zone.openingAeonia());
+        });
+    }
+
+    public void configure(GeometryDefaults geometry, int maximumRotZones) {
+        geometryDefaults = Objects.requireNonNull(geometry); maxRotZones = maximumRotZones;
+    }
+
+    public static boolean held(LivingEntity player) {return HELD_PLAYERS.contains(player.getUUID());}
+    public int grabbedEntityId() {return grabbedPlayer==null?-1:grabbedPlayer.getId();}
     private static final double POSITION_EPSILON_SQUARED = 1.0E-6;
     private static final double GRAB_ANCHOR_MARGIN = 1.0 / 16.0;
     private static final double MAX_HORIZONTAL_TRAVEL_PER_TICK = 3.6;
@@ -53,10 +85,10 @@ public final class MaleniaIntentExecutor {
     private static final double SCARLET_PHANTOM_SPAWN_RADIUS = 3.0;
     private static final double HALF_CIRCLE_RADIANS = Math.PI;
 
-    private final GeometryDefaults geometryDefaults;
+    private GeometryDefaults geometryDefaults;
     private final InstantGuardHandler instantGuardHandler;
     private final BlockedHitHandler blockedHitHandler;
-    private final int maxRotZones;
+    private int maxRotZones;
     private final HitRegistry hitRegistry = new HitRegistry();
     private final PerTargetHitCounter hitCounter = new PerTargetHitCounter();
     private final Map<String, Vec3> lockedPoints = new HashMap<>();
@@ -90,6 +122,34 @@ public final class MaleniaIntentExecutor {
     private Vec3 actionStartPosition;
     private double actionStartY = Double.NaN;
     private LivingEntity gravityControlledBoss;
+    private Vec3 sourceTickStart;
+    private Vec3 sourceTickEnd;
+    private Vec3 sourceMasterOffset=Vec3.ZERO;
+    private Vec3 sourceMasterEntryGap=Vec3.ZERO;
+    private double sourceFloorY=Double.NaN;
+    private double sourceLandingStartFloorY=Double.NaN;
+    private long sourceLandingStartMicros;
+    private double sourceExtractedY;
+    private List<MaleniaSourceApproach.Window> sourceApproachWindows=List.of();
+    private int sourceApproachIndex=-1;
+    private MaleniaSourceApproach sourceApproach;
+    private MaleniaSourceApproach.AerialLock sourceAerialLock;
+    private List<Long> sourceRushStarts=List.of();
+    private int sourceRushIndex=-1;
+    private MaleniaSourceApproach.RushLimit sourceRushLimit;
+    private double sourcePathScale=1;
+    private double sourceRangeMultiplier=MaleniaSpatial.SCALE;
+    private long sourceTickFromMicros;
+    private long sourceTickToMicros;
+    private float sourceYawStart;
+    private float sourceYawEnd;
+    private int sourceClip = -1;
+    private long sourceMicros;
+    private int capturedActionTick = -1;
+    private double sourceRate = 20;
+    private float capturedYaw,capturedPitch;
+
+    public int sourceCaptureTick() { return capturedActionTick; }
 
     public MaleniaIntentExecutor(GeometryDefaults geometryDefaults) {
         this(geometryDefaults, InstantGuardHandler.NONE, BlockedHitHandler.NONE, Integer.MAX_VALUE);
@@ -256,6 +316,17 @@ public final class MaleniaIntentExecutor {
         horizontalTravelThisTick = 0.0;
         actionStartPosition = null;
         actionStartY = Double.NaN;
+        sourceClip = -1;
+        capturedActionTick = -1;
+        sourceTickStart = sourceTickEnd = null;
+        sourceMasterOffset=sourceMasterEntryGap=Vec3.ZERO;
+        sourceFloorY=sourceLandingStartFloorY=Double.NaN;sourceExtractedY=0;
+        sourceLandingStartMicros=0;
+        sourceApproachWindows=List.of();sourceApproachIndex=-1;sourceApproach=null;
+        sourceAerialLock=null;
+        sourceRushStarts=List.of();sourceRushIndex=-1;sourceRushLimit=null;
+        sourcePathScale=1;
+        sourceRangeMultiplier=MaleniaSpatial.SCALE;
         releaseGrab();
     }
 
@@ -276,12 +347,16 @@ public final class MaleniaIntentExecutor {
             MaleniaServerIntent intent,
             List<HitOutcome> outcomes
     ) {
-        if (intent instanceof MaleniaServerIntent.LockFacing) {
+        if (intent instanceof MaleniaServerIntent.SourceFrame frame) {
+            sourceFrame(level, boss, snapshot, frame);
+        } else if (intent instanceof MaleniaServerIntent.SourceHit hit) {
+            outcomes.addAll(sourceHit(level, boss, snapshot, hit));
+        } else if (intent instanceof MaleniaServerIntent.PlaySound sound) {
+            if (capturedActionTick < 0) playActionSound(boss,sound);
+        } else if (intent instanceof MaleniaServerIntent.LockFacing) {
             lockFacing(level, boss, snapshot);
         } else if (intent instanceof MaleniaServerIntent.LockPoint lockPoint) {
             lockPoint(level, boss, snapshot, lockPoint);
-        } else if (intent instanceof MaleniaServerIntent.AnchorAtBoss anchor) {
-            lockedPoints.put(anchor.pointId(), boss.position());
         } else if (intent instanceof MaleniaServerIntent.LockPhantom lockPhantom) {
             lockPhantom(level, boss, snapshot, lockPhantom);
         } else if (intent instanceof MaleniaServerIntent.MoveToward moveToward) {
@@ -317,6 +392,233 @@ public final class MaleniaIntentExecutor {
         }
     }
 
+    private void sourceFrame(ServerLevel level, LivingEntity boss, MaleniaActionSnapshot snapshot,
+                             MaleniaServerIntent.SourceFrame frame) {
+        sourceRangeMultiplier=frame.contactRangeMultiplier();
+        var bank = MaleniaSourceBank.instance();
+        sourceRate = boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia
+                ? malenia.sourceTicksPerSecond() : 20;
+        int clip = capturedActionTick >= 0 ? 4100 : frame.clip();
+        long from = capturedActionTick >= 0
+                ? Math.max(0, Math.round((snapshot.actionTick()-capturedActionTick-1)/sourceRate*1_000_000)) : frame.fromMicros();
+        long to = capturedActionTick >= 0
+                ? Math.max(0, Math.round((snapshot.actionTick()-capturedActionTick)/sourceRate*1_000_000)) : frame.toMicros();
+        sourceTickStart = boss.position(); sourceYawStart = boss.getYRot();
+        LivingEntity target = resolveTarget(level, boss, snapshot);
+        var nativeClip=bank.clip(clip);
+        if(sourceClip!=clip) {
+            sourceApproachWindows=MaleniaSourceApproach.windows(activeActionId,nativeClip);
+            sourceApproachIndex=-1;sourceApproach=null;
+            sourceAerialLock=activeActionId==MaleniaActionId.FLYING_SLASH && !sourceApproachWindows.isEmpty()
+                    ? new MaleniaSourceApproach.AerialLock(sourceApproachWindows.get(0),boss.position()) : null;
+            sourceRushStarts=MaleniaSourceApproach.rushStarts(activeActionId,nativeClip);
+            sourceRushIndex=-1;sourceRushLimit=null;
+            sourcePathScale=activeActionId==MaleniaActionId.RETREAT_SLASH
+                    ? Math.min(1,3*MaleniaSpatial.SCALE/Math.max(1e-6,nativeClip.motion().horizontalLength()*frame.rangeMultiplier())):1;
+        }
+        if(sourceAerialLock!=null) {
+            sourceAerialLock.update(to,target==null?null:target.position());
+            if(sourceAerialLock.committed())lockedPoints.put("source_aerial_target_"+clip,sourceAerialLock.point());
+        }
+        int rushIndex=-1;
+        for(int i=0;i<sourceRushStarts.size();i++)
+            if(to>sourceRushStarts.get(i))rushIndex=i;
+        if(rushIndex!=sourceRushIndex) {
+            sourceRushIndex=rushIndex;
+            sourceRushLimit=null;
+        }
+        Vec3 rushTarget=sourceAerialLock!=null && rushIndex==0?sourceAerialLock.point():target==null?null:target.position();
+        if(rushIndex>=0 && sourceRushLimit==null && rushTarget!=null && capturedActionTick<0)
+            sourceRushLimit=new MaleniaSourceApproach.RushLimit(boss.position(),rushTarget,boss.getYRot());
+        int approachIndex=-1;
+        for(int i=0;i<sourceApproachWindows.size();i++)
+            if(sourceApproachWindows.get(i).overlaps(from,to)) {approachIndex=i;break;}
+        if(approachIndex!=sourceApproachIndex) {
+            sourceApproachIndex=approachIndex;
+            Vec3 approachTarget=sourceAerialLock!=null?sourceAerialLock.point():target==null?null:target.position();
+            if(approachIndex<0 || approachTarget==null)sourceApproach=null;
+            else {
+                var window=sourceApproachWindows.get(approachIndex);
+                var origin=sourceTickStart.subtract(sourceMasterOffset);
+                sourceApproach=activeActionId==MaleniaActionId.WATERFOWL_DANCE
+                        ? MaleniaSourceApproach.waterfowl(window,nativeClip.motion(),origin,approachTarget,
+                                frame.rangeMultiplier(),boss.getYRot())
+                        : new MaleniaSourceApproach(window,nativeClip.motion(),origin,approachTarget,
+                                frame.rangeMultiplier(),sourceAerialLock!=null?0:(boss.getBbWidth()+target.getBbWidth())*.5+.2);
+            }
+            if(sourceApproach!=null)lockedPoints.put("source_approach_"+clip+"_"+approachIndex,
+                    sourceApproach.destination());
+        }
+        Vec3 aeoniaLock=activeActionId==MaleniaActionId.SCARLET_AEONIA?lockedPoints.get("aeonia_impact"):null;
+        if(aeoniaLock!=null)sourceApproach=null;
+        if (sourceClip < 0 && target != null && capturedActionTick < 0) lockFacing(level, boss, snapshot);
+        if(sourceApproach!=null) {
+            // The lock survives passing/overlapping the player. Waterfowl may
+            // choose a new destination for its next native rush, never mid-rush.
+            float yaw=activeActionId==MaleniaActionId.WATERFOWL_DANCE
+                    ? net.minecraft.util.Mth.approachDegrees(boss.getYRot(),sourceApproach.yaw(boss.getYRot()),
+                            (float)Math.min(30,frame.turnDegreesPerSecond()*(to-from)/1_000_000.0))
+                    : sourceApproach.yaw(boss.getYRot());
+            double angle=Math.toRadians(yaw);lockedFacing=new Vec2(-Math.sin(angle),Math.cos(angle));
+        } else if(sourceAerialLock!=null && !sourceAerialLock.committed() && capturedActionTick<0) {
+            float yaw=MaleniaSpatial.trackingYaw(boss.position(),sourceAerialLock.point(),boss.getYRot(),
+                    (float)(Math.max(540,frame.turnDegreesPerSecond())*(to-from)/1_000_000.0),
+                    (boss.getBbWidth()+(target==null?0:target.getBbWidth()))*.5);
+            double radians=Math.toRadians(yaw);lockedFacing=new Vec2(-Math.sin(radians),Math.cos(radians));
+        } else if (target != null && frame.turnDegreesPerSecond() > 0 && capturedActionTick < 0) {
+            float yaw = MaleniaSpatial.trackingYaw(boss.position(),aeoniaLock==null?target.position():aeoniaLock,boss.getYRot(),
+                    (float)(frame.turnDegreesPerSecond()*(to-from)/1_000_000.0),
+                    (boss.getBbWidth()+target.getBbWidth())*.5);
+            double radians = Math.toRadians(yaw); lockedFacing = new Vec2(-Math.sin(radians), Math.cos(radians));
+        }
+        applyLockedFacing(boss); sourceYawEnd = boss.getYRot();
+        var motion = bank.clip(clip).motion();
+        double yawFrom=sourceYawEnd;
+        double baseYaw=yawFrom-motion.yawDeltaDegrees(from);
+        double yawTo=yawFrom+motion.yawDeltaDegrees(to)-motion.yawDeltaDegrees(from);
+        double radians=Math.toRadians(yawTo);lockedFacing=new Vec2(-Math.sin(radians),Math.cos(radians));
+        applyLockedFacing(boss);sourceYawEnd=boss.getYRot();
+        var first = motion.displacement(from, baseYaw); var next = motion.displacement(to, baseYaw);
+        var pose = bank.pose(clip);
+        var b = pose.masterTranslationDelta(to);
+        var zero=bank.pose(20).masterTranslationDelta(0);
+        if(sourceClip!=clip) {
+            var initial=pose.masterTranslationDelta(0);
+            sourceMasterEntryGap=localToWorld(new MaleniaSourcePose.Point(initial.x()-zero.x(),initial.y()-zero.y(),initial.z()-zero.z()),Vec3.ZERO,yawFrom)
+                    .scale(MaleniaSpatial.SCALE)
+                    .subtract(sourceMasterOffset);
+            if(sourceMasterEntryGap.lengthSqr()<.25)sourceMasterEntryGap=Vec3.ZERO;
+        }
+        // Original follow-up/spawn clips can begin in mid-air. Inherit the
+        // previous clip's actor height; fill missing context over 0.3 source seconds.
+        // Every clip uses the SAME rest basis, never its own first-frame height.
+        Vec3 desiredMaster=localToWorld(new MaleniaSourcePose.Point(b.x()-zero.x(),b.y()-zero.y(),b.z()-zero.z()),Vec3.ZERO,sourceYawEnd)
+                .scale(MaleniaSpatial.SCALE)
+                .subtract(sourceMasterEntryGap.scale(Math.max(0,1-to/300_000.0)));
+        Vec3 body=desiredMaster.subtract(sourceMasterOffset);
+        sourceMasterOffset=desiredMaster;
+        Vec3 delta = new Vec3((next.x()-first.x())*frame.rangeMultiplier()*sourcePathScale,(next.y()-first.y())*MaleniaSpatial.SCALE,
+                (next.z()-first.z())*frame.rangeMultiplier()*sourcePathScale).add(body);
+        sourceExtractedY+=(next.y()-first.y())*MaleniaSpatial.SCALE;
+        if(sourceApproach!=null) {
+            Vec3 goal=sourceApproach.position(to).add(desiredMaster);
+            delta=new Vec3(goal.x-boss.getX(),delta.y,goal.z-boss.getZ());
+        } else if(activeActionId==MaleniaActionId.WATERFOWL_DANCE)delta=new Vec3(body.x,delta.y,body.z);
+        double impact=activeActionId==MaleniaActionId.SCARLET_AEONIA?bank.clip(clip).events().stream()
+                .filter(e->e.type()==1).mapToDouble(MaleniaSourceBank.Event::start).min().orElse(0):0;
+        if (activeActionId == MaleniaActionId.SCARLET_AEONIA && lockedPoints.containsKey("aeonia_impact")) {
+            double remaining = Math.max(1, boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia
+                    ? malenia.sourceRemainingTicks(from/1_000_000.0,impact) : (impact-from/1_000_000.0)*sourceRate);
+            Vec3 targetPoint = lockedPoints.get("aeonia_impact");
+            Vec3 offset = targetPoint.subtract(boss.position());
+            // After reaching the telegraphed point, retain it through bloom and
+            // recovery instead of applying further source horizontal drift.
+            delta = new Vec3(offset.x/remaining, delta.y, offset.z/remaining);
+        }
+        if(sourceRushLimit!=null && capturedActionTick<0)delta=sourceRushLimit.limit(boss.position(),delta);
+        if (boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia && malenia.arenaBinding().isPresent()) {
+            Vec3 bounded = malenia.arenaHorizontalPoint(boss.position().add(delta));
+            delta = new Vec3(bounded.x-boss.getX(),delta.y,bounded.z-boss.getZ());
+        }
+        if(!Double.isFinite(sourceFloorY)) sourceFloorY=MaleniaGrounding
+                .surface(boss,boss.position(),boss.getY()).map(Vec3::y).orElse(boss.getY());
+        if(activeActionId==MaleniaActionId.SCARLET_AEONIA && Double.isFinite(sourceLandingStartFloorY)
+                && lockedPoints.containsKey("aeonia_impact")) {
+            double landing=nativeClip.events().stream().filter(e->e.type()==1 && e.start()==impact)
+                    .mapToDouble(MaleniaSourceBank.Event::end).max().orElse(impact);
+            sourceFloorY=MaleniaGrounding.landingFloor(sourceLandingStartFloorY,lockedPoints.get("aeonia_impact").y,
+                    to,sourceLandingStartMicros,Math.round(landing*1_000_000));
+        }
+        boolean airborne=desiredMaster.y+sourceExtractedY>.05;
+        Vec3 destination=boss.position().add(delta.x,0,delta.z);
+        // Flights keep their takeoff datum; aeonia's final dive alone blends
+        // toward its fixed ground lock, never a player's changing altitude.
+        Optional<Vec3> floor=airborne?Optional.empty():
+                (activeActionId==MaleniaActionId.SCARLET_AEONIA?groundImpactPoint(boss,destination):
+                boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia && malenia.arenaBinding().isPresent()
+                ? Optional.of(malenia.arenaSurfacePoint(destination,boss.getY()))
+                : MaleniaGrounding.surface(boss,destination,boss.getY()));
+        if(floor.isPresent()) {
+            sourceFloorY=MaleniaGrounding.followFloor(sourceFloorY,floor.get().y,false);
+        }
+        if(airborne || floor.isPresent()) {
+            delta=new Vec3(delta.x,sourceFloorY+Math.max(0,desiredMaster.y+sourceExtractedY)-boss.getY(),delta.z);
+            holdVertical(boss);
+        } else if(!airborne) releaseGravityControl();
+        if (Math.abs(delta.y) > 1e-5 || sourceMasterOffset.y>.05 || activeActionId == MaleniaActionId.SCARLET_AEONIA
+                || activeActionId == MaleniaActionId.SCARLET_PHANTOMS || activeActionId == MaleniaActionId.FLYING_SLASH
+                || activeActionId == MaleniaActionId.SCARLET_PLUNGE) holdVertical(boss);
+        moveControlled(boss, delta, frame, Double.MAX_VALUE);
+        recordMovement(new Vec2(sourceTickStart.x,sourceTickStart.z),horizontalPosition(boss));
+        sourceTickEnd = boss.position(); sourceClip = clip; sourceMicros = to;
+        sourceTickFromMicros = from; sourceTickToMicros = to;
+        maintainGrab(level, boss);
+    }
+
+    private void playActionSound(LivingEntity boss, MaleniaServerIntent.PlaySound sound) {
+        if (boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia)
+            malenia.playActionSound(sound, sound.pointId().map(lockedPoints::get).orElse(boss.position()));
+    }
+
+    private record SourceCapsule(Vec3 start, Vec3 end, double radius) {
+        AABB bounds() { return MaleniaSourceCollision.verticalBounds(new AABB(start,end).inflate(radius)); }
+        boolean touches(AABB box) { var expanded=MaleniaSourceCollision.verticalBounds(box).inflate(radius); return expanded.contains(start)
+                || expanded.contains(end) || expanded.clip(start,end).isPresent(); }
+    }
+
+    private List<HitOutcome> sourceHit(ServerLevel level, LivingEntity boss, MaleniaActionSnapshot snapshot,
+                                      MaleniaServerIntent.SourceHit hit) {
+        if (capturedActionTick >= 0) return List.of();
+        var bank=MaleniaSourceBank.instance();
+        var event=bank.clip(hit.clip()).events().stream().filter(e->e.index()==hit.eventIndex()).findFirst().orElseThrow();
+        var attack=event.attack(); var pose=bank.pose(hit.clip());
+        var capsules=new ArrayList<SourceCapsule>();
+        var previous=new HashMap<Integer,SourceCapsule>();
+        Vec3 actorStart=sourceTickStart==null?boss.position():sourceTickStart;
+        Vec3 actorEnd=sourceTickEnd==null?boss.position():sourceTickEnd;
+        for (int step=0;step<=4;step++) {
+            double fraction=step/4.0;
+            long time=hit.fromMicros()+Math.round((hit.toMicros()-hit.fromMicros())*fraction);
+            var sampled=pose.sampleJoint(time,129);
+            var master=pose.masterTranslationDelta(time);var base=bank.pose(20).masterTranslationDelta(0);
+            double actorFraction=sourceTickToMicros<=sourceTickFromMicros?1:
+                    net.minecraft.util.Mth.clamp((time-sourceTickFromMicros)/(double)(sourceTickToMicros-sourceTickFromMicros),0,1);
+            Vec3 origin=actorStart.lerp(actorEnd,actorFraction);
+            double yaw=sourceYawStart+net.minecraft.util.Mth.wrapDegrees(sourceYawEnd-sourceYawStart)*actorFraction;
+            for (int i=0;i<16;i++) {
+                String prefix="hit"+i+"_";
+                if (!attack.has(prefix+"Radius")) break;
+                double radius=attack.get(prefix+"Radius").getAsDouble()*hit.rangeMultiplier();
+                int first=attack.get(prefix+"DmyPoly1").getAsInt(),second=attack.get(prefix+"DmyPoly2").getAsInt();
+                if(radius<=0 || first<0)continue;
+                var one=bank.anchor(first);var two=second<0?one:bank.anchor(second);
+                var p=sampled.bindPoint(one.bone(),one.point());var q=sampled.bindPoint(two.bone(),two.point());
+                Vec3 start=localToWorld(MaleniaSpatial.contactPoint(p,master,base,hit.rangeMultiplier()),origin,yaw);
+                Vec3 end=localToWorld(MaleniaSpatial.contactPoint(q,master,base,hit.rangeMultiplier()),origin,yaw);
+                var current=new SourceCapsule(start,end,Math.max(.12*MaleniaSpatial.SCALE,radius));
+                capsules.add(current);
+                var prior=previous.put(i,current);
+                if(prior!=null) {
+                    capsules.add(new SourceCapsule(prior.start(),start,current.radius()));
+                    capsules.add(new SourceCapsule(prior.end(),end,current.radius()));
+                }
+            }
+        }
+        AABB bounds=MaleniaSourceCollision.bodyBounds(actorStart,actorEnd,boss.getBbHeight(),hit.rangeMultiplier());
+        for(var capsule:capsules)bounds=bounds.minmax(capsule.bounds());
+        var outcomes=new ArrayList<HitOutcome>();
+        for(var target:level.getEntitiesOfClass(LivingEntity.class,bounds,candidate->validHitTarget(level,boss,candidate)))
+            if(MaleniaSourceCollision.bodyTouches(actorStart,actorEnd,boss.getBbHeight(),hit.rangeMultiplier(),target.getBoundingBox())
+                    || capsules.stream().anyMatch(c->c.touches(target.getBoundingBox())))
+                applyHit(boss,target,snapshot.sequence(),snapshot.actionTick(),hit.hit().hitIdSuffix(),hit.hit()).ifPresent(outcomes::add);
+        return outcomes;
+    }
+
+    private static Vec3 localToWorld(MaleniaSourcePose.Point point, Vec3 origin, double yawDegrees) {
+        double yaw=Math.toRadians(yawDegrees),sin=Math.sin(yaw),cos=Math.cos(yaw);
+        return origin.add(point.x()*cos+point.z()*sin,point.y(),point.x()*sin-point.z()*cos);
+    }
+
     private void lockFacing(
             ServerLevel level,
             LivingEntity boss,
@@ -339,6 +641,7 @@ public final class MaleniaIntentExecutor {
             MaleniaActionSnapshot snapshot,
             MaleniaServerIntent.LockPoint intent
     ) {
+        if (intent.pointId().equals("aeonia_impact") && lockedPoints.containsKey(intent.pointId())) return;
         LivingEntity target = resolveTarget(level, boss, snapshot);
         {
             Vec3 point = target == null ? boss.position() : target.position();
@@ -346,7 +649,7 @@ public final class MaleniaIntentExecutor {
                 Vec3 direction = point.subtract(boss.position()).multiply(1, 0, 1).normalize();
                 // The three rushes cut through the locked target, then turn in
                 // their pauses. Stopping at its collision box erased later rushes.
-                point = point.add(direction.scale(2.0));
+                point = point.add(direction.scale(MaleniaSourceApproach.TARGET_PASS_DISTANCE));
                 if (direction.lengthSqr() > POSITION_EPSILON_SQUARED) lockedFacing = new Vec2(direction.x, direction.z);
             }
             if (intent.maximumHorizontalDistance().isPresent()) {
@@ -358,18 +661,27 @@ public final class MaleniaIntentExecutor {
                 }
             }
             if (intent.projectToSurface()) {
-                if (boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia && malenia.arenaBinding().isPresent()) {
+                if(intent.pointId().equals("aeonia_impact")) {
+                    var surface=groundImpactPoint(boss,point);
+                    if(surface.isEmpty())return;
+                    point=surface.get();
+                    sourceLandingStartFloorY=Double.isFinite(sourceFloorY)?sourceFloorY:point.y;
+                    sourceLandingStartMicros=sourceMicros;
+                } else if (boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia && malenia.arenaBinding().isPresent()) {
                     point = malenia.arenaSurfacePoint(point);
                 } else {
-                    BlockPos surface = level.getHeightmapPos(
-                            Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                            BlockPos.containing(point)
-                    );
-                    point = new Vec3(point.x, surface.getY(), point.z);
+                    point = MaleniaGrounding.surface(boss,point,point.y).orElse(point);
                 }
             }
             lockedPoints.put(intent.pointId(), point);
         }
+    }
+
+    private Optional<Vec3> groundImpactPoint(LivingEntity boss, Vec3 point) {
+        if(boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia && malenia.arenaBinding().isPresent())
+            return Optional.of(malenia.arenaGroundPoint(point));
+        return MaleniaGrounding.surfaceBelow(boss,point).or(()->actionStartPosition==null?Optional.empty():
+                MaleniaGrounding.surfaceBelow(boss,actionStartPosition));
     }
 
     private void lockPhantom(
@@ -383,6 +695,14 @@ public final class MaleniaIntentExecutor {
                 pointId + "_origin",
                 phantomSpawnPoint(snapshot.seed(), intent.phantomIndex(), intent.phantomCount())
         );
+        if(sourceClip==3037) {
+            var pose=MaleniaSourceBank.instance().pose(sourceClip);
+            var p=pose.sampleJoint(sourceMicros,67).joint(67);
+            var master=pose.masterTranslationDelta(sourceMicros);var base=MaleniaSourceBank.instance().pose(20).masterTranslationDelta(0);
+            Vec3 body=localToWorld(MaleniaSpatial.contactPoint(p,master,base,MaleniaSpatial.SCALE),boss.position(),boss.getYRot());
+            Vec3 old=lockedPoints.get(pointId+"_origin");
+            lockedPoints.put(pointId+"_origin",new Vec3(old.x,body.y-1.7*MaleniaSpatial.SCALE,old.z));
+        }
         LivingEntity target = resolveTarget(level, boss, snapshot);
         if (target != null) {
             lockedPoints.put(pointId, target.position());
@@ -613,7 +933,8 @@ public final class MaleniaIntentExecutor {
                 intent.hit(),
                 center,
                 intent.radius(),
-                volume
+                volume,
+                sourceClip==20002
         ));
     }
 
@@ -656,10 +977,14 @@ public final class MaleniaIntentExecutor {
         if (grabbedPlayerId != null) {
             return;
         }
-        Capsule capsule = forwardCapsule(boss, intent.length(), intent.width());
+        Vec2 start=tickMovementStart==null?horizontalPosition(boss):tickMovementStart;
+        Vec2 direction=facing(boss);
+        Capsule capsule = new Capsule(start.x(),start.z(),boss.getX()+direction.x()*intent.length(),
+                boss.getZ()+direction.z()*intent.length(),intent.width()*.5);
         StrikeVolume volume = StrikeVolume.atBoss(capsule, boss);
         List<ServerPlayer> candidates = matchingPlayers(level, boss, volume);
         for (ServerPlayer candidate : candidates) {
+            if(HELD_PLAYERS.contains(candidate.getUUID()))continue;
             Optional<HitOutcome> outcome = applyHit(
                     boss,
                     candidate,
@@ -674,10 +999,13 @@ public final class MaleniaIntentExecutor {
                 grabbedPlayer = candidate;
                 grabbedHadNoGravity = candidate.isNoGravity();
                 grabbedAt = level.getGameTime();
+                capturedActionTick = snapshot.actionTick();
                 candidate.stopUsingItem();
                 candidate.stopRiding();
                 candidate.setNoGravity(true);
                 grabbedPlayerId = candidate.getUUID();
+                HELD_PLAYERS.add(grabbedPlayerId);
+                capturedYaw=candidate.getYRot();capturedPitch=candidate.getXRot();
                 grabLeashDistance = intent.length() + boss.getBbWidth() + candidate.getBbWidth();
                 grabImpaleHit = intent.impaleHit();
                 grabThrowHit = intent.throwHit();
@@ -701,9 +1029,13 @@ public final class MaleniaIntentExecutor {
         }
         long gameTick = level.getGameTime();
         if (gameTick == grabImpaleGameTick) {
+            playActionSound(boss,new MaleniaServerIntent.PlaySound(
+                    com.tonywww.elder_bosses.boss.malenia.execution.MaleniaActionSoundPlan.Sound.IMPALE,.85F,1,Optional.empty()));
             hitGrabbed(level, boss, snapshot, grabImpaleHit).ifPresent(outcomes::add);
         }
         if (gameTick == grabThrowGameTick) {
+            playActionSound(boss,new MaleniaServerIntent.PlaySound(
+                    com.tonywww.elder_bosses.boss.malenia.execution.MaleniaActionSoundPlan.Sound.SLASH,.65F,.85F,Optional.empty()));
             hitGrabbed(level, boss, snapshot, grabThrowHit).ifPresent(outcomes::add);
             releaseGrab();
         } else if (gameTick > grabThrowGameTick) {
@@ -742,9 +1074,16 @@ public final class MaleniaIntentExecutor {
         Vec2 facing = facing(boss);
         Vec3 anchor = new Vec3(
                 boss.getX() + facing.x() * spacing,
-                boss.getY() + 1.9 * smoothGrabLift(level.getGameTime() - grabbedAt),
+                boss.getY() + 1.9 * MaleniaSpatial.SCALE * smoothGrabLift(level.getGameTime() - grabbedAt),
                 boss.getZ() + facing.z() * spacing
         );
+        if(capturedActionTick>=0 && sourceClip==4100) {
+            var pose=MaleniaSourceBank.instance().pose(4100);
+            var joint=pose.sampleJoint(sourceMicros,76).joint(76);
+            var master=pose.masterTranslationDelta(sourceMicros);var base=MaleniaSourceBank.instance().pose(20).masterTranslationDelta(0);
+            anchor=localToWorld(MaleniaSpatial.contactPoint(joint,master,base,MaleniaSpatial.SCALE),boss.position(),boss.getYRot())
+                    .add(0,-player.getBbHeight()*.72,0);
+        }
         Vec3 offset = anchor.subtract(player.position());
         if (offset.lengthSqr() > grabLeashDistance * grabLeashDistance) {
             releaseGrab();
@@ -764,7 +1103,7 @@ public final class MaleniaIntentExecutor {
         Vec3 before = player.position();
         player.move(MoverType.SELF, step);
         // Server-authoritative player positioning: a bare move is overwritten by the next client movement packet.
-        player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        player.connection.teleport(player.getX(), player.getY(), player.getZ(), capturedYaw,capturedPitch);
         Vec3 actual = player.position().subtract(before);
         if (actual.distanceToSqr(step) > POSITION_EPSILON_SQUARED) {
             releaseGrab();
@@ -852,9 +1191,9 @@ public final class MaleniaIntentExecutor {
         boolean positiveSide = (index % 2 == 0) == positiveFirst;
         double angle = seedOffset + (positiveSide ? offset : -offset);
         return new Vec3(
-                center.x + Math.cos(angle) * SCARLET_PHANTOM_SPAWN_RADIUS,
+                center.x + Math.cos(angle) * SCARLET_PHANTOM_SPAWN_RADIUS * MaleniaSpatial.SCALE,
                 center.y,
-                center.z + Math.sin(angle) * SCARLET_PHANTOM_SPAWN_RADIUS
+                center.z + Math.sin(angle) * SCARLET_PHANTOM_SPAWN_RADIUS * MaleniaSpatial.SCALE
         );
     }
 
@@ -883,7 +1222,8 @@ public final class MaleniaIntentExecutor {
                 snapshot.actionTick(),
                 occurrenceKey(snapshot, hit),
                 hit,
-                volume
+                volume,
+                true
         );
     }
 
@@ -896,8 +1236,13 @@ public final class MaleniaIntentExecutor {
             HitSpec hit,
             StrikeVolume volume
     ) {
+        return hitLivingEntities(level,boss,actionSequence,actionTick,occurrenceKey,hit,volume,false);
+    }
+
+    private List<HitOutcome> hitLivingEntities(ServerLevel level,LivingEntity boss,long actionSequence,
+            int actionTick,String occurrenceKey,HitSpec hit,StrikeVolume volume,boolean bodyContact) {
         List<HitOutcome> outcomes = new ArrayList<>();
-        for (LivingEntity target : matchingLivingEntities(level, boss, volume)) {
+        for (LivingEntity target : matchingLivingEntities(level, boss, volume,bodyContact)) {
             applyHit(
                     boss,
                 target,
@@ -913,13 +1258,18 @@ public final class MaleniaIntentExecutor {
         private List<LivingEntity> matchingLivingEntities(
             ServerLevel level,
             LivingEntity boss,
-            StrikeVolume volume
+            StrikeVolume volume,
+            boolean bodyContact
     ) {
+        Vec3 from=sourceTickStart==null?boss.position():sourceTickStart,to=boss.position();
+        AABB query=bodyContact?volume.bounds().minmax(MaleniaSourceCollision.bodyBounds(from,to,boss.getBbHeight(),sourceRangeMultiplier))
+                :volume.bounds();
         List<LivingEntity> targets = level.getEntitiesOfClass(
             LivingEntity.class,
-                volume.bounds(),
+                query,
             target -> validHitTarget(level, boss, target)
-                && containsTarget(volume.shape(), target)
+                && (volume.bounds().intersects(target.getBoundingBox()) && containsTarget(volume.shape(), target)
+                || bodyContact && MaleniaSourceCollision.bodyTouches(from,to,boss.getBbHeight(),sourceRangeMultiplier,target.getBoundingBox()))
         );
         targets.sort(Comparator.comparingDouble(boss::distanceToSqr));
         return targets;
@@ -930,11 +1280,13 @@ public final class MaleniaIntentExecutor {
             LivingEntity boss,
             StrikeVolume volume
     ) {
+        Vec3 from=sourceTickStart==null?boss.position():sourceTickStart,to=boss.position();
         List<ServerPlayer> players = level.getEntitiesOfClass(
                 ServerPlayer.class,
-                volume.bounds(),
+                volume.bounds().minmax(MaleniaSourceCollision.bodyBounds(from,to,boss.getBbHeight(),sourceRangeMultiplier)),
                 player -> validTarget(level, player)
-                        && containsTarget(volume.shape(), player)
+                        && (volume.bounds().intersects(player.getBoundingBox()) && containsTarget(volume.shape(), player)
+                        || MaleniaSourceCollision.bodyTouches(from,to,boss.getBbHeight(),sourceRangeMultiplier,player.getBoundingBox()))
         );
         players.sort(Comparator.comparingDouble(boss::distanceToSqr));
         return players;
@@ -1083,8 +1435,7 @@ public final class MaleniaIntentExecutor {
             String hitIdSuffix
         ) {
         return actionId == MaleniaActionId.KICK
-            || actionId == MaleniaActionId.WATERFOWL_DANCE
-            && hitIdSuffix.startsWith("burst_");
+            || actionId == MaleniaActionId.WATERFOWL_DANCE;
         }
 
         private boolean shouldApplyConfiguredShieldDamage(
@@ -1095,8 +1446,7 @@ public final class MaleniaIntentExecutor {
         if (activeActionId != MaleniaActionId.WATERFOWL_DANCE) {
             return activeActionId == MaleniaActionId.KICK;
         }
-        return hitIdSuffix.startsWith("burst_")
-            && appliedWaterfowlShieldDamage.add(new ShieldDamageKey(
+        return appliedWaterfowlShieldDamage.add(new ShieldDamageKey(
                 actionSequence,
                 hitIdSuffix,
                 targetId
@@ -1216,8 +1566,9 @@ public final class MaleniaIntentExecutor {
         double requestedDistance = movement.length();
         // Bound vertical dives as well as horizontal dashes. Packet interpolation
         // cannot disguise a multi-block vertical displacement in a single tick.
-        double stepLimit = activeActionId == MaleniaActionId.SCARLET_AEONIA ? 0.95
-                : activeActionId == MaleniaActionId.WATERFOWL_DANCE ? 1.8 : 3.6;
+        double stepLimit = (activeActionId == MaleniaActionId.SCARLET_AEONIA ? 0.95
+                : activeActionId == MaleniaActionId.WATERFOWL_DANCE ? 1.8 : 3.6)
+                * MaleniaSpatial.SCALE;
         if (requestedDistance > stepLimit) {
             movement = movement.scale(stepLimit / requestedDistance);
             requestedDistance = stepLimit;
@@ -1228,14 +1579,14 @@ public final class MaleniaIntentExecutor {
         double horizontalDistance = Math.hypot(movement.x, movement.z);
         double remainingHorizontal = Math.max(
                 0.0,
-                MAX_HORIZONTAL_TRAVEL_PER_TICK - horizontalTravelThisTick
+                MAX_HORIZONTAL_TRAVEL_PER_TICK * MaleniaSpatial.SCALE - horizontalTravelThisTick
         );
         if (horizontalDistance > remainingHorizontal) {
             movement = movement.scale(remainingHorizontal / horizontalDistance);
         }
         // A diving bloom must reach the floor even when a player is directly
         // underneath it. Block collision is still resolved by Entity.move.
-        if (activeActionId != MaleniaActionId.SCARLET_AEONIA && activeActionId != MaleniaActionId.WATERFOWL_DANCE
+        if (!(intent instanceof MaleniaServerIntent.SourceFrame) && activeActionId != MaleniaActionId.SCARLET_AEONIA && activeActionId != MaleniaActionId.WATERFOWL_DANCE
                 && activeActionId != MaleniaActionId.SCARLET_PHANTOMS && activeActionId != MaleniaActionId.GRAB_IMPALE)
             movement = clipMovementAgainstTargets(entity, movement);
         Vec3 before = entity.position();
@@ -1289,8 +1640,6 @@ public final class MaleniaIntentExecutor {
             return;
         }
         float yaw = (float) Math.toDegrees(Math.atan2(-lockedFacing.x(), lockedFacing.z()));
-        if (activeActionId == MaleniaActionId.WATERFOWL_DANCE)
-            yaw = net.minecraft.util.Mth.approachDegrees(boss.getYRot(), yaw, 45.0F);
         boss.setYRot(yaw);
         boss.setYHeadRot(yaw);
         boss.setYBodyRot(yaw);
@@ -1333,22 +1682,23 @@ public final class MaleniaIntentExecutor {
                 && !player.isSpectator();
     }
 
-        private static boolean validHitTarget(
+    private static boolean validHitTarget(
             ServerLevel level,
             LivingEntity boss,
             LivingEntity target
-        ) {
+    ) {
+        // Damage queries are independent of AI focus: every living entity in the
+        // attack volume can be hit, including monsters and friendly units.
+        // As with the consort, arena participation restricts players only.
         return target != boss
-            && (!(boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia) || malenia.insideBoundArena(target.position()))
             && target.level() == level
             && target.isAlive()
             && !target.isRemoved()
-            && !(target instanceof Enemy)
-            && !boss.isAlliedTo(target)
-            && !target.isAlliedTo(boss)
             && (!(target instanceof Player player)
-                || (!player.isCreative() && !player.isSpectator()));
-        }
+                || (!player.isCreative() && !player.isSpectator()
+                    && (!(boss instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia)
+                        || malenia.insideTargetArena(player.position()))));
+    }
 
     private static double smoothGrabLift(long age) {
         double t = Math.max(0, Math.min(1, age / 10.0));
@@ -1356,6 +1706,7 @@ public final class MaleniaIntentExecutor {
     }
 
     private void releaseGrab() {
+        if(grabbedPlayerId!=null)HELD_PLAYERS.remove(grabbedPlayerId);
         if (grabbedPlayer != null) {
             grabbedPlayer.setNoGravity(grabbedHadNoGravity);
             grabbedPlayer.fallDistance = 0;
@@ -1498,6 +1849,8 @@ public final class MaleniaIntentExecutor {
             if (!Double.isFinite(minY) || !Double.isFinite(maxY) || maxY <= minY) {
                 throw new IllegalArgumentException("vertical bounds must be finite and ordered");
             }
+            minY-=MaleniaSourceCollision.VERTICAL_PADDING;
+            maxY+=MaleniaSourceCollision.VERTICAL_PADDING;
         }
 
         private static StrikeVolume atBoss(HorizontalShape shape, LivingEntity boss) {
@@ -1583,7 +1936,8 @@ public final class MaleniaIntentExecutor {
             HitSpec hit,
             Vec3 center,
             double radius,
-            StrikeVolume volume
+            StrikeVolume volume,
+            boolean openingAeonia
     ) {
         private ActiveRotZone {
             Objects.requireNonNull(zoneId, "zoneId");

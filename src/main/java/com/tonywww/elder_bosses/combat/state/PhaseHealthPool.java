@@ -10,9 +10,9 @@ public final class PhaseHealthPool {
 
     private final double phaseOneBaseMaximum;
     private final double phaseTwoBaseMaximum;
-    private final int maximumPlayers;
-    private final double healthPerExtraPlayer;
-    private final double secondPhaseStartRatio;
+    private int maximumPlayers;
+    private double healthPerExtraPlayer;
+    private double secondPhaseStartRatio;
 
     private Phase activePhase = Phase.ONE;
     private double phaseOneMaximum;
@@ -102,6 +102,12 @@ public final class PhaseHealthPool {
                 healthPerExtraPlayer,
                 secondPhaseStartRatio
         );
+    }
+
+    public void configure(int players, double extraHealth, double phaseTwoStart) {
+        if (players < 1) throw new IllegalArgumentException("maximumPlayers must be positive");
+        maximumPlayers = players; healthPerExtraPlayer = requireNonNegativeFinite(extraHealth, "healthPerExtraPlayer");
+        secondPhaseStartRatio = requireRatio(phaseTwoStart, "secondPhaseStartRatio");
     }
 
     public Phase activePhase() {
@@ -361,34 +367,12 @@ public final class PhaseHealthPool {
                     phaseName + "Current must be between 0 and " + phaseName + "Maximum"
             );
         }
-        if (scaledPlayerCount < 1 || scaledPlayerCount > maximumPlayers) {
+        if (scaledPlayerCount < 1) {
             throw new IllegalArgumentException(
                     phaseName + "ScaledPlayerCount must be between 1 and maximumPlayers"
             );
         }
 
-        double multiplier = 1.0 + healthPerExtraPlayer * (scaledPlayerCount - 1);
-        double expectedMaximum = requirePositiveFinite(
-                baseMaximum * multiplier,
-                phaseName + "ExpectedMaximum"
-        );
-        if (validatedMaximum == expectedMaximum) {
-            return;
-        }
-
-        // Scaling may reach the same formula through repeated additions, so allow only bounded roundoff.
-        double relativeTolerance = SCALING_VALIDATION_ULPS_PER_PLAYER
-                * Math.ulp(1.0)
-                * scaledPlayerCount;
-        double tolerance = Math.max(
-                Math.ulp(expectedMaximum) * SCALING_VALIDATION_ULPS_PER_PLAYER,
-                expectedMaximum * relativeTolerance
-        );
-        if (Math.abs(validatedMaximum - expectedMaximum) > tolerance) {
-            throw new IllegalArgumentException(
-                    phaseName + "Maximum must match the scaled base maximum within floating-point tolerance"
-            );
-        }
     }
 
     public enum Phase {

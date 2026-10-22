@@ -34,6 +34,11 @@ public final class PlatformCurioItem implements ICurioItem {
         this.profile = profile;
     }
 
+    static boolean wearing(net.minecraft.world.entity.LivingEntity entity, Item item) {
+        return CuriosApi.getCuriosInventory(entity).map(inventory -> inventory.findCurios(item).stream()
+            .anyMatch(result -> !result.slotContext().cosmetic())).orElse(false);
+    }
+
     static void registerItems() {
         for (CurioProfile profile : CurioProfile.values()) {
             Item item = switch (profile) {
@@ -41,6 +46,7 @@ public final class PlatformCurioItem implements ICurioItem {
                 case CONSECRATED_PROSTHETIC_BLADE -> ModItems.CONSECRATED_PROSTHETIC_BLADE.get();
                 case YOUNG_LION_GREATSWORD -> ModItems.YOUNG_LION_GREATSWORD.get();
                 case CIRCLET_OF_FADING_LIGHT -> ModItems.CIRCLET_OF_FADING_LIGHT.get();
+                case UNALLOYED_WINGED_HELM -> ModItems.UNALLOYED_WINGED_HELM.get();
             };
             CuriosApi.registerCurio(item, new PlatformCurioItem(profile));
         }
@@ -111,10 +117,6 @@ public final class PlatformCurioItem implements ICurioItem {
             /*case ROT_CAPACITY -> ModAttributes.SCARLET_ROT_CAPACITY;
             *///?}
             case ATTACK_SPEED -> Attributes.ATTACK_SPEED;
-            case ATTACK_DAMAGE -> Attributes.ATTACK_DAMAGE;
-            case ARMOR -> Attributes.ARMOR;
-            case KNOCKBACK_RESISTANCE -> Attributes.KNOCKBACK_RESISTANCE;
-            case LUCK -> Attributes.LUCK;
         };
     }
 
@@ -125,7 +127,8 @@ public final class PlatformCurioItem implements ICurioItem {
     /*@Override
     public List<Component> getSlotsTooltip(List<Component> tooltips, Item.TooltipContext context, ItemStack stack) {
     *///?}
-        tooltips.add(Component.translatable("tooltip.elder_bosses.curio.unique").withStyle(ChatFormatting.GRAY));
-        return tooltips;
+        var result = new java.util.ArrayList<>(tooltips);
+        result.add(Component.translatable("tooltip.elder_bosses.curio.unique").withStyle(ChatFormatting.GRAY));
+        return result;
     }
 }

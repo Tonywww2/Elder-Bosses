@@ -1,6 +1,7 @@
 package com.tonywww.elder_bosses.boss.promisedconsort;
 
 import com.tonywww.elder_bosses.arena.PromisedConsortArenaBinding;
+import com.tonywww.elder_bosses.platforms.arena.PlatformArenaRecovery;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaSavedData;
 import com.tonywww.elder_bosses.combat.geometry.Vec2;
 import com.tonywww.elder_bosses.boss.promisedconsort.action.PromisedConsortActionCatalog;
@@ -11,6 +12,7 @@ import com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortConfi
 import com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortConfigProvider;
 import com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSkillConfigSnapshot;
 import com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot;
+import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
 import com.tonywww.elder_bosses.boss.promisedconsort.controller.PromisedConsortCombatController;
 import com.tonywww.elder_bosses.boss.promisedconsort.dialogue.PromisedConsortDialogueController;
 import com.tonywww.elder_bosses.boss.promisedconsort.dialogue.PromisedConsortDialogueEvent;
@@ -132,6 +134,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     private long sourceAcceptanceExpires;
     private static final EntityDataAccessor<Float> SOURCE_BODY_OFFSET_Y=SynchedEntityData.defineId(PromisedConsortEntity.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<CompoundTag> SOURCE_TRANSITION_GATE=SynchedEntityData.defineId(PromisedConsortEntity.class,EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> ARENA_BOUNDARY=SynchedEntityData.defineId(PromisedConsortEntity.class,EntityDataSerializers.COMPOUND_TAG);
+    public CompoundTag arenaBoundary() {return entityData.get(ARENA_BOUNDARY);}
     private UUID transitionMiquella;
     public float sourceBodyOffsetY() {return entityData.get(SOURCE_BODY_OFFSET_Y);}
     public void setSourceBodyOffsetY(double y) {entityData.set(SOURCE_BODY_OFFSET_Y,(float)y);}
@@ -151,7 +155,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     private static final int NETWORK_SYNC_INTERVAL_TICKS = 2;
     private static final int TARGET_HISTORY_PRUNE_INTERVAL_TICKS = 20;
     private static final int MIQUELLA_VISIBLE_TICK = 56;
-    private static final String ENCOUNTER_CONFIG_TAG = "EncounterConfig";
     private static final String ACTION_RUNTIME_TAG = "ActionRuntime";
     private static final String ACTION_EXECUTOR_TAG = "ActionExecutor";
     private static final String STAGGER_STATE_TAG = "StaggerState";
@@ -241,7 +244,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
         private PromisedConsortCombatConfigSnapshot combatConfig;
         private PromisedConsortSkillConfigSnapshot skillConfig;
-    private PromisedConsortSourceConfigSnapshot sourceConfig;
         private PromisedConsortActionCatalog actionCatalog;
         private PromisedConsortActionRuntime actionRuntime;
         private PromisedConsortCooldowns cooldowns;
@@ -252,12 +254,12 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             private PromisedConsortDialogueController dialogueController;
         private InstantGuardTracker instantGuardTracker;
         private TagKey<Item> instantGuardItemTag;
-        private TagKey<Block> breakableBlockTag;
         private TagKey<Block> protectedBlockTag;
         private PromisedConsortActionSnapshot currentAction;
         private Vec3 combatCenter;
         private float combatYaw;
         private PromisedConsortArenaBinding arenaBinding;
+        private PlatformArenaRecovery arenaRecovery;
         private boolean arenaOwnershipChecked;
         private int stateTicks;
         private int forcedTransitionTicks = -1;
@@ -294,6 +296,17 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         super(entityType, level);
         bossEvent.setVisible(false);
         setPersistenceRequired();
+        PlatformBossAttributes.enableBossHealthRange(this);
+        if (!level.isClientSide) applyBaseAttributes(PromisedConsortConfigProvider.combatSnapshot().general());
+        super.setHealth(getMaxHealth());
+    }
+
+    private void applyBaseAttributes(PromisedConsortCombatConfigSnapshot.General general) {
+        if (level().isClientSide) return;
+        float health = getHealth(), maximum = getMaxHealth();
+        if (!PlatformBossAttributes.setBaseValues(getAttributes(), ElderBossesCommonConfig.VALUES.applyConfiguredBossBaseAttributes(),
+                general.baseHealth(), general.attackDamage(), general.movementSpeed(), general.followRange(), general.knockbackResistance())) return;
+        super.setHealth(PlatformBossAttributes.rescaleHealth(health, maximum, getMaxHealth()));
     }
 
     public static AttributeSupplier.Builder createAttributes(PromisedConsortCombatConfigSnapshot.General general) {
@@ -310,6 +323,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         registrar.define(SOURCE_PLAYBACK, new CompoundTag());
         registrar.define(SOURCE_BODY_OFFSET_Y,0F);
         registrar.define(SOURCE_TRANSITION_GATE,new CompoundTag());
+        registrar.define(ARENA_BOUNDARY,new CompoundTag());
         registrar.define(SOURCE_GRAB, new CompoundTag());
         registrar.define(SOURCE_VISUALS, new CompoundTag());
         registrar.define(SOURCE_LOCOMOTION,20);
@@ -347,6 +361,27 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     @Override
+    protected net.minecraft.world.entity.ai.control.BodyRotationControl createBodyControl() {
+        return new net.minecraft.world.entity.ai.control.BodyRotationControl(this) {
+            @Override public void clientTick() {
+                if (usesSourceRig()) {
+                    setYBodyRot(getYRot());setYHeadRot(getYRot());
+                } else super.clientTick();
+            }
+        };
+    }
+
+    @Override
+    protected float tickHeadTurn(float yaw,float movement) {
+        // Source motion can strafe/backstep while the actor still faces its target.
+        // Vanilla derives body yaw from displacement, undoing that facing on clients.
+        if (usesSourceRig()) {
+            setYBodyRot(getYRot());setYHeadRot(getYRot());return movement;
+        }
+        return super.tickHeadTurn(yaw,movement);
+    }
+
+    @Override
     public boolean isPushable() {
         return false;
     }
@@ -367,13 +402,18 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     @Override
     public void tick() {
-        if (level() instanceof ServerLevel server && arenaBinding != null && !arenaOwnershipChecked) {
+        if (level() instanceof ServerLevel && arenaRecovery != null) {
+            arenaRecovery.tick(this);
+            return;
+        }
+        if (level() instanceof ServerLevel server && arenaBinding != null && !arenaBinding.logicalOnly() && !arenaOwnershipChecked) {
             if (!PlatformArenaSavedData.get(server).claim(arenaBinding, getUUID())) {
                 discard();
                 return;
             }
             arenaOwnershipChecked = true;
         }
+        if (!level().isClientSide) refreshConfiguration();
         super.tick();
         if (level().isClientSide) {
             return;
@@ -427,6 +467,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
 
         stateTicks++;
+        pauseStaggerDecayIfInvulnerable();
         if(sourceAcceptanceExpires>0 && level().getGameTime()>=sourceAcceptanceExpires) {if(sourceCombat!=null) sourceCombat.close();discard();return;}
         updateParticipants();
         recordPlayerPositions();
@@ -448,6 +489,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             if(sourceCombat==null) sourceCombat=new PromisedConsortSourceCombat(this);
             sourceCombat.tick();
             sourceCombat.playGuardCue();
+            pauseStaggerDecayIfInvulnerable();
             triggerPendingStunIfReady();
             tickStaggerDisplay();syncNetworkState();
             return;
@@ -472,7 +514,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             throw new IllegalStateException("Only a fresh dormant boss can bind to an arena");
         }
         arenaBinding = Objects.requireNonNull(binding);
-        combatCenter = binding.standingAnchor("arena_center");
+        combatCenter = binding.combatCenter();
         combatYaw = binding.yaw();
         lastLegalPosition = combatCenter;
         holdArenaDormantPosition();
@@ -484,8 +526,22 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         return Optional.ofNullable(arenaBinding);
     }
 
+    public boolean isRecoveringArena() {
+        return arenaRecovery != null;
+    }
+
+    /** Bind the recovered combat region after abandoning any old structure lease. */
+    public void completeArenaRecovery(PromisedConsortArenaBinding binding) {
+        arenaBinding = binding;
+        arenaRecovery = null;
+        arenaOwnershipChecked = true;
+        combatCenter = binding.combatCenter();
+        combatYaw = binding.yaw();
+        resetEncounter();
+    }
+
     private void holdArenaDormantPosition() {
-        entityData.set(GATE_BOUND, true);
+        entityData.set(GATE_BOUND, !arenaBinding.logicalOnly());
         setNoGravity(false);
         setPosition(arenaBinding.dormantPosition());
         setDeltaMovement(Vec3.ZERO);
@@ -552,7 +608,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if(entityData.get(SOURCE_LOCOMOTION)!=pose) {entityData.set(SOURCE_LOCOMOTION,pose);entityData.set(SOURCE_LOCOMOTION_START,level().getGameTime());}
     }
     public CompoundTag sourceGrab() {return entityData.get(SOURCE_GRAB);}
-    public void notifySourceShoot(LivingEntity shooter) {if(sourceCombat!=null && getTarget()==shooter) sourceCombat.notifyShoot();}
+    public void notifySourceShoot(LivingEntity shooter) {
+        if(sourceCombat!=null && getTarget()==shooter && sourceRangedConfig().acceptOwnedProjectileEntity()) sourceCombat.notifyShoot();
+    }
     public CompoundTag sourceVisuals() {return entityData.get(SOURCE_VISUALS);}
     public void setSourceVisuals(CompoundTag tag) {entityData.set(SOURCE_VISUALS,tag);}
     public boolean sourceRetainedActionActive() {return false;}
@@ -568,8 +626,17 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 (float)combatConfig.instantGuard().cueVolume(),(float)combatConfig.instantGuard().cuePitch());lastInstantGuardCueTick=now;
     }
     public void setSourceGrab(UUID victim,long start,float yaw) {
+        setSourceGrab(victim,start,yaw,0,Vec3.ZERO,Vec3.ZERO);
+    }
+    public void setSourceGrab(UUID victim,long start,float yaw,float pitch,Vec3 capture,Vec3 floor) {
         CompoundTag tag=new CompoundTag();
-        if(victim!=null) {tag.putUUID("Victim",victim);tag.putLong("StartMicros",start);tag.putFloat("Yaw",yaw);tag.putLongArray("Warp",sourceConfig().warp(4100).values());}
+        if(victim!=null) {
+            tag.putUUID("Victim",victim);tag.putLong("StartMicros",start);tag.putFloat("Yaw",yaw);tag.putFloat("Pitch",pitch);
+            tag.putLongArray("Warp",sourceConfig().warp(4100).values());
+            tag.putDouble("CaptureX",capture.x);tag.putDouble("CaptureY",capture.y);tag.putDouble("CaptureZ",capture.z);
+            tag.putDouble("FloorX",floor.x);tag.putDouble("FloorY",floor.y);tag.putDouble("FloorZ",floor.z);
+            tag.putDouble("HostX",getX());tag.putDouble("HostY",getY());tag.putDouble("HostZ",getZ());
+        }
         entityData.set(SOURCE_GRAB,tag);
     }
     public boolean isSourceDefeated() {return combatState()==PromisedConsortCombatState.DEFEATED;}
@@ -579,12 +646,11 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     public void enterSourcePhaseTwo() {
         entityData.set(MIQUELLA_VISIBLE,false);setCombatState(PromisedConsortCombatState.TRANSITION);
         entityData.set(ACTIVE_PHASE,PromisedConsortPhase.PHASE_TWO.id());
-        Vec3 gate=arenaBinding==null?phaseReturnAnchor():arenaBinding.dormantPosition();
+        Vec3 gate=arenaBinding==null?phaseReturnAnchor():arenaBinding.divineGatePosition();
         Vec3 towardCenter=combatCenter().subtract(gate).multiply(1,0,1).normalize();
-        // The authored door slit is five blocks behind its boss_spawn anchor.
-        if(arenaBinding!=null) gate=gate.subtract(towardCenter.scale(5));
         var tag=new CompoundTag();tag.putDouble("X",gate.x);tag.putDouble("Y",gate.y);tag.putDouble("Z",gate.z);
         tag.putFloat("Yaw",(float)Math.toDegrees(Math.atan2(-towardCenter.x,towardCenter.z)));
+        tag.putFloat("StartYaw",getYRot());
         entityData.set(SOURCE_TRANSITION_GATE,tag);
     }
     public void enterSourceBattle() {
@@ -618,7 +684,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         combatConfig = PromisedConsortConfigProvider.combatSnapshot();
         skillConfig = PromisedConsortConfigProvider.skillSnapshot();
-        sourceConfig=PromisedConsortConfigProvider.sourceSnapshot();
         combatCenter = position();
         lastLegalPosition = combatCenter;
         combatYaw = getYRot();
@@ -726,11 +791,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     public void tickSourceTransitionPresentation() {
         bossEvent.setName(getTypeName());
-        double seconds=sourceTransitionSeconds(0),previous=seconds-1/(20*sourceTransitionScale());
-        if(previous<PromisedConsortSourceTransition.APPEAR && seconds>=PromisedConsortSourceTransition.APPEAR)
-            emitDialogue(PromisedConsortDialogueEvent.TRANSITION_CALL);
-        if(previous<PromisedConsortSourceTransition.TELEPORT && seconds>=PromisedConsortSourceTransition.TELEPORT)
-            emitDialogue(PromisedConsortDialogueEvent.PHASE_TWO_VOW);
+        double seconds=sourceTransitionSeconds(0);
         entityData.set(MIQUELLA_VISIBLE,seconds>=PromisedConsortSourceTransition.TELEPORT);
         if(seconds<PromisedConsortSourceTransition.APPEAR || seconds>=PromisedConsortSourceTransition.TELEPORT) {
             finishSourceTransitionPresentation();return;
@@ -759,28 +820,25 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         var playback=sourcePlayback();
         if(PromisedConsortSourceTransition.cinematic(playback)) return PromisedConsortSourceTransition.scale(playback);
         long original=PromisedConsortSourceAssets.bank().requireClip(20011).durationMicros();
-        return sourceConfig().warp(20011).gameAt(original)/(double)original;
+        return sourceConfig().warp(20011).gameAt(original)/(PromisedConsortSourceTransition.END*1_000_000);
     }
     public double sourceTransitionSeconds(float partial) {
         var playback=sourcePlayback();
         return PromisedConsortSourceTransition.cinematic(playback)?PromisedConsortSourceTransition.seconds(playback,level().getGameTime()*50_000L+(long)(partial*50_000)):(stateTicks+partial)/(20*sourceTransitionScale());
     }
     public boolean sourceTransitionDone() {
-        return stateTicks>=combatConfig.phaseTransition().durationTicks() && sourceTransitionSeconds(0)>=PromisedConsortSourceTransition.END;
+        return sourceTransitionSeconds(0)>=PromisedConsortSourceTransition.END-1e-9;
     }
-    public void tickSourceTransitionMotion(double elapsedTicks) {
+    private int sourceTransitionDialogueStartTick() {
+        return (int)Math.ceil(PromisedConsortSourceTransition.APPEAR*20*sourceTransitionScale());
+    }
+    public void tickSourceTransitionMotion() {
         getNavigation().stop();setDeltaMovement(Vec3.ZERO);setPursuing(false);
-        double seconds=sourceTransitionSeconds(0),scale=sourceTransitionScale();
-        Vec3 toward=(seconds>=PromisedConsortSourceTransition.TURN_BEGIN?combatCenter():sourceTransitionGate()).subtract(position()).multiply(1,0,1);
-        if(seconds>=PromisedConsortSourceTransition.RISE_BEGIN && toward.lengthSqr()>1e-8) {
+        Vec3 toward=combatCenter().subtract(position()).multiply(1,0,1);
+        if(toward.lengthSqr()>1e-8) {
             float desired=(float)Math.toDegrees(Math.atan2(-toward.x,toward.z));
-            float yaw=Mth.approachDegrees(getYRot(),desired,(float)(180/((PromisedConsortSourceTransition.TURN_END-PromisedConsortSourceTransition.TURN_BEGIN)*20*scale)*elapsedTicks));
+            float yaw=PromisedConsortSourceTransition.facingCenter(entityData.get(SOURCE_TRANSITION_GATE).getFloat("StartYaw"),desired,sourceTransitionSeconds(0));
             setYRot(yaw);setYHeadRot(yaw);setYBodyRot(yaw);
-        }
-        if(seconds>=PromisedConsortSourceTransition.WALK_BEGIN && seconds<PromisedConsortSourceTransition.WALK_END && toward.lengthSqr()>1e-8) {
-            double stopping=1-PromisedConsortSourceTransition.progress(seconds,PromisedConsortSourceTransition.WALK_END-1,PromisedConsortSourceTransition.WALK_END);
-            double distance=1.8*elapsedTicks/(20*scale)*stopping*sourceConfig().number("animations.a20011.movement_multiplier");
-            moveSourceControlled(toward.normalize().scale(Math.min(distance,Math.max(0,toward.length()-6))),false);
         }
     }
     public Vec3 sourceTransitionMiquellaPoint(float partial) {
@@ -803,12 +861,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         if (stateTicks == MIQUELLA_VISIBLE_TICK) {
             entityData.set(MIQUELLA_VISIBLE, true);
-        }
-        if (stateTicks == combatConfig.dialogue().transitionCallTick()) {
-            emitDialogue(PromisedConsortDialogueEvent.TRANSITION_CALL);
-        }
-        if (stateTicks == combatConfig.dialogue().phaseTwoVowTick()) {
-            emitDialogue(PromisedConsortDialogueEvent.PHASE_TWO_VOW);
         }
         if (stateTicks == combatConfig.phaseTransition().returnImpactTick()) {
             setPosition(phaseReturnAnchor());
@@ -980,14 +1032,12 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     private void beginEncounter(ServerPlayer initiator) {
         combatConfig = PromisedConsortConfigProvider.combatSnapshot();
         skillConfig = PromisedConsortConfigProvider.skillSnapshot();
-        sourceConfig=PromisedConsortConfigProvider.sourceSnapshot();
-        combatCenter = arenaBinding == null ? position() : arenaBinding.standingAnchor("arena_center");
+        combatCenter = arenaBinding == null ? position() : arenaBinding.combatCenter();
         lastLegalPosition = position();
         combatYaw = arenaBinding == null ? getYRot() : arenaBinding.yaw();
         if (!applyOverlapPolicy()) {
             combatConfig = null;
             skillConfig = null;
-            sourceConfig = null;
             return;
         }
         initializeCombatComponents();
@@ -1031,6 +1081,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             Map<String, Long> cooldownState,
             StaggerTracker.PersistentState staggerState
         ) {
+        applyBaseAttributes(combatConfig.general());
+        entityData.set(ARENA_BOUNDARY,arenaBinding==null?new CompoundTag():
+                new com.tonywww.elder_bosses.arena.PromisedConsortArenaBoundary(combatCenter(),combatConfig.arena().logicalRadius()).save());
         actionCatalog = new PromisedConsortActionCatalog(skillConfig);
         var rangedRules=combatConfig.targeting().rangedCounter().rules();
         int retainedThreatTicks=Math.max(rangedRules.threatWindowTicks(),Math.max(
@@ -1096,10 +1149,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         instantGuardItemTag = TagKey.create(
                 Registries.ITEM,
                 PlatformResourceLocation.parse(guard.eligibleItemTag())
-        );
-        breakableBlockTag = TagKey.create(
-                Registries.BLOCK,
-                PlatformResourceLocation.parse(combatConfig.arena().breakableBlockTag())
         );
         protectedBlockTag = TagKey.create(
                 Registries.BLOCK,
@@ -1169,6 +1218,12 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) return false;
+        if (arenaRecovery != null) {
+            if (source.is(ModDamageTypeTags.FORCED_DEATH) && !level().isClientSide) discard();
+            return false;
+        }
+        if (!level().isClientSide) refreshConfiguration();
         if (sourceRehearsal!=null) {
             if (source.is(ModDamageTypeTags.FORCED_DEATH) && !level().isClientSide) discard();
             return false;
@@ -1192,6 +1247,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             return true;
         }
         Optional<ServerPlayer> owner = DamageSourceOwnership.playerOwner(source);
+        if(source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile
+                && reflectIncomingProjectile(projectile)) return false;
         if (combatState() == PromisedConsortCombatState.DORMANT) {
             if (source.is(ModDamageTypeTags.FORCED_DEATH)) {
                 finalizingDefeat = true;
@@ -1213,9 +1270,12 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 }
                 applyingEncounterOpeningDamage = true;
                 try {
+                    float healthBeforeHit = getHealth();
                     boolean damaged = super.hurt(source, amount);
+                    boolean lostHealth = getHealth() < healthBeforeHit;
                     if ("damage_then_register".equals(mode)) {
                         registerParticipant(player);
+                        if (lostHealth) tryAcquireDamageAttacker(source);
                     }
                     return damaged;
                 } finally {
@@ -1252,8 +1312,11 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 return false;
             }
             if ("damage_then_register".equals(mode)) {
+                float healthBeforeHit = getHealth();
                 boolean damaged = super.hurt(source, amount);
+                boolean lostHealth = getHealth() < healthBeforeHit;
                 registerParticipant(player);
+                if (lostHealth) tryAcquireDamageAttacker(source);
                 return damaged;
             }
             registerParticipant(player);
@@ -1282,12 +1345,19 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         boolean rangedHit = PromisedConsortRangedDamage.ranged(source,
                 combatConfig.targeting().rangedCounter(), this, owner,
                 combatConfig.targeting().rangedDamageDistance());
+        LivingEntity attacker=source.getEntity() instanceof LivingEntity living?living:owner.orElse(null);
+        boolean wardHit=rangedDefending() && attacker!=null && sourceDistantAttacker(attacker)
+                && !PromisedConsortRangedDamage.excluded(source,sourceRangedConfig());
+        if(wardHit) {
+            sourceWard.retaliate(attacker);
+            amount*=(float)sourceRangedConfig().damageMultiplier();
+        }
         boolean wasApplyingIncomingDamage = applyingIncomingDamage;
         float healthBeforeIncomingDamage = getHealth();
         applyingIncomingDamage = true;
         try {
-            // Preserve the original source and amount for vanilla armor, effects,
-            // absorption and loader/mod damage hooks.
+            // Apply vanilla armor, effects, absorption and loader/mod hooks to
+            // the original damage source after the optional ranged ward reduction.
             super.actuallyHurt(source, amount);
         } finally {
             applyingIncomingDamage = wasApplyingIncomingDamage;
@@ -1317,8 +1387,11 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     private boolean meteorProtectionActive() {
-        return meteorPending || combatState() == PromisedConsortCombatState.METEOR_SCRIPT;
+        return com.tonywww.elder_bosses.boss.promisedconsort.execution.PromisedConsortPhaseGate.meteorProtectionActive(
+                meteorPending, combatState() == PromisedConsortCombatState.METEOR_SCRIPT, sourceMeteorInvulnerable());
     }
+
+    public boolean sourceMeteorInvulnerable() {return currentConfig().meteor().invulnerable();}
 
     private void applyThresholdGates() {
         if (combatConfig == null || finalizingDefeat || skillTestAction != null) return;
@@ -1375,8 +1448,47 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 getMaxHealth(), combatConfig.general().meteorHealthRatio());
     }
 
+    private void tryAcquireDamageAttacker(DamageSource source) {
+        if (getTarget() != null || combatConfig == null || !isAlive() || finalizingDefeat
+                || skillTestAction != null || sourceRehearsal != null
+                || combatState() == PromisedConsortCombatState.DORMANT
+                || combatState() == PromisedConsortCombatState.DEFEATED
+                || source.is(ModDamageTypeTags.FORCED_DEATH)) {
+            return;
+        }
+        // Attribute player projectiles and pets to their owner, as with encounter damage.
+        Entity attacker = DamageSourceOwnership.playerOwner(source).orElse(null);
+        if (attacker == null) attacker = source.getEntity();
+        if (attacker == null) attacker = source.getDirectEntity();
+        if (attacker instanceof net.minecraft.world.entity.projectile.Projectile projectile) {
+            attacker = projectile.getOwner();
+        }
+        if (!(attacker instanceof LivingEntity living) || living == this
+                || !living.isAlive() || living.isRemoved() || living.level() != level()
+                || !insideArena(living) || isAttackImmune(living)) {
+            return;
+        }
+        if (living instanceof Player player) {
+            if (exitedParticipants.contains(player.getUUID())
+                    || !combatConfig.targeting().targetUnregisteredPlayers()
+                    && !roster.contains(player.getUUID())) {
+                return;
+            }
+        } else {
+            String policy = combatConfig.targeting().primaryTargetPolicy();
+            if ("players_only".equals(policy)
+                    || "living_when_no_players".equals(policy)
+                    && visibleEligibleTargets().stream().anyMatch(Player.class::isInstance)) {
+                return;
+            }
+        }
+        // Damage provides the target directly; passive discovery distance is unnecessary.
+        setTarget(living);
+    }
+
     private void recordIncomingDamage(DamageSource source, double actualLoss,
                                       Optional<ServerPlayer> owner, boolean rangedHit) {
+        if (actualLoss > 0.0) tryAcquireDamageAttacker(source);
         if (actualLoss > 0 && rangedHit) {
             owner.filter(player -> roster.contains(player.getUUID()) && isEligibleArenaPlayer(player))
                     .ifPresent(player -> {
@@ -1387,7 +1499,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         if (rangedState != null && combatConfig.targeting().rangedCounter().enabled()) {
             owner.filter(player -> roster.contains(player.getUUID()) && isEligibleArenaPlayer(player)).ifPresent(player ->
-                    rangedState.damage(player.getUUID(), level().getGameTime(), horizontalDistance(player), actualLoss,
+                    rangedState.damage(player.getUUID(), level().getGameTime(), rangedHitboxDistance(player), actualLoss,
                             PromisedConsortRangedDamage.excluded(source, combatConfig.targeting().rangedCounter())));
         }
         owner.ifPresent(player -> recentDamageByPlayer
@@ -1422,7 +1534,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         );
         pendingStaggerByHit.merge(
             hitKey,
-            new PendingStagger(actualLoss, distance, defer),
+            new PendingStagger(actualLoss * com.tonywww.elder_bosses.platforms.compat.PlatformCuriosCompat.staggerMultiplier(owner.orElseThrow()), distance, defer),
             PendingStagger::merge
         );
         }
@@ -1575,6 +1687,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     private void setCombatState(PromisedConsortCombatState state) {
+        PromisedConsortCombatState previous = combatState();
         entityData.set(COMBAT_STATE, state.id());
         entityData.set(STATE_START_GAME_TIME, level().getGameTime());
         stateTicks = 0;
@@ -1595,6 +1708,12 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if (clearHazards) {
             actionExecutor.clearAll();
             discardOwnedEntities();
+        }
+        if (dialogueController != null
+                && (previous == PromisedConsortCombatState.INTRO && state == PromisedConsortCombatState.PHASE_1
+                || previous == PromisedConsortCombatState.TRANSITION && state == PromisedConsortCombatState.PHASE_2)) {
+            dialogueController.beginBattle(state == PromisedConsortCombatState.PHASE_2, level().getGameTime());
+            syncDialogue();
         }
     }
 
@@ -1655,6 +1774,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     private void resetEncounter() {
+        entityData.set(ARENA_BOUNDARY,new CompoundTag());
         if(sourceCombat!=null) {sourceCombat.close();sourceCombat=null;}
         setSourcePlayback(null);setSourceRigEnabled(false);
         if (combatController != null) {
@@ -1695,6 +1815,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         entityData.set(ACTIVE_PHASE, PromisedConsortPhase.PHASE_ONE.id());
         entityData.set(MIQUELLA_VISIBLE, false);
         PlatformBossAttributes.setHealthScaling(this, 0.0);
+        applyBaseAttributes(PromisedConsortConfigProvider.combatSnapshot().general());
         setHealth(getMaxHealth());
         bossEvent.setVisible(false);
         setCombatState(PromisedConsortCombatState.DORMANT);
@@ -1793,7 +1914,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     private void updateRightRearTracking() {
-        for (ServerPlayer player : eligiblePlayers(combatConfig.arena().logicalRadius())) {
+        for (ServerPlayer player : arenaPlayers()) {
             Vec3 forward = getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
             Vec3 toward = player.position().subtract(position()).multiply(1.0, 0.0, 1.0).normalize();
             double cross = forward.x * toward.z - forward.z * toward.x;
@@ -1804,7 +1925,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     private void recordPlayerPositions() {
-        for (ServerPlayer player : eligiblePlayers(combatConfig.arena().logicalRadius())) {
+        for (ServerPlayer player : arenaPlayers()) {
             Deque<Vec3> positions = recentPositionsByPlayer.computeIfAbsent(
                     player.getUUID(),
                     ignored -> new ArrayDeque<>()
@@ -1849,12 +1970,24 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             scheduledPlayerDefeatDialogueTick = -1L;
             emitDialogue(PromisedConsortDialogueEvent.PLAYER_DEFEATED);
         }
-        dialogueController.tick(
-                gameTime,
-                sourceCombat == null && combatState() == PromisedConsortCombatState.TRANSITION
-                        && stateTicks >= combatConfig.phaseTransition().returnImpactTick()
-        );
+        int appearTick = combatState() == PromisedConsortCombatState.TRANSITION && sourceCombat != null
+                ? sourceTransitionDialogueStartTick() : combatConfig.dialogue().transitionCallTick();
+        dialogueController.tickScene(combatState(), stateTicks, appearTick, gameTime);
         syncDialogue();
+    }
+
+    public void sourceGrabDialogue(PromisedConsortDialogueEvent event) {
+        if (!event.isGrabLine()) {
+            throw new IllegalArgumentException("Expected a grab dialogue event");
+        }
+        emitDialogue(event);
+    }
+
+    public void clearSourceGrabDialogue() {
+        if (dialogueController != null) {
+            dialogueController.cancelGrab();
+            syncDialogue();
+        }
     }
 
     private void emitDialogue(PromisedConsortDialogueEvent event) {
@@ -1958,9 +2091,15 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if (staggerTracker == null) {
             return;
         }
+        pauseStaggerDecayIfInvulnerable();
         StaggerTracker.StaggerSnapshot snapshot = staggerTracker.snapshot(level().getGameTime());
         entityData.set(STAGGER, (float) snapshot.stagger());
         entityData.set(STAGGER_CAPACITY, (float) snapshot.capacity());
+    }
+
+    private void pauseStaggerDecayIfInvulnerable() {
+        if(staggerTracker!=null && isInvulnerableTo(damageSources().generic()))
+            staggerTracker.pauseDecay(level().getGameTime());
     }
 
     private void syncAction(PromisedConsortActionSnapshot snapshot) {
@@ -2217,7 +2356,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 && "reset_dormant".equals(combatConfig.encounter().unloadPolicy())) {
             resetEncounter();
         }
-        if (level() instanceof ServerLevel server && arenaBinding != null && reason.shouldDestroy()) {
+        if (level() instanceof ServerLevel server && arenaBinding != null && !arenaBinding.logicalOnly()
+                && arenaRecovery == null && reason.shouldDestroy()) {
             PlatformArenaSavedData.get(server).release(arenaBinding.origin(), getUUID());
         }
         super.remove(reason);
@@ -2319,6 +2459,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     private double animationReceivedAt;
     private double animationTime;
     private double animationFrameTime = -1.0;
+    private PromisedConsortSourcePlayback sampledSourcePlayback;
+    private int sampledSourceLocomotion=-1;
+    private long sampledSourceLocomotionStart=-1;
     private double gaitPhase;
     private double gaitX;
     private double gaitZ;
@@ -2370,13 +2513,18 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     public void prepareAnimationFrame(float partialTick) {
         double frameTime = tickCount + partialTick;
-        if (frameTime == animationFrameTime) return;
         if (usesSourceRig()) {
-            animationTime=sourcePlayback()==null?(Math.max(0,level().getGameTime()-entityData.get(SOURCE_LOCOMOTION_START))+partialTick)
-                    %(PromisedConsortSourceAssets.bank().requireClip(sourcePoseId()).durationMicros()/50_000.0):sourcePlayback().animationTicks(level().getGameTime(),partialTick);
+            var playback=sourcePlayback();int locomotion=entityData.get(SOURCE_LOCOMOTION);
+            long locomotionStart=entityData.get(SOURCE_LOCOMOTION_START);
+            if(frameTime==animationFrameTime && java.util.Objects.equals(playback,sampledSourcePlayback)
+                    && locomotion==sampledSourceLocomotion && locomotionStart==sampledSourceLocomotionStart) return;
+            sampledSourcePlayback=playback;sampledSourceLocomotion=locomotion;sampledSourceLocomotionStart=locomotionStart;
+            animationTime=playback==null?(Math.max(0,level().getGameTime()-locomotionStart)+partialTick)
+                    %(PromisedConsortSourceAssets.bank().requireClip(locomotion).durationMicros()/50_000.0):playback.animationTicks(level().getGameTime(),partialTick);
             animationFrameTime=frameTime;
             return;
         }
+        if (frameTime == animationFrameTime) return;
         String clip = animationClip();
         if (combatState() == PromisedConsortCombatState.DORMANT && entityData.get(GATE_BOUND)) {
             animationTime = 0;
@@ -2464,7 +2612,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if (combatConfig == null) {
             return List.of();
         }
-        List<LivingEntity> players = eligiblePlayers(combatConfig.arena().logicalRadius()).stream()
+        List<LivingEntity> players = arenaPlayers().stream()
             .filter(player -> combatConfig.targeting().targetUnregisteredPlayers()
                 || roster.contains(player.getUUID()))
             .filter(player -> combatConfig.targeting().targetCreativePlayers()
@@ -2480,7 +2628,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         List<LivingEntity> targets = new ArrayList<>(players);
         level().getEntitiesOfClass(
                 LivingEntity.class,
-                getBoundingBox().inflate(radius),
+                new AABB(combatCenter().x-radius,level().getMinBuildHeight(),combatCenter().z-radius,
+                        combatCenter().x+radius,level().getMaxBuildHeight(),combatCenter().z+radius),
                 target -> !(target instanceof Player)
                         && target != this
                         && target.isAlive()
@@ -2510,14 +2659,14 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         for (LivingEntity target : visibleEligibleTargets()) {
             if (!(target instanceof ServerPlayer player) || !roster.contains(player.getUUID())) continue;
             eligible.add(player.getUUID());
-            rangedState.observe(player.getUUID(), level().getGameTime(), horizontalDistance(player));
+            rangedState.observe(player.getUUID(), level().getGameTime(), rangedHitboxDistance(player));
         }
         rangedState.retain(eligible);
     }
 
     public boolean isRangedTarget(LivingEntity target) {
         return rangedState != null && target instanceof ServerPlayer && combatConfig.targeting().rangedCounter().enabled()
-                && rangedState.qualifies(target.getUUID(), level().getGameTime(), horizontalDistance(target));
+                && rangedState.qualifies(target.getUUID(), level().getGameTime(), rangedHitboxDistance(target));
     }
 
     public boolean rangedParticipant(Entity target) {
@@ -2543,6 +2692,22 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     public double rangedArenaRadius() { return combatConfig.arena().logicalRadius(); }
 
     public boolean rangedDefending() { return entityData.get(RANGED_DEFENDING); }
+    private final com.tonywww.elder_bosses.boss.promisedconsort.ranged.PromisedConsortRangedWard sourceWard=
+            new com.tonywww.elder_bosses.boss.promisedconsort.ranged.PromisedConsortRangedWard(this);
+    public boolean sourceDistantAttacker(LivingEntity attacker) {
+        double threshold=combatConfig.targeting().rangedDamageDistance();
+        return PromisedConsortRangedDamage.distanceSquared(getBoundingBox(),attacker.position())>=threshold*threshold;
+    }
+    private double rangedHitboxDistance(Entity target) {return Math.sqrt(PromisedConsortRangedDamage.distanceSquared(getBoundingBox(),target.position()));}
+    public void setSourceRangedDefense(boolean active) {
+        entityData.set(RANGED_DEFENDING,active && sourceRangedConfig().enabled());
+        if(active) entityData.set(RANGED_DEFENSE_RADIUS,getBbWidth()/2+1);
+    }
+    public void tickSourceRangedWard() {sourceWard.tick();}
+    public boolean reflectIncomingProjectile(net.minecraft.world.entity.projectile.Projectile projectile) {
+        if(sourceWard.reflect(projectile)) return true;
+        return projectile instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow && reflectIncomingArrow(arrow);
+    }
     public float rangedCharge() { return entityData.get(RANGED_CHARGE); }
     public float rangedDefenseRadius() { return entityData.get(RANGED_DEFENSE_RADIUS); }
     public float rangedWaveHeight() { return entityData.get(RANGED_WAVE_HEIGHT); }
@@ -2897,49 +3062,51 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     public void moveControlled(Vec3 requestedMovement) {
         moveControlled(requestedMovement,true);
     }
-    /** Source actors always use real collision; a blocked floor never enables noPhysics. */
+    /** Source movement ignores obstacles; floor sampling still prevents sinking. */
     public void moveSourceControlled(Vec3 requestedMovement,boolean airborne) {
+        moveSourceControlled(requestedMovement,airborne,false);
+    }
+    public void moveSourceControlled(Vec3 requestedMovement,boolean airborne,boolean scriptedLanding) {
         int steps=Math.max(1,(int)Math.ceil(requestedMovement.length()/.25));
         Vec3 part=requestedMovement.scale(1.0/steps);
         double minimumY=getY()-sourceConfig().number("terrain.max_ground_drop_per_tick");
         for(int i=0;i<steps;i++) {
-            Vec3 destination=sourceMoveDestination(position().add(part),airborne);
-            if(!airborne && destination.y<minimumY) destination=new Vec3(destination.x,minimumY,destination.z);
+            var step=sourceMoveStep(position().add(part),airborne,getY(),scriptedLanding);
+            Vec3 destination=step.point();
+            if(!airborne && !scriptedLanding && destination.y<minimumY) destination=new Vec3(destination.x,minimumY,destination.z);
             Vec3 delta=destination.subtract(position());
-            if(delta.y>0 && delta.y<=sourceConfig().number("terrain.max_step_up")) {
-                // Raise first, then move horizontally: slabs and stairs are valid support.
-                if(level().noCollision(this,getBoundingBox().move(0,delta.y,0))) move(MoverType.SELF,new Vec3(0,delta.y,0));
-                move(MoverType.SELF,new Vec3(delta.x,0,delta.z));
-            } else move(MoverType.SELF,delta);
+            breakConfiguredBlocks(getBoundingBox().expandTowards(delta));
+            setPos(destination.x,destination.y,destination.z);
+            setOnGround(step.grounded());
             if(level().noCollision(this,getBoundingBox())) lastLegalPosition=position();
         }
         if(airborne || onGround()) setDeltaMovement(Vec3.ZERO);
         else setDeltaMovement(new Vec3(0,Math.min(0,getDeltaMovement().y),0));
     }
     public Vec3 sourceMoveDestination(Vec3 point,boolean airborne) {
+        return sourceMoveStep(point,airborne,getY(),false).point();
+    }
+    private record SourceMoveStep(Vec3 point,boolean grounded) {}
+    private SourceMoveStep sourceMoveStep(Vec3 point,boolean airborne,double referenceFloor,boolean scriptedLanding) {
         point=sourceArenaPoint(point);
-        var ground=sourceGroundPosition(point,airborne?point.y:getY(),sourceConfig().number("terrain.max_step_up"));
-        if(ground.isEmpty()) return point;
+        var ground=sourceGroundPosition(point,airborne || scriptedLanding?point.y:referenceFloor,sourceConfig().number("terrain.max_step_up"));
+        if(ground.isEmpty()) return new SourceMoveStep(point,false);
         double y=ground.get().y;
-        if(airborne) return new Vec3(point.x,Math.max(point.y,y),point.z);
-        return new Vec3(point.x,Math.max(y,getY()-sourceConfig().number("terrain.max_ground_drop_per_tick")),point.z);
+        double result=airborne?Math.max(point.y,y+(scriptedLanding?.1:0)):scriptedLanding?y:Math.max(y,referenceFloor-sourceConfig().number("terrain.max_ground_drop_per_tick"));
+        return new SourceMoveStep(new Vec3(point.x,result,point.z),!airborne && Math.abs(result-y)<1e-6);
     }
     public Vec3 sourcePredictDestination(Vec3 from,Vec3 point,boolean airborne) {
-        Vec3 destination=sourceMoveDestination(point,airborne);
-        // Conservative swept body checks stop warnings at the same solid walls.
-        double half=getBbWidth()*.49,height=getBbHeight()*.5;
-        double fraction=1;Vec3 delta=destination.subtract(from);
-        for(Vec3 offset:List.of(new Vec3(half,height,half),new Vec3(-half,height,half),new Vec3(half,height,-half),new Vec3(-half,height,-half))) {
-            var hit=level().clip(new net.minecraft.world.level.ClipContext(from.add(offset),destination.add(offset),net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,this));
-            if(hit.getType()!=net.minecraft.world.phys.HitResult.Type.MISS && delta.lengthSqr()>1e-9) fraction=Math.min(fraction,Math.max(0,from.add(offset).distanceTo(hit.getLocation())/delta.length()-.001));
-        }
-        return from.add(delta.scale(fraction));
+        return sourcePredictDestination(from,point,airborne,false);
+    }
+    public Vec3 sourcePredictDestination(Vec3 from,Vec3 point,boolean airborne,boolean scriptedLanding) {
+        return sourceMoveStep(point,airborne,from.y,scriptedLanding).point();
     }
     public Vec3 sourceArenaPoint(Vec3 point) {
         double radius=Math.max(1,currentConfig().arena().logicalRadius()-getBbWidth()/2);
         if(sourceCombat!=null && sourceCombat.gateOpening() && arenaBinding!=null) radius=Math.max(radius,arenaBinding.dormantPosition().subtract(combatCenter()).horizontalDistance()+getBbWidth());
         return com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceLanding.boundedPosition(point,combatCenter(),radius);
     }
+    public double sourceArenaRadius() {return currentConfig().arena().logicalRadius();}
     public Optional<Vec3> sourceGroundPosition(Vec3 point,double referenceFloor,double up) {
         point=sourceArenaPoint(point);
         double half=getBbWidth()/2,depth=sourceConfig().number("terrain.ground_search_depth"),clearance=sourceConfig().number("terrain.foot_clearance");
@@ -2957,7 +3124,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 }
         for(double floor:levels) {
             Vec3 candidate=new Vec3(point.x,floor+clearance,point.z);
-            if(!level().noCollision(this,getBoundingBox().move(candidate.subtract(position())))) continue;
+            if(!usesSourceRig() && !level().noCollision(this,getBoundingBox().move(candidate.subtract(position())))) continue;
             int supports=0;double sample=half*.65;
             for(Vec3 offset:List.of(Vec3.ZERO,new Vec3(sample,0,sample),new Vec3(-sample,0,sample),new Vec3(sample,0,-sample),new Vec3(-sample,0,-sample))) {
                 Vec3 from=new Vec3(point.x+offset.x,floor+.02,point.z+offset.z);
@@ -3036,21 +3203,30 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if(level().noCollision(this,getBoundingBox())) lastLegalPosition=bounded;
     }
 
+    private long blockBreakTick=Long.MIN_VALUE;
+    private int blocksBrokenThisTick;
+    private final Set<Long> scannedBreakBlocks=new HashSet<>();
+    public void breakSourceAttackBlocks() {breakConfiguredBlocks(getBoundingBox().inflate(combatConfig.arena().blockBreakRadius(),0,combatConfig.arena().blockBreakRadius()));}
+    @Override public boolean isInWall() {return usesSourceRig()?false:super.isInWall();}
     private void breakConfiguredBlocks(AABB bounds) {
         if (!combatConfig.arena().allowBlockBreaking()) {
             return;
         }
-        int broken = 0;
-        for (BlockPos position : BlockPos.betweenClosed(
-                Mth.floor(bounds.minX), Mth.floor(bounds.minY), Mth.floor(bounds.minZ),
-                Mth.floor(bounds.maxX), Mth.floor(bounds.maxY), Mth.floor(bounds.maxZ))) {
-            if (broken >= combatConfig.arena().maxBlocksBrokenPerTick()) {
-                break;
-            }
-            var state = level().getBlockState(position);
-            if (!state.isAir() && state.is(breakableBlockTag) && !state.is(protectedBlockTag)
-                    && level().destroyBlock(position, false, this)) {
-                broken++;
+        if(blockBreakTick!=level().getGameTime()) {blockBreakTick=level().getGameTime();blocksBrokenThisTick=0;scannedBreakBlocks.clear();}
+        int maxLayer=Mth.ceil(Math.max(bounds.getXsize(),bounds.getZsize())/2)+1;
+        BlockPos center=blockPosition();
+        // Inspect the centre first. Large configured radii cannot scan unbounded
+        // volumes or multiply the per-tick budget across animation substeps.
+        for(int layer=0;layer<=maxLayer;layer++) for(int dx=-layer;dx<=layer;dx++) for(int dz=-layer;dz<=layer;dz++) {
+            if(Math.max(Math.abs(dx),Math.abs(dz))!=layer) continue;
+            for(int y=Math.max(Mth.floor(bounds.minY),Mth.ceil(getY()));y<=Mth.floor(bounds.maxY);y++) {
+                if(blocksBrokenThisTick>=combatConfig.arena().maxBlocksBrokenPerTick() || scannedBreakBlocks.size()>=2048) return;
+                BlockPos pos=new BlockPos(center.getX()+dx,y,center.getZ()+dz);
+                if(pos.getX()<bounds.minX || pos.getX()>bounds.maxX || pos.getZ()<bounds.minZ || pos.getZ()>bounds.maxZ || !scannedBreakBlocks.add(pos.asLong())) continue;
+                if(!level().hasChunkAt(pos) || arenaBinding!=null && arenaBinding.protectsBlock(pos)) continue;
+                var state=level().getBlockState(pos);
+                if(!state.isAir() && !state.is(protectedBlockTag) && !state.hasBlockEntity() && state.getDestroySpeed(level(),pos)>=0
+                        && state.getFluidState().isEmpty() && level().destroyBlock(pos,false,this)) blocksBrokenThisTick++;
             }
         }
     }
@@ -3238,6 +3414,13 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         return x * x + z * z <= radius * radius;
     }
 
+    private List<ServerPlayer> arenaPlayers() {
+        if (!(level() instanceof ServerLevel serverLevel)) return List.of();
+        return serverLevel.players().stream()
+                .filter(player -> player.isAlive() && !player.isSpectator() && insideArena(player))
+                .toList();
+    }
+
     private List<ServerPlayer> eligiblePlayers(double range) {
         if (!(level() instanceof ServerLevel serverLevel)) {
             return List.of();
@@ -3386,11 +3569,37 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     public PromisedConsortSourceConfigSnapshot sourceConfig() {
-        if(sourceConfig==null) sourceConfig=PromisedConsortConfigProvider.sourceSnapshot();return sourceConfig;
+        return PromisedConsortConfigProvider.sourceSnapshot();
+    }
+
+    private void refreshConfiguration() {
+        if (combatConfig == null || actionCatalog == null) return;
+        var combat = PromisedConsortConfigProvider.combatSnapshot(); var skills = PromisedConsortConfigProvider.skillSnapshot();
+        if (combat == combatConfig && skills == skillConfig) return;
+        combatConfig = combat; skillConfig = skills;
+        actionCatalog.configure(skills); combatController.configure(combat); actionExecutor.configure(combat);
+        indicatorGenerator.configure(combat); dialogueController.configure(combat.dialogue());
+        var rules = combat.targeting().rangedCounter().rules();
+        int retained = Math.max(rules.threatWindowTicks(), Math.max(
+                skills.get(PromisedConsortActionId.GRAVITY_BULWARK).integer("trigger.threat_window_ticks"),
+                skills.get(PromisedConsortActionId.GRAVITY_REPRISAL).integer("trigger.threat_window_ticks")));
+        rangedState.configure(new PromisedConsortRangedState.Rules(rules.enterDistance(), rules.exitDistance(), rules.dwellTicks(),
+                rules.damageWindowTicks(), rules.damageThreshold(), retained));
+        rangedDefense.configure(combat.targeting().rangedCounter(), skills);
+        var stagger = combat.stagger();
+        staggerTracker.configure(stagger.damageConversionRatio(), stagger.capacityHealthRatio(), stagger.rapidWindowTicks(),
+                stagger.rapidFraction(), stagger.distanceBands(), stagger.sourceDedupeTicks(), stagger.decayDelayTicks(),
+                stagger.decayPerTick(), stagger.stunTicks(), stagger.postStunImmunityTicks());
+        var guard = combat.instantGuard();
+        instantGuardTracker.configure(guard.startTick(), guard.endTick(), guard.rearmTicks(), guard.blockedDamageMultiplier(), guard.shieldDurabilityMultiplier());
+        instantGuardItemTag = TagKey.create(Registries.ITEM, PlatformResourceLocation.parse(guard.eligibleItemTag()));
+        protectedBlockTag = TagKey.create(Registries.BLOCK, PlatformResourceLocation.parse(combat.arena().protectedBlockTag()));
+        entityData.set(ARENA_BOUNDARY, arenaBinding == null ? new CompoundTag() :
+                new com.tonywww.elder_bosses.arena.PromisedConsortArenaBoundary(combatCenter(), combat.arena().logicalRadius()).save());
     }
 
     private PromisedConsortCombatConfigSnapshot currentConfig() {
-        return combatConfig == null ? PromisedConsortConfigProvider.combatSnapshot() : combatConfig;
+        return PromisedConsortConfigProvider.combatSnapshot();
     }
 
     private int meteorTick(int ticks) {
@@ -3400,13 +3609,13 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        if(sourceConfig!=null) tag.put("SourceSkillConfig",sourceConfig.save());
         if(sourceCombat!=null) tag.put("SourceCombat",sourceCombat.save());
         tag.put("SourceTransitionGate",entityData.get(SOURCE_TRANSITION_GATE));
         tag.putLong("SourceAcceptanceExpires",sourceAcceptanceExpires);
         if (arenaBinding != null) {
             tag.put("ArenaBinding", arenaBinding.save());
-            tag.putString("ArenaDimension", level().dimension().location().toString());
+            tag.putString("ArenaDimension", arenaRecovery == null
+                    ? level().dimension().location().toString() : arenaRecovery.dimension());
         }
         tag.putInt("CombatState", combatState().id());
         tag.putInt("Phase", phase().id());
@@ -3438,9 +3647,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         tag.putLong("ScheduledPlayerDefeatDialogueTick", scheduledPlayerDefeatDialogueTick);
         tag.putInt("DialogueEvent", dialogueEvent == null ? -1 : dialogueEvent.id());
         tag.putLong("DialogueStartTick", dialogueStartTick);
-        if (combatConfig != null && skillConfig != null) {
-            tag.put(ENCOUNTER_CONFIG_TAG, PromisedConsortConfigNbt.write(combatConfig, skillConfig));
-        }
         if (actionRuntime != null) {
             tag.putString(
                     ACTION_RUNTIME_TAG,
@@ -3451,6 +3657,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if (combatController != null) tag.put("BurstCadence", combatController.saveCadence());
         if(rangedDefense!=null) tag.put("RangedDefense",rangedDefense.save());
         if (staggerTracker != null) {
+            pauseStaggerDecayIfInvulnerable();
             tag.putString(
                     STAGGER_STATE_TAG,
                     PromisedConsortConfigNbt.writeStagger(
@@ -3513,18 +3720,30 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        arenaRecovery = null;
+        arenaOwnershipChecked = false;
+        arenaBinding = tag.contains("ArenaBinding", Tag.TAG_COMPOUND)
+                ? new PromisedConsortArenaBinding(tag.getCompound("ArenaBinding")) : null;
+        if (arenaBinding != null && !tag.getString("ArenaDimension").equals(level().dimension().location().toString())) {
+            // NBT may load on a chunk worker, before the entity is registered. Do not
+            // teleport, generate chunks, restore attacks or claim a lease here.
+            arenaRecovery = new PlatformArenaRecovery(tag.getString("ArenaDimension"));
+            entityData.set(COMBAT_STATE, PromisedConsortCombatState.DORMANT.id());
+            entityData.set(ACTIVE_PHASE, PromisedConsortPhase.PHASE_ONE.id());
+            setDeltaMovement(Vec3.ZERO);
+            setPersistenceRequired();
+            applyBaseAttributes(PromisedConsortConfigProvider.combatSnapshot().general());
+            setHealth(getMaxHealth());
+            return;
+        }
         entityData.set(SOURCE_TRANSITION_GATE,tag.getCompound("SourceTransitionGate"));
         boolean invalidSourceState=false;
-        if(tag.contains("SourceSkillConfig",Tag.TAG_COMPOUND)) {
-            try {sourceConfig=PromisedConsortSourceConfigSnapshot.read(tag.getCompound("SourceSkillConfig"));}
-            catch(IllegalArgumentException e) {invalidSourceState=true;sourceConfig=null;}
-        }
         sourceAcceptanceExpires=tag.getLong("SourceAcceptanceExpires");
         if(!invalidSourceState && tag.contains("SourceCombat",Tag.TAG_COMPOUND)) {
             try {
                 sourceCombat=new PromisedConsortSourceCombat(this);sourceCombat.restore(tag.getCompound("SourceCombat"));
                 entityData.set(SOURCE_RIG_ENABLED,true);
-            } catch(IllegalArgumentException e) {invalidSourceState=true;sourceCombat=null;sourceConfig=null;}
+            } catch(IllegalArgumentException e) {invalidSourceState=true;sourceCombat=null;}
         }
         PromisedConsortCombatState restored = PromisedConsortCombatState.fromId(
                 tag.getInt("CombatState")
@@ -3546,14 +3765,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             );
             lastLegalPosition = combatCenter;
         }
-        arenaBinding = null;
-        arenaOwnershipChecked = false;
-        if (tag.contains("ArenaBinding", Tag.TAG_COMPOUND)) {
-            if (!tag.getString("ArenaDimension").equals(level().dimension().location().toString())) {
-                throw new IllegalArgumentException("Arena boss saved in a different dimension");
-            }
-            arenaBinding = new PromisedConsortArenaBinding(tag.getCompound("ArenaBinding"));
-            combatCenter = arenaBinding.standingAnchor("arena_center");
+        if (arenaBinding != null) {
+            combatCenter = arenaBinding.combatCenter();
             combatYaw = arenaBinding.yaw();
             lastLegalPosition = combatCenter;
             setPersistenceRequired();
@@ -3582,14 +3795,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         dialogueStartTick = tag.getLong("DialogueStartTick");
         if(invalidSourceState) {resetEncounter();return;}
         if (restored != PromisedConsortCombatState.DORMANT) {
-            Optional<PromisedConsortConfigNbt.EncounterConfig> savedConfig =
-                tag.contains(ENCOUNTER_CONFIG_TAG, Tag.TAG_COMPOUND)
-                    ? PromisedConsortConfigNbt.read(tag.getCompound(ENCOUNTER_CONFIG_TAG), PromisedConsortConfigProvider.skillSnapshot())
-                    : Optional.empty();
-            combatConfig = savedConfig.map(PromisedConsortConfigNbt.EncounterConfig::combat)
-                .orElseGet(PromisedConsortConfigProvider::combatSnapshot);
-            skillConfig = savedConfig.map(PromisedConsortConfigNbt.EncounterConfig::skills)
-                .orElseGet(PromisedConsortConfigProvider::skillSnapshot);
+            combatConfig = PromisedConsortConfigProvider.combatSnapshot();
+            skillConfig = PromisedConsortConfigProvider.skillSnapshot();
                 if ("remove".equals(combatConfig.encounter().restartPolicy())) {
                 discard();
                 return;
@@ -3601,7 +3808,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                     : null;
             StaggerTracker.PersistentState staggerState =
                 tag.contains(STAGGER_STATE_TAG, Tag.TAG_STRING)
-                    ? PromisedConsortConfigNbt.readStagger(tag.getString(STAGGER_STATE_TAG))
+                    ? PromisedConsortConfigNbt.readStagger(tag.getString(STAGGER_STATE_TAG),combatConfig.stagger())
                     .orElse(null)
                     : null;
             Map<String, Long> cooldownState = new HashMap<>();
@@ -3699,6 +3906,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 syncDialogue();
                 syncAction(currentAction);
             bossEvent.setVisible(true);
+        } else {
+            applyBaseAttributes(PromisedConsortConfigProvider.combatSnapshot().general());
         }
     }
 

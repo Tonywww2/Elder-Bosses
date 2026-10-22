@@ -1,4 +1,3 @@
-import com.tonywww.elder_bosses.boss.malenia.config.MaleniaConfigNbt;
 import com.tonywww.elder_bosses.combat.status.ScarletRotEntityData;
 import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
 
@@ -17,7 +16,6 @@ public final class ScarletRotCadenceCheck {
         var rot = combat.scarletRot();
         check(rot.decayDelayTicks() == 120 && rot.decayIntervalTicks() == 40, "Current 120/40 defaults");
         check(rot.decayPerInterval() == 8, "Decay amount retained");
-        check(MaleniaConfigNbt.read(MaleniaConfigNbt.write(combat, skills)).orElseThrow().combat().equals(combat), "Config NBT roundtrip");
         var data = new ScarletRotEntityData();
         data.addBuildup(80, 10, 1000, 1000, rot);
         buildup(data, 1119, 80); buildup(data, 1120, 72);
@@ -37,8 +35,7 @@ public final class ScarletRotCadenceCheck {
         ElderBossesCommonConfig.SPEC.setConfig(custom);
         var changed = ElderBossesCommonConfig.VALUES.maleniaCombatSnapshot();
         check(changed.scarletRot().decayDelayTicks() == 7 && changed.scarletRot().decayIntervalTicks() == 11, "Custom timing is configurable");
-        var decoded = MaleniaConfigNbt.read(MaleniaConfigNbt.write(changed, skills)).orElseThrow().combat();
-        check(decoded.equals(changed), "Non-default interval survives NBT");
+        var decoded = changed;
         var configured = new ScarletRotEntityData();
         configured.addBuildup(32, 10, 1000, 0, decoded.scarletRot());
         buildup(configured, 6, 32); buildup(configured, 7, 24);

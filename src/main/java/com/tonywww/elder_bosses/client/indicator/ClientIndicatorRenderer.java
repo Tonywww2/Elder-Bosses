@@ -18,6 +18,11 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.OptionalDouble;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 public final class ClientIndicatorRenderer {
     private static final double FILL_OPACITY_MULTIPLIER = 0.72;
@@ -28,6 +33,11 @@ public final class ClientIndicatorRenderer {
     private static final RenderType OCCLUDED_LINES = IndicatorRenderType.createOccludedLines();
     private static final RenderType CONSORT_BACKDROP = IndicatorRenderType.createConsortLines("backdrop", 5.0);
     private static final RenderType CONSORT_OUTLINE = IndicatorRenderType.createConsortLines("outline", 2.75);
+    private record GeometryKey(String id,IndicatorSnapshotPacket.ShapeType shape,IndicatorSnapshotPacket.Point anchor,
+                               float yaw,List<Float> ranges,List<IndicatorSnapshotPacket.Point> path,int segments,boolean flat) {}
+    private static final Map<GeometryKey,ClientIndicatorGeometry.Mesh> GEOMETRY = new HashMap<>();
+    private static final Map<IndicatorSnapshotPacket,ClientIndicatorGeometry.Mesh> FRAME_GEOMETRY = new IdentityHashMap<>();
+    private static final Set<GeometryKey> USED_GEOMETRY = new HashSet<>();
 
     private ClientIndicatorRenderer() {
     }
@@ -39,13 +49,16 @@ public final class ClientIndicatorRenderer {
             float partialTick,
             ElderBossesCommonConfig.IndicatorValues config
     ) {
+        FRAME_GEOMETRY.clear();USED_GEOMETRY.clear();
         Vec3 cameraPosition = camera.getPosition();
         double renderDistanceSquared = config.renderDistance() * config.renderDistance();
-        List<IndicatorSnapshotPacket> snapshots = ClientIndicatorStateStore
-            .activeSnapshots(gameTick, partialTick).stream()
+        List<IndicatorSnapshotPacket> snapshots = java.util.stream.Stream.concat(ClientIndicatorStateStore
+            .activeSnapshots(gameTick, partialTick).stream(),
+                com.tonywww.elder_bosses.client.vfx.ClientConsortGreatLight.indicators(gameTick,partialTick,config.renderDistance()).stream())
                 .filter(snapshot -> distanceSquared(cameraPosition, snapshot.anchor()) <= renderDistanceSquared)
                 .toList();
         if (snapshots.isEmpty()) {
+            GEOMETRY.clear();
             return;
         }
         List<IndicatorSnapshotPacket> consort = snapshots.stream().filter(ClientIndicatorRenderer::isConsort).toList();
@@ -68,11 +81,25 @@ public final class ClientIndicatorRenderer {
             buffers.endBatch(OCCLUDED_LINES);
             drawConsortBorders(poseStack.last(), buffers, consort, gameTick, config);
         } finally {
+            // Retain only geometry used by this frame; never retain entities or expired warnings.
+            GEOMETRY.keySet().retainAll(USED_GEOMETRY);FRAME_GEOMETRY.clear();USED_GEOMETRY.clear();
             RenderSystem.enableDepthTest();
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
             poseStack.popPose();
         }
+    }
+
+    private static ClientIndicatorGeometry.Mesh geometry(IndicatorSnapshotPacket snapshot,int segments,boolean flat) {
+        var mesh=FRAME_GEOMETRY.get(snapshot);if(mesh!=null) return mesh;
+        var key=new GeometryKey(snapshot.indicatorId(),snapshot.shapeType(),snapshot.anchor(),snapshot.directionYawDegrees(),
+                snapshot.ranges(),snapshot.pathPoints(),segments,flat);
+        USED_GEOMETRY.add(key);
+        mesh=GEOMETRY.computeIfAbsent(key,k->{
+            var result=ClientIndicatorGeometry.create(snapshot,segments);
+            return flat?ClientIndicatorGeometry.flat(result,snapshot.anchor().y()):result;
+        });
+        FRAME_GEOMETRY.put(snapshot,mesh);return mesh;
     }
 
     private static boolean isConsort(IndicatorSnapshotPacket snapshot) {
@@ -104,8 +131,7 @@ public final class ClientIndicatorRenderer {
         boolean dashed = snapshot.styleRole().dashed() || snapshot.state() == IndicatorSnapshotPacket.IndicatorState.TRACKING
                 || snapshot.slot() == IndicatorSnapshotPacket.SegmentSlot.NEXT;
         if (config.rangeEnabled(true)) {
-            var mesh = ClientIndicatorGeometry.create(snapshot, config.maxSegmentsPerShape());
-            mesh=ClientIndicatorGeometry.flat(mesh,snapshot.anchor().y());
+            var mesh = geometry(snapshot, config.maxSegmentsPerShape(),true);
             drawLines(consumer, pose, mesh.borders(), color, alpha, dashed, config.surfaceOffset());
             if (!backdrop) drawLines(consumer, pose, mesh.accents(), color, alpha, true, config.surfaceOffset());
         }
@@ -130,11 +156,7 @@ public final class ClientIndicatorRenderer {
         if (!config.rangeEnabled(promisedConsort)) return;
         VertexConsumer consumer = buffers.getBuffer(promisedConsort ? CONSORT_FILLS : TRANSLUCENT_FILLS);
         for (IndicatorSnapshotPacket snapshot : snapshots) {
-            ClientIndicatorGeometry.Mesh mesh = ClientIndicatorGeometry.create(
-                    snapshot,
-                    config.maxSegmentsPerShape()
-            );
-            if(promisedConsort) mesh=ClientIndicatorGeometry.flat(mesh,snapshot.anchor().y());
+            ClientIndicatorGeometry.Mesh mesh = geometry(snapshot,config.maxSegmentsPerShape(),promisedConsort);
                 int alpha = alpha(
                     visibility(snapshot, gameTick),
                     config.opacity() * FILL_OPACITY_MULTIPLIER
@@ -167,7 +189,7 @@ public final class ClientIndicatorRenderer {
                 int alpha = alpha(visibility, config.opacity() * layerMultiplier);
             int rgb = renderType == MALENIA_BACKDROP ? 0x120B19 : highlighted(snapshot.styleRole().rgb());
             if (config.rangeEnabled(false)) {
-                ClientIndicatorGeometry.Mesh mesh = ClientIndicatorGeometry.create(snapshot, config.maxSegmentsPerShape());
+                ClientIndicatorGeometry.Mesh mesh = geometry(snapshot, config.maxSegmentsPerShape(),false);
                 drawLines(consumer, pose, mesh.borders(), rgb, alpha, snapshot.styleRole().dashed(), config.surfaceOffset());
                 drawLines(consumer, pose, mesh.accents(), rgb, alpha, true, config.surfaceOffset());
             }

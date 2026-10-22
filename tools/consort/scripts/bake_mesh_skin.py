@@ -55,10 +55,11 @@ def interp(channel,times,neutral):
     return np.array([np.interp(times,kt,np.array(kv,dtype=float)[:,a]) for a in range(3)]).T
 
 class Source:
-    def __init__(self,rig,geometry):
+    def __init__(self,rig,geometry,indices=(0,7,8,54,55,56),skin_indices=(8,54,55,56)):
         self.bones={b['source_index']:b for b in rig['bones']}
         self.geometry={b['name']:b for b in geometry['bones']}
-        self.indices=[0,7,8,54,55,56]
+        self.indices=list(indices)
+        self.skin_indices=skin_indices
     def poses(self,tracks,times):
         result={}
         for i in self.indices:
@@ -80,7 +81,7 @@ class Source:
             skin[i][:,:3,3]-=np.einsum('nij,j->ni',matrix[:,:3,:3],self.bones[i]['geometry_pivot'])
         # Isolating the waist under Root avoids baking Master translation twice.
         root_inverse=np.linalg.pinv(skin[7])
-        return {i:root_inverse@skin[i] for i in (8,54,55,56)}
+        return {i:root_inverse@skin[i] for i in self.skin_indices}
 
 def matrix_from_tracks(out,control,times,pivot):
     channels=out[control['name']]

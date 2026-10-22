@@ -1,0 +1,24 @@
+def effectAssets=rootProject.file('src/main/resources/assets/elder_bosses/boss/promised_consort')
+def validateEffects=tasks.register('verifyLazyEffects') {
+    inputs.file(new File(effectAssets,'source_fxr_contracts.json'))
+    inputs.dir(new File(effectAssets,'fxr'))
+    doLast {
+        def index=new groovy.json.JsonSlurper().parse(new File(effectAssets,'fxr/index.json'))
+        def hash={file ->
+            def digest=java.security.MessageDigest.getInstance('SHA-256')
+            file.withInputStream { stream -> byte[] buffer=new byte[65536];int n;while((n=stream.read(buffer))!=-1)digest.update(buffer,0,n)}
+            return java.util.HexFormat.of().formatHex(digest.digest())
+        }
+        if(index.schema_version!=2||hash(new File(effectAssets,'source_fxr_contracts.json'))!=index.source_sha256)
+            throw new GradleException('Stale FXR programs; run python tools/shared/compile_fx_programs.py')
+        index.effects.each { effect ->
+            def file=new File(effectAssets,'fxr/'+effect.file)
+            if(!file.isFile()||file.length()!=effect.bytes||hash(file)!=effect.sha256)
+                throw new GradleException('Invalid FXR program '+effect.file+'; run python tools/shared/compile_fx_programs.py')
+        }
+    }
+}
+tasks.named('processResources') {
+    dependsOn validateEffects
+    exclude 'assets/elder_bosses/boss/promised_consort/source_fxr_contracts.json'
+}

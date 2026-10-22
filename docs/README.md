@@ -4,9 +4,16 @@
 
 - [项目开发规范](../AGENTS.md)
 - [原作Boss迁移规范与约定之王实施记录](migration/source-boss-migration.md)
+- [原作Boss迁移SKILL](skills/source-boss-migration/SKILL.md)：解包、计划、动作、模型、特效及状态机迁移与优化
 - [主配置规范](config/README.md)与[完整示例](config/elder-bosses-common.example.toml)
+- [装备饰品效果与配置](accessories.md)
+- [大卢恩弯弧与神授](great-runes.md)：特殊饰品槽、激活与NBT上限、背部光环和三种大卢恩效果
 - [字幕与非语言音效](dialogue/boss-voice-lines.md)
+- [玛莲妮亚原作台词核对与接入](dialogue/malenia-source-dialogue.md)
+- [约定之王与米凯拉原作台词核对](dialogue/promised-consort-source-dialogue.md)
 - [技能范围指示器](indicators/boss-skill-indicators.md)
+- [着色器性能与优化验证](performance/shaders.md)
+- [自定义着色器与光影兼容](rendering/shader-compatibility.md)
 
 ## 约定之王
 
@@ -19,9 +26,10 @@
 
 ## 腐败女神
 
+- [原作骨骼、模型、动作与技能迁移记录](migration/malenia-source-migration.md)
 - [当前战斗规格](bosses/malenia-blade-of-miquella.md)
 - [技能设计](bosses/malenia-skill-design.md)
-- [当前资源工具](../tools/malenia/README.md)
+- [当前原作迁移工具](../tools/malenia-source/README.md)与[几何绑定输入](../tools/malenia/README.md)
 - [圣树竞技场](arenas/malenia-arena.md)
 - [美术规范](art/malenia-art-bible.md)
 - [参考来源](references/malenia-sources.md)

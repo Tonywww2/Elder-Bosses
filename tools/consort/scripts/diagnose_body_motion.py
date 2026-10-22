@@ -21,7 +21,7 @@ def main():
         path=next(converter.REFERENCE.glob(f'c5220_div*.anibnd/a000_{aid:06d}.hkx'))
         if path.parent not in compendia: compendia[path.parent]=HKX.from_path(next(path.parent.glob('*.compendium')))
         c=AnimationHKX.from_path(path,compendium=compendia[path.parent]).animation_container
-        c.load_spline_data(); frames=c.spline_data.to_interleaved_transforms(c.frame_count,c.track_count)
+        c.load_spline_data(); frames=converter.decompress_source(c)
         count=len(frames);p=np.tile(bp,(count,1,1));q=np.tile(bq,(count,1,1));s=np.ones((count,bones,3))
         for track,bone in enumerate(c.get_track_bone_indices()):
             transforms=[f[track] for f in frames]

@@ -9,9 +9,9 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 public sealed interface MaleniaServerIntent permits
+        MaleniaServerIntent.PlaySound,
         MaleniaServerIntent.LockFacing,
         MaleniaServerIntent.LockPoint,
-        MaleniaServerIntent.AnchorAtBoss,
     MaleniaServerIntent.LockPhantom,
         MaleniaServerIntent.MoveToward,
         MaleniaServerIntent.MoveVertical,
@@ -27,7 +27,18 @@ public sealed interface MaleniaServerIntent permits
         MaleniaServerIntent.HitGrabbed,
         MaleniaServerIntent.Release,
         MaleniaServerIntent.WaterfowlBurst,
-        MaleniaServerIntent.PhantomStrike {
+        MaleniaServerIntent.PhantomStrike,
+        MaleniaServerIntent.SourceFrame,
+        MaleniaServerIntent.SourceHit {
+
+    record PlaySound(MaleniaActionSoundPlan.Sound sound, float volume, float pitch,
+                     Optional<String> pointId) implements MaleniaServerIntent {}
+
+    record SourceFrame(int clip, long fromMicros, long toMicros, double rangeMultiplier,
+                       double contactRangeMultiplier, double turnDegreesPerSecond) implements MaleniaServerIntent {}
+
+    record SourceHit(int clip, int eventIndex, long fromMicros, long toMicros,
+                     double rangeMultiplier, HitSpec hit) implements MaleniaServerIntent {}
 
     record LockFacing() implements MaleniaServerIntent {
     }
@@ -45,11 +56,6 @@ public sealed interface MaleniaServerIntent permits
             Objects.requireNonNull(maximumHorizontalDistance);
             maximumHorizontalDistance.ifPresent(value -> requirePositiveFinite(value, "maximumHorizontalDistance"));
         }
-    }
-
-    /** Resolve impact VFX and damage at the collision-clipped end of a dive. */
-    record AnchorAtBoss(String pointId) implements MaleniaServerIntent {
-        public AnchorAtBoss { requireIdentifier(pointId, "pointId"); }
     }
 
     record LockPhantom(int phantomIndex, int phantomCount) implements MaleniaServerIntent {

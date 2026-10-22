@@ -10,10 +10,12 @@ uniform float Success;
 out vec4 fragColor;
 void main() {
     vec2 p = effectUv * 2.0 - 1.0;
-    float r = length(p), angle = atan(p.y, p.x);
+    float r = length(p);
     if (Success > 0.5) {
         float t = clamp(Progress, 0.0, 1.0);
         float radius = mix(0.16, 0.91, 1.0 - pow(1.0 - t, 3.0));
+        if (r >= max(radius + 0.065, 0.95)) discard;
+        float angle = atan(p.y, p.x);
         float ring = 1.0 - smoothstep(0.016, 0.065, abs(r - radius));
         float core = (1.0 - smoothstep(0.0, 0.34, r)) * pow(1.0 - t, 5.0);
         float rays = pow(abs(cos(angle * 4.0)), 32.0) *
@@ -24,9 +26,11 @@ void main() {
                 clamp(core + rays + 0.65, 0.0, 1.0)), alpha) * vertexColor * ColorModulator;
         return;
     }
+    float innerRadius = mix(0.72, 0.40, Progress);
+    if (abs(r - 0.78) >= 0.20 && abs(r - innerRadius) >= 0.042) discard;
+    float angle = atan(p.y, p.x);
     float rim = 1.0 - smoothstep(0.025, 0.065, abs(r - 0.78));
     float halo = (1.0 - smoothstep(0.06, 0.20, abs(r - 0.78))) * 0.35;
-    float innerRadius = mix(0.72, 0.40, Progress);
     float white = 1.0 - smoothstep(0.012, 0.042, abs(r - innerRadius));
     float rays = pow(abs(cos(angle * 2.0 + EffectTime * 1.5)), 20.0)
             * (1.0 - smoothstep(0.04, 0.20, abs(r - 0.78)));

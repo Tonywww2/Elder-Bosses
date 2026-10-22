@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
+import com.mojang.logging.LogUtils;
+import com.tonywww.elder_bosses.arena.MaleniaArenaBinding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +31,7 @@ import net.minecraft.world.phys.AABB;
 /** Operator placement of fixed templates with a durable, dimension-local undo journal. */
 public final class PlatformMaleniaArenaPlacement {
     private static final int FLAGS = 2 | 16; // Send clients; authored shapes need no neighbor rewriting.
+    private static final Map<ServerLevel, List<MaleniaArenaBinding>> MANUAL_BINDINGS = new WeakHashMap<>();
     private PlatformMaleniaArenaPlacement() {}
 
     public static CompoundTag build(ServerLevel level, BlockPos origin, Rotation rotation) throws IOException {
@@ -62,6 +66,7 @@ public final class PlatformMaleniaArenaPlacement {
         journal.put("Metadata", loaded.layout().instanceMetadata(origin, rotation, loaded.hashes().get("root")));
         Path file = file(level, origin);
         writeAtomic(file, journal); // Persist before the first world mutation.
+        MANUAL_BINDINGS.remove(level);
         try {
             for (var part : loaded.layout().parts()) {
                 BlockPos position = part.placementOrigin(origin, rotation);
@@ -107,6 +112,28 @@ public final class PlatformMaleniaArenaPlacement {
         }
         restore(level, journal);
         Files.delete(file);
+        MANUAL_BINDINGS.remove(level);
+    }
+
+    /** Read journals once per loaded level, rather than doing disk I/O on each spawn attempt. */
+    public static List<MaleniaArenaBinding> manualBindings(ServerLevel level) {
+        return MANUAL_BINDINGS.computeIfAbsent(level, ignored -> {
+            var bindings = new ArrayList<MaleniaArenaBinding>();
+            Path directory = directory(level);
+            if (!Files.isDirectory(directory)) return List.of();
+            try (var files = Files.list(directory)) {
+                for (Path path : files.filter(p -> p.getFileName().toString().endsWith(".nbt")).toList()) {
+                    try {
+                        bindings.add(new MaleniaArenaBinding(read(path).getCompound("Metadata")));
+                    } catch (IOException | IllegalArgumentException exception) {
+                        LogUtils.getLogger().warn("Cannot read manual Malenia arena binding {}", path, exception);
+                    }
+                }
+            } catch (IOException exception) {
+                LogUtils.getLogger().warn("Cannot list manual Malenia arenas in {}", directory, exception);
+            }
+            return List.copyOf(bindings);
+        });
     }
 
     public static BlockPos anchor(ServerLevel level, BlockPos origin, String name) throws IOException {

@@ -27,21 +27,38 @@ public final class PromisedConsortSourcePose {
         Vector3d vector() { return new Vector3d(x,y,z); }
         static Point of(Vector3d vector) { return new Point(vector.x,vector.y,vector.z); }
     }
-    private record Key(double seconds, Point value) {}
-    private record Track(List<Key> keys, Point neutral) {
-        Track { keys=List.copyOf(keys); }
+    private record Track(com.tonywww.elder_bosses.animation.CompactAnimation.Track curve,Point neutral) {
         Point at(double seconds) {
-            if (keys.isEmpty()) return neutral;
-            if (seconds<=keys.get(0).seconds()) return keys.get(0).value();
-            int lo=0, hi=keys.size()-1;
-            if (seconds>=keys.get(hi).seconds()) return keys.get(hi).value();
-            while (hi-lo>1) { int mid=(lo+hi)>>>1; if (keys.get(mid).seconds()<=seconds) lo=mid; else hi=mid; }
-            Key first=keys.get(lo), next=keys.get(hi);
-            return Point.of(first.value().vector().lerp(next.value().vector(),(seconds-first.seconds())/(next.seconds()-first.seconds())));
+            if(curve==null)return neutral;
+            return new Point(curve.at(seconds,0),curve.at(seconds,1),curve.at(seconds,2));
         }
     }
     private record Bone(int index, int parent, Point bind, Point frameEuler, Matrix4d inverseBindRotation,
                         Track rotation, Track position, Track scale) {}
+    private record LocalBone(Track rotation,Track position,Track scale) {}
+    public record LocalTransform(Point rotation,Point position,Point scale) {}
+    /** Numeric model channels, including the baked waist controls. Missing
+     * channels are neutral so a previous actor/segment cannot leak its pose. */
+    public static final class ModelPose {
+        private final Map<String,LocalBone> bones;
+        private ModelPose(Map<String,LocalBone> bones) {this.bones=Map.copyOf(bones);}
+        public LocalTransform sample(String name,long sourceMicros) {
+            var bone=bones.get(name);
+            if(bone==null) return null;
+            double seconds=Math.max(0,sourceMicros)/1_000_000.0;
+            return new LocalTransform(bone.rotation().at(seconds),bone.position().at(seconds),bone.scale().at(seconds));
+        }
+    }
+    public static ModelPose loadModelPose(Reader input,int poseId) {
+        return loadModelPose(com.tonywww.elder_bosses.animation.CompactAnimation.json(input).clip(
+                "animation.promised_consort.source_"+String.format(java.util.Locale.ROOT,"%06d",poseId)));
+    }
+    public static ModelPose loadModelPose(com.tonywww.elder_bosses.animation.CompactAnimation.Clip animation) {
+        var bones=new HashMap<String,LocalBone>();
+        animation.bones().forEach((name,channels)->bones.put(name,new LocalBone(track(channels,"rotation",new Point(0,0,0)),
+                track(channels,"position",new Point(0,0,0)),track(channels,"scale",new Point(1,1,1)))));
+        return new ModelPose(bones);
+    }
     private final int hkxId;
     private final long durationMicros;
     private final double modelUnits;
@@ -120,6 +137,11 @@ public final class PromisedConsortSourcePose {
     }
 
     public static PromisedConsortSourcePose load(Reader rigInput,Reader geometryInput,Reader animationInput,int hkxId) {
+        var bank=com.tonywww.elder_bosses.animation.CompactAnimation.json(animationInput);
+        return load(rigInput,geometryInput,bank.clip("animation.promised_consort.source_"+String.format(java.util.Locale.ROOT,"%06d",hkxId)),hkxId);
+    }
+    public static PromisedConsortSourcePose load(Reader rigInput,Reader geometryInput,
+            com.tonywww.elder_bosses.animation.CompactAnimation.Clip animation,int hkxId) {
         if (hkxId<0) throw new IllegalArgumentException("Invalid source HKX");
         JsonObject rig=JsonParser.parseReader(rigInput).getAsJsonObject();
         if (!rig.get("method").getAsString().equals("complete_source_TRS_with_explicit_bind_basis_helpers")
@@ -136,13 +158,9 @@ public final class PromisedConsortSourcePose {
             frameRotations.put(bone.get("name").getAsString(),bone.has("rotation")
                     ? point(bone.getAsJsonArray("rotation")) : new Point(0,0,0));
         }
-        var animations=JsonParser.parseReader(animationInput).getAsJsonObject().getAsJsonObject("animations");
-        String clip="animation.promised_consort.source_"+String.format(java.util.Locale.ROOT,"%06d",hkxId);
-        var animation=animations.getAsJsonObject(clip);
-        if (animation==null) throw new IllegalArgumentException("Missing fresh source clip: "+clip);
-        long duration=Math.round(animation.get("animation_length").getAsDouble()*1_000_000);
-        if (duration<0) throw new IllegalArgumentException("Invalid pose duration");
-        var tracks=animation.getAsJsonObject("bones");
+        long duration=Math.round(animation.duration()*1_000_000);
+        if(duration<0)throw new IllegalArgumentException("Invalid pose duration");
+        var tracks=animation.bones();
         var bones=new ArrayList<Bone>();
         for (var value : rig.getAsJsonArray("bones")) {
             var bone=value.getAsJsonObject();
@@ -152,7 +170,7 @@ public final class PromisedConsortSourcePose {
             if (!frameRotations.containsKey(frame)) throw new IllegalArgumentException("Missing bind basis helper");
             var q=bone.getAsJsonArray("bind_world_quaternion_xyzw");
             Quaterniond quaternion=new Quaterniond(q.get(0).getAsDouble(),q.get(1).getAsDouble(),q.get(2).getAsDouble(),q.get(3).getAsDouble()).normalize();
-            JsonObject channels=tracks.getAsJsonObject(frame);
+            var channels=tracks.get(frame);
             bones.add(new Bone(index,parent,point(bone.getAsJsonArray("bind_world_position")),frameRotations.get(frame),
                     new Matrix4d().rotate(quaternion.conjugate()),track(channels,"rotation",new Point(0,0,0)),
                     track(channels,"position",new Point(0,0,0)),track(channels,"scale",new Point(1,1,1))));
@@ -161,17 +179,9 @@ public final class PromisedConsortSourcePose {
         return new PromisedConsortSourcePose(hkxId,duration,modelUnits,bones);
     }
 
-    private static Track track(JsonObject channels,String channel,Point neutral) {
-        if (channels==null || !channels.has(channel)) return new Track(List.of(),neutral);
-        var keys=new ArrayList<Key>();
-        for (var entry : channels.getAsJsonObject(channel).entrySet()) {
-            double seconds=Double.parseDouble(entry.getKey());
-            if (!Double.isFinite(seconds) || seconds<0) throw new IllegalArgumentException("Invalid numeric source key");
-            keys.add(new Key(seconds,point(entry.getValue().getAsJsonArray())));
-        }
-        keys.sort(Comparator.comparingDouble(Key::seconds));
-        for (int i=1;i<keys.size();i++) if (keys.get(i).seconds()==keys.get(i-1).seconds()) throw new IllegalArgumentException("Duplicate source key time");
-        return new Track(keys,neutral);
+    private static Track track(com.tonywww.elder_bosses.animation.CompactAnimation.Bone channels,String channel,Point neutral) {
+        var curve=channels==null?null:channel.equals("rotation")?channels.rotation():channel.equals("position")?channels.position():channels.scale();
+        return new Track(curve,neutral);
     }
     private static Point point(com.google.gson.JsonArray array) {
         if (array.size()!=3) throw new IllegalArgumentException("Expected XYZ source point");

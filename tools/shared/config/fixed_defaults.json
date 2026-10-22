@@ -1,9 +1,5 @@
 [
   {
-    "path": "promised_consort.skills.animations.a3031.targeted_landing",
-    "default": true
-  },
-  {
     "path": "promised_consort.meteor.damage_gate",
     "default": true
   },
@@ -12,16 +8,8 @@
     "default": "truncate"
   },
   {
-    "path": "promised_consort.skills.animations.a3028.targeted_landing",
-    "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a3032.targeted_landing",
-    "default": true
-  },
-  {
     "path": "malenia.arena.logical_radius",
-    "default": 26.0,
+    "default": 31.0,
     "range": "1.0 ~ 2048.0"
   },
   {
@@ -79,10 +67,6 @@
   {
     "path": "malenia.instant_guard.eligible_item_tag",
     "default": "elder_bosses:instant_guard_items"
-  },
-  {
-    "path": "promised_consort.arena.breakable_block_tag",
-    "default": "elder_bosses:boss_breakable"
   },
   {
     "path": "promised_consort.arena.protected_block_tag",
@@ -259,20 +243,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a20.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a20.hyper_armor_active",
     "default": true
   },
@@ -290,20 +260,6 @@
     "path": "promised_consort.skills.animations.a2000.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2000.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a2000.hyper_armor_active",
@@ -325,20 +281,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a2002.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2002.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2002.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a2002.hyper_armor_active",
     "default": true
   },
@@ -358,20 +300,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a2003.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2003.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2003.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a2003.hyper_armor_active",
     "default": true
   },
@@ -389,20 +317,6 @@
     "path": "promised_consort.skills.animations.a2100.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2100.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2100.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a2100.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a2100.hyper_armor_active",
@@ -445,15 +359,6 @@
     "default": true
   },
   {
-    "path": "promised_consort.skills.animations.a3009.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3009.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a3009.hyper_armor_active",
     "default": true
   },
@@ -466,30 +371,12 @@
     "default": true
   },
   {
-    "path": "promised_consort.skills.animations.a3012.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3012.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a3012.hyper_armor_active",
     "default": true
   },
   {
     "path": "promised_consort.skills.animations.a3013.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a3014.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3014.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a3014.hyper_armor_active",
@@ -504,26 +391,8 @@
     "default": true
   },
   {
-    "path": "promised_consort.skills.animations.a3017.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3017.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a3017.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a3018.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3018.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a3018.hyper_armor_active",
@@ -544,7 +413,7 @@
   },
   {
     "path": "promised_consort.skills.animations.a3021.active_ticks",
-    "default": 116.66666,
+    "default": 87.499995,
     "range": "2.0E-5 ~ 1200000.0"
   },
   {
@@ -553,83 +422,24 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a3021.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3021.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3021.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a3021.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a3022.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3022.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a3022.hyper_armor_active",
     "default": true
   },
   {
-    "path": "promised_consort.skills.animations.a3023.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3023.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a3023.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a3024.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3024.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a3024.hyper_armor_active",
     "default": true
   },
   {
-    "path": "promised_consort.skills.animations.a3025.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3025.targeted_landing",
-    "default": true
-  },
-  {
     "path": "promised_consort.skills.animations.a3025.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a3026.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a3026.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a3026.hyper_armor_active",
@@ -668,15 +478,6 @@
     "default": true
   },
   {
-    "path": "promised_consort.skills.animations.a4100.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a4100.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a4100.hyper_armor_active",
     "default": true
   },
@@ -694,20 +495,6 @@
     "path": "promised_consort.skills.animations.a4101.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a4101.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a4101.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a4101.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a4101.hyper_armor_active",
@@ -729,20 +516,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a5000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5000.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a5000.hyper_armor_active",
     "default": true
   },
@@ -760,20 +533,6 @@
     "path": "promised_consort.skills.animations.a5001.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5001.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5001.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5001.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a5001.hyper_armor_active",
@@ -795,20 +554,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a5002.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5002.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5002.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a5002.hyper_armor_active",
     "default": true
   },
@@ -826,20 +571,6 @@
     "path": "promised_consort.skills.animations.a5003.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5003.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5003.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a5003.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a5003.hyper_armor_active",
@@ -861,20 +592,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a6000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a6000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a6000.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a6000.hyper_armor_active",
     "default": true
   },
@@ -892,20 +609,6 @@
     "path": "promised_consort.skills.animations.a6002.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a6002.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a6002.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a6002.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a6002.hyper_armor_active",
@@ -927,20 +630,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a6003.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a6003.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a6003.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a6003.hyper_armor_active",
     "default": true
   },
@@ -958,20 +647,6 @@
     "path": "promised_consort.skills.animations.a7000.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a7000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a7000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a7000.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a7000.hyper_armor_active",
@@ -993,20 +668,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a7400.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a7400.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a7400.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a7400.hyper_armor_active",
     "default": true
   },
@@ -1024,20 +685,6 @@
     "path": "promised_consort.skills.animations.a7600.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a7600.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a7600.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a7600.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a7600.hyper_armor_active",
@@ -1059,20 +706,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a8500.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a8500.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a8500.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a8500.hyper_armor_active",
     "default": true
   },
@@ -1092,31 +725,8 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a8501.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a8501.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a8501.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a8501.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a8700.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a8700.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a9000.windup_ticks",
@@ -1132,20 +742,6 @@
     "path": "promised_consort.skills.animations.a9000.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a9000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a9000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a9000.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a9000.hyper_armor_active",
@@ -1167,20 +763,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a9500.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a9500.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a9500.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a9500.hyper_armor_active",
     "default": true
   },
@@ -1198,20 +780,6 @@
     "path": "promised_consort.skills.animations.a10000.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a10000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a10000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a10000.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a10000.hyper_armor_active",
@@ -1233,20 +801,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a10001.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a10001.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a10001.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a10001.hyper_armor_active",
     "default": true
   },
@@ -1264,20 +818,6 @@
     "path": "promised_consort.skills.animations.a11060.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a11060.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a11060.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a11060.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a11060.hyper_armor_active",
@@ -1299,20 +839,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a11061.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a11061.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a11061.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a11061.hyper_armor_active",
     "default": true
   },
@@ -1332,20 +858,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a20000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20000.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a20000.hyper_armor_active",
     "default": true
   },
@@ -1363,20 +875,6 @@
     "path": "promised_consort.skills.animations.a20001.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20001.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20001.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20001.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a20001.hyper_armor_active",
@@ -1399,52 +897,16 @@
     "default": true
   },
   {
-    "path": "promised_consort.skills.animations.a20006.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20006.targeted_landing",
-    "default": true
-  },
-  {
     "path": "promised_consort.skills.animations.a20006.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a20007.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20007.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a20007.hyper_armor_active",
     "default": true
   },
   {
-    "path": "promised_consort.skills.animations.a20008.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20008.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a20008.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a20009.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20009.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a20009.hyper_armor_active",
@@ -1453,15 +915,6 @@
   {
     "path": "promised_consort.skills.animations.a20010.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a20011.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20011.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a20011.hyper_armor_active",
@@ -1483,31 +936,8 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a20012.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20012.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20012.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a20012.hyper_armor_active",
     "default": true
-  },
-  {
-    "path": "promised_consort.skills.animations.a20013.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a20013.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a20013.hyper_armor_active",
@@ -1529,20 +959,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a30010.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a30010.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a30010.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a30010.hyper_armor_active",
     "default": true
   },
@@ -1560,20 +976,6 @@
     "path": "promised_consort.skills.animations.a40000.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a40000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a40000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a40000.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a40000.hyper_armor_active",
@@ -1595,20 +997,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a41000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a41000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a41000.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a41000.hyper_armor_active",
     "default": true
   },
@@ -1626,20 +1014,6 @@
     "path": "promised_consort.skills.animations.a41001.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a41001.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a41001.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a41001.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a41001.hyper_armor_active",
@@ -1661,20 +1035,6 @@
     "range": "0.0 ~ 0.0"
   },
   {
-    "path": "promised_consort.skills.animations.a41002.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a41002.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a41002.targeted_landing",
-    "default": false
-  },
-  {
     "path": "promised_consort.skills.animations.a41002.hyper_armor_active",
     "default": true
   },
@@ -1692,20 +1052,6 @@
     "path": "promised_consort.skills.animations.a42000.recovery_ticks",
     "default": 0.0,
     "range": "0.0 ~ 0.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a42000.warning_lead_ticks",
-    "default": 5.0,
-    "range": "1.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a42000.target_lock_lead_ticks",
-    "default": 1.0,
-    "range": "0.0 ~ 200.0"
-  },
-  {
-    "path": "promised_consort.skills.animations.a42000.targeted_landing",
-    "default": false
   },
   {
     "path": "promised_consort.skills.animations.a42000.hyper_armor_active",

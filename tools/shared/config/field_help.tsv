@@ -1,7 +1,17 @@
 # Leaf key | Chinese explanation | English explanation
+apply_configured_base_attributes|默认开启，应用配置中的生命、攻击力、移动速度、索敌距离和击退抗性。关闭后，两个Boss在开战、读档和重置时保留实体已有的属性基础值。|Enabled by default. Applies configured health, attack damage, movement speed, follow range and knockback resistance. Disable to retain both bosses' existing attribute bases when starting combat, loading or resetting.
+allow_natural_spawns|允许女武神和拉塔恩场地内自然生成生物；默认关闭，配置重载后立即生效，未召唤Boss时也生效，不影响召唤与刷怪笼。|Allows natural mob spawning inside Malenia and Radahn arenas; disabled by default, applies on config reload even before summoning, and leaves summons and spawners unaffected.
+default_active_limit|每枚弯弧默认最多激活的大卢恩数量；弯弧的MaxActiveRunes数据可覆盖此值。|Maximum active great runes per arc by default; the arc's MaxActiveRunes data overrides this value.
+radahn_health_bonus|最大生命总倍率加成，0.15表示增加15%。|Total maximum health multiplier bonus; 0.15 adds 15%.
+radahn_damage_bonus|玩家造成的伤害倍率加成，0.15表示增加15%。|Player damage multiplier bonus; 0.15 adds 15%.
+rally_window_ticks|仅保留最近一次实际生命伤害为虚血；再次受伤覆盖余量并重新计时，超时失效；80tick为4秒。|Only the latest health hit becomes rally health; a new hit replaces the remainder and restarts expiry. 80 ticks equals 4 seconds.
+rally_heal_ratio|实际造成的伤害乘此比例可转化为治疗，但不超过尚未恢复的虚血。|Dealt health damage times this ratio can be healed, capped by remaining rally damage.
+tame_health|致命伤改为驯服后保留的生命值，不超过目标最大生命。|Health retained when a lethal hit tames the target, capped by its maximum health.
+taming_enabled|米凯拉的大卢恩将可驯服目标的致命伤改为驯服，尊重驯服事件限制。|Miquella's great rune replaces a tameable target's lethal hit with taming and respects tame-event vetoes.
+waterfowl_retreat_max_range|限制后退斩的起手距离；水鸟可用且目标过近时，先后移准备。|Limits retreat slash start distance; when waterfowl is ready and the target is too close, retreat first to prepare.
 simple_ranges|true：按各技能的地面范围直接命中；false：使用原作姿态轨迹。轨迹模式下，同一演员的单段只伤害同一目标一次。|true: directly hit targets in each skill's ground area; false: use source pose trajectories. In trajectory mode each actor's segment damages a target only once.
-instant_kill_enabled|控制第二次魅惑的秒杀。关闭后保留抓取、释放和魅惑表现，但不执行强制死亡。|Controls instant death on the second charm. Disabling retains the grab, release and charm presentation without forced death.
-ranged_damage_distance|受到有效生命伤害时，来源玩家到Boss碰撞箱的水平距离达到此值，也判为远程。继续保留投射物与标签判定。|Effective health damage also counts as ranged when the source player is at least this horizontal distance from the boss hitbox. Projectile and tag checks remain active.
+instant_kill_enabled|控制第二次魅惑的秒杀。首次投技始终造成普通伤害，关闭后重复投技造成基础投技伤害的2倍。|Controls instant death on the second charm. The first grab always deals normal damage; repeated grabs deal twice the base grab damage when disabled.
+ranged_damage_distance|受到有效生命伤害时，来源玩家到Boss碰撞箱的三维距离达到此值，判为远程。默认仅使用此距离判定。|Effective health damage counts as ranged when the source player is at least this three-dimensional distance from the boss hitbox. This distance check is the only default trigger.
 targeted_landing|把原作根移动适配到锁定的目标落点；启用后仍保留身体中心的垂直轨迹和贴地修正。|Adapts source root motion to the locked target landing point while retaining vertical body motion and terrain correction.
 target_standoff|落点到锁定目标的水平间距；0表示落在目标位置。只影响启用落点适配的动画段。|Horizontal separation from the locked target at landing; 0 lands at the target. Applies to animations with targeted landing enabled.
 target_lock_lead_ticks|在第一条攻击事件前提前锁定落点；锁定后不跟随目标后续移动。|Locks the landing point this many ticks before the first attack event; later target movement does not move the locked point.
@@ -30,7 +40,7 @@ gravity_strength_multiplier|控制重力粒子与光效的表现强度；不改�
 trajectory_radius_multiplier|轨迹模式中剑刃判定的粗细倍率。|Sword collision thickness in trajectory mode.
 trajectory_hilt_extension|沿剑尖到剑柄方向扩大判定。|Extends collision from the blade toward the hilt.
 trajectory_arm_extension|从剑柄向前臂增加判定长度。|Adds collision from the hilt toward the forearm.
-max_step_up|贴地移动可上台阶的最大高度；仍受Minecraft碰撞约束。|Maximum step height for grounded movement; Minecraft collision still applies.
+max_step_up|贴地移动可上台阶的最大高度；穿行障碍时仍保留接地。|Maximum ground step height; obstacle phasing retains floor support.
 ground_search_depth|寻找实际地面时向下搜索的深度，包括台阶和半砖表面。|Downward search depth for real terrain, including stairs and slabs.
 max_ground_drop_per_tick|每tick贴地下降的最大距离，避免地形变化导致突然遁地。|Maximum downward terrain adjustment per tick to avoid sudden sinking.
 foot_clearance|脚底到实际地面的保留间距；修正通过整身平移应用。|Clearance between the soles and real terrain; correction translates the whole body.
@@ -74,3 +84,33 @@ fast_ticks|随后快速缩小并消失的时间。|Duration of the final fast sh
 halo_radius|光柱消失后地面光圈的初始半径。|Initial ground halo radius after the column disappears.
 halo_ticks|光圈以6%不透明度淡出，实际时长为此值的一半；0关闭。|Halo fades from 6% opacity over half this duration; 0 disables it.
 range_percent|100为当前基准范围，150为1.5倍；同步调整预警与两种命中范围。|100 is the current base range, 150 is 1.5×; scales warnings and both hit modes.
+
+damage_reduction_percent|远程应对模式下，攻击者到Boss碰撞箱的距离达到远程阈值时减伤；90表示减伤90%。|Damage reduction during ranged mode when the attacker is beyond the ranged distance; 90 means 90% reduction.
+retaliation_flat|远程应对模式下对远距攻击者直接造成的固定伤害；可设为0。|Flat damage dealt directly to distant attackers during ranged mode; 0 disables this component.
+retaliation_attack_ratio|反击额外伤害为Boss当前攻击力乘此比例；0.25表示25%。|Retaliation adds this fraction of the boss current attack damage; 0.25 means 25%.
+allow_block_breaking|允许移动和攻击清除障碍；地面层以下、竞技场保护区域、黑名单和方块实体始终保留。|Allow movement and attacks to clear obstacles; ground layers, protected arena volumes, blacklist blocks and block entities are preserved.
+protected_block_tag|方块破坏黑名单；其中的方块不会被Boss破坏。|Block destruction blacklist; the boss never destroys blocks in this tag.
+
+projectile_detection|将弹射物伤害及玩家发射弹射物也作为远程模式触发条件。默认关闭，仅使用远距离受伤判定。|Also trigger ranged mode from projectile damage or a player launching a projectile. Disabled by default; only distant incoming damage triggers it.
+
+combo_hits_per_stack|有效近战命中达到此次数时增加一层连击；横扫同次攻击只计一次。|Successful melee hits needed to gain one Combo stack; one sweeping attack counts once.
+combo_duration_ticks|每次叠层刷新此持续时间；20tick为1秒。|Duration refreshed when earning a stack; 20 ticks equal one second.
+combo_damage_bonus_level_1|该层连击提供的总伤害比例加成；0.10为10%，各层不相加。|Total damage bonus at this Combo level; 0.10 means 10%, levels do not add together.
+combo_damage_bonus_level_2|该层连击提供的总伤害比例加成；0.10为10%，各层不相加。|Total damage bonus at this Combo level; 0.10 means 10%, levels do not add together.
+combo_damage_bonus_level_3|该层连击提供的总伤害比例加成；0.10为10%，各层不相加。|Total damage bonus at this Combo level; 0.10 means 10%, levels do not add together.
+combo_damage_bonus_level_4|该层连击提供的总伤害比例加成；0.10为10%，各层不相加。|Total damage bonus at this Combo level; 0.10 means 10%, levels do not add together.
+rot_damage_reduction|减少承受的猩红腐败伤害；0.50为50%，1为完全减免。|Reduces incoming Scarlet Rot damage; 0.50 means 50%, 1 means full resistance.
+stagger_damage_bonus|提高对本模组Boss的韧性削减值；0.15为15%。|Increases poise damage against this mod bosses; 0.15 means 15%.
+gravity_wave_chance|有效近战攻击触发概率；0.30为30%，0关闭。|Chance per successful melee attack; 0.30 means 30%, 0 disables it.
+gravity_wave_cooldown_ticks|成功触发后的冷却时间；20tick为1秒，卸下装备不重置冷却。|Cooldown after triggering, at 20 ticks per second; unequipping does not reset it.
+gravity_wave_radius|以攻击者为中心的球形作用半径，单位为格。|Spherical radius in blocks around the attacker.
+gravity_wave_damage_ratio|物理伤害为触发近战攻击的护甲结算前伤害乘此比例；1为100%。|Physical damage as a fraction of the triggering melee damage before armor; 1 means 100%.
+gravity_wave_slow_level|缓慢效果的显示等级；2为缓慢II。|Displayed Slowness level; 2 means Slowness II.
+gravity_wave_slow_ticks|缓慢持续时间；20tick为1秒。|Slowness duration, at 20 ticks per second.
+holy_damage_reduction|减少圣属性标签伤害；0.50为50%，1为完全减免。|Reduces Holy-tagged incoming damage; 0.50 means 50%, 1 means full resistance.
+holy_damage_ratio|有效近战命中附加的圣属性伤害比例，基于护甲结算前近战伤害，附伤无视护甲。|Bonus Holy damage per successful melee hit, based on melee damage before armor; bypasses armor.
+
+melee_distance|目标水平距离超过此值时优先突进，默认6格。|Prioritize gap closers beyond this horizontal distance; default 6 blocks.
+ranged_deflect_distance|非技能期间，攻击者到碰撞箱的三维距离达到此值时格挡伤害；弹射物格挡不受此值限制。|Between skills, deflect damage when the attacker is at least this 3D distance from the hitbox; projectile deflection is independent of this distance.
+rain_tracking_chance|小光柱在玩家周围随机落下的概率；预警期间缓慢跟随偏移位置，落地后固定。0完全随机，1始终选择玩家周围。|Chance to scatter a column around a player; the random offset follows slowly during the warning and locks on impact. 0 is fully random; 1 always selects a player vicinity.
+gap_close_weight_multiplier|超过近战距离时，各突进技能的选招权重倍率。|Selection weight multiplier for gap closers beyond melee distance.

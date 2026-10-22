@@ -12,6 +12,9 @@ import java.util.Optional;
 public final class ClientIndicatorStateStore {
     private static final Map<IndicatorKey, IndicatorHistory> SNAPSHOTS = new LinkedHashMap<>();
     private static int maxActiveIndicators = Integer.MAX_VALUE;
+    private static long renderTick = Long.MIN_VALUE;
+    private static int renderPartialBits;
+    private static List<IndicatorSnapshotPacket> renderSnapshots = List.of();
 
     private ClientIndicatorStateStore() {
     }
@@ -21,13 +24,14 @@ public final class ClientIndicatorStateStore {
         removePastRetention(gameTick);
         IndicatorKey key = new IndicatorKey(snapshot.bossEntityId(), snapshot.indicatorId());
         if (gameTick >= 0L && pastRetention(snapshot, gameTick)) {
-            SNAPSHOTS.remove(key);
+            if (SNAPSHOTS.remove(key) != null) invalidateRenderSnapshots();
             return false;
         }
         IndicatorHistory previousHistory = SNAPSHOTS.get(key);
         SNAPSHOTS.put(key, previousHistory == null
             ? IndicatorHistory.initial(snapshot, gameTick)
             : previousHistory.advance(snapshot, gameTick));
+        invalidateRenderSnapshots();
         trimToCapacity(gameTick);
         return SNAPSHOTS.containsKey(key);
     }
@@ -54,21 +58,26 @@ public final class ClientIndicatorStateStore {
             return List.of();
         }
         removePastRetention(gameTick);
-        return SNAPSHOTS.values().stream()
+        int partialBits = Float.floatToIntBits(partialTick);
+        if (renderTick == gameTick && renderPartialBits == partialBits) return renderSnapshots;
+        renderSnapshots = SNAPSHOTS.values().stream()
                 .filter(history -> history.current().startTick() <= gameTick)
                 .map(history -> history.snapshotForRender(gameTick, partialTick))
                 .sorted(Comparator
                         .comparingInt(IndicatorSnapshotPacket::bossEntityId)
                         .thenComparing(IndicatorSnapshotPacket::indicatorId))
                 .toList();
+        renderTick = gameTick;
+        renderPartialBits = partialBits;
+        return renderSnapshots;
     }
 
     public static void remove(int bossEntityId, String indicatorId) {
-        SNAPSHOTS.remove(new IndicatorKey(bossEntityId, indicatorId));
+        if (SNAPSHOTS.remove(new IndicatorKey(bossEntityId, indicatorId)) != null) invalidateRenderSnapshots();
     }
 
     public static void onTrackingEnd(int bossEntityId) {
-        SNAPSHOTS.keySet().removeIf(key -> key.bossEntityId() == bossEntityId);
+        if (SNAPSHOTS.keySet().removeIf(key -> key.bossEntityId() == bossEntityId)) invalidateRenderSnapshots();
     }
 
     public static void onDimensionChanged() {
@@ -81,13 +90,19 @@ public final class ClientIndicatorStateStore {
 
     public static void clear() {
         SNAPSHOTS.clear();
+        invalidateRenderSnapshots();
+    }
+
+    private static void invalidateRenderSnapshots() {
+        renderTick = Long.MIN_VALUE;
+        renderSnapshots = List.of();
     }
 
     private static void removePastRetention(long gameTick) {
         if (gameTick < 0L) {
             return;
         }
-        SNAPSHOTS.entrySet().removeIf(entry -> pastRetention(entry.getValue().current(), gameTick));
+        if (SNAPSHOTS.entrySet().removeIf(entry -> pastRetention(entry.getValue().current(), gameTick))) invalidateRenderSnapshots();
     }
 
     private static boolean pastRetention(IndicatorSnapshotPacket snapshot, long gameTick) {
@@ -121,6 +136,7 @@ public final class ClientIndicatorStateStore {
                 return;
             }
             SNAPSHOTS.remove(leastUrgent.getKey());
+            invalidateRenderSnapshots();
         }
     }
 

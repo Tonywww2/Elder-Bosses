@@ -1,0 +1,59 @@
+{
+  "revision": "promised_consort_arena_v12_radius68",
+  "horizontal_scale": 1.5,
+  "combat_floor_radius": 68,
+  "combat_floor_cells": 14505,
+  "foundation_columns": 27955,
+  "ground_samples": 1256,
+  "template_count_per_loader": 27,
+  "anchors": {
+    "arena_origin": [
+      0,
+      0,
+      0
+    ],
+    "arena_center": [
+      0,
+      1,
+      0
+    ],
+    "boss_spawn": [
+      0,
+      5,
+      -75
+    ],
+    "phase_return": [
+      0,
+      1,
+      -45
+    ],
+    "meteor_departure": [
+      0,
+      18,
+      0
+    ],
+    "player_entry": [
+      0,
+      1,
+      54
+    ],
+    "fog_gate": [
+      0,
+      2,
+      60
+    ],
+    "summon_altar": [
+      12,
+      1,
+      65
+    ]
+  },
+  "omitted_structure_void": 1040515,
+  "authored_blocks": 799593,
+  "explicit_air": 829328,
+  "rim_support_cells": 158,
+  "altars": 1,
+  "parts_disjoint": true,
+  "standing_anchors_clear": true,
+  "world_tested": false
+}

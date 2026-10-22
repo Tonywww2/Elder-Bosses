@@ -7,7 +7,8 @@ import net.minecraft.client.renderer.ShaderInstance;
 
 public final class MaleniaEffectShader {
     private static ShaderInstance shader;
-    public static final RenderType EFFECT = EffectRenderType.createEffect();
+    public static final RenderType EFFECT = EffectRenderType.createEffect(false);
+    public static final RenderType PETALS = EffectRenderType.createEffect(true);
     private MaleniaEffectShader() {}
     public static void install(ShaderInstance instance) { shader = instance; }
     public static boolean ready() { return shader != null; }
@@ -18,12 +19,16 @@ public final class MaleniaEffectShader {
                                  boolean crumbling, boolean sorted, Runnable setup, Runnable clear) {
             super(name, format, mode, size, crumbling, sorted, setup, clear);
         }
-        private static RenderType createEffect() {
-            return create("elder_bosses_malenia_effect", DefaultVertexFormat.POSITION_TEX_COLOR,
-                    VertexFormat.Mode.QUADS, 1536, false, true, CompositeState.builder()
+        private static RenderType createEffect(boolean petals) {
+            var state = CompositeState.builder()
                             .setShaderState(new ShaderStateShard(() -> shader))
                             .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(LEQUAL_DEPTH_TEST)
-                            .setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+                            .setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE);
+            if (petals) state.setTextureState(new TextureStateShard(
+                    com.tonywww.elder_bosses.platforms.PlatformResourceLocation.id("textures/effect/malenia_aeonia_petal.png"), false, false));
+            return create(petals ? "elder_bosses_malenia_petals" : "elder_bosses_malenia_effect",
+                    DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS,
+                    petals ? 65536 : 1536, false, true, state.createCompositeState(false));
         }
     }
 }

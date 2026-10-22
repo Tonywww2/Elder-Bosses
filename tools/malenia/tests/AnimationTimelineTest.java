@@ -140,14 +140,7 @@ public final class AnimationTimelineTest {
                 checks++;
             }
         }
-        Class<?> nbt = com.tonywww.elder_bosses.boss.malenia.config.MaleniaConfigNbt.class;
-        var write = nbt.getDeclaredMethod("writeTunings", Map.class);
-        var read = nbt.getDeclaredMethod("readTunings", net.minecraft.nbt.CompoundTag.class, int.class);
-        write.setAccessible(true);
-        read.setAccessible(true);
-        Object encoded = write.invoke(null, custom.tunings());
-        if (!custom.tunings().equals(read.invoke(null, encoded, 12))) throw new AssertionError("Component timing lost in NBT roundtrip");
-        return checks + 1;
+        return checks;
     }
 
     private static void check(String expected, String actual) {

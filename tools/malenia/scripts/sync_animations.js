@@ -47,4 +47,4 @@ write('current_assets.json',assets);
 const art=read('art_direction.json'); art.revision=assets.source_revision;
 art.collision_and_hit_timing='server_owned_component_timing_v13'; write('art_direction.json',art);
 const manifest=read('animation_manifest.json');manifest.revision=assets.source_revision;write('animation_manifest.json',manifest);
-console.log('Synchronized 40 native/runtime clips; geometry and atlas preserved.');
+console.log('Synchronized 40 binding-input editor clips; live source animations are in tools/malenia-source.');

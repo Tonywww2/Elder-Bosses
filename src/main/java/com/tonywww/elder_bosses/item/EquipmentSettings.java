@@ -2,22 +2,18 @@ package com.tonywww.elder_bosses.item;
 
 /** Immutable equipment values, loaded once at startup and synchronized to joining clients. */
 public record EquipmentSettings(
-        Weapon blade, Weapon greatsword, double needleRotCapacity, double bladeAttackSpeed,
-        double greatswordAttackDamage, double greatswordKnockbackResistance,
-        double circletArmor, double circletLuck) {
+        Weapon blade, Weapon greatsword, double needleRotCapacity,
+        AccessorySettings accessories, GreatRuneSettings greatRunes) {
     public static final EquipmentSettings DEFAULT = new EquipmentSettings(
         new Weapon(9.0, 1.6, 2300, 15), new Weapon(12.0, 1.0, 2400, 15),
-        40.0, 0.10, 0.10, 0.10, 2.0, 1.0);
+        40.0, AccessorySettings.DEFAULT, GreatRuneSettings.DEFAULT);
 
     public EquipmentSettings {
         java.util.Objects.requireNonNull(blade);
         java.util.Objects.requireNonNull(greatsword);
+        java.util.Objects.requireNonNull(greatRunes);
+        java.util.Objects.requireNonNull(accessories);
         range(needleRotCapacity, 0, 1_000_000);
-        range(bladeAttackSpeed, 0, 10);
-        range(greatswordAttackDamage, 0, 10);
-        range(greatswordKnockbackResistance, 0, 1);
-        range(circletArmor, 0, 1000);
-        range(circletLuck, -1024, 1024);
     }
 
     public record Weapon(double attackDamage, double attackSpeed, int durability, int enchantability) {

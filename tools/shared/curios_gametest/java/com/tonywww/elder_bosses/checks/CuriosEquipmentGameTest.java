@@ -58,9 +58,12 @@ public final class CuriosEquipmentGameTest {
             return;
         }
         var inventory = CuriosApi.getCuriosInventory(player).resolve().orElseThrow();
+        check(inventory.getCurios().containsKey("charm") && inventory.getCurios().containsKey("head"),
+            "Equipment test requires existing Curios charm/head slots; Elder Bosses only adds its dedicated great_rune slot");
         var charm = inventory.getCurios().get("charm").getStacks();
         var head = inventory.getCurios().get("head").getStacks();
-        check(charm.getSlots() == 2 && head.getSlots() == 1, "Player slot data was not loaded");
+        check(charm.getSlots() >= 2 && head.getSlots() >= 1,
+            "Equipment test requires two existing charm slots and one head slot");
         SlotContext first = new SlotContext("charm", player, 0, false, true);
         SlotContext second = new SlotContext("charm", player, 1, false, true);
         SlotContext headContext = new SlotContext("head", player, 0, false, true);
@@ -106,11 +109,11 @@ public final class CuriosEquipmentGameTest {
         charm.setStackInSlot(1, sword);
         head.setStackInSlot(0, crown);
         tick(player);
-        value(player, Attributes.ATTACK_SPEED, 4 * (1 + settings.bladeAttackSpeed()));
-        value(player, Attributes.ATTACK_DAMAGE, 1 + settings.greatswordAttackDamage());
-        value(player, Attributes.KNOCKBACK_RESISTANCE, settings.greatswordKnockbackResistance());
-        value(player, Attributes.ARMOR, settings.circletArmor());
-        value(player, Attributes.LUCK, settings.circletLuck());
+        value(player, Attributes.ATTACK_SPEED, 4 * (1 + settings.accessories().bladeAttackSpeed()));
+        value(player, Attributes.ATTACK_DAMAGE, 1);
+        value(player, Attributes.KNOCKBACK_RESISTANCE, 0);
+        value(player, Attributes.ARMOR, 0);
+        value(player, Attributes.LUCK, 0);
         check(!charm.isItemValid(1, blade) && !charm.isItemValid(0, sword), "Duplicate weapon accepted");
         // A weapon in Curios must not apply its main-hand damage/speed modifiers.
         check(sword.getDamageValue() == 0, "Wearing a sword consumed durability");
@@ -120,7 +123,7 @@ public final class CuriosEquipmentGameTest {
 
         // Repeat event ticks, then save/reload the equipment and verify modifiers don't accumulate.
         for (int i = 0; i < 10; i++) tick(player);
-        value(player, Attributes.ATTACK_DAMAGE, 1 + settings.greatswordAttackDamage());
+        value(player, Attributes.ATTACK_DAMAGE, 1);
         var saved = inventory.saveInventory(false);
         charm.setStackInSlot(0, ItemStack.EMPTY);
         charm.setStackInSlot(1, ItemStack.EMPTY);
@@ -133,16 +136,16 @@ public final class CuriosEquipmentGameTest {
         value(player, Attributes.LUCK, 0);
         inventory.loadInventory(saved);
         tick(player);
-        value(player, Attributes.ATTACK_DAMAGE, 1 + settings.greatswordAttackDamage());
-        value(player, Attributes.ATTACK_SPEED, 4 * (1 + settings.bladeAttackSpeed()));
+        value(player, Attributes.ATTACK_DAMAGE, 1);
+        value(player, Attributes.ATTACK_SPEED, 4 * (1 + settings.accessories().bladeAttackSpeed()));
 
         // Main-hand stats still work, independently of the optional Curios modifiers.
         var mainHand = sword.getAttributeModifiers(EquipmentSlot.MAINHAND);
         player.getAttributes().addTransientAttributeModifiers(mainHand);
-        value(player, Attributes.ATTACK_DAMAGE, settings.greatsword().attackDamage() * (1 + settings.greatswordAttackDamage()));
-        value(player, Attributes.ATTACK_SPEED, settings.greatsword().attackSpeed() * (1 + settings.bladeAttackSpeed()));
+        value(player, Attributes.ATTACK_DAMAGE, settings.greatsword().attackDamage());
+        value(player, Attributes.ATTACK_SPEED, settings.greatsword().attackSpeed() * (1 + settings.accessories().bladeAttackSpeed()));
         player.getAttributes().removeAttributeModifiers(mainHand);
-        value(player, Attributes.ATTACK_DAMAGE, 1 + settings.greatswordAttackDamage());
+        value(player, Attributes.ATTACK_DAMAGE, 1);
 
         recipe(helper, player, "consecrated_prosthetic_blade", ModItems.ROT_GODDESS_REMEMBRANCE.get(), Items.IRON_SWORD,
             ModItems.CONSECRATED_PROSTHETIC_BLADE.get());
@@ -167,12 +170,18 @@ public final class CuriosEquipmentGameTest {
         MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingTickEvent(player));
     }
 
+    private static com.tonywww.elder_bosses.item.AccessorySettings accessoryCase(double speed, double capacity, boolean zero) {
+        return new com.tonywww.elder_bosses.item.AccessorySettings(speed, 4, 50,
+            zero ? java.util.List.of(0.0,0.0,0.0,0.0) : java.util.List.of(.1,.15,.2,.25), capacity,
+            zero ? 0 : .5, zero ? 0 : .15, zero ? 0 : .3, 200, 6, zero ? 0 : 1, 2, 40, zero ? 0 : .5, zero ? 0 : .05);
+    }
+
     private static EquipmentSettings expectedSettings() {
         return switch (System.getProperty("elder_bosses.equipmentConfigCase", "default")) {
             case "custom" -> new EquipmentSettings(new EquipmentSettings.Weapon(11.75, 2.25, 5000, 30),
-                new EquipmentSettings.Weapon(16.5, 1.35, 6000, 35), 70, 0.25, 0.35, 0.30, 5, 3);
+                new EquipmentSettings.Weapon(16.5, 1.35, 6000, 35), 70, accessoryCase(.25, 70, false), com.tonywww.elder_bosses.item.GreatRuneSettings.DEFAULT);
             case "zero" -> new EquipmentSettings(new EquipmentSettings.Weapon(1, 0.01, 1, 0),
-                new EquipmentSettings.Weapon(1, 0.01, 1, 0), 0, 0, 0, 0, 0, 0);
+                new EquipmentSettings.Weapon(1, 0.01, 1, 0), 0, accessoryCase(0, 0, true), com.tonywww.elder_bosses.item.GreatRuneSettings.DEFAULT);
             default -> EquipmentSettings.DEFAULT;
         };
     }

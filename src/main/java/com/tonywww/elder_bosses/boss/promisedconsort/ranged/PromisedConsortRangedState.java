@@ -10,7 +10,9 @@ import java.util.UUID;
 
 public final class PromisedConsortRangedState {
     private final Map<UUID, PlayerHistory> players = new HashMap<>();
-    private final Rules rules;
+    private Rules rules;
+
+    public void configure(Rules rules) { this.rules = java.util.Objects.requireNonNull(rules); }
 
     public PromisedConsortRangedState(Rules rules) {
         this.rules = java.util.Objects.requireNonNull(rules);

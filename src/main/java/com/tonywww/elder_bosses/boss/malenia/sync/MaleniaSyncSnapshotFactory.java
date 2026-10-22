@@ -52,6 +52,17 @@ public final class MaleniaSyncSnapshotFactory {
         );
     }
 
+    /** Cutscene subtitles belong to all tracking viewers, independently of combat eligibility. */
+    public static MaleniaCombatSnapshotPacket forRecipient(MaleniaCombatSnapshotPacket snapshot, boolean participant) {
+        if (snapshot.dialogueEvent() == null || snapshot.dialogueEvent().isTransitionLine() || participant) return snapshot;
+        return new MaleniaCombatSnapshotPacket(
+                snapshot.entityId(), snapshot.phase(), snapshot.combatState(), snapshot.stateStartGameTime(),
+                snapshot.actionId(), snapshot.actionSequence(), snapshot.actionTick(), snapshot.actionStartGameTime(),
+                snapshot.seed(), snapshot.actionRangeMultiplier(), snapshot.targetEntityId(),
+                snapshot.phaseHealth(), snapshot.phaseMaxHealth(), snapshot.stagger(), snapshot.staggerCapacity(),
+                snapshot.healBudget(), snapshot.wings(), null, 0L, snapshot.subtitleDurationTicks());
+    }
+
     private static MaleniaPhase resolvePhase(String serializedName) {
         Objects.requireNonNull(serializedName, "host.phaseSerializedName()");
         for (MaleniaPhase phase : MaleniaPhase.values()) {

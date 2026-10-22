@@ -18,6 +18,10 @@ public final class PromisedConsortPhaseGate {
         return enabled && (pending || triggered && now >= readyAt);
     }
 
+    public static boolean meteorProtectionActive(boolean pending, boolean casting, boolean invulnerable) {
+        return pending || casting && invulnerable;
+    }
+
     public static float meteorThreshold(float maximumHealth, double remainingHealthRatio) {
         double ratio=Double.isFinite(remainingHealthRatio)?Math.max(.01,Math.min(1,remainingHealthRatio)):.85;
         return (float)Math.max(Math.ulp(maximumHealth),maximumHealth*ratio);

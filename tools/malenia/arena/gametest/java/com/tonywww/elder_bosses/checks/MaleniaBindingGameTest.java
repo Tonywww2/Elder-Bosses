@@ -71,7 +71,11 @@ public final class MaleniaBindingGameTest {
         var spawn=binding.anchor("boss_spawn");
         var previous=level.getBlockState(spawn);
         level.setBlock(spawn,Blocks.STONE.defaultBlockState(),18);
-        check(PlatformMaleniaArenaSummoning.summon(player,altar)==PlatformMaleniaArenaSummoning.Result.BLOCKED,"Obstructed spawn accepted");
+        var spawnProbe=com.tonywww.elder_bosses.platforms.registry.ModEntities.MALENIA.get().create(level);
+        spawnProbe.bindArena(binding);
+        check(PlatformArenaSummonSpace.check(level,spawnProbe)==null,"Terrain still blocks an in-bounds spawn");
+        check(spawnProbe.fireImmune(),"Malenia is not fire immune");
+        spawnProbe.discard();
         level.setBlock(spawn,previous,18);
         check(offering.getCount()==4,"Failed summon consumed offering");
         java.util.function.Consumer<EntityJoinLevelEvent> cancel=event -> {
@@ -145,8 +149,10 @@ public final class MaleniaBindingGameTest {
 
     private static void verifyCombat(ServerLevel level,MaleniaArenaBinding binding,MaleniaEntity boss) {
         var center=binding.standingAnchor("arena_center");
-        check(!boss.insideBoundArena(center.add(0,58,0)),"Surface player included in chamber");
-        check(!boss.insideBoundArena(center.add(30,0,0)),"Outside player included in chamber");
+        check(boss.insideBoundArena(center.add(0,40,0)),"Elevated player excluded from arena");
+        check(!boss.insideBoundArena(new Vec3(center.x,binding.maximumY()+1,center.z)),"Player above arena ceiling included");
+        check(boss.insideBoundArena(center.add(30,0,0)),"Expanded arena excluded a player beyond the old26-block limit");
+        check(!boss.insideBoundArena(center.add(32,0,0)),"Outside player included in chamber");
         var cow=EntityType.COW.create(level);
         cow.moveTo(center.x+3,center.y,center.z,0,0);
         level.addFreshEntity(cow);
@@ -163,6 +169,8 @@ public final class MaleniaBindingGameTest {
             executor.clear();
             level.setBlock(roof,before,18);
             cow.setPos(center.add(30,0,0));
+            check(boss.visibleEligibleTargets().contains(cow),"Expanded arena target excluded");
+            cow.setPos(center.add(32,0,0));
             check(!boss.visibleEligibleTargets().contains(cow),"Outside target eligible");
         } finally { cow.discard(); }
         boss.setPos(center.add(24,0,0));

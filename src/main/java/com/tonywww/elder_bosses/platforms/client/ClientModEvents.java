@@ -43,13 +43,44 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /*@EventBusSubscriber(modid = ElderBosses.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 *///?}
 public final class ClientModEvents {
+    @SubscribeEvent
+    public static void registerCurveReload(
+        //? if forge {
+        net.minecraftforge.client.event.RegisterClientReloadListenersEvent event
+        //?} else {
+        /*net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event
+        *///?}
+    ) {
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)resources -> {
+                com.tonywww.elder_bosses.client.render.CompactModelPoses.clear();
+                com.tonywww.elder_bosses.client.vfx.MaleniaAeoniaModel.reload(resources);
+        });
+    }
     private ClientModEvents() {
     }
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         ClientNetworkHandlers.install();
+        event.enqueueWork(() -> {
+            //? if forge {
+            net.minecraft.client.gui.screens.MenuScreens.register(com.tonywww.elder_bosses.platforms.registry.ModMenus.GOD_GRANTED.get(), GodGrantedScreen::new);
+            //?}
+            //? if forge {
+            if (net.minecraftforge.fml.ModList.get().isLoaded("curios")) {
+            //?} else {
+            /*if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            *///?}
+                PlatformRuneArcClient.register();
+            }
+        });
     }
+
+    //? if neoforge {
+    /*@SubscribeEvent public static void registerRuneScreen(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        event.register(com.tonywww.elder_bosses.platforms.registry.ModMenus.GOD_GRANTED.get(), GodGrantedScreen::new);
+    }
+    *///?}
 
     @SubscribeEvent
     public static void registerArenaColors(RegisterColorHandlersEvent.Block event) {
@@ -64,6 +95,9 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerShaders(RegisterShadersEvent event) throws java.io.IOException {
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                PlatformResourceLocation.id("great_rune_energy"), DefaultVertexFormat.POSITION_TEX_COLOR),
+                GreatRuneHaloRenderType::installEnergy);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
                 PlatformResourceLocation.id("malenia_parry_cue"), DefaultVertexFormat.POSITION_TEX_COLOR),
                 com.tonywww.elder_bosses.client.vfx.MaleniaParryCueShader::install);

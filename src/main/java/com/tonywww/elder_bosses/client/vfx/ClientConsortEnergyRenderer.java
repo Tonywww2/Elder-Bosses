@@ -31,13 +31,19 @@ public final class ClientConsortEnergyRenderer {
     private ClientConsortEnergyRenderer() {
     }
 
+    public static void clear() {
+        AFTERGLOWS.clear();
+        PARTICLE_TICKS.clear();
+        PARTICLE_BUDGETS.clear();
+        particleTick = Long.MIN_VALUE;
+        effectLevel = null;
+    }
+
     public static void render(PoseStack poses, Camera camera, long gameTick, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         var config = ElderBossesCommonConfig.VALUES.skillVfx();
         if (effectLevel != minecraft.level || !config.enabled()) {
-            AFTERGLOWS.clear();
-            PARTICLE_TICKS.clear();
-            PARTICLE_BUDGETS.clear();
+            clear();
             effectLevel = minecraft.level;
         }
         if (!config.enabled() || minecraft.level == null) return;
@@ -258,7 +264,11 @@ public final class ClientConsortEnergyRenderer {
             for(var entity:minecraft.level.entitiesForRendering()) {
                 if(!(entity instanceof PromisedConsortEntity boss) || boss.isRemoved() || !boss.rangedDefending()
                         || boss.distanceToSqr(view)>distance*distance) continue;
-                var action=boss.actionId().orElseThrow();
+                if(boss.usesSourceRig()) {
+                    renderSourceWard(buffers,poses.last(),boss,time);
+                    continue;
+                }
+                var action=boss.actionId().orElse(null);if(action==null) continue;
                 Vec3 center=boss.position().add(0,0.15,0);
                 double radius=boss.rangedDefenseRadius();
                 int color=boss.miquellaVisible()?0xAF2CFF:0x9523EE;
@@ -282,6 +292,25 @@ public final class ClientConsortEnergyRenderer {
         } finally {
             RenderSystem.enableDepthTest(); RenderSystem.depthMask(true); RenderSystem.disableBlend(); poses.popPose();
         }
+    }
+
+    private static void renderSourceWard(MultiBufferSource.BufferSource buffers,PoseStack.Pose pose,PromisedConsortEntity boss,double time) {
+        ConsortEnergyShader.configure(13,(float)((time%24000)/20),0,0);
+        var consumer=buffers.getBuffer(ConsortEnergyShader.ENERGY);
+        double partial=time-Math.floor(time);
+        Vec3 base=new Vec3(net.minecraft.util.Mth.lerp(partial,boss.xo,boss.getX()),net.minecraft.util.Mth.lerp(partial,boss.yo,boss.getY()),net.minecraft.util.Mth.lerp(partial,boss.zo,boss.getZ()));
+        for(int ring=0;ring<4;ring++) {
+            double radius=boss.rangedDefenseRadius()*(1+.025*Math.sin(time*.15+ring));
+            Vec3 center=base.add(0,boss.getBbHeight()*(.18+ring*.19),0);
+            for(int step=0;step<48;step++) {
+                double a=step*Math.PI/24,b=(step+1)*Math.PI/24;
+                quad(consumer,pose,center.add(Math.cos(a)*(radius-.10),0,Math.sin(a)*(radius-.10)),
+                        center.add(Math.cos(a)*(radius+.10),0,Math.sin(a)*(radius+.10)),
+                        center.add(Math.cos(b)*(radius+.10),0,Math.sin(b)*(radius+.10)),
+                        center.add(Math.cos(b)*(radius-.10),0,Math.sin(b)*(radius-.10)),0xFFE7A1,.65F);
+            }
+        }
+        buffers.endBatch(ConsortEnergyShader.ENERGY);
     }
 
     private static void renderReprisal(MultiBufferSource.BufferSource buffers,PoseStack.Pose pose,IndicatorSnapshotPacket snapshot,double time) {

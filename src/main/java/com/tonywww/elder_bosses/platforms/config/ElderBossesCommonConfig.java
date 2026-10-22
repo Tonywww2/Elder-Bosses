@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public final class ElderBossesCommonConfig {
+    public static final double BOSS_MUSIC_MAX_VOLUME = 16.0;
     //? if forge {
     public static final ForgeConfigSpec SPEC;
     //?} else {
@@ -40,6 +41,8 @@ public final class ElderBossesCommonConfig {
 
     private final Supplier<Boolean> indicatorsEnabled;
     private final EquipmentConfigValues equipment;
+    private final Supplier<Boolean> applyConfiguredBossBaseAttributes;
+    private final Supplier<Boolean> arenaAllowNaturalSpawns;
     private final Supplier<Boolean> bossMusicEnabled;
     private final Supplier<Double> bossMusicVolume;
     private final Supplier<Double> bossMusicDistance;
@@ -65,6 +68,7 @@ public final class ElderBossesCommonConfig {
     private final Supplier<Integer> maxActivePlayers;
     private final Supplier<Boolean> debugStateOutput;
     private final Supplier<Boolean> debugActionBroadcast;
+    private final Supplier<? extends UnmodifiableConfig> openingSweepDamage;
 
     private final Supplier<Double> phaseOnePhysicalResistance;
     private final Supplier<Double> phaseOneFireResistance;
@@ -99,6 +103,7 @@ public final class ElderBossesCommonConfig {
     private final Supplier<Double> targetingItemUseWeight;
     private final Supplier<Double> targetingInterruptWeight;
     private final Supplier<Integer> targetingRecentDamageWindowTicks;
+    private final Supplier<Double> targetingRangedDeflectDistance;
 
     private final Supplier<Double> arenaLogicalRadius;
     private final Supplier<Integer> arenaLeashGraceTicks;
@@ -186,8 +191,8 @@ public final class ElderBossesCommonConfig {
     private final Supplier<Integer> selectorRecentInterruptWindowTicks;
     private final Supplier<Integer> selectorRecentInterruptCountThreshold;
     private final Supplier<Double> selectorRecentInterruptWeightMultiplier;
-    private final Supplier<Double> selectorLongRangeThreshold;
-    private final Supplier<Double> selectorLongRangeRunningSlashWeightMultiplier;
+    private final Supplier<Double> selectorMeleeDistance;
+    private final Supplier<Double> selectorGapCloseWeightMultiplier;
     private final Supplier<Integer> selectorHighThreatGroupCooldownTicks;
 
     private final Supplier<Integer> phaseTransitionDurationTicks;
@@ -216,9 +221,16 @@ public final class ElderBossesCommonConfig {
             LocalizedConfigBuilder builder
     ) {
         equipment = new EquipmentConfigValues(builder);
+        builder.push("bosses");
+        applyConfiguredBossBaseAttributes = builder.define("apply_configured_base_attributes", true);
+        builder.pop();
+        builder.push("arena");
+        arenaAllowNaturalSpawns = builder.define("allow_natural_spawns", false);
+        builder.pop();
+
         builder.push("boss_music");
         bossMusicEnabled = builder.comment("Client-local boss battle music for Promised Consort and Malenia; also uses the Music slider.").define("enabled", true);
-        bossMusicVolume = builder.defineInRange("volume", 0.85, 0.0, 1.0);
+        bossMusicVolume = builder.defineInRange("volume", 1.0, 0.0, BOSS_MUSIC_MAX_VOLUME);
         bossMusicDistance = builder.defineInRange("distance", 96.0, 16.0, 256.0);
         bossMusicFadeTicks = builder.defineInRange("fade_ticks", 40, 1, 200);
         builder.pop();
@@ -279,10 +291,11 @@ public final class ElderBossesCommonConfig {
         targetingInterruptWeight = builder.defineInRange("interrupt_weight", 0.10, 0.0, 100.0);
         targetingRecentDamageWindowTicks = builder.defineInRange(
             "recent_damage_window_ticks", 160, 1, Integer.MAX_VALUE);
+        targetingRangedDeflectDistance = builder.defineInRange("ranged_deflect_distance", 18.0, 0.1, 1024.0);
         builder.pop();
 
         builder.push("arena");
-        arenaLogicalRadius = builder.defineInRange("logical_radius", 26.0, 1.0, 2048.0);
+        arenaLogicalRadius = builder.defineInRange("logical_radius", 31.0, 1.0, 2048.0);
         arenaLeashGraceTicks = builder.defineInRange("leash_grace_ticks", 100, 0, Integer.MAX_VALUE);
         arenaLogicalShallowWater = builder.define("logical_shallow_water", false);
         arenaUnloadResetsFight = builder.define("unload_resets_fight", true);
@@ -419,13 +432,13 @@ public final class ElderBossesCommonConfig {
 
         builder.push("selector");
         selectorPhaseOneIdleMinTicks = builder.defineInRange(
-            "phase_one_idle_min_ticks", 15, 0, Integer.MAX_VALUE);
+            "phase_one_idle_min_ticks", 20, 0, Integer.MAX_VALUE);
         selectorPhaseOneIdleMaxTicks = builder.defineInRange(
-            "phase_one_idle_max_ticks", 35, 0, Integer.MAX_VALUE);
+            "phase_one_idle_max_ticks", 40, 0, Integer.MAX_VALUE);
         selectorPhaseTwoIdleMinTicks = builder.defineInRange(
-            "phase_two_idle_min_ticks", 8, 0, Integer.MAX_VALUE);
+            "phase_two_idle_min_ticks", 15, 0, Integer.MAX_VALUE);
         selectorPhaseTwoIdleMaxTicks = builder.defineInRange(
-            "phase_two_idle_max_ticks", 20, 0, Integer.MAX_VALUE);
+            "phase_two_idle_max_ticks", 30, 0, Integer.MAX_VALUE);
         selectorAvoidLastActionCount = builder.defineInRange(
             "avoid_last_action_count", 2, 0, Integer.MAX_VALUE);
         selectorWaterfowlRetreatMaxRange = builder.defineInRange(
@@ -454,12 +467,16 @@ public final class ElderBossesCommonConfig {
             "recent_interrupt_count_threshold", 2, 1, Integer.MAX_VALUE);
         selectorRecentInterruptWeightMultiplier = builder.defineInRange(
             "recent_interrupt_weight_multiplier", 1.40, 0.0, 100.0);
-        selectorLongRangeThreshold = builder.defineInRange(
-            "long_range_threshold", 12.0, 0.0, 2048.0);
-        selectorLongRangeRunningSlashWeightMultiplier = builder.defineInRange(
-            "long_range_running_slash_weight_multiplier", 1.60, 0.0, 100.0);
+        selectorMeleeDistance = builder.defineInRange(
+            "melee_distance", 6.0, 0.0, 2048.0);
+        selectorGapCloseWeightMultiplier = builder.defineInRange(
+            "gap_close_weight_multiplier", 3.00, 0.0, 100.0);
         selectorHighThreatGroupCooldownTicks = builder.defineInRange(
             "high_threat_group_cooldown_ticks", 140, 0, Integer.MAX_VALUE);
+        builder.pop();
+
+        builder.push("opening_sweep");
+        openingSweepDamage = builder.define("damage", damageFormulaConfig(20.0, 4.0), ElderBossesCommonConfig::isDamageFormula);
         builder.pop();
 
         builder.push("phase_transition");
@@ -510,6 +527,14 @@ public final class ElderBossesCommonConfig {
         return equipment;
     }
 
+    public boolean applyConfiguredBossBaseAttributes() {
+        return applyConfiguredBossBaseAttributes.get();
+    }
+
+    public DamageFormula maleniaOpeningSweepDamage() {
+        return readDamageFormula(openingSweepDamage.get()).toDamageFormula();
+    }
+
     public IndicatorValues indicators() {
         return new IndicatorValues(
                 indicatorsEnabled.get(),
@@ -526,6 +551,18 @@ public final class ElderBossesCommonConfig {
 
     public BossMusicValues bossMusic() {
         return new BossMusicValues(bossMusicEnabled.get(), bossMusicVolume.get(), bossMusicDistance.get(), bossMusicFadeTicks.get());
+    }
+
+    public boolean arenaAllowsNaturalSpawns() {
+        return arenaAllowNaturalSpawns.get();
+    }
+
+    public double maleniaArenaRadius() {
+        return arenaLogicalRadius.get();
+    }
+
+    public double promisedConsortArenaRadius() {
+        return promisedConsort.arenaLogicalRadius();
     }
 
     public record BossMusicValues(boolean enabled, double volume, double distance, int fadeTicks) {}
@@ -651,7 +688,8 @@ public final class ElderBossesCommonConfig {
                 targetingRecentDamageWeight.get(),
                 targetingItemUseWeight.get(),
                 targetingInterruptWeight.get(),
-                targetingRecentDamageWindowTicks.get()
+                targetingRecentDamageWindowTicks.get(),
+                targetingRangedDeflectDistance.get()
         );
     }
 
@@ -675,8 +713,8 @@ public final class ElderBossesCommonConfig {
                 selectorRecentInterruptWindowTicks.get(),
                 selectorRecentInterruptCountThreshold.get(),
                 selectorRecentInterruptWeightMultiplier.get(),
-                selectorLongRangeThreshold.get(),
-                selectorLongRangeRunningSlashWeightMultiplier.get(),
+                selectorMeleeDistance.get(),
+                selectorGapCloseWeightMultiplier.get(),
                 selectorHighThreatGroupCooldownTicks.get()
         );
     }
@@ -787,7 +825,8 @@ public final class ElderBossesCommonConfig {
                     targeting.recentDamageWeight(),
                     targeting.itemUseWeight(),
                     targeting.interruptWeight(),
-                    targeting.recentDamageWindowTicks()
+                    targeting.recentDamageWindowTicks(),
+                    targeting.rangedDeflectDistance()
                 ),
                 new MaleniaCombatConfigSnapshot.Selector(
                     selector.phaseOneIdleMinTicks(),
@@ -808,8 +847,8 @@ public final class ElderBossesCommonConfig {
                     selector.recentInterruptWindowTicks(),
                     selector.recentInterruptCountThreshold(),
                     selector.recentInterruptWeightMultiplier(),
-                    selector.longRangeThreshold(),
-                    selector.longRangeRunningSlashWeightMultiplier(),
+                    selector.meleeDistance(),
+                    selector.gapCloseWeightMultiplier(),
                     selector.highThreatGroupCooldownTicks()
                 ),
                 new MaleniaCombatConfigSnapshot.Healing(
@@ -1097,7 +1136,7 @@ public final class ElderBossesCommonConfig {
                 builder.push("single_slash");
                 singleSlash = new SkillHeader(builder, 1.0, 28, "standard", 1.00, 1.25);
                 singleSlashRange = builder.defineInRange("range", 3.4, 0.01, 2048.0);
-                singleSlashArcDegrees = builder.defineInRange("arc_degrees", 120.0, 0.01, 360.0);
+                singleSlashArcDegrees = () -> 120.0;
                 singleSlashWindupTicks = builder.defineInRange(
                     "windup_ticks", 10, 1, NetworkLimits.MAX_TICKS);
                 singleSlashActiveTicks = builder.defineInRange(
@@ -1135,7 +1174,7 @@ public final class ElderBossesCommonConfig {
                     "opening_damage", damageFormulaConfig(0.0, 0.34), ElderBossesCommonConfig::isDamageFormula);
                 rapidSlashesFinisherDamage = builder.define(
                     "finisher_damage", damageFormulaConfig(2.0, 0.50), ElderBossesCommonConfig::isDamageFormula);
-                rapidSlashesOpeningHits = builder.defineInRange("opening_hits", 3, 3, 3);
+                rapidSlashesOpeningHits = () -> 3;
                 rapidSlashesFinisherDelayTicks = () -> 8;
                 builder.pop();
 
@@ -1171,7 +1210,7 @@ public final class ElderBossesCommonConfig {
                 builder.push("kick");
                 kick = new SkillHeader(builder, 0.8, 50, "standard", 1.00, 1.20);
                 kickRange = builder.defineInRange("range", 2.3, 0.01, 2048.0);
-                kickArcDegrees = builder.defineInRange("arc_degrees", 100.0, 0.01, 360.0);
+                kickArcDegrees = () -> 100.0;
                 kickWindupTicks = builder.defineInRange(
                     "windup_ticks", 9, 1, NetworkLimits.MAX_TICKS);
                 kickActiveTicks = builder.defineInRange(
@@ -1218,7 +1257,7 @@ public final class ElderBossesCommonConfig {
                 builder.push("retreat_slash");
                 retreatSlash = new SkillHeader(builder, 0.8, 65, "standard", 1.00, 1.25);
                 retreatSlashRange = builder.defineInRange("range", 3.4, 0.01, 2048.0);
-                retreatSlashRetreatDistance = builder.defineInRange("retreat_distance", 3.0, 0.01, 2048.0);
+                retreatSlashRetreatDistance = () -> 3.0; // Source motion owns the retreat path.
                 retreatSlashWindupTicks = builder.defineInRange(
                     "windup_ticks", 8, 1, NetworkLimits.MAX_TICKS);
                 retreatSlashActiveTicks = builder.defineInRange(
@@ -1243,13 +1282,11 @@ public final class ElderBossesCommonConfig {
                 waterfowlWindupTicks = () -> 32;
                 waterfowlActiveTicks = () -> 68;
                 waterfowlRecoveryTicks = () -> 42;
-                waterfowlBurstCount = builder.defineInRange("burst_count", 4, 4, 4);
+                waterfowlBurstCount = () -> 4;
                 waterfowlBurstWidth = builder.defineInRange("burst_width", 3.5, 0.01, 2048.0);
                 waterfowlBurstLockTicks = () -> List.of(22, 46, 62, 78);
-                waterfowlBurstMaxHitsPerTarget = builder.defineList(
-                    "burst_max_hits_per_target", List.of(2, 2, 2, 1), ElderBossesCommonConfig::isPositiveInteger);
-                waterfowlBurstMaxTravel = builder.defineList(
-                    "burst_max_travel", List.of(11.0, 9.0, 8.0, 4.0), ElderBossesCommonConfig::isPositiveNumber);
+                waterfowlBurstMaxHitsPerTarget = () -> List.of(2, 2, 2, 1);
+                waterfowlBurstMaxTravel = () -> List.of(11.0, 9.0, 8.0, 4.0);
                 waterfowlSlashDamage = builder.define(
                     "slash_damage", damageFormulaConfig(0.0, 0.22), ElderBossesCommonConfig::isDamageFormula);
                 waterfowlActionHealCap = builder.defineInRange("action_heal_cap", 16.0, 0.0, 1_000_000.0);
@@ -1323,13 +1360,11 @@ public final class ElderBossesCommonConfig {
                 scarletPhantomsWindupTicks = () -> 36;
                 scarletPhantomsActiveTicks = () -> 52;
                 scarletPhantomsRecoveryTicks = () -> 38;
-                scarletPhantomsCount = builder.defineInRange("phantom_count", 5, 1, Integer.MAX_VALUE);
+                scarletPhantomsCount = () -> 4;
                 scarletPhantomsWidth = builder.defineInRange("phantom_width", 1.6, 0.01, 2048.0);
                 scarletPhantomsIntervalTicks = () -> 8;
-                scarletPhantomsMaxEarlyHitsPerTarget = builder.defineInRange(
-                    "max_early_hits_per_target", 2, 1, Integer.MAX_VALUE);
-                scarletPhantomsMaxLateHitsPerTarget = builder.defineInRange(
-                    "max_late_hits_per_target", 2, 1, Integer.MAX_VALUE);
+                scarletPhantomsMaxEarlyHitsPerTarget = () -> 2;
+                scarletPhantomsMaxLateHitsPerTarget = () -> 2;
                 scarletPhantomsDamage = builder.define(
                     "phantom_damage", damageFormulaConfig(1.0, 0.28), ElderBossesCommonConfig::isDamageFormula);
                 scarletPhantomsDiveDamage = builder.define(
@@ -1650,10 +1685,10 @@ public final class ElderBossesCommonConfig {
                 var stages = MaleniaSkillConfigSnapshot.defaultComponentStages(action);
                 componentCount = stages.size();
                 builder.push("components");
-                componentWindup = builder.defineList("windup_ticks", stages.stream().map(stage -> stage.windupTicks()).toList(),
+                componentWindup = builder.defineFixedSizeList("windup_ticks", stages.stream().map(stage -> stage.windupTicks()).toList(),
                     value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= NetworkLimits.MAX_TICKS && number.doubleValue() == Math.rint(number.doubleValue()));
-                componentActive = builder.defineList("active_ticks", stages.stream().map(stage -> stage.activeTicks()).toList(), ElderBossesCommonConfig::isPositiveTick);
-                componentRecovery = builder.defineList("recovery_ticks", stages.stream().map(stage -> stage.recoveryTicks()).toList(),
+                componentActive = builder.defineFixedSizeList("active_ticks", stages.stream().map(stage -> stage.activeTicks()).toList(), ElderBossesCommonConfig::isPositiveTick);
+                componentRecovery = builder.defineFixedSizeList("recovery_ticks", stages.stream().map(stage -> stage.recoveryTicks()).toList(),
                     value -> value instanceof Number number && number.doubleValue() >= 0 && number.doubleValue() <= NetworkLimits.MAX_TICKS && number.doubleValue() == Math.rint(number.doubleValue()));
                 builder.pop();
             }
@@ -2001,7 +2036,8 @@ public final class ElderBossesCommonConfig {
             double recentDamageWeight,
             double itemUseWeight,
             double interruptWeight,
-            int recentDamageWindowTicks
+            int recentDamageWindowTicks,
+            double rangedDeflectDistance
         ) {
         }
 
@@ -2024,8 +2060,8 @@ public final class ElderBossesCommonConfig {
             int recentInterruptWindowTicks,
             int recentInterruptCountThreshold,
             double recentInterruptWeightMultiplier,
-            double longRangeThreshold,
-            double longRangeRunningSlashWeightMultiplier,
+            double meleeDistance,
+            double gapCloseWeightMultiplier,
             int highThreatGroupCooldownTicks
         ) {
         }

@@ -155,6 +155,12 @@ public final class LocalizedConfigBuilder {
         describe("values", key);
         return delegate.defineList(key, currentDefault(key,value), validator);
     }
+    /** Validate the complete fixed-size value so native config correction rejects malformed lists. */
+    public <T> Supplier<List<? extends T>> defineFixedSizeList(
+            String key, List<? extends T> value, Predicate<Object> elementValidator) {
+        return define(key, value, candidate -> candidate instanceof List<?> list
+                && list.size() == value.size() && list.stream().allMatch(elementValidator));
+    }
     public <T> Supplier<List<? extends T>> defineListAllowEmpty(List<String> keys,
             Supplier<List<? extends T>> value, Predicate<Object> validator) {
         if(fixed(String.join(".",keys))) return value;

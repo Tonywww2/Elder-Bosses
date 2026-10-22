@@ -1,36 +1,22 @@
-"""Export native 16px material and 32px equipment sprites; validate registry coverage.
+"""Compile hand-authored texel grids directly into 16x16 PNGs; no image inputs or scaling.
 
-python tools/items/build_items.py [--check] [--processed]
-Requires Pillow. The source atlas is immutable; conversion only crops, scales and quantizes.
+python tools/items/build_items.py [--check] [--processed] [--packaged]
+Uses only the Python standard library. Enlarged contact sheets are previews only.
 """
 from pathlib import Path
 import hashlib
 import json
 import re
+import struct
 import sys
-from collections import deque
+import zlib
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'build/python-tools'))
-from PIL import Image
-
 HERE = Path(__file__).resolve().parent
 ASSETS = ROOT / 'src/main/resources/assets/elder_bosses'
-ITEMS = [
-    ('golden_needle', '金针'),
-    ('rot_goddess_remembrance', '腐败女神的追忆'),
-    ('consecrated_prosthetic_blade', '奉献义手刀'),
-    ('unalloyed_winged_helm', '无垢金翼盔'),
-    ('scarlet_aeonia_core', '猩红花芯'),
-    ('haligtree_root_fragment', '圣树根片'),
-    ('god_and_lord_remembrance', '神与王的追忆'),
-    ('young_lion_greatsword', '年轻狮子大剑'),
-    ('circlet_of_fading_light', '渐隐光冠'),
-    ('gate_fragment', '神门残片'),
-    ('rune_fragment', '卢恩残片'),
-]
+SOURCE = HERE / 'pixel_sprites.json'
 HANDHELD = {'consecrated_prosthetic_blade', 'young_lion_greatsword'}
-EQUIPMENT = HANDHELD | {'golden_needle', 'unalloyed_winged_helm', 'circlet_of_fading_light'}
 
 
 def sha(path):
@@ -41,124 +27,123 @@ def relative(path):
     return path.relative_to(ROOT).as_posix()
 
 
-def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+def write_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
-def components(image):
-    pixels = image.load()
-    remaining = {(x,y) for y in range(image.height) for x in range(image.width) if pixels[x,y][3]}
-    parts = []
-    while remaining:
-        point = remaining.pop()
-        part, queue = {point}, deque([point])
-        while queue:
-            x,y = queue.popleft()
-            for dx in (-1,0,1):
-                for dy in (-1,0,1):
-                    candidate = (x+dx,y+dy)
-                    if candidate in remaining:
-                        remaining.remove(candidate); part.add(candidate); queue.append(candidate)
-        parts.append(part)
-    return sorted(parts, key=len, reverse=True)
+def png_bytes(width, height, pixels):
+    def chunk(name, data):
+        return struct.pack('>I', len(data)) + name + data + struct.pack('>I', zlib.crc32(name + data))
+    raw = b''.join(b'\0' + bytes(component for pixel in pixels[y * width:(y + 1) * width] for component in pixel)
+                   for y in range(height))
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
-def clean_silhouette(image):
-    """Remove isolated sampling specks and reconnect a one-texel break in the source silhouette."""
-    pixels = image.load()
-    parts = components(image)
-    removed = joined = 0
-    for part in parts[1:]:
-        if len(part) <= 1:
-            for point in part:
-                pixels[point] = (0,0,0,0); removed += 1
-    while len(parts := components(image)) > 1:
-        main = parts[0]
-        start, end = min(((a,b) for a in main for part in parts[1:] for b in part),
-                         key=lambda pair: (max(abs(pair[0][0]-pair[1][0]),abs(pair[0][1]-pair[1][1])),pair))
-        steps = max(abs(start[0]-end[0]), abs(start[1]-end[1]))
-        assert steps <= 2, 'Source has a separated silhouette; needs an artist revision'
-        color = min((pixels[start],pixels[end]), key=lambda rgba: sum(rgba[:3]))
-        for step in range(1,steps):
-            point = tuple(round(start[i]+(end[i]-start[i])*step/steps) for i in (0,1))
-            if not pixels[point][3]:
-                pixels[point] = color; joined += 1
-    return {'isolated_texels_removed': removed, 'one_texel_bridges': joined}
+def read_sprites():
+    source = json.loads(SOURCE.read_text(encoding='utf-8'))
+    assert source['size'] == 16 and source['transparent'] == '.'
+    sprites = {}
+    for item in source['sprites']:
+        name = item['id']
+        assert name not in sprites, f'Duplicate item: {name}'
+        rows = item['rows']
+        assert len(rows) == 14, f'{name}: expected 14 interior rows'
+        for y, row in enumerate(rows):
+            assert len(row) == 14, f'{name}: row {y} has {len(row)} texels, expected 14: {row}'
+        palette = {'.': (0, 0, 0, 0)}
+        for key, color in source['palettes'][item['palette']].items():
+            palette[key] = (*bytes.fromhex(color.removeprefix('#')), 255)
+        grid = ['.' * 16, *('.' + row + '.' for row in rows), '.' * 16]
+        pixels = [palette[key] for row in grid for key in row]
+        sprites[name] = (item, pixels)
+    return source, sprites
 
 
-def source_sprites(atlas):
-    """Assign full source silhouettes by their cell centers, including pixels spilling across cell edges."""
-    silhouette = atlas.copy()
-    silhouette.putalpha(atlas.getchannel('A').point(lambda a: 255 if a >= 80 else 0))
-    selected = {}
-    for part in components(silhouette):
-        xs,ys = zip(*part)
-        bounds = (min(xs), min(ys), max(xs)+1, max(ys)+1)
-        col = int((bounds[0]+bounds[2])/2/(atlas.width/4))
-        row = int((bounds[1]+bounds[3])/2/(atlas.height/3))
-        index = row*4+col
-        if index >= len(ITEMS) or index in selected:
-            continue
-        tile = atlas.crop(bounds)
-        alpha = Image.new('L', tile.size)
-        mask = alpha.load()
-        source_alpha = atlas.getchannel('A').load()
-        for x,y in part:
-            mask[x-bounds[0],y-bounds[1]] = source_alpha[x,y]
-        tile.putalpha(alpha)
-        selected[index] = (tile,bounds)
-    assert len(selected) == len(ITEMS), 'Missing source silhouette'
-    return selected
+def sprite(name):
+    """The rune authoring entry point also consumes this exact native-size source."""
+    return read_sprites()[1][name][1]
+
+
+# Small lettering is only used on the enlarged inspection sheet, never in runtime textures.
+FONT = {
+    'A': '010/101/111/101/101', 'B': '110/101/110/101/110', 'C': '011/100/100/100/011',
+    'D': '110/101/101/101/110', 'E': '111/100/110/100/111', 'F': '111/100/110/100/100',
+    'G': '011/100/101/101/011', 'H': '101/101/111/101/101', 'I': '111/010/010/010/111',
+    'J': '001/001/001/101/010', 'K': '101/101/110/101/101', 'L': '100/100/100/100/111',
+    'M': '101/111/111/101/101', 'N': '101/111/111/111/101', 'O': '010/101/101/101/010',
+    'P': '110/101/110/100/100', 'Q': '010/101/101/111/011', 'R': '110/101/110/101/101',
+    'S': '011/100/010/001/110', 'T': '111/010/010/010/010', 'U': '101/101/101/101/111',
+    'V': '101/101/101/101/010', 'W': '101/101/111/111/101', 'X': '101/101/010/101/101',
+    'Y': '101/101/010/010/010', 'Z': '111/001/010/100/111', ' ': '000/000/000/000/000',
+    '/': '001/001/010/100/100', '1': '010/110/010/010/111', '6': '011/100/111/101/111',
+}
+LABELS = ['GOLD NEEDLE', 'ROT REMEMBRANCE', 'MALENIA BLADE', 'WINGED HELM', 'AEONIA CORE',
+          'HALIGTREE ROOT', 'GOD AND LORD', 'RADAHN SWORD', 'LIGHT CIRCLET', 'GATE FRAGMENT',
+          'RUNE FRAGMENT', 'GREAT RUNE ARC', 'MIQUELLA RUNE', 'RADAHN RUNE', 'MALENIA RUNE']
+
+
+def preview(sprites, light=False):
+    width, height = 5 * 176, 3 * 208 + 40
+    background = (239, 234, 222, 255) if light else (22, 29, 39, 255)
+    card = (255, 251, 239, 255) if light else (33, 43, 55, 255)
+    ink = (76, 64, 49, 255) if light else (232, 210, 164, 255)
+    pixels = [background] * (width * height)
+
+    def box(x, y, w, h, color):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                pixels[yy * width + xx] = color
+
+    def text(value, x, y, scale=1):
+        for char in value:
+            for yy, row in enumerate(FONT[char].split('/')):
+                for xx, bit in enumerate(row):
+                    if bit == '1':
+                        box(x + xx * scale, y + yy * scale, scale, scale, ink)
+            x += 4 * scale
+
+    text('ELDER BOSSES / NATIVE 16X16', 22, 14, 2)
+    for index, (_, image) in enumerate(sprites.values()):
+        x, y = index % 5 * 176 + 8, index // 5 * 208 + 42
+        box(x, y, 160, 194, card)
+        for sy in range(16):
+            for sx in range(16):
+                color = image[sy * 16 + sx]
+                if color[3]:
+                    box(x + 16 + sx * 8, y + 9 + sy * 8, 8, 8, color)
+                    box(x + 72 + sx, y + 145 + sy, 1, 1, color)
+        text(LABELS[index], x + (160 - len(LABELS[index]) * 4) // 2, y + 176)
+    (HERE / ('preview-light.png' if light else 'preview.png')).write_bytes(png_bytes(width, height, pixels))
 
 
 def build():
-    atlas = Image.open(HERE / 'source_atlas.png').convert('RGBA')
-    assert atlas.width % 4 == 0 and atlas.height % 3 == 0
-    cell_w, cell_h = atlas.width // 4, atlas.height // 3
-    sprites = source_sprites(atlas)
+    source, sprites = read_sprites()
     outputs = []
-    for index, (name, label) in enumerate(ITEMS):
-        resolution = 32 if name in EQUIPMENT else 16
-        colors = 18 if name in EQUIPMENT else 12
-        tile,bounds = sprites[index]
-        scale = (resolution - 2) / max(tile.size)
-        size = tuple(max(1, round(d * scale)) for d in tile.size)
-        tile = tile.resize(size, Image.Resampling.NEAREST)
-        alpha = tile.getchannel('A').point(lambda a: 255 if a >= 128 else 0)
-        # Crisp texel edges and a bounded palette make generated item layers readable at inventory size.
-        tile = tile.convert('RGB').quantize(colors=colors, method=Image.Quantize.MEDIANCUT,
-                                          dither=Image.Dither.NONE).convert('RGBA')
-        tile.putalpha(alpha)
-        result = Image.new('RGBA', (resolution, resolution))
-        result.paste(tile, ((resolution - size[0]) // 2, (resolution - size[1]) // 2))
-        result.putdata([(r, g, b, a) if a else (0, 0, 0, 0) for r, g, b, a in result.getdata()])
-        cleanup = clean_silhouette(result)
-        texture = ASSETS / 'textures/item' / (name + '.png')
-        result.save(texture, optimize=True)
-        model = ASSETS / 'models/item' / (name + '.json')
-        write_json(model, {'parent': 'minecraft:item/handheld' if name in HANDHELD else 'minecraft:item/generated',
-                           'textures': {'layer0': 'elder_bosses:item/' + name}})
-        outputs.append({'id': name, 'label': label, 'texture': relative(texture), 'sha256': sha(texture),
-                        'model': relative(model), 'source_cell': [index % 4, index // 4],
-                        'source_bounds': list(bounds), 'size': [resolution, resolution],
-                        'category': 'equipment' if name in EQUIPMENT else 'material', 'palette_limit': colors,
-                        'pixel_cleanup': cleanup})
-    write_json(HERE / 'manifest.json', {'revision': 'native_pixel_items_v2', 'generator': 'built-in image_gen',
-               'source': relative(HERE / 'source_atlas.png'), 'source_sha256': sha(HERE / 'source_atlas.png'),
-               'prompt': relative(HERE / 'source_prompt.txt'), 'source_size': list(atlas.size),
-               'processing': 'Redrawn pixel source; whole connected source silhouette selected by cell center to avoid cross-cell contamination; nearest-neighbor fit; one-texel border; 12/18-color palettes; binary alpha and one-texel silhouette cleanup',
-               'scope': 'Six materials at native 16x16; five weapons/tools/equipment at native 32x32. Twelve block items retain their custom 3D block models.',
-               'outputs': outputs, 'review': 'Generated source atlas inspected; in-game inventory and held-item appearance pending.'})
+    for name, (item, pixels) in sprites.items():
+        path = ASSETS / 'textures/item' / (name + '.png')
+        path.write_bytes(png_bytes(16, 16, pixels))
+        outputs.append({**{key: item[key] for key in ('id', 'label', 'category', 'design')},
+                        'texture': relative(path), 'model': relative(ASSETS / 'models/item' / (name + '.json')),
+                        'size': [16, 16], 'palette_colors': len(set(pixels) - {(0, 0, 0, 0)}), 'sha256': sha(path)})
+    write_json(HERE / 'manifest.json', {'revision': source['revision'], 'generator': 'manual texel grids',
+               'source': relative(SOURCE), 'source_sha256': sha(SOURCE), 'size': [16, 16],
+               'processing': 'One authored character per texel on a 16x16 canvas; transparent border only; no source image, resize, quantization, smoothing or automated silhouette edits',
+               'scope': 'All 15 standalone item textures; block items retain their existing 3D block models.',
+               'outputs': outputs, 'review': 'Native and enlarged dark/light contact sheets; no in-game test requested.'})
+    preview(sprites)
+    preview(sprites, light=True)
 
 
 def validate():
+    _, sprites = read_sprites()
     registry = (ROOT / 'src/main/java/com/tonywww/elder_bosses/platforms/registry/ModItems.java').read_text(encoding='utf-8')
     registered = set(re.findall(r'(?:ITEMS\.(?:register|registerItem)|(?<!\.)\bregister|registerBlock)\(\s*"([^"]+)"', registry))
     manifest = json.loads((HERE / 'manifest.json').read_text(encoding='utf-8'))
-    assert sha(ROOT / manifest['source']) == manifest['source_sha256'], 'Source atlas changed'
+    assert sha(SOURCE) == manifest['source_sha256']
+    assert set(sprites) <= registered
+    assert set(sprites) == {path.stem for path in (ASSETS / 'textures/item').glob('*.png')}, 'Standalone item coverage differs'
     files = set()
-    standalone = {name for name, _ in ITEMS}
-    assert standalone <= registered
 
     def model_files(model_id, stack=()):
         if model_id.startswith('minecraft:'):
@@ -173,7 +158,10 @@ def validate():
         for texture_id in doc.get('textures', {}).values():
             if texture_id.startswith('#'):
                 continue
-            assert texture_id.startswith('elder_bosses:'), f'Vanilla placeholder: {path}: {texture_id}'
+            # Shared block models may legitimately reference vanilla water.
+            if texture_id.startswith('minecraft:'):
+                continue
+            assert texture_id.startswith('elder_bosses:'), f'Vanilla placeholder: {path}'
             texture = ASSETS / 'textures' / (texture_id.split(':', 1)[1] + '.png')
             assert texture.is_file(), f'Missing texture: {texture}'
             files.add(texture)
@@ -181,30 +169,35 @@ def validate():
     for name in registered:
         model_files('elder_bosses:item/' + name)
     for item in manifest['outputs']:
+        name = item['id']
         path = ROOT / item['texture']
-        assert sha(path) == item['sha256'], f'Output hash differs: {path}'
-        image = Image.open(path)
-        resolution = 32 if item['id'] in EQUIPMENT else 16
-        assert image.mode == 'RGBA' and image.size == (resolution, resolution)
-        alpha = image.getchannel('A')
-        assert set(alpha.getdata()) == {0, 255}, f'Missing/crinkled transparency: {path}'
-        box = alpha.getbbox()
-        assert box[0] >= 1 and box[1] >= 1 and box[2] <= resolution - 1 and box[3] <= resolution - 1, f'Clipped sprite edge: {path}'
-        pixels = [rgb for *rgb, a in image.getdata() if a]
-        assert len(components(image)) == 1, f'Disconnected silhouette: {path}'
-        assert len(pixels) >= resolution and 5 <= len({tuple(rgb) for rgb in pixels}) <= item['palette_limit'], f'Blank/noisy sprite: {path}'
+        pixels = sprites[name][1]
+        assert path.read_bytes() == png_bytes(16, 16, pixels), f'Runtime PNG differs from authored texels: {name}'
+        assert sha(path) == item['sha256']
+        assert 4 <= item['palette_colors'] <= 12, f'Unexpected palette: {name}'
+        opaque = {(x, y) for y in range(16) for x in range(16) if pixels[y * 16 + x][3]}
+        assert len(opaque) >= 20 and all(0 < x < 15 and 0 < y < 15 for x, y in opaque), f'Empty/clipped item: {name}'
+        assert all(any((x + dx, y + dy) in opaque for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx, dy) != (0, 0)) for x, y in opaque), f'Isolated texel: {name}'
         model = json.loads((ROOT / item['model']).read_text(encoding='utf-8'))
-        assert model['textures']['layer0'] == 'elder_bosses:item/' + item['id']
-        assert model['parent'] == ('minecraft:item/handheld' if item['id'] in HANDHELD else 'minecraft:item/generated')
+        assert model['textures']['layer0'] == 'elder_bosses:item/' + name
+        assert model['parent'] == ('minecraft:item/handheld' if name in HANDHELD else 'minecraft:item/generated')
     if '--processed' in sys.argv:
         for version in ('1.20.1-forge', '1.21.1-neoforge'):
             for path in files:
                 packed = ROOT / 'versions' / version / 'build/resources/main/assets/elder_bosses' / path.relative_to(ASSETS)
                 assert packed.is_file() and sha(packed) == sha(path), f'Processed asset mismatch: {packed}'
-    report = {'registered_items': len(registered), 'new_standalone_textures': len(standalone),
-              'materials_16px': len(standalone - EQUIPMENT), 'equipment_32px': len(EQUIPMENT),
-              'block_item_models': len(registered - standalone), 'resolved_resources': len(files),
-              'both_loaders_verified': '--processed' in sys.argv, 'passed': True}
+    if '--packaged' in sys.argv:
+        for version in ('1.20.1-forge', '1.21.1-neoforge'):
+            jars = [p for p in (ROOT / 'versions' / version / 'build/libs').glob('elder_bosses-*.jar') if not p.name.endswith('-sources.jar')]
+            assert len(jars) == 1, f'Expected one release JAR: {version}'
+            with zipfile.ZipFile(jars[0]) as archive:
+                for item in manifest['outputs']:
+                    path = ROOT / item['texture']
+                    resource = path.relative_to(ROOT / 'src/main/resources').as_posix()
+                    assert archive.read(resource) == path.read_bytes(), f'Packaged sprite differs: {version}/{resource}'
+    report = {'registered_items': len(registered), 'standalone_textures': len(sprites), 'native_16px': len(sprites),
+              'block_item_models': len(registered - set(sprites)), 'resolved_resources': len(files),
+              'processed_resources_checked': '--processed' in sys.argv, 'release_jars_checked': '--packaged' in sys.argv, 'passed': True}
     write_json(HERE / 'validation.json', report)
     print(json.dumps(report, indent=2))
 

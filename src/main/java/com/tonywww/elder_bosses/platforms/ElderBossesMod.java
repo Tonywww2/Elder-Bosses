@@ -6,6 +6,7 @@ import com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortConfi
 import com.tonywww.elder_bosses.network.PlayerRotSnapshotPacket;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaWorldgen;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaSummoning;
+import com.tonywww.elder_bosses.platforms.arena.PlatformArenaSpawning;
 import com.tonywww.elder_bosses.platforms.combat.PlatformCombatEvents;
 import com.tonywww.elder_bosses.platforms.command.PlatformSkillTestCommands;
 import com.tonywww.elder_bosses.platforms.compat.PlatformCuriosCompat;
@@ -53,8 +54,9 @@ public final class ElderBossesMod {
                 ElderBosses.COMMON_CONFIG_FILE
         );
     *///?}
-        MaleniaConfigProvider.install(ElderBossesCommonConfig.VALUES::maleniaCombatSnapshot);
-        MaleniaConfigProvider.installSkills(ElderBossesCommonConfig.VALUES::maleniaSkillSnapshot);
+        com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.register(modBus);
+        MaleniaConfigProvider.install(com.tonywww.elder_bosses.platforms.config.PlatformBossConfig::maleniaCombat);
+        MaleniaConfigProvider.installSkills(com.tonywww.elder_bosses.platforms.config.PlatformBossConfig::maleniaSkills);
         MaleniaConfigProvider.installDebugStateOutput(
             ElderBossesCommonConfig.VALUES::maleniaDebugStateOutput
         );
@@ -62,11 +64,11 @@ public final class ElderBossesMod {
             ElderBossesCommonConfig.VALUES::maleniaDebugActionBroadcast
         );
         PromisedConsortConfigProvider.installCombat(
-            ElderBossesCommonConfig.VALUES::promisedConsortCombatSnapshot
+            com.tonywww.elder_bosses.platforms.config.PlatformBossConfig::consortCombat
         );
-        PromisedConsortConfigProvider.installSource(ElderBossesCommonConfig.VALUES::promisedConsortSourceSnapshot);
+        PromisedConsortConfigProvider.installSource(com.tonywww.elder_bosses.platforms.config.PlatformBossConfig::consortSource);
         PromisedConsortConfigProvider.installSkills(
-            ElderBossesCommonConfig.VALUES::promisedConsortSkillSnapshot
+            com.tonywww.elder_bosses.platforms.config.PlatformBossConfig::consortSkills
         );
         PromisedConsortConfigProvider.installDebugActionBroadcast(
             ElderBossesCommonConfig.VALUES::promisedConsortDebugActionBroadcast
@@ -84,17 +86,21 @@ public final class ElderBossesMod {
         ModBlocks.register(modBus);
         ModStructures.register(modBus);
         ModItems.register(modBus);
+        com.tonywww.elder_bosses.platforms.registry.ModMobEffects.register(modBus);
+        com.tonywww.elder_bosses.platforms.registry.ModMenus.register(modBus);
         ModCreativeTabs.register(modBus);
         ModSoundEvents.register(modBus);
         PlatformCuriosCompat.register(modBus);
         modBus.addListener(ModEntityEvents::registerAttributes);
         modBus.addListener(ModEntityEvents::addLivingEntityAttributes);
         PlatformCombatEvents.register();
+        com.tonywww.elder_bosses.platforms.combat.PlatformAccessoryEvents.register();
         PlatformSkillTestCommands.register();
         com.tonywww.elder_bosses.platforms.command.PlatformMaleniaArenaCommands.register();
         PlatformArenaWorldgen.register();
         com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaWorldgen.register();
         PlatformArenaSummoning.register();
+        PlatformArenaSpawning.register();
         com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaSummoning.register();
     }
 }

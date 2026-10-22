@@ -18,10 +18,14 @@ public final class PromisedConsortActionCatalog {
     private static final EnumSet<PromisedConsortPhase> PHASE_TWO =
             EnumSet.of(PromisedConsortPhase.PHASE_TWO);
 
-    private final PromisedConsortSkillConfigSnapshot skillConfig;
-    private final Map<PromisedConsortActionId, PromisedConsortActionDefinition> definitions;
+    private PromisedConsortSkillConfigSnapshot skillConfig;
+    private Map<PromisedConsortActionId, PromisedConsortActionDefinition> definitions;
 
     public PromisedConsortActionCatalog(PromisedConsortSkillConfigSnapshot skillConfig) {
+        configure(skillConfig);
+    }
+
+    public void configure(PromisedConsortSkillConfigSnapshot skillConfig) {
         this.skillConfig = Objects.requireNonNull(skillConfig, "skillConfig");
         EnumMap<PromisedConsortActionId, PromisedConsortActionDefinition> built =
                 new EnumMap<>(PromisedConsortActionId.class);

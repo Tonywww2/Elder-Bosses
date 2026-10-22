@@ -1,0 +1,8 @@
+{
+  "size": 1,
+  "operation": "SET",
+  "order": 5,
+  "icon": "elder_bosses:slot/great_rune",
+  "add_cosmetic": false,
+  "render_toggle": true
+}

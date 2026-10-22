@@ -29,7 +29,9 @@ import java.util.Objects;
 
 public final class PromisedConsortIndicatorGenerator {
     private final PromisedConsortActionCatalog catalog;
-    private final PromisedConsortCombatConfigSnapshot config;
+    private PromisedConsortCombatConfigSnapshot config;
+
+    public void configure(PromisedConsortCombatConfigSnapshot config) { this.config = Objects.requireNonNull(config); }
 
     public PromisedConsortIndicatorGenerator(
             PromisedConsortActionCatalog catalog,

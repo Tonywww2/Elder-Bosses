@@ -20,7 +20,8 @@ import static com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConso
 /** Server adapter for the original AI/TAE execution, independent of project extensions. */
 public final class PromisedConsortSourceCombat implements PromisedConsortSourceController.Host {
     private final PromisedConsortEntity owner;
-    private final PromisedConsortSourceBank bank;
+    private PromisedConsortSourceBank bank;
+    private com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot configured;
     private final Map<Integer,com.google.gson.JsonObject> configuredAttacks=new HashMap<>(),configuredBullets=new HashMap<>();
     private final Map<Integer,Long> lastEntry=new HashMap<>();
     private final PromisedConsortSourceExecutionData data=PromisedConsortSourceExecutionData.get();
@@ -41,8 +42,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
     private PromisedConsortSourceAi.Entry approaching;
     private long approachEnd;
     private boolean approachWalk;
-    private Vec3 navigationGoal;
-    private long navigationAttempt=Long.MIN_VALUE/2;
+    private Vec3 navigationMotion=Vec3.ZERO;
     private int script;
     private boolean initialized,closed;
     private boolean selectionEnabled=true;
@@ -55,7 +55,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
     private boolean acceptanceOnly;
     private long spacingEnd,spacingCooldown;
     private static final Gson SAVE_JSON=new Gson();
-    private record FrameState(Actor actor,long start,double speed,Point origin,float yaw,Point displacement,long through,PromisedConsortSourceTimeWarp warp,Point landing,Point correction,long lockAt,long landingAt,long warpBeginAt,boolean landingLocked,double baseY) {}
+    private record FrameState(Actor actor,PromisedConsortSourceClockState clock,Point origin,float yaw,Point displacement,long through,Point landing,Point correction,boolean landingLocked,double baseY,Point landingStart,long landingBeginAt) {}
     private record WindowState(Actor actor,int event,long through,Map<UUID,Integer> hit,Map<UUID,Long> lastHit) {}
     private record SavedState(long at,PromisedConsortSourceController.SavedState controller,int script,boolean initialized,
                               Map<Integer,Long> effects,Map<Integer,Long> lastAttack,Map<Integer,Long> timers,Map<Integer,Long> lastEntry,
@@ -64,7 +64,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
                               PromisedConsortSourceAi.Entry approaching,long approachEnd,boolean approachWalk,PromisedConsortSourceIndicators.SavedState warnings,
                               PromisedConsortSourceVisuals.SavedState visuals,PromisedConsortSourceTargetEffects.SavedState targetEffects,
                               boolean meteorMapPending,Point meteorPoint,float meteorYaw,long meteorWarpAt,long meteorWarningAt,long meteorWarningSequence,long recoveryEnd,
-                              PromisedConsortSourcePlayback heldPresentation,boolean acceptanceOnly,boolean shootPending,List<PromisedConsortSourceSegmentHits.Claim> segmentHits) {}
+                              PromisedConsortSourceClockState heldPresentation,boolean acceptanceOnly,boolean shootPending,List<PromisedConsortSourceSegmentHits.Claim> segmentHits) {}
     private SavedState restoring;
 
     private record Key(Actor actor,int event) {}
@@ -73,16 +73,19 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         Window(Event e,long begin) {event=e;through=begin-1;}
     }
     public final class Frame {
-        public final PromisedConsortSourcePlayback playback;
+        public PromisedConsortSourcePlayback playback;
         public final Entity entity;
         public final Vec3 origin;
         public float initialYaw;
         private Vec3 displacement=Vec3.ZERO;
         private long through;
         private Vec3 landing,correction=Vec3.ZERO;
+        private Vec3 landingStart;
+        private long landingBeginAt=Long.MAX_VALUE;
         private long lockAt=Long.MAX_VALUE,landingAt=Long.MAX_VALUE;
         private double baseY;
         private double landingSoleOffset;
+        private final Vec3 landingContactOffset;
         private final double gravityDescentStartY,gravityDescentEndY;
         private long warpBeginAt=Long.MAX_VALUE;
         private boolean landingLocked;
@@ -109,6 +112,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
                     lockAt=Math.max(playback.startWorldMicros(),landingAt-(long)(owner.sourceConfig().number(owner.sourceConfig().segment(tae)+"target_lock_lead_ticks")*GAME_TICK_MICROS));
                     warpBeginAt=Math.min(warpBeginAt,lockAt);
                     if(tae==3031) lockAt=warpBeginAt;
+                    if(tae==3015 && entity==owner) lockAt=PromisedConsortSourceLanding.gravityLockAt(playback,warpBeginAt,landingAt);
                     // Anchor the authored descent to its landing frame, rather
                     // than treating a downward Master path as below-ground travel.
                     if(entity==owner && tae!=20010) baseY=origin.y-movement(landingAt).y;
@@ -118,6 +122,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
                     }
                 }
             }
+            landingContactOffset=entity==owner && landingAt!=Long.MAX_VALUE?PromisedConsortSourceLanding.contactOffset(playback,landingAt):Vec3.ZERO;
         }
         private Vec3 movement(long world) {
             String prefix=owner.sourceConfig().segment(playback.actor().taeId());
@@ -143,10 +148,10 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             if(landingAt==Long.MAX_VALUE || landingLocked || target()==null) return;
             // Clones need the upcoming contact point before their first warning is projected.
             if(entity==owner && world<warpBeginAt) return;
-            double previous=Math.max(0,Math.min(1,(double)(through-warpBeginAt)/Math.max(1,landingAt-warpBeginAt)));previous=previous*previous*(3-2*previous);
             Vec3 toward=target().position().subtract(entity==owner && playback.actor().taeId()!=3031?owner.position():origin).multiply(1,0,1).normalize();
             double gap=owner.sourceConfig().number(owner.sourceConfig().segment(playback.actor().taeId())+"target_standoff");
-            Vec3 aim=target().position().subtract(toward.scale(gap));
+            Vec3 aim=target().position().subtract(toward.scale(gap))
+                    .subtract(PromisedConsortSourceLanding.rotateContactOffset(landingContactOffset,playback.yawAt(landingAt,initialYaw)));
             landing=entity==owner?owner.sourceStandingPosition(aim,target().getY()):
                     PromisedConsortSourceGroundAreas.ground(owner,aim).add(0,owner.sourceConfig().number("terrain.foot_clearance"),0);
             if(entity!=owner) {
@@ -157,14 +162,29 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
                 correction=PromisedConsortSourceLanding.cloneCorrection(origin,movement(landingAt),landing);
                 landingLocked=world>=lockAt;projectedCache.clear();return;
             }
-            Vec3 expected=owner.position().add(movement(landingAt).subtract(movement(through))).subtract(correction.scale(previous));
-            correction=new Vec3(landing.x-expected.x,landing.y-(baseY+movement(landingAt).y),landing.z-expected.z);landingLocked=world>=lockAt;
+            // Re-aim from the position already reached. Accumulating a new
+            // correction against the old blend loses distance on long jumps.
+            landingStart=owner.position();landingBeginAt=through;
+            landingLocked=world>=lockAt;projectedCache.clear();
+        }
+        private boolean targetedPath() {return entity==owner && landingStart!=null && !meteorAnchored();}
+        private Vec3 landingPosition(long world) {
+            return PromisedConsortSourceLanding.targetedPosition(landingStart,landing,movement(landingBeginAt),movement(world),movement(landingAt),
+                    PromisedConsortSourceLanding.progress(world,landingBeginAt,landingAt),world>=landingAt,playback.actor().taeId()==3031);
+        }
+        public long warningLockAt(Event event,long configuredLock) {
+            // Both the in-flight hit and the landing circle stop following at
+            // the same distance threshold, including a hit ending on contact.
+            if(entity==owner && playback.actor().taeId()==3015 && landingAt!=Long.MAX_VALUE) return lockAt;
+            return entity==owner && landingAt!=Long.MAX_VALUE && playback.worldAtSource(event.endMicros())>landingAt
+                    ?Math.max(configuredLock,lockAt):configuredLock;
         }
         public Vec3 projected(long world) {return projectedCache.computeIfAbsent(world,this::project);}
         private Vec3 project(long world) {
             if(PromisedConsortSourceTransition.cinematic(playback)) return owner.position();
             if(entity!=owner) return origin.add(adjusted(world));
             if(meteorAnchored()) return owner.sourcePredictDestination(owner.position(),meteorPosition(world),airborne(world));
+            if(targetedPath()) return owner.sourcePredictDestination(owner.position(),landingPosition(world),airborne(world),true);
             Vec3 now=owner.position(),delta=adjusted(world).subtract(adjusted(through));
             Vec3 p=now.add(delta);
             if(landingAt!=Long.MAX_VALUE) p=new Vec3(p.x,baseY+adjusted(world).y,p.z);
@@ -185,6 +205,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             if(playback.actor().taeId()==20011) return false;
             long at=playback.sourceMicros(world);
             if(meteorAnchored()) return world<landingAt;
+            if(targetedPath()) return world<landingAt;
             if(playback.actor().taeId()==3017 && at>=PromisedConsortSourceLanding.GRAVITY_DESCENT_END) return false;
             return landingAt!=Long.MAX_VALUE && world<landingAt || activeJump(playback,27,at) || activeJump(playback,129,at) || activeJump(playback,113,at);
         }
@@ -227,7 +248,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             projectedCache.clear();poseCache.clear();bodyOffsetCache.clear();
             if(world<through) throw new IllegalArgumentException("Source movement clock reversed");
             if(playback.actor().taeId()==20011) {
-                owner.tickSourceTransitionMotion((world-through)/(double)GAME_TICK_MICROS);
+                owner.tickSourceTransitionMotion();
                 through=world;initialYaw=owner.getYRot();
                 projectedCache.clear();bodyOffsetCache.clear();owner.setSourceBodyOffsetY(bodyOffset(world));return;
             }
@@ -238,21 +259,26 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
                 if(p>=priority) {priority=p;speed=PromisedConsortSourceExecutionData.number(fields,"Turn Speed")*owner.sourceConfig().number(owner.sourceConfig().segment(playback.actor().taeId())+"turn_speed_multiplier");}
             }
             boolean fixed=activeJump(playback,7,at) || bank.requireClip(playback.actor().taeId()).events().stream().anyMatch(e->e.type()==703 && active(e,playback.actor(),at));
-            lockLanding(world);
+            // A still-following landing path also owns the launch bearing. Otherwise
+            // the destination can follow the player while the body runs sideways.
+            if(landingAt!=Long.MAX_VALUE && !landingLocked && world>=warpBeginAt && !fixed) speed=Math.max(speed,180);
             if(target()!=null && speed>0 && !fixed && !landingLocked) {
                 Vec3 d=target().position().subtract(owner.position());float desired=(float)Math.toDegrees(Math.atan2(-d.x,d.z));
                 float current=playback.yawAt(through,initialYaw),change=net.minecraft.util.Mth.wrapDegrees(desired-current);
                 double limit=speed*(world-through)/1_000_000.0;
-                initialYaw+=(float)Math.max(-limit,Math.min(limit,change));
+                if(d.horizontalDistanceSqr()>.01) initialYaw+=(float)Math.max(-limit,Math.min(limit,change));
             }
+            lockLanding(world);
+            world=grab.samplePath(this,through,world);
             Vec3 requested=adjusted(world);
             Vec3 delta;
             if(meteorAnchored()) delta=meteorPosition(world).subtract(owner.position());
+            else if(targetedPath()) delta=landingPosition(world).subtract(owner.position());
             else {
                 delta=requested.subtract(adjusted(through));
                 if(landingAt!=Long.MAX_VALUE) delta=new Vec3(delta.x,baseY+requested.y-owner.getY(),delta.z);
             }
-            owner.moveSourceControlled(delta,airborne(world));displacement=requested;through=world;
+            owner.moveSourceControlled(delta,airborne(world),targetedPath());displacement=requested;through=world;
             projectedCache.clear();bodyOffsetCache.clear();owner.setSourceBodyOffsetY(bodyOffset(world));
             float yaw=playback.yawAt(world,initialYaw);owner.setYRot(yaw);owner.setYBodyRot(yaw);owner.setYHeadRot(yaw);
         }
@@ -266,14 +292,42 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
     }
 
     public PromisedConsortSourceCombat(PromisedConsortEntity owner) {
-        this.owner=owner;bank=owner.sourceConfig().configure(PromisedConsortSourceAssets.bank());controller=new PromisedConsortSourceController(this,bank);
+        this.owner=owner;configured=owner.sourceConfig();bank=configured.configure(PromisedConsortSourceAssets.bank());controller=new PromisedConsortSourceController(this,bank);
         projectiles=new PromisedConsortSourceProjectiles(this,owner);grab=new PromisedConsortSourceGrab(this,owner);
         visuals=new PromisedConsortSourceVisuals(this,owner);warnings=new PromisedConsortSourceIndicators(this,owner);
         targetEffects=new PromisedConsortSourceTargetEffects(this,owner);
         audio=new PromisedConsortSourceAudio(this,owner);
     }
+    public void refreshConfiguration() {
+        var config = owner.sourceConfig();
+        if (config == configured) return;
+        var warningState = warnings.save();
+        configured = config; bank = config.configure(PromisedConsortSourceAssets.bank());
+        configuredAttacks.clear(); configuredBullets.clear();
+        controller.configure(bank);
+        long now = worldMicros();
+        for (Frame frame : frames.values()) {
+            var old = frame.playback;
+            var updated = PromisedConsortSourceClockState.capture(old,now).restore(config,now);
+            frame.lockAt = remapTime(old,updated,frame.lockAt);
+            frame.landingAt = remapTime(old,updated,frame.landingAt);
+            frame.warpBeginAt = remapTime(old,updated,frame.warpBeginAt);
+            frame.landingBeginAt = remapTime(old,updated,frame.landingBeginAt);
+            frame.playback = updated;
+            frame.projectedCache.clear(); frame.poseCache.clear(); frame.bodyOffsetCache.clear();
+            if (frame.entity == owner) owner.setSourcePlayback(updated);
+            else if (frame.entity instanceof PromisedConsortCloneEntity clone) clone.updateSourcePlayback(updated);
+        }
+        warnings.restore(warningState,0); projectiles.refreshConfiguration();
+    }
+    private static long remapTime(PromisedConsortSourcePlayback old, PromisedConsortSourcePlayback updated, long at) {
+        return at == Long.MAX_VALUE ? at : updated.worldAtSource(old.sourceMicros(at));
+    }
+
     public void tick() {
+        refreshConfiguration();
         if(closed) return;
+        navigationMotion=Vec3.ZERO;
         if(restoring!=null) {restoreNow(restoring);restoring=null;}
         long now=worldMicros();activated.clear();effectExpiry.entrySet().removeIf(e->e.getValue()!=Long.MAX_VALUE && e.getValue()<=now);
         resetContacts(segmentHits.expire(now));
@@ -308,12 +362,18 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         if(body!=null) body.move(now);
         if(script==20011) owner.tickSourceTransitionPresentation();
         for(Frame frame:frames.values()) if(frame.entity!=owner) frame.moveClone(now);
-        warnings.prepare(now);controller.tick();warnings.prepare(now);
+        warnings.prepare(now);controller.tick();
+        if(idle() && selectionEnabled && !acceptanceOnly && script==0 && !owner.isDisengaging()
+                && !owner.sourceRetainedActionActive() && !owner.sourceMeteorForced()
+                && navigationMotion.horizontalDistanceSqr()<1e-8) {
+            approaching=null;moveBetweenActions();synchronize(snapshot);
+        }
+        warnings.prepare(now);
         if(lastEntry.containsKey(-3) && controller.entry().isEmpty() && frames.isEmpty()) {
             lastEntry.remove(-3);lastEntry.put(-2,now);
         }
         if(meteorMapPending) {
-            meteorMapPending=false;meteorLanding=PromisedConsortSourceMap.get().landing(owner);
+            meteorMapPending=false;if(meteorLanding==null) meteorLanding=PromisedConsortSourceMap.get().landing(owner);
             startScript(3024);meteorWarpAt=bodyFrame().playback.worldAtSource(PromisedConsortSourceLanding.STARFALL_APPROACH);
         }
         body=bodyFrame();
@@ -337,11 +397,20 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             }
         }
         for(var entry:List.copyOf(windows.entrySet())) sample(entry.getKey(),entry.getValue(),now);
+        boolean attackBody=body!=null && script!=20011 && bank.requireClip(body.playback.actor().taeId())
+                .events().stream().anyMatch(event->event.type()==1 || event.type()==2);
+        if(!windows.isEmpty() || attackBody) owner.breakSourceAttackBlocks();
         projectiles.tick(now);grab.tick(now);targetEffects.tick(now);
         var liveActors=new HashSet<>(frames.keySet());liveActors.addAll(projectiles.activeActors());segmentHits.retain(liveActors);
         var visible=new net.minecraft.nbt.ListTag();visuals.append(visible,now);projectiles.appendVisuals(visible,now);
         var visualState=new CompoundTag();visualState.put("Instances",visible);visualState.put("Charmed",grab.charmTags());owner.setSourceVisuals(visualState);
         finishCompletedScript();
+        owner.setSourceRangedDefense(rangedModeActive());owner.tickSourceRangedWard();
+    }
+    public boolean rangedModeActive() {
+        return !closed && initialized && script==0 && owner.sourceRangedConfig().enabled()
+                && !owner.isDisengaging() && (context().has(20011574) || lastEntry.containsKey(-3)
+                    || target()!=null && owner.isRangedTarget(target()));
     }
     private void finishCompletedScript() {
         if(script==0 || controller.entry().isPresent() || script==8700 && !owner.sourceStunDone()
@@ -374,15 +443,15 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
     private static Vec3 vector(Point p) {return new Vec3(p.x(),p.y(),p.z());}
     public CompoundTag save() {
         SavedState state=new SavedState(worldMicros(),controller.save(),script,initialized,Map.copyOf(effectExpiry),Map.copyOf(lastAttack),Map.copyOf(timers),Map.copyOf(lastEntry),
-                frames.values().stream().map(f->new FrameState(f.playback.actor(),f.playback.startWorldMicros(),f.playback.speed(),point(f.origin),f.initialYaw,point(f.displacement),f.through,f.playback.warp(),f.landing==null?null:point(f.landing),point(f.correction),f.lockAt,f.landingAt,f.warpBeginAt,f.landingLocked,f.baseY)).toList(),
+                frames.values().stream().map(f->new FrameState(f.playback.actor(),PromisedConsortSourceClockState.capture(f.playback,worldMicros()),point(f.origin),f.initialYaw,point(f.displacement),f.through,f.landing==null?null:point(f.landing),point(f.correction),f.landingLocked,f.baseY,f.landingStart==null?null:point(f.landingStart),f.landingBeginAt)).toList(),
                 windows.entrySet().stream().map(e->new WindowState(e.getKey().actor(),e.getKey().event(),e.getValue().through,Map.copyOf(e.getValue().hit),Map.copyOf(e.getValue().lastHit))).toList(),
                 projectiles.save(),grab.save(),approaching,approachEnd,approachWalk,warnings.save(),visuals.save(),targetEffects.save(),meteorMapPending,
                 meteorLanding==null?null:point(meteorLanding.point()),meteorLanding==null?0:meteorLanding.yaw(),meteorWarpAt,meteorWarningAt,meteorWarningSequence,recoveryEnd,
-                bodyFrame()==null?owner.sourcePlayback():null,acceptanceOnly,shootPending,segmentHits.save());
-        CompoundTag tag=new CompoundTag();tag.putInt("Version",12);tag.putByteArray("State",SAVE_JSON.toJson(state).getBytes(java.nio.charset.StandardCharsets.UTF_8));return tag;
+                bodyFrame()==null?PromisedConsortSourceClockState.capture(owner.sourcePlayback(),worldMicros()):null,acceptanceOnly,shootPending,segmentHits.save());
+        CompoundTag tag=new CompoundTag();tag.putInt("Version",18);tag.putByteArray("State",SAVE_JSON.toJson(state).getBytes(java.nio.charset.StandardCharsets.UTF_8));return tag;
     }
     public void restore(CompoundTag tag) {
-        if(tag.getInt("Version")!=12 || initialized || restoring!=null) throw new IllegalArgumentException("Invalid source combat save");
+        if(tag.getInt("Version")!=18 || initialized || restoring!=null) throw new IllegalArgumentException("Invalid source combat save");
         restoring=SAVE_JSON.fromJson(new String(tag.getByteArray("State"),java.nio.charset.StandardCharsets.UTF_8),SavedState.class);
         if(restoring==null) throw new IllegalArgumentException("Missing source combat state");
     }
@@ -396,15 +465,14 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         meteorWarningAt=state.meteorWarningAt()==Long.MAX_VALUE?Long.MAX_VALUE:Math.addExact(state.meteorWarningAt(),shift);
         meteorWarningSequence=state.meteorWarningSequence();
         recoveryEnd=Math.addExact(state.recoveryEnd(),shift);
-        if(state.heldPresentation()!=null) owner.setSourcePlayback(new PromisedConsortSourcePlayback(state.heldPresentation().actor(),
-                Math.addExact(state.heldPresentation().startWorldMicros(),shift),state.heldPresentation().speed(),state.heldPresentation().sourceOffsetMicros(),state.heldPresentation().warp()));
+        if(state.heldPresentation()!=null) owner.setSourcePlayback(state.heldPresentation().restore(owner.sourceConfig(),worldMicros()));
         state.effects().forEach((id,end)->effectExpiry.put(id,end==Long.MAX_VALUE?end:Math.addExact(end,shift)));
         state.lastAttack().forEach((id,at)->lastAttack.put(id,Math.addExact(at,shift)));
         state.timers().forEach((id,at)->timers.put(id,Math.addExact(at,shift)));
         state.lastEntry().forEach((id,at)->lastEntry.put(id,Math.addExact(at,shift)));
         approaching=state.approaching();approachEnd=Math.addExact(state.approachEnd(),shift);approachWalk=state.approachWalk();
         for(var saved:state.frames()) {
-            var playback=new PromisedConsortSourcePlayback(saved.actor(),Math.addExact(saved.start(),shift),saved.speed(),0,saved.warp());
+            var playback=saved.clock().restore(owner.sourceConfig(),worldMicros());
             Entity entity=owner;
             if(saved.actor().slot()>=0) {
                 var clone=ModEntities.PROMISED_CONSORT_CLONE.get().create(owner.level());
@@ -413,7 +481,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
                 if(!owner.level().addFreshEntity(clone)) {clone.discard();continue;}
                 clone.bindSourceCombatMotion();entity=clone;
             } else owner.setSourcePlayback(playback);
-            Frame frame=new Frame(playback,entity,vector(saved.origin()),saved.yaw());frame.displacement=vector(saved.displacement());frame.through=Math.addExact(saved.through(),shift);frame.landing=saved.landing()==null?null:vector(saved.landing());frame.correction=vector(saved.correction());frame.lockAt=saved.lockAt()==Long.MAX_VALUE?Long.MAX_VALUE:saved.lockAt()+shift;frame.landingAt=saved.landingAt()==Long.MAX_VALUE?Long.MAX_VALUE:saved.landingAt()+shift;frame.warpBeginAt=saved.warpBeginAt()==Long.MAX_VALUE?Long.MAX_VALUE:saved.warpBeginAt()+shift;frame.landingLocked=saved.landingLocked();frame.baseY=saved.baseY();frames.put(saved.actor(),frame);
+            Frame frame=new Frame(playback,entity,vector(saved.origin()),saved.yaw());frame.displacement=vector(saved.displacement());frame.through=Math.addExact(saved.through(),shift);frame.landing=saved.landing()==null?null:vector(saved.landing());frame.correction=vector(saved.correction());frame.landingLocked=saved.landingLocked();frame.baseY=saved.baseY();frame.landingStart=saved.landingStart()==null?null:vector(saved.landingStart());frame.landingBeginAt=saved.landingBeginAt()==Long.MAX_VALUE?Long.MAX_VALUE:Math.addExact(saved.landingBeginAt(),shift);frames.put(saved.actor(),frame);
             if(entity!=owner) frame.moveClone(worldMicros());
         }
         for(var saved:state.windows()) {
@@ -496,7 +564,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
                 Vec3 away=owner.position().subtract(target().position()).multiply(1,0,1).normalize();
                 if(away.lengthSqr()<.01) away=owner.getLookAngle().multiply(-1,0,-1).normalize();
                 Vec3 p=owner.sourceStandingPosition(owner.position().add(away.scale(owner.sourceConfig().number("spacing.retreat_distance")-context().distance())),owner.getY());
-                owner.getNavigation().moveTo(p.x,p.y,p.z,owner.sourceConfig().number("spacing.retreat_speed"));owner.setPursuing(true);faceTarget();return false;
+                navigate(p,owner.sourceConfig().number("spacing.retreat_speed"));owner.setPursuing(true);faceTarget();return false;
             }
         }
         return true;
@@ -540,7 +608,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         }return result;
     }
     @Override public void beginApproachOrEngineGoal(PromisedConsortSourceAi.Entry entry) {
-        navigationGoal=null;navigationAttempt=Long.MIN_VALUE/2;
+        navigationMotion=Vec3.ZERO;
         approaching=entry;
         if(entry.act()>0) lastEntry.put(entry.act(),worldMicros());
         if(entry.act()==-2) {
@@ -580,11 +648,12 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         navigate(p,owner.sourceConfig().optional("entries.act"+entry.act()+"."+(approachWalk?"approach_walk_speed":"approach_run_speed"),approachWalk?1:1.5));owner.setPursuing(true);faceTarget();return false;
     }
     private void navigate(Vec3 point,double speed) {
-        long now=worldMicros();
-        if(now-navigationAttempt<400_000 && navigationGoal!=null && navigationGoal.distanceToSqr(point)<1) return;
-        navigationGoal=point;navigationAttempt=now;
-        if(!owner.getNavigation().moveTo(point.x,point.y,point.z,speed))
-            approachEnd=Math.min(approachEnd,now+250_000);
+        owner.getNavigation().stop();
+        Vec3 direction=point.subtract(owner.position()).multiply(1,0,1);
+        double step=Math.min(direction.length(),owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)*speed);
+        Vec3 before=owner.position();
+        if(step>0) owner.moveSourceControlled(direction.normalize().scale(step),false);
+        navigationMotion=owner.position().subtract(before);
     }
     @Override public boolean engineGoalComplete(PromisedConsortSourceAi.Entry entry) {
         if(target()==null || worldMicros()>=approachEnd || entry.act()==31 && (!context().has(20011574) || context().distance()<=owner.sourceRangedConfig().exitDistance())) {
@@ -593,7 +662,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         }
         switch(entry.act()) {
             case -2 -> {if(context().distance()<=10) {owner.getNavigation().stop();return true;}navigate(target().position(),1);owner.setPursuing(true);}
-            case 31 -> {owner.getNavigation().stop();return false;}
+            case 31 -> {moveBetweenActions();return false;}
             case 39,40 -> {Vec3 toward=target().position().subtract(owner.position()).multiply(1,0,1).normalize();Vec3 p=target().position().subtract(toward.scale(owner.sourceConfig().number("spacing.minimum_melee_distance")));navigate(p,1);owner.setPursuing(true);}
             case 41 -> {Vec3 away=owner.position().subtract(target().position()).multiply(1,0,1).normalize();Vec3 p=target().position().add(away.scale(10));navigate(p,1);owner.setPursuing(true);}
             case 42 -> {Vec3 toward=target().position().subtract(owner.position()).multiply(1,0,1).normalize();Vec3 p=owner.position().add(-toward.z*3,0,toward.x*3);navigate(p,1);owner.setPursuing(true);}
@@ -604,7 +673,22 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
     }
     private void faceTarget() {
         if(target()==null) return;Vec3 d=target().position().subtract(owner.position());
+        if(d.horizontalDistanceSqr()<.01) return;
         float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z));owner.setYRot(yaw);owner.setYBodyRot(yaw);owner.setYHeadRot(yaw);
+    }
+    private void moveBetweenActions() {
+        if(target()==null) return;
+        Vec3 toward=target().position().subtract(owner.position()).multiply(1,0,1);
+        double distance=toward.length(),minimum=owner.sourceConfig().number("spacing.minimum_melee_distance");
+        Vec3 direction=distance>.01?toward.scale(1/distance):owner.getLookAngle().multiply(1,0,1).normalize();
+        Vec3 point;
+        if(distance>minimum+2) point=target().position().subtract(direction.scale(minimum));
+        else {
+            double side=(owner.getId()&1)==0?1:-1;
+            point=owner.position().add(-direction.z*side*2,0,direction.x*side*2);
+        }
+        navigate(owner.sourceStandingPosition(point,owner.getY()),.75);
+        owner.setPursuing(navigationMotion.horizontalDistanceSqr()>1e-8);faceTarget();
     }
     /** Finish the running source chain or cancel it according to encounter policy. */
     public void tickDisengaged(boolean cancel) {
@@ -639,6 +723,10 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
     }
     public boolean activeJump(int jump) {var frame=bodyFrame();return frame!=null && (jump!=24 || owner.sourceConfig().flag(owner.sourceConfig().segment(frame.playback.actor().taeId())+"hyper_armor_active")) && activeJump(frame.playback,jump,frame.playback.sourceMicros(worldMicros()));}
     public boolean invulnerable() {
+        // The complete meteor sequence shares one policy, overriding its
+        // authored invulnerability gates even when protection is disabled.
+        if(owner.combatState()==com.tonywww.elder_bosses.boss.promisedconsort.domain.PromisedConsortCombatState.METEOR_SCRIPT)
+            return owner.sourceMeteorInvulnerable();
         var body=bodyFrame();
         if(body!=null && body.playback.actor().taeId()==3026) return owner.sourceConfig().flag("entries.act14.invulnerable");
         return activeJump(8)||activeJump(39)||activeJump(67)||activeJump(68)||activeJump(94);
@@ -648,6 +736,9 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             resetContacts(segmentHits.nextSegment(start.actor()));
             var playback=PromisedConsortSourcePlayback.of(start);
             if(start.actor().slot()==-1) {
+                // A new attack segment must not inherit a previous spin's final bearing.
+                // Cinematics, throws and meteor placement retain their own orientation.
+                if(script==0 && start.actor().taeId()>=3000 && start.actor().taeId()<=3034) faceTarget();
                 Frame frame=new Frame(playback,owner,owner.position(),owner.getYRot());frames.put(start.actor(),frame);
                 owner.getNavigation().stop();owner.setPursuing(false);
                 owner.setSourcePlayback(playback);frame.move(start.startWorldMicros());lastAttack.put(start.actor().taeId(),start.startWorldMicros());
@@ -743,7 +834,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             if(radius*range>0) result.add(new PromisedConsortSourceHitVolumes.Capsule(c.primitiveSlot(),c.sourcePointIndex(),
                     scaled(a,center,range),scaled(b,center,range),radius*range,c.hitType(),c.priority()));
         }
-        if(actor.taeId()==3031 && world>=frame.warpBeginAt && world<frame.landingAt) {
+        if(PromisedConsortSourceHitVolumes.charging(actor.taeId(),frame.playback.sourceMicros(world))) {
             double radius=result.stream().mapToDouble(PromisedConsortSourceHitVolumes.Capsule::radius).max().orElse(0);
             if(radius>0) result.add(PromisedConsortSourceHitVolumes.dashBody(point(center),frame.entity.getBbHeight(),radius));
         }
@@ -751,13 +842,16 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
     }
     private static int swordSide(int dummy) {return dummy==300 || dummy>=10 && dummy<=12?1:dummy==310 || dummy>=20 && dummy<=22?2:0;}
     public Clip clip(int tae) {return bank.requireClip(tae);}
-    public static boolean liveContact(int tae) {return tae==3031 || tae==3032 || tae==3028 || tae==3024;}
+    public static boolean liveContact(int tae) {return PromisedConsortSourceHitVolumes.dashPath(tae) || tae==3032 || tae==3028 || tae==3024 || tae==3020
+            || tae==3010 || tae==3011 || tae==3015 || tae==3025 || tae==20010;}
     private static Point scaled(Vec3 p,Vec3 center,double range) {return point(center.add(p.subtract(center).scale(range)));}
     private void sample(Key key,Window window,long throughWorld) {
         Frame frame=frames.get(key.actor());if(frame==null || throughWorld<=window.through) return;
         long last=window.event.endMicros()<0?throughWorld:Math.min(throughWorld,frame.playback.worldAtSource(window.event.endMicros())-1);
         if(last<=window.through) return;
         var attack=PromisedConsortSourceAssets.hitVolumes().require(key.actor().taeId(),key.event());
+        // Capture is sampled over the complete forward path before moving the body.
+        if(attack.throwFlag()!=0) {window.through=last;return;}
         boolean simple=owner.sourceConfig().flag("hit_detection.simple_ranges");
         int maximumHits=PromisedConsortSourceSegmentHits.maximumHits(simple,(int)owner.sourceConfig().number("attacks.a"+attack.id()+".max_hits_per_target"));
         long first=Math.max(window.through+1,frame.playback.worldAtSource(Math.max(0,window.event.startMicros())));
@@ -770,28 +864,26 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             if(area!=null) for(var target:owner.level().getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,area.bounds(),e->e.isAlive() && !owner.isAttackImmune(e) && canDamageSegment(key.actor(),e.getUUID())
                     && window.hit.getOrDefault(e.getUUID(),0)<maximumHits && window.lastHit.getOrDefault(e.getUUID(),-1L)!=throughWorld/GAME_TICK_MICROS)) {
                 if(!area.contains(target.getX(),target.getY(),target.getZ())) continue;
-                boolean hit=attack.throwFlag()!=0?grab.tryCapture(target,first):damage(target,key.actor(),key.event(),attack.id());
-                if(hit && attack.throwFlag()!=0) claimContact(key.actor(),target.getUUID());
+                boolean hit=damage(target,key.actor(),key.event(),attack.id());
                 if(hit) {window.hit.merge(target.getUUID(),1,Integer::sum);window.lastHit.put(target.getUUID(),throughWorld/GAME_TICK_MICROS);
-                    if(attack.throwFlag()==0) {Vec3 direction=target.position().subtract(frame.entity.position()).multiply(1,0,1).normalize();target.setDeltaMovement(target.getDeltaMovement().add(direction.scale(knockback(attack.id()))));target.hurtMarked=true;}}
+                    Vec3 direction=target.position().subtract(frame.entity.position()).multiply(1,0,1).normalize();target.setDeltaMovement(target.getDeltaMovement().add(direction.scale(knockback(attack.id()))));target.hurtMarked=true;}
             }
             }
             window.through=last;return;
         }
-        var previous=key.actor().taeId()==3024 || key.actor().taeId()==3031?capsules(frame,key.event(),Math.max(first,window.through)):List.<PromisedConsortSourceHitVolumes.Capsule>of();
+        var previous=key.actor().taeId()==3024 || PromisedConsortSourceHitVolumes.dashPath(key.actor().taeId())?capsules(frame,key.event(),Math.max(first,window.through)):List.<PromisedConsortSourceHitVolumes.Capsule>of();
         for(int step=0;step<=count;step++) {
             long world=first+(last-first)*step/count;
             var capsules=liveContact(key.actor().taeId())?capsules(frame,key.event(),world):warnings.capsules(key.actor(),key.event(),world);
             if(key.actor().taeId()==3024) {var current=capsules;capsules=PromisedConsortSourceHitVolumes.sweptSpheres(previous,current);previous=current;}
-            if(key.actor().taeId()==3031) {var current=capsules;capsules=PromisedConsortSourceHitVolumes.sweptBlades(previous,current);previous=current;}
+            if(PromisedConsortSourceHitVolumes.dashPath(key.actor().taeId())) {var current=capsules;capsules=PromisedConsortSourceHitVolumes.sweptBlades(previous,current);previous=current;}
             for(var capsule:capsules) {
                 var a=capsule.first();var b=capsule.second();double r=capsule.radius();
-                AABB area=new AABB(Math.min(a.x(),b.x())-r,Math.min(a.y(),b.y())-r,Math.min(a.z(),b.z())-r,Math.max(a.x(),b.x())+r,Math.max(a.y(),b.y())+r,Math.max(a.z(),b.z())+r);
+                AABB area=PromisedConsortSourceCollision.verticalTarget(new AABB(Math.min(a.x(),b.x())-r,Math.min(a.y(),b.y())-r,Math.min(a.z(),b.z())-r,Math.max(a.x(),b.x())+r,Math.max(a.y(),b.y())+r,Math.max(a.z(),b.z())+r));
                 for(var target:owner.level().getEntitiesOfClass(LivingEntity.class,area,e->e!=owner && e.isAlive() && !owner.isAttackImmune(e) && canDamageSegment(key.actor(),e.getUUID()) && window.hit.getOrDefault(e.getUUID(),0)<maximumHits && window.lastHit.getOrDefault(e.getUUID(),-1L)!=throughWorld/GAME_TICK_MICROS)) {
-                    AABB box=target.getBoundingBox();
+                    AABB box=PromisedConsortSourceCollision.verticalTarget(target.getBoundingBox());
                     if(PromisedConsortSourceCollision.distanceSquared(a,b,new Point(box.minX,box.minY,box.minZ),new Point(box.maxX,box.maxY,box.maxZ))>r*r) continue;
-                    if(attack.throwFlag()!=0) {if(grab.tryCapture(target,world)) {claimContact(key.actor(),target.getUUID());window.hit.merge(target.getUUID(),1,Integer::sum);}}
-                    else if(damage(target,key.actor(),key.event(),attack.id())) {
+                    if(damage(target,key.actor(),key.event(),attack.id())) {
                         window.hit.merge(target.getUUID(),1,Integer::sum);window.lastHit.put(target.getUUID(),throughWorld/GAME_TICK_MICROS);
                         Vec3 direction=target.position().subtract(frame.entity.position()).multiply(1,0,1).normalize();
                         target.setDeltaMovement(target.getDeltaMovement().add(direction.scale(knockback(attack.id()))));target.hurtMarked=true;
@@ -854,6 +946,11 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         return Optional.of(reaction);
     }
     @Override public void setSourceTimer(int slot,double seconds) {timers.put(slot,worldMicros()+Math.round(seconds*1_000_000));}
+    @Override public boolean allowShortRecovery(Actor actor) {
+        Frame frame=frames.get(actor);
+        return script==0 && selectionEnabled && !owner.isDisengaging() && !owner.hasForcedRecovery()
+                && target()!=null && !grab.active() && frame!=null && !frame.airborne(worldMicros());
+    }
     @Override public boolean bodyEngineExited(Actor actor) {
         Frame frame=frames.get(actor);
         if(frame==null) return false;
@@ -871,7 +968,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             // An ended attack must relinquish the held client clip in this same tick.
             // Stagger alone retains its final pose until the configured stun expires.
             if(script!=8700 && owner.sourcePlayback()!=null) owner.setSourcePlayback(null);
-            Vec3 movement=owner.getDeltaMovement();double speed=movement.horizontalDistance();
+            Vec3 movement=navigationMotion.lengthSqr()>0?navigationMotion:owner.getDeltaMovement();double speed=movement.horizontalDistance();
             int pose=speed>.17?2100:speed>.005?2000:20;
             if(speed>.005 && movement.multiply(1,0,1).dot(owner.getLookAngle().multiply(1,0,1))<0) pose=2002;
             if(pose==2000 && approaching!=null && approaching.act()==42) pose=2003;

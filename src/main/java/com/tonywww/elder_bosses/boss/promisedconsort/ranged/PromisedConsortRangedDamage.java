@@ -21,7 +21,7 @@ public final class PromisedConsortRangedDamage {
     }
 
     public static boolean ranged(DamageSource source, PromisedConsortRangedConfig config) {
-        return ranged(source, config, -1, 9.0);
+        return ranged(source, config, -1, 18.0);
     }
 
     /** Negative squared distance denotes a source without a known player owner. */
@@ -30,7 +30,8 @@ public final class PromisedConsortRangedDamage {
         if (excluded(source, config)
                 || source.is(ModDamageTypeTags.POISON) || source.is(ModDamageTypeTags.WITHER)
                 || source.is(ModDamageTypeTags.BLEED_TRIGGER) || source.is(ModDamageTypeTags.FROST_TRIGGER)) return false;
-        return config.acceptOwnedProjectileEntity() && source.getDirectEntity() instanceof Projectile
+        return config.acceptOwnedProjectileEntity() && (source.getDirectEntity() instanceof Projectile
+                || source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE))
                 || config.damageTypeTags().stream().anyMatch(tag -> tagged(source, tag))
                 || config.additionalDamageTypeTags().stream().anyMatch(tag -> tagged(source, tag))
                 || config.additionalDamageTypeIds().contains(id(source))
@@ -40,13 +41,14 @@ public final class PromisedConsortRangedDamage {
     /** A distant player can also deal ranged damage through beams or custom entities. */
     public static boolean ranged(DamageSource source, PromisedConsortRangedConfig config,
                                  LivingEntity boss, Optional<ServerPlayer> owner, double distance) {
-        double playerDistanceSquared = owner.map(player -> {
-            var box = boss.getBoundingBox();
-            double dx = Math.max(box.minX - player.getX(), Math.max(0, player.getX() - box.maxX));
-            double dz = Math.max(box.minZ - player.getZ(), Math.max(0, player.getZ() - box.maxZ));
-            return dx * dx + dz * dz;
-        }).orElse(-1.0);
+        double playerDistanceSquared=owner.map(player->distanceSquared(boss.getBoundingBox(),player.position())).orElse(-1.0);
         return ranged(source, config, playerDistanceSquared, distance);
+    }
+    public static double distanceSquared(net.minecraft.world.phys.AABB box,net.minecraft.world.phys.Vec3 point) {
+        double dx=Math.max(box.minX-point.x,Math.max(0,point.x-box.maxX));
+        double dy=Math.max(box.minY-point.y,Math.max(0,point.y-box.maxY));
+        double dz=Math.max(box.minZ-point.z,Math.max(0,point.z-box.maxZ));
+        return dx*dx+dy*dy+dz*dz;
     }
 
     private static String id(DamageSource source) {

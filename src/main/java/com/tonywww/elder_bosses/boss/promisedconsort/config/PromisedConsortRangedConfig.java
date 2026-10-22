@@ -11,7 +11,7 @@ public record PromisedConsortRangedConfig(boolean enabled, double enterDistance,
         List<String> excludedDamageTypeIds, List<String> excludedDamageTypeTags, List<String> additionalDamageTypeTags,
         double segmentAdjustmentBudgetMultiplier, double pursuitSelectionWeightMultiplier,
         double meleeSuppressionDistance, double meleeZeroWeightDistance, double distantMeleeWeightMultiplier,
-        double pursuitIdleMultiplier) {
+        double pursuitIdleMultiplier, double damageReductionPercent, double retaliationFlat, double retaliationAttackRatio) {
     public PromisedConsortRangedConfig(boolean enabled, double enterDistance, double exitDistance, int farDwellTicks,
             int farDamageWindowTicks, double farDamageThreshold, int threatWindowTicks, int globalCooldownTicks,
             int defenseSharedCooldownTicks, int maxConsecutiveDefenses, boolean acceptOwnedProjectileEntity,
@@ -21,7 +21,22 @@ public record PromisedConsortRangedConfig(boolean enabled, double enterDistance,
         this(enabled, enterDistance, exitDistance, farDwellTicks, farDamageWindowTicks, farDamageThreshold, threatWindowTicks,
                 globalCooldownTicks, defenseSharedCooldownTicks, maxConsecutiveDefenses, acceptOwnedProjectileEntity, damageTypeTags,
                 additionalDamageTypeIds, excludedDamageTypeIds, excludedDamageTypeTags, additionalDamageTypeTags,
-                segmentAdjustmentBudgetMultiplier, pursuitSelectionWeightMultiplier, 9, 16, 0.1, 0.5);
+                segmentAdjustmentBudgetMultiplier, pursuitSelectionWeightMultiplier, 9, 16, 0.1, 0.5,90,4,.25);
+    }
+
+    public PromisedConsortRangedConfig(boolean enabled, double enterDistance, double exitDistance,
+            int farDwellTicks, int farDamageWindowTicks, double farDamageThreshold, int threatWindowTicks,
+            int globalCooldownTicks, int defenseSharedCooldownTicks, int maxConsecutiveDefenses,
+            boolean acceptOwnedProjectileEntity, List<String> damageTypeTags, List<String> additionalDamageTypeIds,
+            List<String> excludedDamageTypeIds, List<String> excludedDamageTypeTags, List<String> additionalDamageTypeTags,
+            double segmentAdjustmentBudgetMultiplier, double pursuitSelectionWeightMultiplier,
+            double meleeSuppressionDistance, double meleeZeroWeightDistance, double distantMeleeWeightMultiplier,
+            double pursuitIdleMultiplier) {
+        this(enabled,enterDistance,exitDistance,farDwellTicks,farDamageWindowTicks,farDamageThreshold,threatWindowTicks,
+            globalCooldownTicks,defenseSharedCooldownTicks,maxConsecutiveDefenses,acceptOwnedProjectileEntity,damageTypeTags,
+            additionalDamageTypeIds,excludedDamageTypeIds,excludedDamageTypeTags,additionalDamageTypeTags,
+            segmentAdjustmentBudgetMultiplier,pursuitSelectionWeightMultiplier,meleeSuppressionDistance,meleeZeroWeightDistance,
+            distantMeleeWeightMultiplier,pursuitIdleMultiplier,90,4,.25);
     }
 
     public PromisedConsortRangedConfig(boolean enabled, double enterDistance, double exitDistance, int farDwellTicks,
@@ -43,6 +58,10 @@ public record PromisedConsortRangedConfig(boolean enabled, double enterDistance,
                 additionalDamageTypeIds,excludedDamageTypeIds,excludedDamageTypeTags,List.of());
     }
     public PromisedConsortRangedConfig {
+        if(!Double.isFinite(damageReductionPercent) || damageReductionPercent<0 || damageReductionPercent>100
+                || !Double.isFinite(retaliationFlat) || retaliationFlat<0 || retaliationFlat>1000000
+                || !Double.isFinite(retaliationAttackRatio) || retaliationAttackRatio<0 || retaliationAttackRatio>4096)
+            throw new IllegalArgumentException("Invalid ranged ward damage settings");
         new PromisedConsortRangedState.Rules(enterDistance, exitDistance, farDwellTicks, farDamageWindowTicks, farDamageThreshold, threatWindowTicks);
         if (globalCooldownTicks < 0 || defenseSharedCooldownTicks < 0 || maxConsecutiveDefenses < 1) {
             throw new IllegalArgumentException("Invalid ranged cooldowns");
@@ -67,6 +86,8 @@ public record PromisedConsortRangedConfig(boolean enabled, double enterDistance,
     public PromisedConsortRangedState.Rules rules() {
         return new PromisedConsortRangedState.Rules(enterDistance, exitDistance, farDwellTicks, farDamageWindowTicks, farDamageThreshold, threatWindowTicks);
     }
+    public double damageMultiplier() {return 1-damageReductionPercent/100;}
+    public double retaliationDamage(double attackDamage) {return retaliationFlat+Math.max(0,attackDamage)*retaliationAttackRatio;}
 
     public double segmentAdjustmentBudget(double baseBudget, boolean rangedTarget) {
         return baseBudget * (enabled && rangedTarget ? segmentAdjustmentBudgetMultiplier : 1);
@@ -87,7 +108,7 @@ public record PromisedConsortRangedConfig(boolean enabled, double enterDistance,
     }
 
     public static PromisedConsortRangedConfig defaults() {
-        return new PromisedConsortRangedConfig(true, 9, 5, 100, 80, 1, 80, 60, 100, 1, true,
-                List.of("minecraft:is_projectile"), List.of(), List.of(), List.of());
+        return new PromisedConsortRangedConfig(true, 18, 5, 100, 80, 1, 80, 60, 100, 1, false,
+                List.of(), List.of(), List.of(), List.of());
     }
 }

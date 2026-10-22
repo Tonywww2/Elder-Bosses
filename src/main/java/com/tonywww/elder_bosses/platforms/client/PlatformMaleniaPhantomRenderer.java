@@ -60,41 +60,20 @@ public final class PlatformMaleniaPhantomRenderer extends GeoObjectRenderer<Male
                     || bone.getName().startsWith("finger_") || bone.getName().startsWith("wing_membrane"));
             bone.setHidden(hidden); bone.setChildrenHidden(hidden);
         }
-        var animation = getGeoModel().getAnimation(null, index < 3 ? "animation.malenia.phantom_slash" : "animation.malenia.phantom_thrust");
-        // Existing hand-authored contact poses land exactly when the server strikes (6-tick locked flight).
-        double tick = Math.max(0, Math.min(1, progress)) * (index < 3 ? 9 : 6);
-        if (animation != null) for (var track : animation.boneAnimations()) {
-            GeoBone bone = bones.get(track.boneName());
-            if (bone == null) continue;
-            for (int channel = 0; channel < 3; channel++) {
-                var stack = channel == 0 ? track.rotationKeyFrames() : channel == 1 ? track.positionKeyFrames() : track.scaleKeyFrames();
-                var axes = List.of(stack.xKeyframes(), stack.yKeyframes(), stack.zKeyframes());
-                float[] value = new float[3]; boolean present = true;
-                for (int axis = 0; axis < 3; axis++) {
-                    var keys = axes.get(axis);
-                    if (keys.isEmpty()) { present = false; break; }
-                    value[axis] = (float) keys.get(keys.size() - 1).endValue().get();
-                    double cursor = 0;
-                    for (var key : keys) {
-                        if (tick <= cursor + key.length()) {
-                            double fraction = key.length() == 0 ? 1 : Math.max(0, Math.min(1, (tick - cursor) / key.length()));
-                            value[axis] = (float) (key.startValue().get() + fraction * (key.endValue().get() - key.startValue().get()));
-                            break;
-                        }
-                        cursor += key.length();
-                    }
-                }
-                if (!present) continue;
-                if (channel == 0) {
-                    var rest = bone.getInitialSnapshot();
-                    bone.setRotX(rest.getRotX() + value[0]); bone.setRotY(rest.getRotY() + value[1]); bone.setRotZ(rest.getRotZ() + value[2]);
-                } else if (channel == 1) {
-                    bone.setPosX(value[0]); bone.setPosY(value[1]); bone.setPosZ(value[2]);
-                } else {
-                    bone.setScaleX(value[0]); bone.setScaleY(value[1]); bone.setScaleZ(value[2]);
-                }
-            }
+        int clipId=1003030+Math.floorMod(index,4);
+        var clip=com.tonywww.elder_bosses.client.render.CompactModelPoses.clip(
+                "animations/malenia/source/"+com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(clipId)+".animation.json",
+                "animation.malenia."+com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(clipId));
+        com.tonywww.elder_bosses.client.render.CompactModelPoses.apply(bones.values(),clip,Math.max(0,progress)*20,false);
+        for(GeoBone bone:bones.values()) {
+            boolean hidden=HIDDEN.contains(bone.getName())||!detailed&&(bone.getName().startsWith("hair_")
+                    ||bone.getName().startsWith("finger_")||bone.getName().startsWith("wing_membrane"));
+            bone.setHidden(hidden);bone.setChildrenHidden(hidden);
         }
+        // The projection path owns height. Applying native spawn height again
+        // would place the clone above its lock point and duplicate its descent.
+        GeoBone master=bones.get("frame_000");
+        if(master!=null) MaleniaModel.normalizeMaster(master);
         // Narrow spectral wings leave the sword arm and target visible.
         for (String wing : List.of("wing_root_l", "wing_root_r")) {
             GeoBone bone = bones.get(wing);

@@ -23,8 +23,8 @@ import java.util.List;
 public final class PromisedConsortRangedDefense {
     private static final java.util.Set<AbstractArrow> REFLECTED_ARROWS=java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     private final PromisedConsortEntity boss;
-    private final PromisedConsortRangedConfig config;
-    private final PromisedConsortSkillConfigSnapshot skills;
+    private PromisedConsortRangedConfig config;
+    private PromisedConsortSkillConfigSnapshot skills;
     private final PromisedConsortRangedState history;
     private long globalReady;
     private long defenseReady;
@@ -35,6 +35,10 @@ public final class PromisedConsortRangedDefense {
     private long lastReflectionTick = -1;
     private int reflectedThisTick;
     private long lastFeedbackTick = Long.MIN_VALUE;
+
+    public void configure(PromisedConsortRangedConfig config, PromisedConsortSkillConfigSnapshot skills) {
+        this.config = config; this.skills = skills;
+    }
 
     public PromisedConsortRangedDefense(PromisedConsortEntity boss, PromisedConsortRangedConfig config,
             PromisedConsortSkillConfigSnapshot skills, PromisedConsortRangedState history) {

@@ -5,12 +5,16 @@ import java.util.List;
 
 /** Shared decoration parameters; this clock never changes an attack or its collision. */
 public final class PromisedConsortHolyColumns {
-    public static final double HEIGHT_SCALE=1.5,INITIAL_ALPHA=.5,HALO_ALPHA=.06,HALO_TIME_SCALE=.5;
+    public static final double HEIGHT_SCALE=3,INITIAL_ALPHA=.5,HALO_ALPHA=.06,HALO_TIME_SCALE=.5;
     public static final List<String> PROFILES=List.of("weapon","impact","burst","great_light","ring","clone","starfall","gate","back");
     public record Settings(double width,double height,double slowTicks,double fastTicks,double innerRatio,
                            double slowEndAlpha,double slowEndScale,double haloRadius,double haloWidthRatio,double haloTicks) {
         public double columnTicks() {return slowTicks+fastTicks;}
         public double totalTicks() {return columnTicks()+haloTicks;}
+        public Settings withWidthScale(double scale) {
+            return new Settings(width*scale,height,slowTicks,fastTicks,innerRatio,slowEndAlpha,slowEndScale,
+                    haloRadius*scale,haloWidthRatio,haloTicks);
+        }
         public Settings limitedTo(double ticks) {
             double factor=Math.min(1,Math.max(.001,ticks)/columnTicks());
             return new Settings(width,height,slowTicks*factor,fastTicks*factor,innerRatio,slowEndAlpha,slowEndScale,haloRadius,haloWidthRatio,haloTicks);

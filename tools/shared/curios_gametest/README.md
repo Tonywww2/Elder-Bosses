@@ -1,8 +1,24 @@
 # Curios runtime checks
 
+`CuriosDataPackCheck.java` is a quick resource check without a game world. Compile
+and run it with the project's existing Gson dependency. It verifies that all
+shipped Curios data appends `head`/`charm` equipment tags and `great_rune` arc tags
+for Forge and NeoForge. Both versions agree and retain `replace: false`.
+The only slot defined and assigned by this mod is the new `great_rune` slot:
+one functional position, no cosmetic position, assigned to players.
+Output classes belong under `build/`; this source is not packaged in the mod.
+
+Existing equipment uses the instance's `head`/`charm` slots without creating or
+expanding those slots. The new Great Rune Arc uses its own dedicated slot and
+registers a Curios body renderer. See `docs/great-runes.md` for attunement,
+NBT capacity and combat behavior.
+
 These opt-in Forge GameTests load the real Curios mod, mixins and data packs in a
 temporary world under `build/curios-<case>-gametest-run`. No existing game saves are used.
-They check slot assignment, material rejection, all four equipment bonuses,
+They require two existing `charm` slots and one existing `head` slot supplied by
+the test instance's Curios settings; the fixture does not add them. A fresh
+instance without those slots fails with an explicit prerequisite message.
+They check existing slot access, material rejection, current functional attribute modifiers,
 duplicate rejection, cosmetic slots, non-scaling stack counts, equip/unequip,
 inventory save/load, weapon attributes and the three remembrance recipes. Equipment
 values are loaded from real TOML fixtures, including fractional weapon damage,

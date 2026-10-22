@@ -47,10 +47,169 @@ public final class ConfigPresentationCheck {
             spec.getClass().getMethod("acceptConfig",loaded).invoke(spec,memory);
         }
     }
+    private static void checkComponentTimings(Object spec,List<Map<String,Object>> rows) throws Exception {
+        var timings=rows.stream().filter(row->((String)row.get("path")).startsWith("malenia.skills.")
+                && ((String)row.get("path")).contains(".components.")).toList();
+        for(var row:timings) {
+            String path=(String)row.get("path");var defaults=(List<?>)row.get("default");
+            expectValidation(spec,path,defaults,true);
+            expectValidation(spec,path,defaults.subList(0,defaults.size()-1),false);
+            var extra=new ArrayList<Object>(defaults);extra.add(defaults.get(0));
+            expectValidation(spec,path,extra,false);
+            var negative=new ArrayList<Object>(defaults);negative.set(0,-1);
+            expectValidation(spec,path,negative,false);
+        }
+        var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        // Malformed lengths from the crash report must be rejected by the current spec before an encounter.
+        String prefix="malenia.skills.scarlet_phantoms.components.";
+        config.set(prefix+"windup_ticks",List.of(36,0,0,0,0,0));
+        config.set(prefix+"active_ticks",List.of(8,8,8,8,8,32));
+        config.set(prefix+"recovery_ticks",List.of(0,0,0,0,0,38));
+        config.set("malenia.skills.single_slash.damage.flat",4.5);
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        for(var row:timings) {
+            String path=(String)row.get("path");
+            if(!row.get("default").equals(config.get(path))) throw new AssertionError("Malformed timing was not corrected: "+path);
+        }
+        loadMemoryConfig(spec,config);
+        Object values=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
+        var snapshot=(com.tonywww.elder_bosses.boss.malenia.config.MaleniaSkillConfigSnapshot)invoke(values,"maleniaSkillSnapshot");
+        var action=com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId.SCARLET_PHANTOMS;
+        if(snapshot.tuning(action).componentStages().size()!=5 || snapshot.scarletPhantoms().phantomCount()!=4)
+            throw new AssertionError("Encounter did not receive the current phantom contract");
+        if(snapshot.singleSlash().damage().flat()!=4.5) throw new AssertionError("Correction changed an unrelated valid setting");
+        config.set(prefix+"active_ticks",List.of(9,9,9,9,13));
+        spec.getClass().getMethod("afterReload").invoke(spec);
+        var edited=(com.tonywww.elder_bosses.boss.malenia.config.MaleniaSkillConfigSnapshot)invoke(values,"maleniaSkillSnapshot");
+        if(!edited.tuning(action).componentStages().stream().map(stage->stage.activeTicks()).toList().equals(List.of(9,9,9,9,13)))
+            throw new AssertionError("Valid current timing edits were lost");
+        System.out.println("Fixed component timing validation and encounter snapshot passed: "+timings.size()+" lists.");
+    }
+    private static void checkMeteorInvulnerability(Object spec,List<Map<String,Object>> rows) throws Exception {
+        String path="promised_consort.meteor.invulnerable";
+        var row=rows.stream().filter(value->path.equals(value.get("path"))).findFirst().orElseThrow();
+        if(!Boolean.TRUE.equals(row.get("default"))) throw new AssertionError("Meteor protection must default to enabled");
+        expectValidation(spec,path,true,true);
+        expectValidation(spec,path,false,true);
+        expectValidation(spec,path,"invalid",false);
+        var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        loadMemoryConfig(spec,config);
+        Object values=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
+        var initial=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortCombatConfigSnapshot)invoke(values,"promisedConsortCombatSnapshot");
+        if(!initial.meteor().invulnerable()) throw new AssertionError("Default did not reach encounter snapshot");
+        var skills=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSkillConfigSnapshot)invoke(values,"promisedConsortSkillSnapshot");
+        for(boolean enabled:List.of(false,true)) {
+            config.set(path,enabled);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            var edited=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortCombatConfigSnapshot)invoke(values,"promisedConsortCombatSnapshot");
+            if(edited.meteor().invulnerable()!=enabled) throw new AssertionError("Meteor toggle did not reach new snapshot");
+
+        }
+        // Columns: pending threshold, executing meteor, configured protection, expected protection.
+        boolean[][] cases={
+            {false,false,false,false},{false,false,true,false},
+            {false,true,false,false},{false,true,true,true},
+            {true,false,false,true},{true,false,true,true},
+            {true,true,false,true},{true,true,true,true}
+        };
+        for(var state:cases) {
+            if(com.tonywww.elder_bosses.boss.promisedconsort.execution.PromisedConsortPhaseGate.meteorProtectionActive(
+                    state[0],state[1],state[2])!=state[3]) throw new AssertionError("Meteor protection policy changed");
+        }
+        for(String locale:List.of("en_us","zh_cn")) {
+            var lang=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/lang/"+locale+".json"))).getAsJsonObject();
+            String key="config.elder_bosses."+path;
+            if(!key.equals(row.get("translation_key")) || !lang.has(key) || !lang.has(key+".tooltip"))
+                throw new AssertionError("Missing meteor toggle translation: "+locale);
+        }
+        System.out.println("Meteor invulnerability defaults, live configuration toggle and protection policy passed.");
+    }
+    private static void checkMaleniaDeflection(Object spec,List<Map<String,Object>> rows) throws Exception {
+        String path="malenia.targeting.ranged_deflect_distance";
+        var row=rows.stream().filter(r->path.equals(r.get("path"))).findFirst().orElseThrow();
+        if(!row.get("default").equals(18.0)) throw new AssertionError("Deflection default must be18 blocks");
+        for(Object invalid:List.of(0.0,-1.0,1024.1,Double.NaN,Double.POSITIVE_INFINITY,"bad"))
+            expectValidation(spec,path,invalid,false);
+        for(Object valid:List.of(0.1,18.0,1024.0)) expectValidation(spec,path,valid,true);
+        var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        loadMemoryConfig(spec,config);
+        var values=com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig.VALUES;
+        if(values.maleniaCombatSnapshot().targeting().rangedDeflectDistance()!=18.0)
+            throw new AssertionError("Deflection default did not reach combat snapshot");
+        for(double limit:List.of(4.5,16.0,18.0)) {
+            config.set(path,limit);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            double configured=values.maleniaCombatSnapshot().targeting().rangedDeflectDistance();
+            if(configured!=limit) throw new AssertionError("Deflection config reload ignored");
+            for(double distance:List.of(-1.0,0.0,Math.nextDown(limit*limit),limit*limit,limit*limit+1)) {
+                for(boolean projectile:List.of(false,true)) for(boolean excluded:List.of(false,true)) {
+                    boolean actual=com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.ranged(
+                            projectile,excluded,distance,configured);
+                    if(actual!=(!excluded && (projectile || distance>=limit*limit)))
+                        throw new AssertionError("Deflection threshold or projectile/exclusion behavior changed");
+                }
+            }
+        }
+        for(String locale:List.of("en_us","zh_cn")) {
+            var lang=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/lang/"+locale+".json"))).getAsJsonObject();
+            String key="config.elder_bosses."+path;
+            if(!key.equals(row.get("translation_key")) || !lang.has(key) || !lang.has(key+".tooltip"))
+                throw new AssertionError("Missing deflection translation: "+locale);
+        }
+        System.out.println("Malenia deflection defaults, range validation, config reload, threshold boundaries and translations passed.");
+    }
+
     public static void main(String[] args) throws Exception {
         Object spec=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("SPEC").get(null);
         var rows=new ArrayList<Map<String,Object>>();collect((UnmodifiableConfig)invoke(spec,"getSpec"),"",rows);
         Files.writeString(Path.of(args[1]),new GsonBuilder().setPrettyPrinting().create().toJson(rows)+"\n",StandardCharsets.UTF_8);
+        if(args[0].equals("--check-consort-light-tuning")) {
+            var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+            spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+            loadMemoryConfig(spec,config);
+            Object values=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
+            var actual=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot)invoke(values,"promisedConsortSourceSnapshot");
+            var defaults=com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot.defaults();
+            if(!actual.equals(defaults)) throw new AssertionError("Native main configuration differs from source defaults");
+            if(actual.number("entries.act14.rain_tracking_chance")!=.1) throw new AssertionError("Default light rain tracking chance must be 10%");
+            String path="promised_consort.skills.entries.light_of_miquella.rain_tracking_chance";
+            for(double chance:List.of(0.0,.1,1.0)) {
+                expectValidation(spec,path,chance,true);config.set(path,chance);
+                spec.getClass().getMethod("afterReload").invoke(spec);
+                actual=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot)invoke(values,"promisedConsortSourceSnapshot");
+                if(actual.number("entries.act14.rain_tracking_chance")!=chance) throw new AssertionError("Tracking chance reload ignored");
+            }
+            for(double invalid:List.of(-.01,1.01,Double.NaN,Double.POSITIVE_INFINITY)) expectValidation(spec,path,invalid,false);
+            System.out.println("Consort default schema, starfall/light defaults and live tracking chance passed.");
+            return;
+        }
+        if(args[0].equals("--check-malenia-deflection")) {
+            checkMaleniaDeflection(spec,rows);
+            return;
+        }
+        if(args[0].equals("--check-live-boss-config")) {
+            checkLiveBossConfig(spec);
+            return;
+        }
+        if(args[0].equals("--check-meteor-invulnerability")) {
+            checkMeteorInvulnerability(spec,rows);
+            return;
+        }
+        if(args[0].equals("--check-boss-attributes")) {
+            checkBossAttributes(spec);
+            return;
+        }
+        if(args[0].equals("--check-arena-spawns")) {
+            checkArenaSpawns(spec,rows);
+            return;
+        }
+        if(args[0].equals("--check-component-timings")) {
+            checkComponentTimings(spec,rows);
+            return;
+        }
         if(args[0].startsWith("--snapshot")) {
             var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
             spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
@@ -73,6 +232,7 @@ public final class ConfigPresentationCheck {
             }
         }
         if(args[0].equals("--check")) {
+            checkArenaSpawns(spec,rows);
             var json=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/config/presentation.json"))).getAsJsonObject();
             var en=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/lang/en_us.json"))).getAsJsonObject();
             var zh=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/lang/zh_cn.json"))).getAsJsonObject();
@@ -125,28 +285,383 @@ public final class ConfigPresentationCheck {
             if(rows.stream().anyMatch(row->((String)row.get("path")).startsWith("promised_consort.rewards.")))
                 throw new AssertionError("Rewards must be controlled by entity loot tables");
             loadMemoryConfig(spec,config);
+            for(Object valid:List.of(0.0,1.0,2.0,16.0)) expectValidation(spec,"boss_music.volume",valid,true);
+            for(Object invalid:List.of(-1.0,16.01,Double.NaN,Double.POSITIVE_INFINITY,"bad"))
+                expectValidation(spec,"boss_music.volume",invalid,false);
+            Object musicValues=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
+            var equipment=(com.tonywww.elder_bosses.item.EquipmentSettings)invoke(invoke(musicValues,"equipment"),"snapshot");
+            if(!equipment.accessories().equals(com.tonywww.elder_bosses.item.AccessorySettings.DEFAULT))
+                throw new AssertionError("Current accessory defaults did not reach equipment settings");
+            var accessoryEdits=new LinkedHashMap<String,Object>();
+            String bladePrefix="equipment.curios.consecrated_prosthetic_blade.";
+            accessoryEdits.put(bladePrefix+"attack_speed_bonus",.25);
+            accessoryEdits.put(bladePrefix+"combo_hits_per_stack",3);
+            accessoryEdits.put(bladePrefix+"combo_duration_ticks",70);
+            for(int i=1;i<=4;i++) accessoryEdits.put(bladePrefix+"combo_damage_bonus_level_"+i,.1*i);
+            accessoryEdits.put("equipment.curios.unalloyed_winged_helm.rot_capacity_bonus",60.0);
+            accessoryEdits.put("equipment.curios.unalloyed_winged_helm.rot_damage_reduction",.7);
+            String swordPrefix="equipment.curios.young_lion_greatsword.";
+            accessoryEdits.put(swordPrefix+"stagger_damage_bonus",.3);
+            accessoryEdits.put(swordPrefix+"gravity_wave_chance",.4);
+            accessoryEdits.put(swordPrefix+"gravity_wave_cooldown_ticks",160);
+            accessoryEdits.put(swordPrefix+"gravity_wave_radius",8.0);
+            accessoryEdits.put(swordPrefix+"gravity_wave_damage_ratio",1.5);
+            accessoryEdits.put(swordPrefix+"gravity_wave_slow_level",3);
+            accessoryEdits.put(swordPrefix+"gravity_wave_slow_ticks",60);
+            accessoryEdits.put("equipment.curios.circlet_of_fading_light.holy_damage_reduction",.6);
+            accessoryEdits.put("equipment.curios.circlet_of_fading_light.holy_damage_ratio",.1);
+            for(var edit:accessoryEdits.entrySet()) config.set(edit.getKey(),edit.getValue());
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            var accessoryValues=(UnmodifiableConfig)invoke(spec,"getValues");
+            for(String path:accessoryEdits.keySet()) invoke(accessoryValues.getRaw(path),"clearCache");
+            var accessories=((com.tonywww.elder_bosses.item.EquipmentSettings)invoke(invoke(musicValues,"equipment"),"snapshot")).accessories();
+            if(!accessories.equals(new com.tonywww.elder_bosses.item.AccessorySettings(.25,3,70,List.of(.1,.2,.1*3,.4),
+                    60,.7,.3,.4,160,8,1.5,3,60,.6,.1))) throw new AssertionError("Edited accessory values did not reach settings");
+            expectValidation(spec,bladePrefix+"combo_hits_per_stack",0,false);
+            expectValidation(spec,swordPrefix+"gravity_wave_chance",1.01,false);
+            expectValidation(spec,"equipment.curios.circlet_of_fading_light.holy_damage_reduction",-0.01,false);
+            for(String removed:List.of(swordPrefix+"attack_damage_bonus",swordPrefix+"knockback_resistance_bonus",
+                    "equipment.curios.circlet_of_fading_light.armor_bonus","equipment.curios.circlet_of_fading_light.luck_bonus"))
+                if(((UnmodifiableConfig)invoke(spec,"getSpec")).getRaw(removed)!=null) throw new AssertionError("Replaced accessory field remains: "+removed);
+            if(!equipment.greatRunes().equals(com.tonywww.elder_bosses.item.GreatRuneSettings.DEFAULT)) throw new AssertionError("Current great rune defaults did not reach equipment settings");
+            expectValidation(spec,"equipment.great_runes.default_active_limit",0,false);
+            expectValidation(spec,"equipment.great_runes.default_active_limit",2,true);
+            expectValidation(spec,"equipment.great_runes.default_active_limit",129,false);
+            config.set("equipment.great_runes.default_active_limit",2);
+            config.set("equipment.great_runes.radahn_health_bonus",.3);
+            config.set("equipment.great_runes.radahn_damage_bonus",.2);
+            config.set("equipment.great_runes.rally_window_ticks",100);
+            config.set("equipment.great_runes.rally_heal_ratio",.75);
+            config.set("equipment.great_runes.tame_health",2.0);
+            config.set("equipment.great_runes.taming_enabled",false);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            // Equipment requires restart: clear only these isolated check values to emulate startup.
+            var registeredValues=(UnmodifiableConfig)invoke(spec,"getValues");
+            for(String key:List.of("default_active_limit","radahn_health_bonus","radahn_damage_bonus",
+                    "rally_window_ticks","rally_heal_ratio","tame_health","taming_enabled"))
+                invoke(registeredValues.getRaw("equipment.great_runes."+key),"clearCache");
+            var editedRunes=((com.tonywww.elder_bosses.item.EquipmentSettings)invoke(invoke(musicValues,"equipment"),"snapshot")).greatRunes();
+            if(!editedRunes.equals(new com.tonywww.elder_bosses.item.GreatRuneSettings(2,.3,.2,100,.75,2,false))) throw new AssertionError("Edited great rune values did not reach equipment settings");
+            if(!invoke(invoke(musicValues,"bossMusic"),"volume").equals(1.0)) throw new AssertionError("Boss music must default to full volume");
+            config.set("boss_music.volume",2.0);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            if(!invoke(invoke(musicValues,"bossMusic"),"volume").equals(2.0)) throw new AssertionError("Boss music amplification did not reach client settings");
             for(String path:List.of("malenia.debug.state_output","malenia.debug.action_broadcast","promised_consort.debug.action_broadcast")) config.set(path,true);
             spec.getClass().getMethod("afterReload").invoke(spec);
             Object values=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
             for(String method:List.of("maleniaDebugStateOutput","maleniaDebugActionBroadcast","promisedConsortDebugActionBroadcast"))
                 if(!invoke(values,method).equals(true)) throw new AssertionError("Debug switch is not editable: "+method);
             Object combat=invoke(values,"promisedConsortCombatSnapshot");
+            var ward=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortRangedConfig)invoke(invoke(combat,"targeting"),"rangedCounter");
+            if(ward.damageReductionPercent()!=90 || ward.retaliationFlat()!=4 || ward.retaliationAttackRatio()!=.25)
+                throw new AssertionError("Current ranged ward defaults did not reach the combat snapshot");
+            if(ward.acceptOwnedProjectileEntity() || !ward.damageTypeTags().isEmpty())
+                throw new AssertionError("Ranged mode must use distance-only classification by default");
+            config.set("promised_consort.ranged_counter.projectile_detection",true);
+            config.set("promised_consort.ranged_counter.damage_reduction_percent",35.0);
+            config.set("promised_consort.ranged_counter.retaliation_flat",1.5);
+            config.set("promised_consort.ranged_counter.retaliation_attack_ratio",.8);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            var changedWard=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortRangedConfig)invoke(invoke(invoke(values,"promisedConsortCombatSnapshot"),"targeting"),"rangedCounter");
+            if(changedWard.damageReductionPercent()!=35 || changedWard.retaliationFlat()!=1.5 || changedWard.retaliationAttackRatio()!=.8
+                    || Math.abs(changedWard.retaliationDamage(20)-17.5)>1e-10 || ward.damageReductionPercent()!=90)
+                throw new AssertionError("Edited ward values did not reach a new isolated combat snapshot");
+            if(!changedWard.acceptOwnedProjectileEntity() || ward.acceptOwnedProjectileEntity())
+                throw new AssertionError("Projectile toggle did not reach the new frozen encounter snapshot");
+            expectValidation(spec,"promised_consort.ranged_counter.projectile_detection",false,true);
+            expectValidation(spec,"promised_consort.ranged_counter.damage_reduction_percent",-1.0,false);
+            expectValidation(spec,"promised_consort.ranged_counter.damage_reduction_percent",101.0,false);
             if(!invoke(invoke(combat,"meteor"),"repeatMode").equals("cooldown_forced")) throw new AssertionError("Meteor must default to repeating after its cooldown");
             var original=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot)invoke(values,"promisedConsortSourceSnapshot");
             if(original.number("hit_detection.segment_immunity_ticks")!=10 || !original.flag("entries.act14.invulnerable")) throw new AssertionError("Current contact and light defaults are missing");
+            if(original.transitionDurationTicks()!=140 || original.number("hit_detection.warning_lead_ticks")!=5)
+                throw new AssertionError("Shared cinematic duration and warning defaults are missing");
+            for(var row:rows) {
+                String path=(String)row.get("path");
+                if(!path.startsWith("promised_consort.")) continue;
+                if(path.startsWith("promised_consort.light_echo.") || path.startsWith("promised_consort.performance.")
+                        || path.startsWith("promised_consort.phase_transition.return_")
+                        || path.equals("promised_consort.dialogue.transition_call_tick") || path.equals("promised_consort.dialogue.phase_two_vow_tick")
+                        || path.equals("promised_consort.visuals.clone_render_mode") || path.equals("promised_consort.visuals.visual_clones_enabled")
+                        || path.endsWith(".max_hits_per_target") || path.endsWith(".target_lock_lead_ticks") || path.endsWith(".targeted_landing")
+                        || path.startsWith("promised_consort.skills.animations.") && path.endsWith(".warning_lead_ticks")
+                        || path.matches("promised_consort\\.skills\\.animations\\.a20011\\.(windup|active|recovery)_ticks"))
+                    throw new AssertionError("Obsolete setting remains editable: "+path);
+            }
             config.set("promised_consort.skills.hit_detection.segment_immunity_ticks",24.0);
             config.set("promised_consort.skills.entries.light_of_miquella.invulnerable",false);
             config.set("promised_consort.skills.range_percent",150.0);
+            config.set("promised_consort.skills.hit_detection.warning_lead_ticks",12.0);
+            config.set("promised_consort.phase_transition.duration_ticks",280);
             spec.getClass().getMethod("afterReload").invoke(spec);
             var changed=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot)invoke(values,"promisedConsortSourceSnapshot");
             if(changed.number("hit_detection.segment_immunity_ticks")!=24 || changed.flag("entries.act14.invulnerable") || changed.rangeFactor()!=1.5) throw new AssertionError("Edited current fields did not reach the encounter snapshot");
+            if(changed.transitionDurationTicks()!=280 || changed.number("hit_detection.warning_lead_ticks")!=12
+                    || !invoke(invoke(invoke(values,"promisedConsortCombatSnapshot"),"phaseTransition"),"durationTicks").equals(280))
+                throw new AssertionError("Shared warning or cinematic duration did not reach the new snapshots");
+
             if(original.rangeFactor()!=1 || original.motionScale(3010)!=changed.motionScale(3010)) throw new AssertionError("Range changed the frozen motion base or an existing snapshot");
             for(String path:List.of("promised_consort.skills.projectiles.a205220400.flight_height","promised_consort.skills.projectiles.a205220400.initVellocity",
                     "promised_consort.skills.animations.a3010.range_multiplier","promised_consort.skills.animations.a3010.turn_speed_multiplier",
                     "promised_consort.skills.ground_areas.a3024_e0.angle","promised_consort.skills.ground_areas.a3024_e0.length"))
                 if(rows.stream().anyMatch(row->path.equals(row.get("path")))) throw new AssertionError("Authored skill geometry/motion must not be editable: "+path);
-            if(original.number("hit_detection.segment_immunity_ticks")!=10 || !original.flag("entries.act14.invulnerable")) throw new AssertionError("Reload changed an existing frozen snapshot");
+            if(original.number("hit_detection.segment_immunity_ticks")!=10 || !original.flag("entries.act14.invulnerable")
+                    || original.transitionDurationTicks()!=140 || original.number("hit_detection.warning_lead_ticks")!=5)
+                throw new AssertionError("Reload changed an existing frozen snapshot");
+            checkComponentTimings(spec,rows);
         }
         System.out.println("Registered config presentation "+args[0]+": "+rows.size()+" values; no game config or world opened.");
+    }
+
+    private static void checkBossAttributes(Object spec) throws Exception {
+        var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        String[] bosses={"malenia","promised_consort"};
+        String[] fields={"attack_damage","movement_speed","follow_range","knockback_resistance"};
+        double[][] edited={{3200.5,37.5,.42,144,.2},{4800.25,61.25,.51,160,.4}};
+        for(int i=0;i<bosses.length;i++) {
+            String prefix=bosses[i]+".general.";
+            config.set(prefix+(i==0?"phase_one_health":"base_health"),edited[i][0]);
+            for(int j=0;j<fields.length;j++) config.set(prefix+fields[j],edited[i][j+1]);
+        }
+        loadMemoryConfig(spec,config);
+        Object values=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
+        String applicationPath="bosses.apply_configured_base_attributes";
+        if(!Boolean.TRUE.equals(invoke(values,"applyConfiguredBossBaseAttributes")))
+            throw new AssertionError("Configured boss bases must be applied by default");
+        expectValidation(spec,applicationPath,true,true);
+        expectValidation(spec,applicationPath,false,true);
+        expectValidation(spec,applicationPath,"invalid",false);
+        net.minecraft.SharedConstants.tryDetectVersion();
+        // Only static vanilla attributes are needed; do not launch loader network hooks or a world.
+        var bootstrap=net.minecraft.server.Bootstrap.class.getDeclaredField("isBootstrapped");bootstrap.setAccessible(true);bootstrap.setBoolean(null,true);
+        var keys=List.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+                net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
+                net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE,
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+        for(int i=0;i<bosses.length;i++) {
+            String snapshotMethod=i==0?"maleniaCombatSnapshot":"promisedConsortCombatSnapshot";
+            Object general=invoke(invoke(values,snapshotMethod),"general");
+            String[] getters={i==0?"phaseOneHealth":"baseHealth","attackDamage","movementSpeed","followRange","knockbackResistance"};
+            var builder=net.minecraft.world.entity.ai.attributes.AttributeSupplier.builder();
+            for(var key:keys) builder.add(key);
+            var attributes=new net.minecraft.world.entity.ai.attributes.AttributeMap(builder.build());
+            double[] actual=new double[5];
+            for(int j=0;j<actual.length;j++) {
+                actual[j]=((Number)invoke(general,getters[j])).doubleValue();
+                if(actual[j]!=edited[i][j]) throw new AssertionError("Edited base value did not reach snapshot: "+bosses[i]+" / "+getters[j]);
+            }
+            if(!com.tonywww.elder_bosses.platforms.entity.PlatformBossAttributes.setBaseValues(attributes,
+                    (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],actual[1],actual[2],actual[3],actual[4]))
+                throw new AssertionError("Enabled attribute application was skipped");
+            for(int j=0;j<actual.length;j++) if(attributes.getBaseValue(keys.get(j))!=edited[i][j])
+                throw new AssertionError("Loaded config did not replace registry defaults: "+bosses[i]+" / "+getters[j]);
+            var operation=net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.values()[0];
+            var modifierType=net.minecraft.world.entity.ai.attributes.AttributeModifier.class;
+            net.minecraft.world.entity.ai.attributes.AttributeModifier modifier;
+            if(spec.getClass().getName().startsWith("net.minecraftforge.")) {
+                modifier=modifierType.getConstructor(java.util.UUID.class,String.class,double.class,operation.getClass())
+                        .newInstance(java.util.UUID.randomUUID(),"base attribute check",3.0,operation);
+            } else {
+                modifier=modifierType.getConstructor(net.minecraft.resources.ResourceLocation.class,double.class,operation.getClass())
+                        .newInstance(com.tonywww.elder_bosses.platforms.PlatformResourceLocation.id("base_attribute_check"),3.0,operation);
+            }
+            attributes.getInstance(keys.get(1)).addPermanentModifier(modifier);
+            var saved=attributes.save();
+            config.set(bosses[i]+".general.attack_damage",actual[1]+10);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            Object changed=invoke(invoke(values,snapshotMethod),"general");
+            double newAttack=((Number)invoke(changed,"attackDamage")).doubleValue();
+            if(newAttack!=actual[1]+10 || ((Number)invoke(general,"attackDamage")).doubleValue()!=actual[1])
+                throw new AssertionError("Current config must apply edited bases without mutating an earlier immutable view");
+            attributes.load(saved);
+            double[] external={6500+i*100,91+i,.72,190,.65};
+            for(int j=0;j<external.length;j++) attributes.getInstance(keys.get(j)).setBaseValue(external[j]);
+            var externalSaved=attributes.save();
+            config.set(applicationPath,false);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            if(!Boolean.FALSE.equals(invoke(values,"applyConfiguredBossBaseAttributes")))
+                throw new AssertionError("Disabling attribute application did not reload");
+            for(int attempt=0;attempt<2;attempt++) {
+                if(attempt==1)attributes.load(externalSaved);
+                if(com.tonywww.elder_bosses.platforms.entity.PlatformBossAttributes.setBaseValues(attributes,
+                        (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],newAttack,actual[2],actual[3],actual[4]))
+                    throw new AssertionError("Disabled attribute application still reported a write");
+                for(int j=0;j<external.length;j++) if(attributes.getBaseValue(keys.get(j))!=external[j])
+                    throw new AssertionError("Disabled application overwrote an external base after start/load: "+bosses[i]+" / "+getters[j]);
+                if(attributes.getValue(keys.get(1))!=external[1]+3 || attributes.getInstance(keys.get(1)).getModifiers().size()!=1)
+                    throw new AssertionError("Disabled application changed an external modifier");
+            }
+            config.set(applicationPath,true);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            if(!com.tonywww.elder_bosses.platforms.entity.PlatformBossAttributes.setBaseValues(attributes,
+                    (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],newAttack,actual[2],actual[3],actual[4]))
+                throw new AssertionError("Re-enabling attribute application was ignored");
+            if(attributes.getValue(keys.get(1))!=newAttack+3 || attributes.getInstance(keys.get(1)).getModifiers().size()!=1)
+                throw new AssertionError("Reapplying config after NBT must preserve external modifiers exactly once");
+        }
+        for(String locale:List.of("en_us","zh_cn")) {
+            var lang=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/lang/"+locale+".json"))).getAsJsonObject();
+            for(String path:List.of("bosses",applicationPath))
+                if(!lang.has("config.elder_bosses."+path) || !lang.has("config.elder_bosses."+path+".tooltip"))
+                    throw new AssertionError("Missing boss attribute toggle translation: "+locale+" / "+path);
+        }
+        int[] dirtied={0};
+        var range=new com.tonywww.elder_bosses.mixin.BossHealthAttributeMixin() {
+            @Override protected void setDirty() {dirtied[0]++;}
+        };
+        var sanitize=range.getClass().getSuperclass().getDeclaredMethod("elderBosses$healthRange",net.minecraft.world.entity.ai.attributes.Attribute.class,double.class);
+        sanitize.setAccessible(true);
+        Object healthKey=keys.get(0);
+        var healthAttribute=healthKey instanceof net.minecraft.world.entity.ai.attributes.Attribute attribute?attribute:
+                (net.minecraft.world.entity.ai.attributes.Attribute)invoke(healthKey,"value");
+        if(((Number)sanitize.invoke(range,healthAttribute,4800.25)).doubleValue()!=1024)
+            throw new AssertionError("Ordinary entities must retain their vanilla health cap");
+        range.elderBosses$enableBossHealthRange();range.elderBosses$enableBossHealthRange();
+        for(double maximum:new double[]{1600,3200.5,4800.25,151_000_000})
+            if(((Number)sanitize.invoke(range,healthAttribute,maximum)).doubleValue()!=maximum)
+                throw new AssertionError("Marked boss health or participant scaling was capped: "+maximum);
+        if(dirtied[0]!=1) throw new AssertionError("Marking boss health must invalidate the old cached maximum once");
+        if(com.tonywww.elder_bosses.platforms.entity.PlatformBossAttributes.rescaleHealth(750,3000,6000)!=1500
+                || com.tonywww.elder_bosses.platforms.entity.PlatformBossAttributes.rescaleHealth(0,3000,6000)!=0)
+            throw new AssertionError("Attribute restoration must preserve remaining health percentage and death");
+        System.out.println("Boss base attributes: enabled/disabled reload, external bases, NBT modifiers, current config and scoped health cap passed; no game config or world opened.");
+    }
+
+    private static void checkLiveBossConfig(Object spec) throws Exception {
+        var memory=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,memory);
+        loadMemoryConfig(spec,memory);
+        com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.invalidate();
+        var original=com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.maleniaSkills();
+        var source=com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.consortSource();
+        var combat=com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.consortCombat();
+        var malenia=new com.tonywww.elder_bosses.boss.malenia.action.MaleniaActionCatalog(original);
+        var action=com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId.SINGLE_SLASH;
+        var runtime=new com.tonywww.elder_bosses.boss.malenia.runtime.MaleniaActionRuntime(malenia);
+        var running=runtime.start(action,com.tonywww.elder_bosses.boss.malenia.domain.MaleniaPhase.PHASE_ONE,100,42,null);
+        memory.set("malenia.skills.single_slash.damage.flat",17.0);
+        memory.set("promised_consort.skills.grab.damage.flat",31.0);
+        memory.set("promised_consort.skills.grab.damage.attack_ratio",3.0);
+        memory.set("promised_consort.arena.logical_radius",92.0);
+        memory.set("promised_consort.meteor.invulnerable",false);
+        memory.set("promised_consort.phase_transition.duration_ticks",280);
+        memory.set("promised_consort.stagger.capacity_health_ratio",.1);
+        spec.getClass().getMethod("afterReload").invoke(spec);
+        com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.invalidate();
+        var current=com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.maleniaSkills();
+        var currentSource=com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.consortSource();
+        var currentCombat=com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.consortCombat();
+        if(current.singleSlash().damage().flat()!=17 || currentCombat.arena().logicalRadius()!=92 || currentCombat.meteor().invulnerable())
+            throw new AssertionError("Current cache retained earlier damage, radius, or protection");
+        if(com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceGrab.damage(currentSource,true).evaluate(24)!=206)
+            throw new AssertionError("Repeated grab did not use the current complete damage formula");
+        if(source==currentSource || combat==currentCombat || original==current)
+            throw new AssertionError("A reload must replace current configuration views");
+        if(current!=com.tonywww.elder_bosses.platforms.config.PlatformBossConfig.maleniaSkills())
+            throw new AssertionError("Hot paths must share the current view without rebuilding configuration");
+        malenia.configure(current);
+        if(malenia.skillConfig().singleSlash().damage().flat()!=17 || runtime.snapshot(101).orElseThrow().sequence()!=running.sequence())
+            throw new AssertionError("Refreshing the catalog lost action progress or retained old damage");
+
+        var stagger=com.tonywww.elder_bosses.combat.state.StaggerTracker.<String>withDefaults(1000);
+        stagger.applyHealthLoss("first",40,1,100);
+        String saved=com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortConfigNbt.writeStagger(stagger.persistentState(100));
+        for(String forbidden:List.of("damageConversionRatio","capacityHealthRatio","distanceBands","decayPerTick","rapidFraction"))
+            if(saved.contains(forbidden)) throw new AssertionError("Stagger saved a configuration value: "+forbidden);
+        var restored=com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortConfigNbt.readStagger(saved,currentCombat.stagger()).orElseThrow();
+        if(restored.stagger()!=40 || restored.capacityHealthRatio()!=.1)
+            throw new AssertionError("Stagger restore must keep accumulation and use current policy");
+
+        var health=com.tonywww.elder_bosses.combat.state.PhaseHealthPool.withDefaultScaling(1000,1200,3);
+        health.damage(250);
+        health.configure(2,.25,.6);
+        var healthCopy=com.tonywww.elder_bosses.combat.state.PhaseHealthPool.restore(health.persistentState());
+        if(healthCopy.currentHealth()!=1750 || healthCopy.currentMaximum()!=2000)
+            throw new AssertionError("Changed multiplayer rules must not invalidate existing health state");
+        var budgetState=new com.tonywww.elder_bosses.combat.state.HealingBudget.PersistentState(1,10,1,0,1,
+                List.of(new com.tonywww.elder_bosses.combat.state.HealingBudget.WindowEntryState(15,20)));
+        com.tonywww.elder_bosses.combat.state.HealingBudget.restore(budgetState,100);
+
+        var actor=new com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceTimeline.Actor(1,0,-1,20011,20011,412);
+        var playback=new com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourcePlayback(actor,100_000_000,1,0,source.warp(20011));
+        var clock=com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceClockState.capture(playback,100_500_000);
+        var clockTag=clock.save();
+        if(clockTag.contains("Warp")) throw new AssertionError("Playback persistence saved configured timing");
+        var resumed=com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceClockState.read(clockTag).restore(currentSource,200_500_000);
+        if(Math.abs(resumed.sourceMicros(200_500_000)-clock.sourceMicros())>1 || !resumed.warp().equals(currentSource.warp(20011)))
+            throw new AssertionError("Playback must preserve source progress and rebuild current timing");
+        var bank=com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceAssets.bank();
+        var session=new com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceSession(source.configure(bank));
+        var entry=new com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceAi.Entry(31,List.of(20011),java.util.Set.of(),null,"");
+        session.start(entry,1,412,100_000_000,1);session.advance(100_500_000);
+        var sessionSaved=session.save();
+        var sessionCopy=new com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceSession(currentSource.configure(bank));
+        sessionCopy.restore(sessionSaved,100_000_000);
+        if(Math.abs(sessionCopy.snapshot(200_500_000).actors().get(0).sourceMicros()-session.snapshot(100_500_000).actors().get(0).sourceMicros())>1)
+            throw new AssertionError("Session restoration lost source progress after a timing change");
+        sessionCopy.advance(200_550_000);
+
+        // Inspect every nested persistence record, including animation frames and detached hazards.
+        int schemas=0;
+        for(String type:List.of(
+                "boss.promisedconsort.source.PromisedConsortSourceCombat$SavedState",
+                "boss.promisedconsort.execution.PromisedConsortActionExecutor$PersistentState",
+                "boss.promisedconsort.config.PromisedConsortConfigNbt$StaggerState")) {
+            var seen=new java.util.HashSet<Class<?>>();
+            checkRuntimeSchema(Class.forName("com.tonywww.elder_bosses."+type),seen); schemas+=seen.size();
+        }
+        for(String boss:List.of("Malenia","PromisedConsort")) {
+            var metadata=new net.minecraft.nbt.CompoundTag(); metadata.putInt("Format",1); metadata.putLong("Origin",0);
+            metadata.putString("Rotation","NONE");metadata.putString("RootHash","test-current-structure");
+            var anchors=new net.minecraft.nbt.CompoundTag();
+            for(String key:List.of("arena_origin","arena_center","boss_spawn","aeonia_opening","player_entry","fog_gate","exit_gate",
+                    "phase_return","meteor_departure","summon_altar")) anchors.putLong(key,0);
+            metadata.put("Anchors",anchors);metadata.putDouble("ArenaRadius",12);metadata.put("EncounterConfig",new net.minecraft.nbt.CompoundTag());
+            var type=Class.forName("com.tonywww.elder_bosses.arena."+boss+"ArenaBinding");
+            Object binding=type.getConstructor(net.minecraft.nbt.CompoundTag.class).newInstance(metadata);
+            var tag=(net.minecraft.nbt.CompoundTag)invoke(binding,"save");
+            if(tag.contains("ArenaRadius") || tag.contains("EncounterConfig") || !tag.getCompound("Anchors").equals(anchors))
+                throw new AssertionError("Arena persistence must retain placement and exclude configuration");
+        }
+        System.out.println("Current boss configuration, action continuity, health/stagger restoration, arena metadata and "+schemas+" nested runtime schemas passed; no game config or world opened.");
+    }
+
+    private static void checkRuntimeSchema(java.lang.reflect.Type type,java.util.Set<Class<?>> seen) {
+        if(type instanceof java.lang.reflect.ParameterizedType generic) {
+            for(var argument:generic.getActualTypeArguments()) checkRuntimeSchema(argument,seen);
+        } else if(type instanceof Class<?> raw) {
+            if(raw.getSimpleName().endsWith("ConfigSnapshot") || raw.getSimpleName().equals("DamageFormula")
+                    || raw.getSimpleName().equals("PromisedConsortSourceTimeWarp"))
+                throw new AssertionError("Configuration nested in persisted runtime state: "+raw.getName());
+            if(raw.isRecord() && seen.add(raw)) for(var component:raw.getRecordComponents()) checkRuntimeSchema(component.getGenericType(),seen);
+        }
+    }
+
+    private static void checkArenaSpawns(Object spec,List<Map<String,Object>> rows) throws Exception {
+        String path="arena.allow_natural_spawns";
+        var row=rows.stream().filter(value->path.equals(value.get("path"))).findFirst().orElseThrow();
+        if(!Boolean.FALSE.equals(row.get("default"))) throw new AssertionError("Arenas must block natural spawning by default");
+        expectValidation(spec,path,false,true);
+        expectValidation(spec,path,true,true);
+        expectValidation(spec,path,"invalid",false);
+        var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        loadMemoryConfig(spec,config);
+        Object values=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
+        for(boolean enabled:List.of(false,true,false)) {
+            config.set(path,enabled);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            if(!Boolean.valueOf(enabled).equals(invoke(values,"arenaAllowsNaturalSpawns")))
+                throw new AssertionError("Arena spawning did not update after config reload");
+        }
+        String key="config.elder_bosses."+path;
+        if(!key.equals(row.get("translation_key"))) throw new AssertionError("Missing arena spawn translation key");
+        for(String locale:List.of("en_us","zh_cn")) {
+            var lang=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/lang/"+locale+".json"))).getAsJsonObject();
+            if(!lang.has(key) || !lang.has(key+".tooltip")) throw new AssertionError("Missing arena spawn localization: "+locale);
+        }
+        System.out.println("Arena natural spawning config: default, boolean validation, live reload and both translations passed; no game config or world opened.");
     }
 }

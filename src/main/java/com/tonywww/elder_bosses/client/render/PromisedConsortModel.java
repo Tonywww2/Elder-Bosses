@@ -21,8 +21,13 @@ public final class PromisedConsortModel extends PlatformPromisedConsortGeoModel 
         return RenderType.entityTranslucent(texture);
     }
     @Override protected void afterAnimations(PromisedConsortEntity entity) {
-        // The baked geometry is shared with cinematic/attack clones.
-        for(var bone:getAnimationProcessor().getRegisteredBones()) {bone.setHidden(false);bone.setChildrenHidden(false);}
+        var playback=entity.sourcePlayback();
+        var clip=CompactModelPoses.clip(PromisedConsortSourceAssets.animationResource(entity.sourcePoseId()),
+                "animation.promised_consort.source_"+String.format(java.util.Locale.ROOT,"%06d",entity.sourcePoseId()));
+        double ticks=entity.animationTime();
+        if(playback!=null&&!com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourcePresentation.explicitModelPose(playback))
+            ticks=Math.min(ticks,Math.max(0,clip.duration()*20-.001));
+        CompactModelPoses.apply(getAnimationProcessor().getRegisteredBones(),clip,ticks,playback==null);
         // Actor translation belongs to the server; preserve all body Root/Pelvis channels.
         if (entity.sourcePlayback() == null || entity.sourcePlayback().actor().actionSequence() < (1L << 60))
             getBone("frame_000").ifPresent(bone -> { bone.setPosX(0); bone.setPosY(0); bone.setPosZ(0); });

@@ -59,6 +59,10 @@ public final class ArenaNbtAuthoring {
 
     public static void main(String[] arguments) throws Exception {
         List<String> options = List.of(arguments);
+        if (options.equals(List.of("--verify-production"))) {
+            verifyProduction();
+            return;
+        }
         if (options.contains("--voxel")) {
             voxelStyle = true;
             WORK = Path.of("build/ai-previews/arena-materialized-v5");
@@ -806,6 +810,39 @@ public final class ArenaNbtAuthoring {
         check(actual.equals(expected), "Unexpected or missing preflight pack files: " + pack);
         JsonObject metadata = JsonParser.parseString(Files.readString(pack.resolve("pack.mcmeta"))).getAsJsonObject();
         check(metadata.getAsJsonObject("pack").get("pack_format").getAsInt() == format, "Wrong version pack format: " + pack);
+    }
+
+    /** Validate current templates through the same bounded NBT reader and layout parser as worldgen. */
+    private static void verifyProduction() throws Exception {
+        var manifest = JsonParser.parseString(Files.readString(Path.of("tools/consort/arena/production_manifest.json"))).getAsJsonObject();
+        for (var element : manifest.getAsJsonArray("versions")) {
+            var version = element.getAsJsonObject();
+            Path folder = Path.of("src/main/resources").resolve(version.get("resource_directory").getAsString());
+            var parts = new LinkedHashMap<String, CompoundTag>();
+            CompoundTag root = null;
+            for (var entry : version.getAsJsonObject("template_sha256").entrySet()) {
+                byte[] raw = Files.readAllBytes(folder.resolve(entry.getKey() + ".nbt"));
+                check(sha(raw).equals(entry.getValue().getAsString()), "Production template hash changed: " + entry.getKey());
+                var template = PlatformArenaTemplates.readCompressed(new ByteArrayInputStream(raw), 64L * 1024 * 1024);
+                check(template.getInt("DataVersion") == version.get("data_version").getAsInt(), "Wrong production DataVersion");
+                if (entry.getKey().equals("root")) root = template;
+                else parts.put(entry.getKey(), template);
+            }
+            var layout = PromisedConsortArenaLayout.read(root, parts, DEFINITIONS::get);
+            check(layout.parts().size() == 26, "Expected 26 fixed arena pieces");
+            check(layout.anchors().get("boss_spawn").equals(new BlockPos(0, 5, -75)), "Enlarged boss platform anchor differs");
+            check(layout.anchors().get("summon_altar").equals(new BlockPos(12, 1, 65)), "Enlarged altar anchor differs");
+            for (var rotation : Rotation.values()) {
+                var binding = new com.tonywww.elder_bosses.arena.PromisedConsortArenaBinding(
+                        layout.instanceMetadata(new BlockPos(100, 80, -100), rotation, "production-check"));
+                for (var anchor : layout.anchors().entrySet())
+                    check(binding.anchor(anchor.getKey()).equals(layout.worldAnchor(anchor.getKey(), binding.origin(), rotation)), "Rotated anchor differs");
+                check(Math.abs(binding.divineGatePosition().subtract(binding.standingAnchor("arena_center")).horizontalDistance() - 82.5) < 1e-8,
+                        "Gate and fog opening no longer match enlarged architecture");
+            }
+            System.out.println(version.get("target").getAsString() + ": current NBT budget, block states, piece seams and rotated bindings passed.");
+        }
+        System.out.println("Production arena validation: " + checks + " checks; no game config or world opened.");
     }
 
     private static boolean isFullFloor(CompoundTag state) {

@@ -55,6 +55,7 @@ public final class PromisedConsortConfigValues {
         defineDamage(builder);
         defineArenaAndTargeting(builder);
         defineRangedCounter(new Builder(builder));
+        defineRangedWard(builder);
         defineCombatSystems(builder);
         definePresentation(builder);
         defineSkills(new Builder(builder));
@@ -89,7 +90,11 @@ public final class PromisedConsortConfigValues {
     public PromisedConsortSourceConfigSnapshot sourceSnapshot() {
         var numbers=new LinkedHashMap<String,Double>();var flags=new LinkedHashMap<String,Boolean>();
         sourceNumbers.forEach((k,v)->numbers.put(k,v.get()));sourceFlags.forEach((k,v)->flags.put(k,v.get()));
-        return new PromisedConsortSourceConfigSnapshot(numbers,flags);
+        return new PromisedConsortSourceConfigSnapshot(numbers,flags,integer("phase_transition.duration_ticks"));
+    }
+
+    public double arenaLogicalRadius() {
+        return number("arena.logical_radius");
     }
 
     public boolean debugActionBroadcast() {
@@ -150,7 +155,6 @@ public final class PromisedConsortConfigValues {
                         offset("arena.intro_offset", List.of(0.0, 14.0, 18.0)),
                         offset("arena.phase_return_offset", List.of(0.0, 0.0, -30.0)),
                         bool("arena.allow_block_breaking"),
-                        string("arena.breakable_block_tag"),
                         string("arena.protected_block_tag"),
                         number("arena.block_break_radius"),
                         integer("arena.max_blocks_broken_per_tick"),
@@ -237,6 +241,7 @@ public final class PromisedConsortConfigValues {
                         formula("phase_transition.return_holy_damage")
                 ),
                 new PromisedConsortCombatConfigSnapshot.Meteor(
+                        bool("meteor.invulnerable"),
                         bool("meteor.damage_gate"),
                         string("meteor.damage_gate_mode"),
                         bool("meteor.accepts_stagger"),
@@ -352,11 +357,10 @@ public final class PromisedConsortConfigValues {
         builder.pop();
 
         builder.push("arena");
-        putNumber("arena.logical_radius", builder.number("logical_radius", 40.0, 1.0, 2048.0));
+        putNumber("arena.logical_radius", builder.number("logical_radius", 72.0, 1.0, 2048.0));
         putList("arena.intro_offset", builder.numberList("intro_offset", List.of(0.0, 14.0, 18.0)));
         putList("arena.phase_return_offset", builder.numberList("phase_return_offset", List.of(0.0, 0.0, -30.0)));
-        putBoolean("arena.allow_block_breaking", builder.bool("allow_block_breaking", false));
-        putString("arena.breakable_block_tag", builder.string("breakable_block_tag", "elder_bosses:boss_breakable"));
+        putBoolean("arena.allow_block_breaking", builder.bool("allow_block_breaking", true));
         putString("arena.protected_block_tag", builder.string("protected_block_tag", "elder_bosses:arena_protected"));
         putNumber("arena.block_break_radius", builder.number("block_break_radius", 2.5, 0.0, 64.0));
         putInteger("arena.max_blocks_broken_per_tick", builder.integer("max_blocks_broken_per_tick", 40, 0, 4096));
@@ -366,7 +370,7 @@ public final class PromisedConsortConfigValues {
         builder.pop();
 
         builder.push("targeting");
-        putNumber("targeting.ranged_damage_distance", builder.number("ranged_damage_distance", 9.0, 0.01, 2048.0));
+        putNumber("targeting.ranged_damage_distance", builder.number("ranged_damage_distance", 18.0, 0.01, 2048.0));
         putNumber("targeting.max_segment_pursuit_distance", builder.number("max_segment_pursuit_distance", 3.0, 0.0, 16.0));
         putNumber("targeting.distance_weight", builder.number("distance_weight", 0.50, 0.0, 100.0));
         putNumber("targeting.recent_damage_weight", builder.number("recent_damage_weight", 0.35, 0.0, 100.0));
@@ -386,6 +390,7 @@ public final class PromisedConsortConfigValues {
     }
 
     private void defineCombatSystems(Builder builder) {
+        Builder fixed=new Builder(builder);
         builder.push("stagger");
         putNumber("stagger.damage_conversion_ratio", builder.number("damage_conversion_ratio", 1.0, 0.0, 1.0));
         putNumber("stagger.capacity_health_ratio", builder.number("capacity_health_ratio", 0.50, 0.001, 1.0));
@@ -449,12 +454,13 @@ public final class PromisedConsortConfigValues {
         putBoolean("phase_transition.damage_gate", builder.bool("damage_gate", true));
         putString("phase_transition.damage_gate_mode", builder.choice("damage_gate_mode", "truncate", "truncate", "full_damage"));
         putBoolean("phase_transition.clear_owned_hazards", builder.bool("clear_owned_hazards", true));
-        putInteger("phase_transition.return_impact_tick", builder.integer("return_impact_tick", 127, 0, NetworkLimits.MAX_TICKS));
-        putFormula("phase_transition.return_physical_damage", builder.formula("return_physical_damage", 4.0, 0.70));
-        putFormula("phase_transition.return_holy_damage", builder.formula("return_holy_damage", 2.0, 0.35));
+        putInteger("phase_transition.return_impact_tick", fixed.integer("return_impact_tick", 127, 0, NetworkLimits.MAX_TICKS));
+        putFormula("phase_transition.return_physical_damage", fixed.formula("return_physical_damage", 4.0, 0.70));
+        putFormula("phase_transition.return_holy_damage", fixed.formula("return_holy_damage", 2.0, 0.35));
         builder.pop();
 
         builder.push("meteor");
+        putBoolean("meteor.invulnerable", builder.bool("invulnerable", true));
         putBoolean("meteor.damage_gate", builder.bool("damage_gate", true));
         putString("meteor.damage_gate_mode", builder.choice("damage_gate_mode", "truncate", "truncate", "full_damage", "leave_one_health"));
         putBoolean("meteor.accepts_stagger", builder.bool("accepts_stagger", false));
@@ -462,38 +468,35 @@ public final class PromisedConsortConfigValues {
         putString("meteor.repeat_mode", builder.choice("repeat_mode", "cooldown_forced", "cooldown_forced", "weighted", "once"));
         builder.pop();
 
-        builder.push("light_echo");
-        putBoolean("light_echo.enabled", builder.bool("enabled", true));
-        putInteger("light_echo.delay_ticks", builder.integer("delay_ticks", 8, 0, NetworkLimits.MAX_TICKS));
-        putInteger("light_echo.telegraph_ticks", builder.integer("telegraph_ticks", 8, 1, NetworkLimits.MAX_TICKS));
-        putInteger("light_echo.active_ticks", builder.integer("active_ticks", 3, 1, NetworkLimits.MAX_TICKS));
-        putNumber("light_echo.width", builder.number("width", 0.80, 0.01, 64.0));
-        putNumber("light_echo.height", builder.number("height", 8.0, 0.01, 256.0));
-        putInteger("light_echo.max_logical_columns", builder.integer("max_logical_columns", 24, 0, 1024));
-        putFormula("light_echo.damage", builder.formula("damage", 1.0, 0.25));
-        builder.pop();
+        putBoolean("light_echo.enabled", fixed.bool("enabled", true));
+        putInteger("light_echo.delay_ticks", fixed.integer("delay_ticks", 8, 0, NetworkLimits.MAX_TICKS));
+        putInteger("light_echo.telegraph_ticks", fixed.integer("telegraph_ticks", 8, 1, NetworkLimits.MAX_TICKS));
+        putInteger("light_echo.active_ticks", fixed.integer("active_ticks", 3, 1, NetworkLimits.MAX_TICKS));
+        putNumber("light_echo.width", fixed.number("width", 0.80, 0.01, 64.0));
+        putNumber("light_echo.height", fixed.number("height", 8.0, 0.01, 256.0));
+        putInteger("light_echo.max_logical_columns", fixed.integer("max_logical_columns", 24, 0, 1024));
+        putFormula("light_echo.damage", fixed.formula("damage", 1.0, 0.25));
     }
 
     private void definePresentation(Builder builder) {
+        Builder fixed=new Builder(builder);
         builder.push("visuals");
         putString("visuals.gravity_projectile_block", builder.string("gravity_projectile_block", "minecraft:crying_obsidian"));
-        putBoolean("visuals.visual_clones_enabled", builder.bool("visual_clones_enabled", true));
-        putString("visuals.clone_render_mode", builder.choice("clone_render_mode", "empty_geo_entity", "empty_geo_entity", "paths_only"));
+        putBoolean("visuals.visual_clones_enabled", fixed.bool("visual_clones_enabled", true));
+        putString("visuals.clone_render_mode", fixed.choice("clone_render_mode", "empty_geo_entity", "empty_geo_entity", "paths_only"));
         builder.pop();
 
-        builder.push("performance");
-        putInteger("performance.max_logical_projectiles", builder.integer("max_logical_projectiles", 16, 0, 1024));
-        putInteger("performance.max_logical_light_columns", builder.integer("max_logical_light_columns", 24, 0, 1024));
-        putInteger("performance.max_visual_clones", builder.integer("max_visual_clones", 4, 0, 64));
-        builder.pop();
+        putInteger("performance.max_logical_projectiles", fixed.integer("max_logical_projectiles", 16, 0, 1024));
+        putInteger("performance.max_logical_light_columns", fixed.integer("max_logical_light_columns", 24, 0, 1024));
+        putInteger("performance.max_visual_clones", fixed.integer("max_visual_clones", 4, 0, 64));
 
         builder.push("dialogue");
         putBoolean("dialogue.enabled", builder.bool("enabled", true));
         putInteger("dialogue.max_queued_lines", builder.integer("max_queued_lines", 1, 0, 64));
         putInteger("dialogue.player_defeat_delay_ticks", builder.integer("player_defeat_delay_ticks", 12, 0, NetworkLimits.MAX_TICKS));
         putInteger("dialogue.subtitle_duration_ticks", builder.integer("subtitle_duration_ticks", 70, 1, NetworkLimits.MAX_TICKS));
-        putInteger("dialogue.transition_call_tick", builder.integer("transition_call_tick", 58, 0, NetworkLimits.MAX_TICKS));
-        putInteger("dialogue.phase_two_vow_tick", builder.integer("phase_two_vow_tick", 92, 0, NetworkLimits.MAX_TICKS));
+        putInteger("dialogue.transition_call_tick", fixed.integer("transition_call_tick", 58, 0, NetworkLimits.MAX_TICKS));
+        putInteger("dialogue.phase_two_vow_tick", fixed.integer("phase_two_vow_tick", 92, 0, NetworkLimits.MAX_TICKS));
         putInteger("dialogue.defeated_tick", builder.integer("defeated_tick", 24, 0, NetworkLimits.MAX_TICKS));
         putString("dialogue.audience", builder.choice("audience", "participants", "participants", "arena", "follow_range"));
         builder.pop();
@@ -509,10 +512,18 @@ public final class PromisedConsortConfigValues {
 
     }
 
+    private void defineRangedWard(Builder builder) {
+        builder.push("ranged_counter");
+        putBoolean("ranged_counter.classification.accept_owned_projectile_entity",builder.bool("projectile_detection",false));
+        putNumber("ranged_counter.damage_reduction_percent",builder.number("damage_reduction_percent",90,0,100));
+        putNumber("ranged_counter.retaliation_flat",builder.number("retaliation_flat",4,0,1000000));
+        putNumber("ranged_counter.retaliation_attack_ratio",builder.number("retaliation_attack_ratio",.25,0,4096));
+        builder.pop();
+    }
     private void defineRangedCounter(Builder builder) {
         builder.push("ranged_counter");
         putBoolean("ranged_counter.enabled", builder.bool("enabled", true));
-        putNumber("ranged_counter.enter_distance", builder.number("enter_distance", 9, 0.01, 256));
+        putNumber("ranged_counter.enter_distance", builder.number("enter_distance", 18, 0.01, 256));
         putNumber("ranged_counter.exit_distance", builder.number("exit_distance", 5, 0, 8.99));
         putNumber("ranged_counter.segment_adjustment_budget_multiplier", builder.number("segment_adjustment_budget_multiplier", 2, 0, 16));
         putNumber("ranged_counter.pursuit_selection_weight_multiplier", builder.number("pursuit_selection_weight_multiplier", 2, 0, 16));
@@ -527,10 +538,9 @@ public final class PromisedConsortConfigValues {
                     entry.getKey().contains("cooldown") ? 0 : 1, NetworkLimits.MAX_TICKS));
         }
         builder.push("classification");
-        putBoolean("ranged_counter.classification.accept_owned_projectile_entity", builder.bool("accept_owned_projectile_entity", true));
+        putBoolean("ranged_counter.classification.accept_owned_projectile_entity", builder.bool("accept_owned_projectile_entity", false));
         for (String key : List.of("damage_type_tags", "additional_damage_type_ids", "additional_damage_type_tags", "excluded_damage_type_ids", "excluded_damage_type_tags")) {
-                putList("ranged_counter.classification." + key, builder.idList(key,
-                    key.equals("damage_type_tags") ? List.of("minecraft:is_projectile") : List.of()));
+                putList("ranged_counter.classification." + key, builder.idList(key,List.of()));
         }
         builder.pop();
         builder.pop();
@@ -550,7 +560,8 @@ public final class PromisedConsortConfigValues {
                 list(prefix + "classification.additional_damage_type_tags").stream().map(Object::toString).toList(),
                 number(prefix + "segment_adjustment_budget_multiplier"), number(prefix + "pursuit_selection_weight_multiplier"),
                 number(prefix + "melee_suppression_distance"), number(prefix + "melee_zero_weight_distance"),
-                number(prefix + "distant_melee_weight_multiplier"), number(prefix + "pursuit_idle_multiplier"));
+                number(prefix + "distant_melee_weight_multiplier"), number(prefix + "pursuit_idle_multiplier"),
+                number(prefix+"damage_reduction_percent"),number(prefix+"retaliation_flat"),number(prefix+"retaliation_attack_ratio"));
     }
 
     private void defineSkills(Builder builder) {

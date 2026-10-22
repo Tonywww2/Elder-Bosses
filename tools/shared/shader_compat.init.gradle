@@ -1,0 +1,52 @@
+// Opt-in client checks, confined to build/shader-compat; no fixtures or shader mods in release builds.
+allprojects {
+    afterEvaluate {
+        if (path in [':1.20.1-forge', ':1.21.1-neoforge']) {
+            def forgeCheck = path.endsWith('-forge')
+            def pack = project.findProperty('shaderPackCheck') ?: 'photon_v1.2a.zip'
+            def perf = project.findProperty('shaderPerfCheck')
+            def check = project.findProperty('shaderCompatCheck')
+            if (perf && !(perf ==~ /[a-z0-9-]+/)) throw new GradleException('Invalid performance label')
+            if (check && !(check ==~ /[a-z0-9-]+/)) throw new GradleException('Invalid compatibility label')
+            if (!(pack in ['photon_v1.2a.zip', 'ComplementaryReimagined_r5.8.1.zip'])) throw new GradleException('Unknown shader pack: '+pack)
+            def runFolder = rootProject.file('build/shader-compat/' + (perf ? 'perf-'+perf+'-' : check ? 'compat-'+check+'-' : '') + (forgeCheck ? 'forge-' : 'neo-') + pack.replace('.zip', ''))
+            sourceSets.main.java.srcDir(rootProject.file('tools/shared/shader_compat/java'))
+            sourceSets.main.resources.srcDir(rootProject.file('tools/shared/shader_compat/resources'))
+            def deps = rootProject.file('build/shader-compat/deps')
+            if (forgeCheck) {
+                dependencies.add('modRuntimeOnly', files(new File(deps, 'embeddium-0.3.31+mc1.20.1.jar'),new File(deps, 'oculus-mc1.20.1-1.8.0.jar')))
+                // Loom removes jar-in-jar metadata; expose Embeddium's existing required bootstrap mod.
+                dependencies.add('modRuntimeOnly', files(new File(deps,'mixinextras-forge-0.3.5.jar')))
+                dependencies.add('forgeRuntimeLibrary',files(new File(deps,'MixinExtras-0.3.5.jar')))
+                dependencies.add('forgeRuntimeLibrary',files(new File(deps,'jcpp-1.4.14.jar')))
+                loom.forge {mixinConfig('elder_bosses_shader_check.mixins.json')}
+                loom.runs.create('shaderCompat') {
+                    client()
+                    runDir('../../build/shader-compat/' + runFolder.name)
+                    ideConfigGenerated(false)
+                }
+            } else {
+                dependencies.add('runtimeOnly', files(new File(deps, 'iris-neoforge-1.8.12+mc1.21.1.jar'),new File(deps, 'sodium-neoforge-0.6.13+mc1.21.1.jar')))
+                neoForge.runs.create('shaderCompat') {
+                    client()
+                    gameDirectory.set(runFolder)
+                }
+                tasks.named('processResources') {
+                    doLast {new File(destinationDir,'META-INF/neoforge.mods.toml').append('\n[[mixins]]\nconfig="elder_bosses_shader_check.mixins.json"\n')}
+                }
+            }
+            tasks.matching {it.name == 'runShaderCompat'}.configureEach {
+                doFirst {
+                    def config = new File(runFolder,'config');config.mkdirs()
+                    if(perf) new File(runFolder,'shader-perf-label.txt').text=perf
+                    new File(config,'iris.properties').text='enableShaders=true\nshaderPack='+pack+'\n'
+                    if(forgeCheck) new File(config,'oculus.properties').text='enableShaders=true\nshaderPack='+pack+'\n'
+                    new File(config,'elder_bosses-common.toml').text='[promised_consort.targeting]\ncreative_players_can_join=true\n'
+                    def packs = new File(runFolder,'shaderpacks');packs.mkdirs()
+                    java.nio.file.Files.copy(new File(rootProject.file('build/shader-compat/packs'),pack).toPath(),new File(packs,pack).toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    new File(runFolder,'options.txt').text='version:3465\nrenderDistance:4\nsimulationDistance:5\nmaxFps:'+(perf?'120':'60')+'\nenableVsync:false\nfullscreen:false\npauseOnLostFocus:false\noverrideWidth:'+(perf?'1920':'960')+'\noverrideHeight:'+(perf?'1080':'540')+'\nshowSubtitles:false\n'
+                }
+            }
+        }
+    }
+}

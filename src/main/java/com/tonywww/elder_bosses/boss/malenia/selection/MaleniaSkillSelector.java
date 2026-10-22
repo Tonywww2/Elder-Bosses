@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.boss.malenia.selection;
 
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSpatial;
 import com.tonywww.elder_bosses.boss.malenia.config.MaleniaCombatConfigSnapshot;
 import com.tonywww.elder_bosses.boss.malenia.config.MaleniaSkillConfigSnapshot;
 import com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId;
@@ -40,8 +41,12 @@ public final class MaleniaSkillSelector {
         }
     }
 
-    private final MaleniaSkillConfigSnapshot config;
-    private final MaleniaCombatConfigSnapshot.Selector selectorConfig;
+    private MaleniaSkillConfigSnapshot config;
+    private MaleniaCombatConfigSnapshot.Selector selectorConfig;
+
+    public void configure(MaleniaSkillConfigSnapshot skills, MaleniaCombatConfigSnapshot.Selector selector) {
+        config = Objects.requireNonNull(skills); selectorConfig = Objects.requireNonNull(selector);
+    }
 
     public MaleniaSkillSelector(
             MaleniaSkillConfigSnapshot config,
@@ -54,7 +59,7 @@ public final class MaleniaSkillSelector {
     public Optional<MaleniaActionId> select(Context context, long seed) {
         Objects.requireNonNull(context, "context");
 
-        if (shouldPreferRetreat(context)) {
+        if (preparesWaterfowl(context)) {
             return Optional.of(MaleniaActionId.RETREAT_SLASH);
         }
 
@@ -94,15 +99,15 @@ public final class MaleniaSkillSelector {
         return Optional.of(candidates.get(candidates.size() - 1).id());
     }
 
-    private boolean shouldPreferRetreat(Context context) {
-        return context.distance() < selectorConfig.waterfowlRetreatMaxRange()
-            && isCandidateExceptDistance(MaleniaActionId.WATERFOWL_DANCE, context)
-            && isCandidateExceptDistance(MaleniaActionId.RETREAT_SLASH, context);
-    }
-
     private boolean isCandidate(MaleniaActionId actionId, Context context) {
         return isCandidateExceptDistance(actionId, context)
             && isWithinActionRange(actionId, context);
+    }
+
+    public boolean preparesWaterfowl(Context context) {
+        return context.distance()<Math.min(selectorConfig.waterfowlRetreatMaxRange(),config.waterfowlDance().minimumStartRange())
+                && isCandidateExceptDistance(MaleniaActionId.WATERFOWL_DANCE,context)
+                && isCandidate(MaleniaActionId.RETREAT_SLASH,context);
     }
 
     private boolean isCandidateExceptDistance(MaleniaActionId actionId, Context context) {
@@ -118,32 +123,45 @@ public final class MaleniaSkillSelector {
     private boolean isWithinActionRange(MaleniaActionId actionId, Context context) {
         double distance = context.distance();
         return switch (actionId) {
-                case SINGLE_SLASH -> distance <= range(actionId, config.singleSlash().range())
+                case SINGLE_SLASH -> distance <= range(context.phase(), actionId, config.singleSlash().range())
                     + BASIC_MELEE_RANGE_TOLERANCE;
-                case DOUBLE_SLASH -> distance <= range(actionId, config.doubleSlash().range())
+                case DOUBLE_SLASH -> distance <= range(context.phase(), actionId, config.doubleSlash().range())
                     + BASIC_MELEE_RANGE_TOLERANCE;
-                case RAPID_SLASHES -> distance <= range(actionId, config.rapidSlashes().range())
+                case RAPID_SLASHES -> distance <= range(context.phase(), actionId, config.rapidSlashes().range())
                     + BASIC_MELEE_RANGE_TOLERANCE;
-                case UPWARD_COMBO -> distance <= range(actionId, config.upwardCombo().range())
+                case UPWARD_COMBO -> distance <= range(context.phase(), actionId, config.upwardCombo().range())
                     + BASIC_MELEE_RANGE_TOLERANCE;
-                case RETREAT_SLASH -> distance <= range(actionId, config.retreatSlash().range())
-                    + BASIC_MELEE_RANGE_TOLERANCE;
-                case RUNNING_SLASH -> distance <= range(actionId, config.runningSlash().range());
-                case KICK -> distance <= range(actionId, config.kick().range());
-                case THRUST -> distance <= range(actionId, config.thrust().range());
-                case GRAB_IMPALE -> distance <= range(actionId, config.grabImpale().range());
+                case RETREAT_SLASH -> distance <= Math.min(selectorConfig.waterfowlRetreatMaxRange(),
+                    range(context.phase(), actionId, config.retreatSlash().range()) + BASIC_MELEE_RANGE_TOLERANCE);
+                case RUNNING_SLASH -> distance <= range(context.phase(), actionId, config.runningSlash().range());
+                case KICK -> distance <= range(context.phase(), actionId, config.kick().range());
+                case THRUST -> distance <= range(context.phase(), actionId, config.thrust().range());
+                case GRAB_IMPALE -> distance <= range(context.phase(), actionId, config.grabImpale().range());
                 case WATERFOWL_DANCE -> distance >= config.waterfowlDance().minimumStartRange()
-                    && distance <= context.followRange();
+                    && distance <= Math.min(context.followRange(),range(context.phase(), actionId,10.0)*config.waterfowlDance().burstWidth()/3.5);
                 case SCARLET_AEONIA, SCARLET_PHANTOMS -> distance >= MEDIUM_RANGE_MINIMUM
-                    && distance <= context.followRange();
-                case SCARLET_PLUNGE -> distance <= range(actionId, config.scarletPlunge().range());
-                case FLYING_SLASH -> distance <= range(actionId, config.flyingSlash().range());
-                case WINGED_SWEEP -> distance <= range(actionId, config.wingedSweep().range());
+                    && distance <= Math.min(context.followRange(),range(context.phase(), actionId,10.0));
+                case SCARLET_PLUNGE -> distance <= range(context.phase(), actionId, config.scarletPlunge().range());
+                case FLYING_SLASH -> distance <= range(context.phase(), actionId, config.flyingSlash().range());
+                case WINGED_SWEEP -> distance <= range(context.phase(), actionId, config.wingedSweep().range());
             };
             }
 
-    private double range(MaleniaActionId actionId, double value) {
-        return config.tuning(actionId).scaleRange(value);
+    private double range(MaleniaPhase phase, MaleniaActionId actionId, double value) {
+        // Source contact reach is shorter than the former authored MC sectors.
+        // Long approaches retain their range; stationary swings start nearby.
+        value=switch(actionId) {
+            case SINGLE_SLASH -> value*2.5/3.4;
+            case DOUBLE_SLASH,UPWARD_COMBO -> value*2.5/3.5;
+            case RAPID_SLASHES -> value*2.5/3.6;
+            case WINGED_SWEEP -> value*2.5/4;
+            default -> value;
+        };
+        return MaleniaSpatial.SCALE * config.tuning(actionId).scaleRange(value)
+                * MaleniaSpatial.slashRangeMultiplier(actionId, phase)
+                * (com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceApproach.isGapCloser(actionId)
+                    ? com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceApproach.travelMultiplier(actionId)
+                    : MaleniaSpatial.skillRangeMultiplier(false));
     }
 
     private boolean isWithinPhaseHealthGate(MaleniaActionId actionId, Context context) {
@@ -179,9 +197,9 @@ public final class MaleniaSkillSelector {
                 || isHyperArmorAction(actionId))) {
             weight *= selectorConfig.recentInterruptWeightMultiplier();
         }
-        if (context.distance() > selectorConfig.longRangeThreshold()
-                && actionId == MaleniaActionId.RUNNING_SLASH) {
-            weight *= selectorConfig.longRangeRunningSlashWeightMultiplier();
+        if (context.distance() > selectorConfig.meleeDistance()
+                && com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceApproach.isGapCloser(actionId)) {
+            weight *= selectorConfig.gapCloseWeightMultiplier();
         }
         if (context.phase() == MaleniaPhase.PHASE_TWO && isAerial(actionId)) {
             weight *= context.phaseTwoAerialWeightMultiplier();

@@ -1,0 +1,29 @@
+// Checked-in derived runtime PNGs keep the ordinary build independent of image tooling.
+def textureSource=rootProject.file('src/main/resources')
+def textureRuntime=rootProject.file('src/optimizedTextures')
+def textureManifest=new groovy.json.JsonSlurper().parse(new File(textureRuntime,'manifest.json'))
+def textureMetadata='assets/elder_bosses/boss/promised_consort/source_sfx_textures.json'
+def replacedTextures=(textureManifest.textures.collect{it.resource}+[textureMetadata]) as Set
+def verifyTextures=tasks.register('verifyOptimizedTextures') {
+    inputs.files(replacedTextures.collect{new File(textureSource,it)})
+    inputs.dir(textureRuntime)
+    doLast {
+        def hash={file ->
+            def digest=java.security.MessageDigest.getInstance('SHA-256')
+            file.withInputStream{stream -> byte[] buffer=new byte[65536];int n;while((n=stream.read(buffer))!=-1)digest.update(buffer,0,n)}
+            java.util.HexFormat.of().formatHex(digest.digest())
+        }
+        def pairs=textureManifest.textures.collect{[it.resource,it.source_sha256,it.runtime_sha256]}
+        pairs.add([textureMetadata,textureManifest.metadata_source_sha256,textureManifest.metadata_runtime_sha256])
+        pairs.each{pair ->
+            if(hash(new File(textureSource,pair[0]))!=pair[1]||hash(new File(textureRuntime,pair[0]))!=pair[2])
+                throw new GradleException('Stale runtime texture '+pair[0]+'; recompile tools/shared/CompileVfxTextures.java')
+        }
+    }
+}
+if(project.findProperty('memoryCase')!='without')tasks.named('processResources') {
+    dependsOn verifyTextures
+    // NeoForge feeds Stonecutter's generated resource tree; only the explicit runtime overlay may supply replacements.
+    exclude { detail -> replacedTextures.contains(detail.path)&&!detail.file.toPath().startsWith(textureRuntime.toPath()) }
+    from(textureRuntime) { include 'assets/**' }
+}

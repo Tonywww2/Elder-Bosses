@@ -7,26 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 public final class HealingBudget {
-    public static final double DEFAULT_ACTION_CAP = 16.0;
-    public static final int DEFAULT_WINDOW_TICKS = 100;
-    public static final double DEFAULT_BASE_WINDOW_CAP = 36.0;
-    public static final double DEFAULT_WINDOW_CAP_PER_EXTRA_PLAYER = 0.15;
-    public static final int DEFAULT_MAXIMUM_PLAYERS = 4;
-
-    private final double actionCap;
-    private final int windowTicks;
-    private final double baseWindowCap;
-    private final double windowCapPerExtraPlayer;
-    private final int maximumPlayers;
-    private final Deque<HealingEntry> windowEntries = new ArrayDeque<>();
-
-    private long lastObservedGameTick = -1L;
-    private long activeActionSequence = -1L;
-    private double activeActionCap;
-    private double activeActionConsumed;
-    private double windowConsumed;
-
-    public HealingBudget(
+    public void configure(
             double actionCap,
             int windowTicks,
             double baseWindowCap,
@@ -47,6 +28,35 @@ public final class HealingBudget {
             throw new IllegalArgumentException("maximumPlayers must be positive");
         }
         this.maximumPlayers = maximumPlayers;
+    }
+
+    public static final double DEFAULT_ACTION_CAP = 16.0;
+    public static final int DEFAULT_WINDOW_TICKS = 100;
+    public static final double DEFAULT_BASE_WINDOW_CAP = 36.0;
+    public static final double DEFAULT_WINDOW_CAP_PER_EXTRA_PLAYER = 0.15;
+    public static final int DEFAULT_MAXIMUM_PLAYERS = 4;
+
+    private double actionCap;
+    private int windowTicks;
+    private double baseWindowCap;
+    private double windowCapPerExtraPlayer;
+    private int maximumPlayers;
+    private final Deque<HealingEntry> windowEntries = new ArrayDeque<>();
+
+    private long lastObservedGameTick = -1L;
+    private long activeActionSequence = -1L;
+    private double activeActionCap;
+    private double activeActionConsumed;
+    private double windowConsumed;
+
+    public HealingBudget(
+            double actionCap,
+            int windowTicks,
+            double baseWindowCap,
+            double windowCapPerExtraPlayer,
+            int maximumPlayers
+    ) {
+        configure(actionCap, windowTicks, baseWindowCap, windowCapPerExtraPlayer, maximumPlayers);
     }
 
     public static HealingBudget withDefaults() {
@@ -73,6 +83,7 @@ public final class HealingBudget {
             budget.windowEntries.addLast(new HealingEntry(gameTick - entry.ageTicks(), entry.amount()));
             budget.windowConsumed += entry.amount();
         }
+        budget.expireWindow(gameTick);
         budget.lastObservedGameTick = gameTick;
         return budget;
     }
@@ -94,6 +105,10 @@ public final class HealingBudget {
                 maximumPlayers,
                 entries
         );
+    }
+
+    public void configureActiveCap(double cap) {
+        activeActionCap = Math.min(actionCap, requireNonNegativeFinite(cap, "activeActionCap"));
     }
 
     public void beginAction(long actionSequence) {
@@ -318,18 +333,12 @@ public final class HealingBudget {
                     windowEntries.get(index),
                     "windowEntries[" + index + "]"
             );
-            if (entry.ageTicks() >= windowTicks) {
-                throw new IllegalArgumentException("window entry age must be less than windowTicks");
-            }
             if (entry.ageTicks() > previousAgeTicks) {
                 throw new IllegalArgumentException("window entries must be ordered from oldest to newest");
             }
             previousAgeTicks = entry.ageTicks();
             consumed = requireNonNegativeFinite(consumed + entry.amount(), "windowConsumed");
             copiedEntries.add(entry);
-        }
-        if (consumed > maximumWindowCap) {
-            throw new IllegalArgumentException("windowConsumed must not exceed the maximum window cap");
         }
         return List.copyOf(copiedEntries);
     }

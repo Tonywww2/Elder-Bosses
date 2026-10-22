@@ -85,11 +85,10 @@ def main():
     geometry={b['name']:b for b in calibration['bones']}
     skeleton=Source(read(RUNTIME_RIG/'source_bone_map.json'),calibration)
     controls=read(WORK/'rig/mesh_refinement.json')['skin_controls']
-    uppercut=clip(3013);meteor=clip(3017);grab=clip(4100);death=clip(4101)
-    # Recovery-only joins end in the real idle pose. The meteor join skips the
-    # inverted anticipation and abrupt6.3s reset before the final slash.
+    uppercut=clip(3013);grab=clip(4100);death=clip(4101)
+    # Recovery-only joins end in the real idle pose. 3017/3028 use the correctly
+    # decoded native clips, without a join over the former compression error.
     build(3013,930013,[(4.4,uppercut['animation_length'],uppercut,4.4,IDLE)],geometry,skeleton,controls)
-    build(3017,930017,[(5.43333333,6.53333333,meteor,5.43333333,meteor)],geometry,skeleton,controls)
     build(4100,934100,[(9.666667,grab['animation_length'],grab,9.666667,IDLE)],geometry,skeleton,controls)
     build(4101,934101,[(0,.4,grab,9.3,death),(21.8,death['animation_length'],death,21.8,IDLE)],geometry,skeleton,controls)
 

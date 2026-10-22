@@ -5,7 +5,7 @@ from pathlib import Path
 from paths import DATA, RUNTIME_RIG, ANIMATIONS, GEOMETRY, TEXTURES, PREVIEWS
 import numpy as np
 from scipy.spatial.transform import Rotation
-from convert_source_bank import vectors,world_pose
+from convert_source_bank import vectors,world_pose,decompress_source,CONVERTER_VERSION
 from soulstruct.havok import HKX
 from soulstruct.havok.fromsoft.eldenring import AnimationHKX,SkeletonHKX
 
@@ -19,7 +19,7 @@ def main():
     skeleton=SkeletonHKX.from_path(SOURCE/report['skeleton']['file']).skeleton.skeleton
     container=AnimationHKX.from_path(SOURCE/report['motion']['file'],compendium=HKX.from_path(SOURCE/report['compendium']['file'])).animation_container
     container.load_spline_data()
-    frames=container.spline_data.to_interleaved_transforms(container.frame_count,container.track_count)
+    frames=decompress_source(container)
     bp=vectors(skeleton.referencePose,'translation','xyz');bq=vectors(skeleton.referencePose,'rotation','xyzw');bs=vectors(skeleton.referencePose,'scale','xyz')
     p=np.tile(bp,(len(frames),1,1));q=np.tile(bq,(len(frames),1,1));s=np.tile(bs,(len(frames),1,1))
     for track,bone in enumerate(container.get_track_bone_indices()):
@@ -35,7 +35,11 @@ def main():
          'frames_affine_row_major':matrices.round(8).reshape(len(frames),len(bp),16).tolist(),
          'player_effects':[x for x in report['tae']['events'] if x['type'] in (66,67,227,320)],
          'charm_death_gate':report['charm_death_gate'],'input_release_gate':report['input_release_gate'],
-         'source_sha256':report['motion']['sha256']}
+         'source_sha256':report['motion']['sha256'],
+         'converter_contract_version':CONVERTER_VERSION,
+         'compression':{'max_frames_per_block':int(container.hkx_animation.maxFramesPerBlock),
+                        'transform_track_count':container.track_count,
+                        'block_count':len(container.spline_data.blocks)}}
     text=json.dumps(doc,separators=(',',':'),allow_nan=False)+'\n'
     for path in (DATA/'source_player_grab_pose.json',ROOT/'src/main/resources/assets/elder_bosses/boss/promised_consort/source_player_grab_pose.json'):
         path.write_text(text,encoding='utf-8')

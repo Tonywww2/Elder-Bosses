@@ -9,6 +9,12 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 
 public final class ModDamageSources {
+    public static final ResourceKey<DamageType> CURIO_HOLY = ResourceKey.create(Registries.DAMAGE_TYPE, PlatformResourceLocation.id("curio_holy"));
+    public static final ResourceKey<DamageType> CURIO_GRAVITY = ResourceKey.create(Registries.DAMAGE_TYPE, PlatformResourceLocation.id("curio_gravity"));
+
+    public static DamageSource accessory(RegistryAccess registry, ResourceKey<DamageType> type, Entity attacker) {
+        return source(registry, type, attacker, attacker);
+    }
     public static final ResourceKey<DamageType> MALENIA_MAGIC = ResourceKey.create(
             Registries.DAMAGE_TYPE,
             PlatformResourceLocation.id("malenia_magic")

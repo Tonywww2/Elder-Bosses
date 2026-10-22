@@ -8,13 +8,20 @@ param(
         '/script/522000_battle.luabnd.dcx',
         '/event/m20_01_00_00.emevd.dcx',
         '/sfx/sfxbnd_c5220.ffxbnd.dcx'
-    )
+    ),
+    [string]$OutputDirectory = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $work = Join-Path $root '.workspace-tools\source-analysis'
 $output = Join-Path $root 'docs\assets\reference\elden_ring\promised_consort_radahn\dependencies'
+if ($OutputDirectory) {
+    $output = [IO.Path]::GetFullPath($(if ([IO.Path]::IsPathRooted($OutputDirectory)) { $OutputDirectory } else { Join-Path $root $OutputDirectory }))
+    if (!$output.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Extraction output must be inside the project workspace.'
+    }
+}
 $release = Join-Path $work 'uxm\UXM Selective Unpack 2.4.2.0\UXM Selective Unpack.exe'
 $uxm = [Reflection.Assembly]::LoadFrom($release)
 foreach ($name in @('soulsformats', 'bouncycastle.crypto')) {

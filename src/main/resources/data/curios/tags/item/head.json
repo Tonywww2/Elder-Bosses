@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["elder_bosses:circlet_of_fading_light"]
+  "values": [
+    "elder_bosses:circlet_of_fading_light",
+    "elder_bosses:unalloyed_winged_helm"
+  ]
 }

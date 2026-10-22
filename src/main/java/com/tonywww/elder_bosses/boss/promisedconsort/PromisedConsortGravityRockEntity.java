@@ -42,6 +42,7 @@ public final class PromisedConsortGravityRockEntity extends PlatformGravityRockP
     private int heldCount;
     private int gatherTicks = 16;
     private Item chargedItem;
+    private com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSkillConfigSnapshot currentSkills;
 
     public PromisedConsortGravityRockEntity(
             EntityType<? extends PromisedConsortGravityRockEntity> entityType,
@@ -77,8 +78,28 @@ public final class PromisedConsortGravityRockEntity extends PlatformGravityRockP
         this.arenaRadius = arenaRadius;
     }
 
+    private void refreshConfiguration() {
+        var skills = com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortConfigProvider.skillSnapshot();
+        var action = com.tonywww.elder_bosses.boss.promisedconsort.domain.PromisedConsortActionId.GRAVITY_METEOR;
+        var config = skills.get(action);
+        maximumTurnRadians = Math.toRadians(config.number("max_turn_degrees_per_tick"));
+        damage = config.damage("damage"); maxHitsPerTarget = config.integer("max_hits_per_target");
+        var combat = com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortConfigProvider.combatSnapshot();
+        arenaRadius = combat.arena().logicalRadius();
+        chargedItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                com.tonywww.elder_bosses.platforms.PlatformResourceLocation.parse(combat.visuals().gravityProjectileBlock()));
+        if (!(chargedItem instanceof net.minecraft.world.item.BlockItem)) chargedItem = Items.CRYING_OBSIDIAN;
+        if (skills != currentSkills) {
+            currentSkills = skills;
+            var timeline = new com.tonywww.elder_bosses.boss.promisedconsort.action.PromisedConsortActionCatalog(skills).get(action).timeline();
+            var sequence = com.tonywww.elder_bosses.boss.promisedconsort.execution.PromisedConsortMeteorSequence.from(timeline);
+            gatherTicks = Math.max(1,sequence.crestTick()-sequence.riseTick());
+        }
+    }
+
     @Override
     public void tick() {
+        if (!level().isClientSide) refreshConfiguration();
         if (isHeld()) {
             baseTick();
             setDeltaMovement(Vec3.ZERO);
@@ -161,6 +182,7 @@ public final class PromisedConsortGravityRockEntity extends PlatformGravityRockP
 
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        if (!level().isClientSide) refreshConfiguration();
         if (isHeld()) return;
         super.onHitEntity(result);
         if (!level().isClientSide
@@ -286,24 +308,17 @@ public final class PromisedConsortGravityRockEntity extends PlatformGravityRockP
         tag.putInt("ProjectileIndex", projectileIndex);
         tag.putInt("RemainingTicks", remainingTicks);
         tag.putFloat("Durability", durability);
-        tag.putDouble("MaximumTurnRadians", maximumTurnRadians);
-        tag.putDouble("DamageFlat", damage.flat());
-        tag.putDouble("DamageRatio", damage.attackRatio());
-        tag.putInt("MaxHitsPerTarget", maxHitsPerTarget);
         if (arenaCenter != null) {
             tag.putDouble("ArenaCenterX", arenaCenter.x);
             tag.putDouble("ArenaCenterY", arenaCenter.y);
             tag.putDouble("ArenaCenterZ", arenaCenter.z);
         }
-        tag.putDouble("ArenaRadius", arenaRadius);
         tag.putBoolean("Held", isHeld());
         if (isHeld()) {
             tag.putLong("HeldAge", Math.max(0, level().getGameTime() - heldStartTick));
             tag.putLong("LaunchRemaining", Math.max(0, launchTick - level().getGameTime()));
             tag.putInt("HeldCount", heldCount);
-            tag.putInt("GatherTicks", gatherTicks);
             tag.putDouble("HeldX", heldOrigin.x); tag.putDouble("HeldY", heldOrigin.y); tag.putDouble("HeldZ", heldOrigin.z);
-            tag.putString("ChargedItem", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(chargedItem == null ? Items.CRYING_OBSIDIAN : chargedItem).toString());
         }
     }
 
@@ -315,12 +330,6 @@ public final class PromisedConsortGravityRockEntity extends PlatformGravityRockP
         projectileIndex = Math.max(0, tag.getInt("ProjectileIndex"));
         remainingTicks = Math.max(1, tag.getInt("RemainingTicks"));
         durability = Math.max(0.0F, tag.getFloat("Durability"));
-        maximumTurnRadians = Math.max(0.0, tag.getDouble("MaximumTurnRadians"));
-        damage = new DamageFormula(
-                Math.max(0.0, tag.getDouble("DamageFlat")),
-                Math.max(0.0, tag.getDouble("DamageRatio"))
-        );
-        maxHitsPerTarget = Math.max(1, tag.getInt("MaxHitsPerTarget"));
         if (tag.contains("ArenaCenterX")) {
             arenaCenter = new Vec3(
                     tag.getDouble("ArenaCenterX"),
@@ -328,15 +337,12 @@ public final class PromisedConsortGravityRockEntity extends PlatformGravityRockP
                     tag.getDouble("ArenaCenterZ")
             );
         }
-        arenaRadius = Math.max(0.0, tag.getDouble("ArenaRadius"));
+        refreshConfiguration();
         if (tag.getBoolean("Held")) {
             heldStartTick = level().getGameTime() - Math.max(0, tag.getLong("HeldAge"));
             launchTick = level().getGameTime() + Math.max(0, tag.getLong("LaunchRemaining"));
             heldOrigin = new Vec3(tag.getDouble("HeldX"), tag.getDouble("HeldY"), tag.getDouble("HeldZ"));
             heldCount = Math.max(1, tag.getInt("HeldCount"));
-            gatherTicks = tag.contains("GatherTicks") ? Math.max(1, tag.getInt("GatherTicks")) : 16;
-            chargedItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-                com.tonywww.elder_bosses.platforms.PlatformResourceLocation.parse(tag.getString("ChargedItem")));
             setHeld(true);
         }
     }

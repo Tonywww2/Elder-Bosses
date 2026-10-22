@@ -63,7 +63,7 @@ public final class MaleniaAnimationClock {
         double distance = Math.hypot(horizontal - gaitX, depth - gaitZ);
         if (stride > 0.0 && gaitWasActive && gaitFrameTime >= 0.0
                 && frameTime - gaitFrameTime <= 5.0 && distance <= 2.0) {
-            gaitPhase = (gaitPhase + distance / stride) % 1.0;
+            gaitPhase = (gaitPhase + distance / (stride * MaleniaModel.RENDER_SCALE)) % 1.0;
         }
         gaitFrameTime = frameTime;
         gaitX = horizontal;

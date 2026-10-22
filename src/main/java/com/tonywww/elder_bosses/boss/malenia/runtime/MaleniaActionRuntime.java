@@ -22,6 +22,10 @@ public final class MaleniaActionRuntime {
     private long nextSequence;
     private long lastObservedGameTick = -1L;
 
+    public void configureActive(MaleniaActionDefinition definition) {
+        if (activeAction != null && activeAction.definition.id() == definition.id()) activeAction.definition = definition;
+    }
+
     public MaleniaActionRuntime(MaleniaActionCatalog catalog) {
         this(catalog, ActionCleanup.NONE);
     }
@@ -63,9 +67,15 @@ public final class MaleniaActionRuntime {
             long seed,
             UUID targetId
     ) {
+        return start(actionId,maleniaPhase,gameTick,seed,targetId,requireDefinition(actionId));
+    }
+
+    public MaleniaActionSnapshot start(MaleniaActionId actionId,MaleniaPhase maleniaPhase,long gameTick,
+                                       long seed,UUID targetId,MaleniaActionDefinition definition) {
         Objects.requireNonNull(actionId, "actionId");
         Objects.requireNonNull(maleniaPhase, "maleniaPhase");
-        MaleniaActionDefinition definition = requireDefinition(actionId);
+        Objects.requireNonNull(definition,"definition");
+        if(definition.id()!=actionId)throw new IllegalArgumentException("Source action id mismatch");
         if (!definition.isAvailableIn(maleniaPhase)) {
             throw new IllegalArgumentException(actionId + " is not available in " + maleniaPhase);
         }
@@ -228,7 +238,7 @@ public final class MaleniaActionRuntime {
     }
 
     private static final class ActiveAction {
-        private final MaleniaActionDefinition definition;
+        private MaleniaActionDefinition definition;
         private final long sequence;
         private final long startGameTick;
         private final long seed;

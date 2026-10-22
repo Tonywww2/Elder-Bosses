@@ -13,6 +13,18 @@
 - `audio`：当前原创音源与制作输入。
 - `tests/SourceTimelineCheck.java`：现有时间轴与战斗专项检查。
 
+`SourceTimelineCheck --expanded-landings`只检查扩大场地后的锁点路线、远距离接触、下降时机和原命中范围，覆盖狮子斩及相关突进／腾空落地段；不启动游戏。
+
+`SourceTimelineCheck --gravity-lock`只检查3015重力回旋的60%飞行距离锁点、变速时钟、远距离落地及锁点后躲避，不启动游戏。
+
+`SourceTimelineCheck --grab-combo-polish`只检查星陨75%落点偏移及边界余量、投技基础伤害／重复魅惑双倍／当前配置、一次结算时刻，以及投技和连段的同步数值模型取样与身体连续性；不启动游戏。
+
+`SourceTimelineCheck --grab-damage`仅核对每次投技伤害、重复魅惑的完整公式翻倍、秒杀开关、一次结算门限与当前配置注册，不检查模型或启动游戏。默认基础伤害20加攻击力的200%，非秒杀重复投技为该总伤害的2倍。
+
+`SourceTimelineCheck --great-light`只检查米凯拉之光的连续扩张、随机落光、追踪范围与落地锁点、预警与伤害半径、持续命中间隔、扩张进度速率、变速时钟及当前施法存档往返；不启动游戏。
+
+`SourceTimelineCheck --gravity-format`只检查3017和3028的独立原始HKX姿态见证、当前运行资源哈希、真实GeckoLib解析及身体／腰部通道插值、命中骨架映射和既有落地适配；用NeoForge当前类路径运行。Forge验证在`build/GravityFormatCheck.java`中直接复用相同定向方法及辅助函数，避免该综合检查其他分支的NeoForge专属API影响编译；两者均不启动游戏。
+
 `rig/player_grab_source`、`rig/source_map`、`rig/source_sfx_geometry`、
 `rig/source_sfx_textures`、`rig/source_shared_sfx`为本地解包原件目录，由Git忽略。
 全新检出仍可直接build；重新提取、转换相关资源时需用本地原作输入和对应提取脚本恢复这些目录。
@@ -56,6 +68,8 @@ python tools/consort/scripts/validate_assets.py
 `bake_mesh_skin.py`、`settle_recovery.py`；后者将3006、3025最后1.2秒归入源待机姿势，再根据修改后的骨架重算腰部仿射蒙皮。攻击窗口、总时长与Master位移保留，报告位于`rig/recovery_settle.json`。原作目录只读。
 原作工具依赖的 Python 库与解包程序使用本地已安装环境；原游戏文件和私人参考视频不发布。
 
+仅重建重力陨石3017及二阶段最终俯冲3028时，用Python 3.13运行`tools/consort/scripts/rebuild_gravity_meteor.py`，`PYTHONPATH`包含`.workspace-tools/python`与`build/python-tools`。该脚本从本地原始HKX读取`maxFramesPerBlock`，按头部`blockDuration/frameDuration`独立解码并核对全部源帧，再重烘焙这两个动作的腰部；不修改配置、几何、源HKX或其他动作。不再生成930017拼接姿态。可复核的原始姿态、压缩参数、错误调用复现及哈希写入`rig/gravity_meteor_conversion.json`。
+
 米凯拉的腰腹、头发、头部及四手由`refine_miquella.py`生成。需要单独调整这些网格时运行
 `python tools/consort/scripts/refine_miquella.py`，无需重烘焙动画或腰部蒙皮。
 当前为34束错落、收尖的长发，配脸侧与后颈短发；头部使用统一五官坐标和收窄下颌，
@@ -67,3 +81,7 @@ python tools/consort/scripts/validate_assets.py
 
 骨架核对由 `build_rig_preview.py` 生成，位置为 `build/asset-previews/consort`。
 预览输入由转换器按需生成。检查日志、包内清单和临时编译输出属于 `build`，不保留多份历史验收报告。
+
+投技台词复用现有字幕系统，使用`SourceTimelineCheck --grab-dialogue`专项检查分句替换、重复捕获、中断清理、重载取消与字幕开关；该检查用NeoForge 1.21.1的当前类路径编译运行。台词与触发规范见[字幕规范](../../docs/dialogue/boss-voice-lines.md)。
+
+场地边界使用`SourceTimelineCheck --arena-boundary`专项核对当前同步字段、真实逻辑圆、玩家靠近显现、局部弧段及战斗生命周期。可追加输出路径导出未投影的轮廓点、半径和显示距离；当前已移除边界雾及其GPU用例，贴地线使用原版线条程序。

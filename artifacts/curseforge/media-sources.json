@@ -1,0 +1,70 @@
+[
+  {
+    "output": "media/radahn-battle.png",
+    "source": "run/screenshots/2026-09-29_17.55.18.png",
+    "crop": [
+      250,
+      120,
+      2030,
+      1121
+    ],
+    "kind": "Existing Minecraft screenshot; crop and resize only",
+    "text_free": true
+  },
+  {
+    "output": "media/scarlet-aeonia.png",
+    "source": "run/screenshots/2026-10-18_15.57.35.png",
+    "crop": [
+      40,
+      140,
+      2100,
+      1080
+    ],
+    "kind": "Existing Minecraft screenshot; crop and resize only",
+    "text_free": true
+  },
+  {
+    "output": "media/great-rune-halo.png",
+    "source": "run/screenshots/2026-10-11_01.37.38.png",
+    "crop": [
+      680,
+      390,
+      1780,
+      1215
+    ],
+    "kind": "Existing Minecraft screenshot; crop and resize only",
+    "text_free": true
+  },
+  {
+    "output": "media/radahn-animation.gif",
+    "geometry": "geo/entity/promised_consort.geo.json",
+    "texture": "textures/entity/promised_consort/promised_consort.png",
+    "animation": "animations/entity/promised_consort/source_003010.animation.json",
+    "fps": 20,
+    "frames": 82,
+    "kind": "Offline current resource preview; title band cropped; not an in-game combat recording",
+    "frame_crop": [
+      0,
+      64,
+      550,
+      544
+    ],
+    "text_free": true
+  },
+  {
+    "output": "media/malenia-animation.gif",
+    "geometry": "geo/malenia/malenia.geo.json",
+    "texture": "textures/entity/malenia/malenia.png",
+    "animation": "animations/malenia/source/source_0003010.animation.json",
+    "fps": 20,
+    "frames": 151,
+    "kind": "Offline current resource preview; title band cropped; not an in-game combat recording",
+    "frame_crop": [
+      0,
+      64,
+      550,
+      544
+    ],
+    "text_free": true
+  }
+]

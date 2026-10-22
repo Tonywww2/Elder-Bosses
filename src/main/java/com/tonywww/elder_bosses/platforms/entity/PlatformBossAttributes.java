@@ -3,6 +3,7 @@ package com.tonywww.elder_bosses.platforms.entity;
 import com.tonywww.elder_bosses.platforms.PlatformResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
@@ -22,6 +23,33 @@ public final class PlatformBossAttributes {
     *///?}
 
     private PlatformBossAttributes() {
+    }
+
+    public static void enableBossHealthRange(LivingEntity boss) {
+        ((BossHealthAttribute) Objects.requireNonNull(boss.getAttribute(Attributes.MAX_HEALTH)))
+                .elderBosses$enableBossHealthRange();
+    }
+
+    public static double sanitizeBossHealth(double value) {
+        // Covers the current 1,000,000 base and maximum participant scaling.
+        return Double.isNaN(value) ? 1.0 : Math.max(1.0, Math.min(1_000_000_000.0, value));
+    }
+
+    /** Apply encounter bases when enabled, preserving all modifiers.
+     * False reports no write, so callers also skip health rescaling. */
+    public static boolean setBaseValues(AttributeMap attributes, boolean enabled, double health, double attack,
+                                        double speed, double followRange, double knockbackResistance) {
+        if (!enabled) return false;
+        Objects.requireNonNull(attributes.getInstance(Attributes.MAX_HEALTH)).setBaseValue(health);
+        Objects.requireNonNull(attributes.getInstance(Attributes.ATTACK_DAMAGE)).setBaseValue(attack);
+        Objects.requireNonNull(attributes.getInstance(Attributes.MOVEMENT_SPEED)).setBaseValue(speed);
+        Objects.requireNonNull(attributes.getInstance(Attributes.FOLLOW_RANGE)).setBaseValue(followRange);
+        Objects.requireNonNull(attributes.getInstance(Attributes.KNOCKBACK_RESISTANCE)).setBaseValue(knockbackResistance);
+        return true;
+    }
+
+    public static float rescaleHealth(float health, float oldMaximum, float newMaximum) {
+        return oldMaximum <= 0 ? 0 : (float) (Math.max(0, Math.min(1, (double) health / oldMaximum)) * newMaximum);
     }
 
     public static void setHealthScaling(LivingEntity boss, double extraHealthPerBase) {

@@ -11,7 +11,7 @@ import static com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConso
 public final class PromisedConsortSourceVisuals {
     private record Key(Actor actor,int event) {}
     public record TracePoint(long at,PromisedConsortSourcePose.Point base,PromisedConsortSourcePose.Point tip) {}
-    private record Instance(long visualId,int id,int dummy,int tip,long born,long stop,boolean follow,Vec3 point,Vec3 direction,List<TracePoint> trace) {}
+    private record Instance(long visualId,int id,int dummy,int tip,long born,long stop,boolean follow,Vec3 point,Vec3 direction,List<TracePoint> trace,int tae) {}
     private final PromisedConsortSourceCombat combat;
     private final PromisedConsortEntity owner;
     private final Map<Key,Instance> attached=new LinkedHashMap<>();
@@ -19,7 +19,7 @@ public final class PromisedConsortSourceVisuals {
     private final Map<Integer,Long> tailDurations=new HashMap<>();
     private long serial;
     public record InstanceState(Actor actor,int event,long visualId,int id,int dummy,long born,long stop,boolean follow,
-                                PromisedConsortSourcePose.Point point,PromisedConsortSourcePose.Point direction,int tip,List<TracePoint> trace) {}
+                                PromisedConsortSourcePose.Point point,PromisedConsortSourcePose.Point direction,int tip,List<TracePoint> trace,int tae) {}
     public record SavedState(long serial,List<InstanceState> instances) {}
     public PromisedConsortSourceVisuals(PromisedConsortSourceCombat combat,PromisedConsortEntity owner) {this.combat=combat;this.owner=owner;}
     public void event(PromisedConsortSourceSession.Notice notice) {
@@ -28,7 +28,7 @@ public final class PromisedConsortSourceVisuals {
         Key key=new Key(actor,e.index());
         if(crossing.identity().edge()!=Edge.ENTER) {
             Instance old=attached.remove(key);
-            if(old!=null) {trace(key,old,notice.worldMicros());tails.add(new Instance(old.visualId(),old.id(),old.dummy(),old.tip(),old.born(),notice.worldMicros(),false,position(key,old,notice.worldMicros()),old.direction(),old.trace()));}
+            if(old!=null) {trace(key,old,notice.worldMicros());tails.add(new Instance(old.visualId(),old.id(),old.dummy(),old.tip(),old.born(),notice.worldMicros(),false,position(key,old,notice.worldMicros()),old.direction(),old.trace(),old.tae()));}
             return;
         }
         var fields=PromisedConsortSourceExecutionData.get().eventFields(actor.taeId(),e.index());
@@ -45,21 +45,25 @@ public final class PromisedConsortSourceVisuals {
         var path=new ArrayList<TracePoint>();
         if(!PromisedConsortSourceFfx.isHoly(id) && PromisedConsortSourceFfx.get().nodes(id).stream().anyMatch(n->n.action("Tracer")!=null || n.action("LegacyTracer")!=null))
             path.add(new TracePoint(notice.worldMicros(),point(p),tip<0?null:point(frame.visualPoint(tip,notice.worldMicros()))));
-        attached.put(key,new Instance(++serial,id,dummy,tip,notice.worldMicros(),stop,follow,p,frame.entity.getLookAngle(),path));
+        attached.put(key,new Instance(++serial,id,dummy,tip,notice.worldMicros(),stop,follow,p,frame.entity.getLookAngle(),path,actor.taeId()));
     }
     public void pulse(int id,Vec3 point,Vec3 direction,long time) {
-        if(PromisedConsortSourceFfx.get().has(id)) tails.add(new Instance(++serial,id,-1,-1,time,time,false,point,direction,new ArrayList<>()));
+        var body=combat.bodyFrame();
+        pulse(id,point,direction,time,body==null?0:body.playback.actor().taeId());
     }
-    public void finishProjectile(long serial,int id,Vec3 point,Vec3 direction,long born,long stopped) {
+    public void pulse(int id,Vec3 point,Vec3 direction,long time,int tae) {
+        if(PromisedConsortSourceFfx.get().has(id)) tails.add(new Instance(++serial,id,-1,-1,time,time,false,point,direction,new ArrayList<>(),tae));
+    }
+    public void finishProjectile(long serial,int id,Vec3 point,Vec3 direction,long born,long stopped,int tae) {
         if((PromisedConsortSourceFfx.isHoly(id) || PromisedConsortSourceFfx.isGravity(id)) && PromisedConsortSourceFfx.get().has(id))
-            tails.add(new Instance(-serial,id,-1,-1,born,stopped,false,point,direction,new ArrayList<>()));
+            tails.add(new Instance(-serial,id,-1,-1,born,stopped,false,point,direction,new ArrayList<>(),tae));
     }
     public void append(ListTag list,long now) {
         tails.removeIf(i->now-i.stop()>tailMicros(i.id()));
         for(var entry:attached.entrySet()) {
-            var i=entry.getValue();trace(entry.getKey(),i,now);var tag=tag(i.id(),i.born(),i.stop(),position(entry.getKey(),i,now),i.direction(),Vec3.ZERO,now);tag.putLong("VisualId",i.visualId());appendTrace(tag,i,now);list.add(tag);
+            var i=entry.getValue();trace(entry.getKey(),i,now);var tag=tag(i.id(),i.born(),i.stop(),position(entry.getKey(),i,now),i.direction(),Vec3.ZERO,now);tag.putLong("VisualId",i.visualId());tag.putInt("Tae",i.tae());appendTrace(tag,i,now);list.add(tag);
         }
-        for(var i:tails) {var tag=tag(i.id(),i.born(),i.stop(),i.point(),i.direction(),Vec3.ZERO,now);tag.putLong("VisualId",i.visualId());appendTrace(tag,i,now);list.add(tag);}
+        for(var i:tails) {var tag=tag(i.id(),i.born(),i.stop(),i.point(),i.direction(),Vec3.ZERO,now);tag.putLong("VisualId",i.visualId());tag.putInt("Tae",i.tae());appendTrace(tag,i,now);list.add(tag);}
     }
     private static PromisedConsortSourcePose.Point point(Vec3 p) {return new PromisedConsortSourcePose.Point(p.x,p.y,p.z);}
     private void trace(Key key,Instance i,long now) {
@@ -110,13 +114,13 @@ public final class PromisedConsortSourceVisuals {
     private static InstanceState state(Key key,Instance i) {
         return new InstanceState(key==null?null:key.actor(),key==null?-1:key.event(),i.visualId(),i.id(),i.dummy(),i.born(),i.stop(),i.follow(),
                 new PromisedConsortSourcePose.Point(i.point().x,i.point().y,i.point().z),
-                new PromisedConsortSourcePose.Point(i.direction().x,i.direction().y,i.direction().z),i.tip(),List.copyOf(i.trace()));
+                new PromisedConsortSourcePose.Point(i.direction().x,i.direction().y,i.direction().z),i.tip(),List.copyOf(i.trace()),i.tae());
     }
     public void restore(SavedState saved,long shift) {
         clear();serial=saved.serial();for(var s:saved.instances()) {
             if(!PromisedConsortSourceFfx.get().has(s.id())) continue;
             var i=new Instance(s.visualId(),s.id(),s.dummy(),s.tip(),Math.addExact(s.born(),shift),s.stop()==Long.MAX_VALUE?Long.MAX_VALUE:Math.addExact(s.stop(),shift),s.follow(),
-                    new Vec3(s.point().x(),s.point().y(),s.point().z()),new Vec3(s.direction().x(),s.direction().y(),s.direction().z()),new ArrayList<>(s.trace().stream().map(t->new TracePoint(Math.addExact(t.at(),shift),t.base(),t.tip())).toList()));
+                    new Vec3(s.point().x(),s.point().y(),s.point().z()),new Vec3(s.direction().x(),s.direction().y(),s.direction().z()),new ArrayList<>(s.trace().stream().map(t->new TracePoint(Math.addExact(t.at(),shift),t.base(),t.tip())).toList()),s.tae());
             if(s.actor()==null) tails.add(i);else if(combat.frame(s.actor())!=null) attached.put(new Key(s.actor(),s.event()),i);
         }
     }

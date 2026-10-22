@@ -12,10 +12,13 @@ public final class PromisedConsortSourceIndicators {
     public record Key(Actor actor,int event) {}
     public record Slice(long at,PromisedConsortSourceHitVolumes.Capsule capsule) {}
     public record Sweep(int slot,int point,double radius,List<Slice> slices) {public Sweep {slices=List.copyOf(slices);}}
-    public record Danger(Key key,long start,long lock,long active,long end,boolean locked,PromisedConsortSourceGroundAreas.Area area,List<Sweep> sweeps) {
+    public record Danger(Key key,long start,long lock,long active,long end,boolean locked,PromisedConsortSourceGroundAreas.Area area,double pathExtension,List<Sweep> sweeps) {
         public Danger {sweeps=List.copyOf(sweeps);}
     }
-    public record SavedState(List<Danger> dangers) {}
+    public record SavedSlice(long sourceMicros, Point first, Point second) {}
+    public record SavedSweep(int slot, int point, List<SavedSlice> slices) {}
+    public record SavedDanger(Key key, boolean locked, Point anchor, double yaw, double pathExtension, List<SavedSweep> sweeps) {}
+    public record SavedState(List<SavedDanger> dangers) {}
     private final PromisedConsortSourceCombat combat;
     private final PromisedConsortEntity owner;
     private final Map<Key,Danger> dangers=new LinkedHashMap<>();
@@ -28,14 +31,18 @@ public final class PromisedConsortSourceIndicators {
             if(event.type()!=1 || !event.appliesTo(frame.playback.actor().stateInfo())) continue;
             long active=frame.playback.worldAtSource(event.startMicros());
             long end=frame.playback.worldAtSource(event.endMicros());
+            if(frame.playback.actor().taeId()==3020 && event.index()==19) {
+                active=frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_BEGIN);
+                end=frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_END);
+            }
             if(end<=now) continue;
             String prefix=owner.sourceConfig().segment(frame.playback.actor().taeId());
-            long lead=(long)(owner.sourceConfig().number(prefix+"warning_lead_ticks")*GAME_TICK_MICROS);
+            long lead=(long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*GAME_TICK_MICROS);
             long start=Math.max(frame.playback.startWorldMicros(),active-lead);
             if(now<start) continue;
             Key key=new Key(frame.playback.actor(),event.index());Danger old=dangers.get(key);
             if(old!=null && (old.locked() || preparedAt.getOrDefault(key,-1L)==now)) continue;
-            long lock=Math.max(start,active-(long)(owner.sourceConfig().number(prefix+"target_lock_lead_ticks")*GAME_TICK_MICROS));
+            long lock=frame.warningLockAt(event,Math.max(start,active-(long)(owner.sourceConfig().number(prefix+"target_lock_lead_ticks")*GAME_TICK_MICROS)));
             var grouped=new LinkedHashMap<String,List<Slice>>();
             int samples=owner.sourceConfig().flag("hit_detection.simple_ranges") || PromisedConsortSourceCombat.liveContact(frame.playback.actor().taeId())?0:Math.max(2,Math.min(47,(int)Math.ceil((end-active)/16_667.0)+1));
             for(int i=0;i<samples;i++) {
@@ -43,7 +50,9 @@ public final class PromisedConsortSourceIndicators {
                 for(var capsule:combat.capsules(frame,event.index(),at)) grouped.computeIfAbsent(capsule.primitiveSlot()+":"+capsule.sourcePointIndex(),k->new ArrayList<>()).add(new Slice(at,capsule));
             }
             var sweeps=grouped.values().stream().map(slices->{var c=slices.get(0).capsule();return new Sweep(c.primitiveSlot(),c.sourcePointIndex(),c.radius(),slices);}).toList();
-            dangers.put(key,new Danger(key,start,lock,active,end,now>=lock,PromisedConsortSourceGroundAreas.forEvent(owner,frame,event.index(),active),sweeps));
+            var area=PromisedConsortSourceGroundAreas.warningArea(owner,frame,event.index(),active);
+            var dimensions=PromisedConsortSourceGroundAreas.configured(owner.sourceConfig(),frame.playback.actor().taeId(),event.index(),area.anchor(),area.yaw());
+            dangers.put(key,new Danger(key,start,lock,active,end,now>=lock,area,Math.max(0,area.length()-dimensions.length()),sweeps));
             preparedAt.put(key,now);
         }
     }
@@ -79,7 +88,7 @@ public final class PromisedConsortSourceIndicators {
             IndicatorState state=gameTick>=active?IndicatorState.ACTIVE:gameTick>=lock?IndicatorState.IMMINENT:IndicatorState.TRACKING;
                 var frame=combat.frame(actor);
                 var area=frame!=null && PromisedConsortSourceCombat.liveContact(actor.taeId()) && now>=danger.active()
-                        ?PromisedConsortSourceGroundAreas.forEvent(owner,frame,danger.key().event(),now):danger.area();
+                        ?PromisedConsortSourceGroundAreas.warningArea(owner,frame,danger.key().event(),now):danger.area();
                 String id="source:"+actor.actionSequence()+":"+actor.segmentIndex()+":"+actor.slot()+":"+actor.taeId()+":"+danger.key().event();
                 boolean cue=!fire && owner.sourceGuardEnabled();
                 packets.add(new IndicatorSnapshotPacket(owner.getId(),id,gameTick<active?SegmentSlot.NEXT:SegmentSlot.CURRENT,style,semantic,state,area.shape(),point(area.anchor()),(float)area.yaw(),area.ranges(),List.of(),start,lock,active,end,cue,cue?owner.sourceGuardCuePulseCount():0,cue?owner.sourceGuardCueRgb():0));
@@ -92,11 +101,44 @@ public final class PromisedConsortSourceIndicators {
         dangers.keySet().removeIf(k->k.actor().equals(actor));
         preparedAt.keySet().removeIf(k->k.actor().equals(actor));
     }
-    public SavedState save() {return new SavedState(List.copyOf(dangers.values()));}
+    public SavedState save() {
+        return new SavedState(dangers.values().stream().filter(d -> combat.frame(d.key().actor()) != null).map(d -> {
+            var frame = combat.frame(d.key().actor());
+            var sweeps = d.sweeps().stream().map(s -> new SavedSweep(s.slot(),s.point(),s.slices().stream()
+                    .map(p -> new SavedSlice(frame.playback.sourceMicros(p.at()),p.capsule().first(),p.capsule().second())).toList())).toList();
+            return new SavedDanger(d.key(),d.locked(),d.area().anchor(),d.area().yaw(),
+                    d.pathExtension(),sweeps);
+        }).toList());
+    }
     public void restore(SavedState state,long shift) {
-        dangers.clear();preparedAt.clear();for(var d:state.dangers()) {
-            var sweeps=d.sweeps().stream().map(s->new Sweep(s.slot(),s.point(),s.radius(),s.slices().stream().map(p->new Slice(p.at()+shift,p.capsule())).toList())).toList();
-            dangers.put(d.key(),new Danger(d.key(),d.start()+shift,d.lock()+shift,d.active()+shift,d.end()+shift,d.locked(),d.area(),sweeps));
+        dangers.clear();preparedAt.clear();
+        for (var saved : state.dangers()) {
+            var actor = saved.key().actor(); var frame = combat.frame(actor);
+            if (frame == null) continue;
+            var dimensions = PromisedConsortSourceGroundAreas.configured(owner.sourceConfig(),actor.taeId(),saved.key().event(),saved.anchor(),saved.yaw());
+            var area = new PromisedConsortSourceGroundAreas.Area(dimensions.shape(),saved.anchor(),saved.yaw(),
+                    dimensions.length()+saved.pathExtension(),dimensions.width(),dimensions.angle(),dimensions.height());
+            var sweeps = new ArrayList<Sweep>();
+            for (var sweep : saved.sweeps()) {
+                var slices = new ArrayList<Slice>();
+                for (var slice : sweep.slices()) {
+                    long at = frame.playback.worldAtSource(slice.sourceMicros());
+                    var current = combat.capsules(frame,saved.key().event(),at).stream()
+                            .filter(c -> c.primitiveSlot()==sweep.slot() && c.sourcePointIndex()==sweep.point()).findFirst();
+                    current.ifPresent(c -> slices.add(new Slice(at,new PromisedConsortSourceHitVolumes.Capsule(
+                            c.primitiveSlot(),c.sourcePointIndex(),slice.first(),slice.second(),c.radius(),c.hitType(),c.priority()))));
+                }
+                if (!slices.isEmpty()) sweeps.add(new Sweep(sweep.slot(),sweep.point(),slices.get(0).capsule().radius(),slices));
+            }
+            var event = combat.clip(actor.taeId()).events().stream().filter(e -> e.index()==saved.key().event()).findFirst().orElseThrow();
+            long active = frame.playback.worldAtSource(event.startMicros()), end = frame.playback.worldAtSource(event.endMicros());
+            if (actor.taeId()==3020 && event.index()==19) {
+                active=frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_BEGIN);
+                end=frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_END);
+            }
+            long start=Math.max(frame.playback.startWorldMicros(),active-(long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*GAME_TICK_MICROS));
+            long lock=frame.warningLockAt(event,Math.max(start,active-(long)(owner.sourceConfig().number(owner.sourceConfig().segment(actor.taeId())+"target_lock_lead_ticks")*GAME_TICK_MICROS)));
+            dangers.put(saved.key(),new Danger(saved.key(),start,lock,active,end,saved.locked(),area,saved.pathExtension(),sweeps));
         }
     }
 }

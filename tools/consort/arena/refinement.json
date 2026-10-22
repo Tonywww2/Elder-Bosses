@@ -1,5 +1,6 @@
 {
-  "revision": "promised_consort_arena_v10",
+  "revision": "promised_consort_arena_v11_floor45",
+  "floor_expansion": "floor_expansion.json",
   "intent": "Pale weathered limestone, readable masonry, broken processional paving and layered gate buttresses. Authored offline; no procedural world generation.",
   "floor_inlays": [
     {"material":"cracked_divine_flagstone","polygon":[[-5,35],[3,35],[4,28],[2,23],[-3,24],[-6,29]]},

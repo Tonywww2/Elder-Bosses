@@ -14,10 +14,14 @@ public final class EquipmentConfigValues {
     private final WeaponValues greatsword;
     private final Supplier<Double> needleRotCapacity;
     private final Supplier<Double> bladeAttackSpeed;
-    private final Supplier<Double> greatswordAttackDamage;
-    private final Supplier<Double> greatswordKnockbackResistance;
-    private final Supplier<Double> circletArmor;
-    private final Supplier<Double> circletLuck;
+    private final Supplier<Integer> comboHits, comboDuration, gravityCooldown, gravitySlowLevel, gravitySlowDuration;
+    private final java.util.List<Supplier<Double>> comboBonuses;
+    private final Supplier<Double> helmCapacity, helmRotReduction, greatswordStagger, gravityChance, gravityRadius,
+        gravityDamage, circletHolyResistance, circletHolyDamage;
+    private final Supplier<Integer> runeActiveLimit;
+    private final Supplier<Double> runeHealthBonus, runeDamageBonus, runeRallyRatio, runeTameHealth;
+    private final Supplier<Integer> runeRallyWindow;
+    private final Supplier<Boolean> runeTaming;
 
     EquipmentConfigValues(
             LocalizedConfigBuilder builder
@@ -37,26 +41,51 @@ public final class EquipmentConfigValues {
         builder.pop();
         builder.push("consecrated_prosthetic_blade");
         bladeAttackSpeed = builder.comment("Attack speed ratio: 0.10 means +10%.")
-            .worldRestart().defineInRange("attack_speed_bonus", defaults.bladeAttackSpeed(), 0.0, 10.0);
+            .worldRestart().defineInRange("attack_speed_bonus", defaults.accessories().bladeAttackSpeed(), 0.0, 10.0);
+        comboHits = builder.worldRestart().defineInRange("combo_hits_per_stack", 4, 1, 1024);
+        comboDuration = builder.worldRestart().defineInRange("combo_duration_ticks", 50, 1, 12000);
+        var bonuses = new java.util.ArrayList<Supplier<Double>>();
+        for (int i = 0; i < 4; i++) bonuses.add(builder.worldRestart().defineInRange("combo_damage_bonus_level_" + (i + 1),
+            defaults.accessories().comboDamageBonuses().get(i), 0.0, 10.0));
+        comboBonuses = java.util.List.copyOf(bonuses);
+        builder.pop();
+        builder.push("unalloyed_winged_helm");
+        helmCapacity = builder.worldRestart().defineInRange("rot_capacity_bonus", 40.0, 0.0, 1_000_000.0);
+        helmRotReduction = builder.worldRestart().defineInRange("rot_damage_reduction", .5, 0, 1);
         builder.pop();
         builder.push("young_lion_greatsword");
-        greatswordAttackDamage = builder.comment("Attack damage ratio: 0.10 means +10%.")
-            .worldRestart().defineInRange("attack_damage_bonus", defaults.greatswordAttackDamage(), 0.0, 10.0);
-        greatswordKnockbackResistance = builder.comment("Flat knockback resistance: 0.10 means 10 percentage points.")
-            .worldRestart().defineInRange("knockback_resistance_bonus", defaults.greatswordKnockbackResistance(), 0.0, 1.0);
+        greatswordStagger = builder.worldRestart().defineInRange("stagger_damage_bonus", .15, 0, 10);
+        gravityChance = builder.worldRestart().defineInRange("gravity_wave_chance", .3, 0, 1);
+        gravityCooldown = builder.worldRestart().defineInRange("gravity_wave_cooldown_ticks", 200, 0, 12000);
+        gravityRadius = builder.worldRestart().defineInRange("gravity_wave_radius", 6.0, .1, 64);
+        gravityDamage = builder.worldRestart().defineInRange("gravity_wave_damage_ratio", 1.0, 0, 10);
+        gravitySlowLevel = builder.worldRestart().defineInRange("gravity_wave_slow_level", 2, 1, 256);
+        gravitySlowDuration = builder.worldRestart().defineInRange("gravity_wave_slow_ticks", 40, 1, 12000);
         builder.pop();
         builder.push("circlet_of_fading_light");
-        circletArmor = builder.comment("Flat armor addition.")
-            .worldRestart().defineInRange("armor_bonus", defaults.circletArmor(), 0.0, 1000.0);
-        circletLuck = builder.comment("Flat luck addition. Only affects loot tables that use luck.")
-            .worldRestart().defineInRange("luck_bonus", defaults.circletLuck(), -1024.0, 1024.0);
-        builder.pop(3);
+        circletHolyResistance = builder.worldRestart().defineInRange("holy_damage_reduction", .5, 0, 1);
+        circletHolyDamage = builder.worldRestart().defineInRange("holy_damage_ratio", .05, 0, 10);
+        builder.pop(2);
+        builder.push("great_runes");
+        runeActiveLimit = builder.worldRestart().defineInRange("default_active_limit", 1, 1, 128);
+        runeHealthBonus = builder.worldRestart().defineInRange("radahn_health_bonus", .15, 0, 10);
+        runeDamageBonus = builder.worldRestart().defineInRange("radahn_damage_bonus", .15, 0, 10);
+        runeRallyWindow = builder.worldRestart().defineInRange("rally_window_ticks", 80, 1, 1200);
+        runeRallyRatio = builder.worldRestart().defineInRange("rally_heal_ratio", .5, 0, 10);
+        runeTameHealth = builder.worldRestart().defineInRange("tame_health", 1.0, 1, 1024);
+        runeTaming = builder.worldRestart().define("taming_enabled", true);
+        builder.pop(2);
     }
 
     public EquipmentSettings snapshot() {
         return new EquipmentSettings(blade.snapshot(), greatsword.snapshot(), needleRotCapacity.get(),
-            bladeAttackSpeed.get(), greatswordAttackDamage.get(), greatswordKnockbackResistance.get(),
-            circletArmor.get(), circletLuck.get());
+            new com.tonywww.elder_bosses.item.AccessorySettings(bladeAttackSpeed.get(), comboHits.get(), comboDuration.get(),
+                comboBonuses.stream().map(Supplier::get).toList(), helmCapacity.get(), helmRotReduction.get(),
+                greatswordStagger.get(), gravityChance.get(), gravityCooldown.get(), gravityRadius.get(), gravityDamage.get(),
+                gravitySlowLevel.get(), gravitySlowDuration.get(), circletHolyResistance.get(), circletHolyDamage.get()),
+            new com.tonywww.elder_bosses.item.GreatRuneSettings(
+                runeActiveLimit.get(), runeHealthBonus.get(), runeDamageBonus.get(), runeRallyWindow.get(),
+                runeRallyRatio.get(), runeTameHealth.get(), runeTaming.get()));
     }
 
     private static final class WeaponValues {

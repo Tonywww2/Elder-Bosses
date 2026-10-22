@@ -1,7 +1,7 @@
-"""Author the encounter cinematic from the original kneel and walk poses.
+"""Author the in-place fall, Miquella reception and rise from the original kneel.
 
-Combat clips are untouched. Quaternion joins only stop the cinematic walk and
-return to idle; waist control bones are derived from the resulting skeleton.
+Combat clips are untouched. The final quaternion join returns to idle; waist
+control bones are derived from the resulting skeleton.
 """
 import warnings
 import numpy as np

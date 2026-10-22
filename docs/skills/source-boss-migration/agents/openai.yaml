@@ -1,0 +1,3 @@
+interface:
+  display_name: "原作Boss迁移"
+  short_description: "从原作解包到Minecraft模型、动作、特效与状态机迁移及优化"

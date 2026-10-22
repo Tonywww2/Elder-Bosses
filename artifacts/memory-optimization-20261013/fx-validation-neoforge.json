@@ -1,0 +1,10 @@
+{
+  "effects": 69,
+  "exact_nodes": 1943,
+  "exact_actions": 14866,
+  "exact_parent_links": 3269,
+  "cache_peak_estimated_bytes": 33551360,
+  "cache_retained_programs_after_full_scan": 21,
+  "has_decodes_programs": false,
+  "clear_releases_programs": true
+}

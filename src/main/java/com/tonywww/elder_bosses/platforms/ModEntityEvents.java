@@ -21,6 +21,8 @@ public final class ModEntityEvents {
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        // COMMON config is not loaded yet. Each boss applies its loaded values
+        // at construction, encounter capture and NBT restoration.
         event.put(ModEntities.MALENIA.get(), MaleniaEntity.createAttributes(
                 ElderBossesCommonConfig.MaleniaGeneralValues.defaults()).build());
         event.put(

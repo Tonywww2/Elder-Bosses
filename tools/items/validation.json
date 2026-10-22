@@ -1,10 +1,10 @@
 {
-  "registered_items": 23,
-  "new_standalone_textures": 11,
-  "materials_16px": 6,
-  "equipment_32px": 5,
-  "block_item_models": 12,
-  "resolved_resources": 57,
-  "both_loaders_verified": true,
+  "registered_items": 33,
+  "standalone_textures": 15,
+  "native_16px": 15,
+  "block_item_models": 18,
+  "resolved_resources": 81,
+  "processed_resources_checked": true,
+  "release_jars_checked": true,
   "passed": true
 }

@@ -44,7 +44,7 @@ public final class PromisedConsortActionExecutor {
 
     private final Host host;
     private final PromisedConsortActionCatalog catalog;
-    private final PromisedConsortCombatConfigSnapshot config;
+    private PromisedConsortCombatConfigSnapshot config;
     private final HitRegistry hitRegistry = new HitRegistry();
     private final PerTargetHitCounter hitCounter = new PerTargetHitCounter();
     private final Map<String, Integer> hitIndices = new HashMap<>();
@@ -58,6 +58,12 @@ public final class PromisedConsortActionExecutor {
     private SkillTuning activeTuning = SkillTuning.NEUTRAL;
     private PromisedConsortActionSnapshot executingAction;
     private List<PromisedConsortActionSoundPlan.TimedCue> soundPlan;
+
+    public void configure(PromisedConsortCombatConfigSnapshot config) {
+        var activeHazards = persistentHazards();
+        this.config = Objects.requireNonNull(config); soundPlan = null;
+        restoreHazards(activeHazards);
+    }
 
     public PromisedConsortActionExecutor(
             Host host,
@@ -576,17 +582,19 @@ public final class PromisedConsortActionExecutor {
         hazards.clear();
         long now = host.gameTime();
         for (PersistentHazard state : restored) {
-            HorizontalShape shape = state.createShape();
+            HazardRules rules = hazardRules(state);
+            HorizontalShape shape = rules.shape();
             hazards.put(state.id(), new Hazard(
                     state.id(),
                     state.actionSequence(),
+                    state.actionId(), state.phase(), state.rangedCounter(),
                     shape,
                     state.baseY(),
-                    state.height(),
+                    rules.height(),
                     now,
                     now + state.remainingToActiveTicks(),
                     now + state.remainingToEndTicks(),
-                        state.hit(),
+                        rules.hit(),
                         new java.util.HashSet<>(state.hitTargets()),
                         restoredSoundEvents(state.activationSoundPlayed(), state.remainingToActiveTicks())
             ));
@@ -1610,6 +1618,7 @@ public final class PromisedConsortActionExecutor {
         hazards.put(hazardId, new Hazard(
                 hazardId,
                 action.sequence(),
+                action.actionId(), action.phase(), action.rangedCounter(),
                 shape,
                 baseY,
                 height,
@@ -2216,83 +2225,76 @@ public final class PromisedConsortActionExecutor {
     }
 
     public record PersistentHazard(
-            String id,
-            long actionSequence,
-            ShapeKind shapeKind,
-            double originX,
-            double originZ,
-            double directionX,
-            double directionZ,
-            List<Double> dimensions,
-            double baseY,
-            double height,
-            long remainingToActiveTicks,
-            long remainingToEndTicks,
-                PromisedConsortHitSpec hit,
-                Set<UUID> hitTargets,
-                Boolean activationSoundPlayed
+            String id, long actionSequence, PromisedConsortActionId actionId, PromisedConsortPhase phase, boolean rangedCounter,
+            double originX, double originZ, double directionX, double directionZ, double baseY,
+            long remainingToActiveTicks, long remainingToEndTicks, Set<UUID> hitTargets, boolean activationSoundPlayed
     ) {
-            public PersistentHazard(String id, long actionSequence, ShapeKind shapeKind, double originX, double originZ,
-                        double directionX, double directionZ, List<Double> dimensions, double baseY, double height,
-                        long remainingToActiveTicks, long remainingToEndTicks, PromisedConsortHitSpec hit, Set<UUID> hitTargets) {
-                this(id, actionSequence, shapeKind, originX, originZ, directionX, directionZ, dimensions, baseY, height,
-                    remainingToActiveTicks, remainingToEndTicks, hit, hitTargets, null);
-            }
-
         public PersistentHazard {
-            Objects.requireNonNull(id, "id");
-            Objects.requireNonNull(shapeKind, "shapeKind");
-            dimensions = List.copyOf(dimensions);
-            Objects.requireNonNull(hit, "hit");
-            hitTargets = Set.copyOf(Objects.requireNonNull(hitTargets, "hitTargets"));
-            if (actionSequence < 0L || remainingToActiveTicks < 0L
-                    || remainingToEndTicks <= 0L
-                    || remainingToEndTicks <= remainingToActiveTicks) {
+            Objects.requireNonNull(id); Objects.requireNonNull(actionId); Objects.requireNonNull(phase);
+            hitTargets = Set.copyOf(hitTargets);
+            if (actionSequence < 0 || remainingToActiveTicks < 0 || remainingToEndTicks <= remainingToActiveTicks)
                 throw new IllegalArgumentException("invalid persisted hazard timing");
-            }
         }
-
         private static PersistentHazard from(Hazard hazard, long now) {
-            ShapeData shape = ShapeData.from(hazard.shape());
-            return new PersistentHazard(
-                    hazard.id(),
-                    hazard.actionSequence(),
-                    shape.kind(),
-                    shape.origin().x(),
-                    shape.origin().z(),
-                    shape.direction().x(),
-                    shape.direction().z(),
-                    shape.dimensions(),
-                    hazard.baseY(),
-                    hazard.height(),
-                    Math.max(0L, hazard.activeTick() - now),
-                    Math.max(1L, hazard.endTick() - now),
-                        hazard.hit(),
-                        hazard.hitTargets(),
-                        hazard.soundEvents().contains("activation")
-            );
+            var shape = ShapeData.from(hazard.shape());
+            return new PersistentHazard(hazard.id(), hazard.actionSequence(), hazard.actionId(), hazard.phase(), hazard.rangedCounter(),
+                    shape.origin().x(), shape.origin().z(), shape.direction().x(), shape.direction().z(), hazard.baseY(),
+                    Math.max(0,hazard.activeTick()-now), Math.max(1,hazard.endTick()-now), hazard.hitTargets(), hazard.soundEvents().contains("activation"));
         }
+    }
 
-        private HorizontalShape createShape() {
-            Vec2 origin = new Vec2(originX, originZ);
-            Vec2 direction = new Vec2(directionX, directionZ);
-            return switch (shapeKind) {
-                case CIRCLE -> new Circle(origin, dimensions.get(0));
-                case ANNULUS -> new Annulus(origin, dimensions.get(0), dimensions.get(1));
-                case CAPSULE -> new Capsule(
-                        origin,
-                        origin.add(direction.scale(dimensions.get(0))),
-                        dimensions.get(1)
-                );
-                case SECTOR -> new Sector(origin, direction, dimensions.get(0), dimensions.get(1));
-                case RECTANGLE -> new DirectionalRectangle(
-                        origin,
-                        direction,
-                        dimensions.get(0),
-                        dimensions.get(1)
-                );
+    private record HazardRules(HorizontalShape shape, double height, PromisedConsortHitSpec hit) {}
+    private HazardRules hazardRules(PersistentHazard saved) {
+        var skill = catalog.skillConfig().get(saved.actionId());
+        if (saved.rangedCounter()) skill = skill.rangedVariant();
+        var tuning = skill.tuning();
+        String occurrence = saved.id().substring(saved.id().indexOf(':')+1);
+        Vec2 origin = new Vec2(saved.originX(),saved.originZ());
+        Vec2 direction = new Vec2(saved.directionX(),saved.directionZ());
+        String damageKey;
+        HorizontalShape shape;
+        double height = DEFAULT_HEIGHT_MARGIN;
+        if (occurrence.startsWith("echo_")) {
+            String strike = occurrence.substring(5);
+            double range = switch (saved.actionId()) {
+                case L_COMBO_BLOODFLAME -> skill.number(strike.equals("thrust") ? "thrust_range" : "sweep_range");
+                case R_COMBO_EARTHHEAVE -> strike.startsWith("opening_") ? 4.2 : 4.0;
+                case GRAVITY_METEOR -> skill.numbers().getOrDefault(strike.equals("meteor_ground") ? "sword_range" : "body_range", 4.5);
+                case CROSS_SLASH -> skill.number("sword_range");
+                case SPIRAL_ASSAULT -> saved.rangedCounter() || strike.equals("slam") ? 3.5 : skill.number("range");
+                case LIGHTSPEED_SLASH -> 8.0;
+                case LIGHTSPEED_SIDE_DASH -> 4.0;
+                case PROMISED_CONSORT, CROSS_LEAP_COMBO -> {
+                    boolean opening = strike.startsWith("opening_"), spin = strike.startsWith("spin_");
+                    double base = opening ? 4.2 : spin ? 4.5 : 5.0;
+                    yield catalog.get(saved.actionId()).timeline().stages().size() > 1
+                            ? skill.numbers().getOrDefault(opening ? "opening_range" : spin ? "spin_range" : "finisher_range", base) : base;
+                }
+                case ENHANCED_EARTHHEAVE -> skill.number("radius");
+                default -> skill.number("range");
             };
-        }
+            double length = Math.max(1,range)*PromisedConsortAttackPlan.MELEE_REACH_MULTIPLIER*PromisedConsortAttackPlan.closeImpactMultiplier(saved.actionId());
+            shape = new DirectionalRectangle(origin,direction,tuning.scaleRange(length)+PromisedConsortAttackPlan.REAR_REACH,tuning.scaleRange(config.lightEcho().width()));
+            return new HazardRules(shape,config.lightEcho().height(),hit(config.lightEcho().damage(),Kind.HOLY,false));
+        } else if (occurrence.equals("bloodflame")) {
+            damageKey = "burst_damage";
+            shape = new DirectionalRectangle(origin,direction,tuning.scaleRange(skill.number("sweep_range"))+PromisedConsortAttackPlan.REAR_REACH,tuning.scaleRange(1.5));
+        } else if (occurrence.startsWith("afterglow_")) {
+            damageKey = "afterglow_damage"; height = 2.5;
+            shape = new Circle(origin,tuning.scaleRange(1));
+        } else if (occurrence.equals("trail")) {
+            damageKey = "trail_damage";
+            shape = new DirectionalRectangle(origin,direction,tuning.scaleRange(skill.number("range"))+PromisedConsortAttackPlan.REAR_REACH,tuning.scaleRange(skill.number("width")));
+        } else if (occurrence.equals("holy_ring")) {
+            damageKey = "holy_ring_damage"; shape = new Annulus(origin,tuning.scaleRange(2),tuning.scaleRange(7));
+        } else if (occurrence.startsWith("light_")) {
+            damageKey = "light_damage"; int index = Integer.parseInt(occurrence.substring(6));
+            shape = new DirectionalRectangle(origin,direction,tuning.scaleRange(skill.number("radius")+2+index*1.5)+PromisedConsortAttackPlan.REAR_REACH,tuning.scaleRange(.8));
+        } else if (occurrence.equals("aftershock")) {
+            damageKey = "aftershock_damage"; height = 3;
+            shape = new Annulus(origin,tuning.scaleRange(skill.number("outer_radius")),tuning.scaleRange(skill.number("outer_radius")+2));
+        } else throw new IllegalArgumentException("Unknown hazard identity: "+occurrence);
+        return new HazardRules(shape,height,hit(skill.damage(damageKey),occurrence.equals("bloodflame")?Kind.FIRE:Kind.HOLY,false));
     }
 
     public enum ShapeKind {
@@ -2345,6 +2347,7 @@ public final class PromisedConsortActionExecutor {
     private record Hazard(
             String id,
             long actionSequence,
+            PromisedConsortActionId actionId, PromisedConsortPhase phase, boolean rangedCounter,
             HorizontalShape shape,
             double baseY,
             double height,

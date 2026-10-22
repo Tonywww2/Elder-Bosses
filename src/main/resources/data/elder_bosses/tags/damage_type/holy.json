@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "elder_bosses:promised_consort_holy"
+    "elder_bosses:promised_consort_holy",
+    "elder_bosses:curio_holy"
   ]
 }

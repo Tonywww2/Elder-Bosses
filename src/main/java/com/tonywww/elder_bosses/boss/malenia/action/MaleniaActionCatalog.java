@@ -30,13 +30,32 @@ public final class MaleniaActionCatalog {
     private static final int RAPID_OPENING_HIT_COUNT = 3;
     private static final int WATERFOWL_BURST_COUNT = 4;
 
-    private final MaleniaSkillConfigSnapshot skillConfig;
-    private final Map<MaleniaActionId, MaleniaActionDefinition> definitions;
+    private MaleniaSkillConfigSnapshot skillConfig;
+    private Map<MaleniaActionId, MaleniaActionDefinition> definitions;
+    private Map<MaleniaActionId, ActionTimeline> configuredTimelines;
 
     public MaleniaActionCatalog(MaleniaSkillConfigSnapshot skillConfig) {
-        this.skillConfig = Objects.requireNonNull(skillConfig, "skillConfig");
-        definitions = buildDefinitions(skillConfig);
+        configure(skillConfig);
     }
+
+    public void configure(MaleniaSkillConfigSnapshot skillConfig) {
+        this.skillConfig = Objects.requireNonNull(skillConfig, "skillConfig");
+        var configured = buildDefinitions(skillConfig);
+        var timings = new EnumMap<MaleniaActionId, ActionTimeline>(MaleniaActionId.class);
+        var source = new EnumMap<MaleniaActionId, MaleniaActionDefinition>(MaleniaActionId.class);
+        configured.forEach((id, value) -> {
+            timings.put(id, value.timeline());
+            var phases = id == MaleniaActionId.FLYING_SLASH ? BOTH_PHASES : value.availablePhases();
+            var phase = phases.contains(MaleniaPhase.PHASE_ONE) ? MaleniaPhase.PHASE_ONE : MaleniaPhase.PHASE_TWO;
+            var program = com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceProgram.create(skillConfig,id,phase,0,value.timeline());
+            source.put(id,new MaleniaActionDefinition(id,program.timeline(),value.cooldownTicks(),phases,value.tags(),
+                    List.of(MaleniaActionEvent.ordered(Type.SLASH,0)),value.highThreat()));
+        });
+        configuredTimelines = Collections.unmodifiableMap(timings);
+        definitions = Collections.unmodifiableMap(source);
+    }
+
+    public ActionTimeline configuredTimeline(MaleniaActionId id) { return configuredTimelines.get(id); }
 
     public MaleniaSkillConfigSnapshot skillConfig() {
         return skillConfig;

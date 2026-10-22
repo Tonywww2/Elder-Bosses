@@ -13,7 +13,6 @@ public abstract class PlatformPromisedConsortGeoModel extends GeoModel<PromisedC
     @Override
     public void handleAnimations(PromisedConsortEntity entity, long instanceId, AnimationState<PromisedConsortEntity> state) {
         entity.prepareAnimationFrame(state.getPartialTick());
-        super.handleAnimations(entity, instanceId, state);
         afterAnimations(entity);
     }
     //?} else {
@@ -21,7 +20,6 @@ public abstract class PlatformPromisedConsortGeoModel extends GeoModel<PromisedC
     public void handleAnimations(PromisedConsortEntity entity, long instanceId,
                                  AnimationState<PromisedConsortEntity> state, float partialTick) {
         entity.prepareAnimationFrame(partialTick);
-        super.handleAnimations(entity, instanceId, state, partialTick);
         afterAnimations(entity);
     }
     *///?}

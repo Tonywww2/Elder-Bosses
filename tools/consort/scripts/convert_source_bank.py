@@ -27,6 +27,8 @@ from soulstruct.havok import HKX
 from soulstruct.havok.fromsoft.eldenring import AnimationHKX, SkeletonHKX
 
 REFERENCE = ROOT / 'docs/assets/reference/elden_ring/promised_consort_radahn/expanded'
+CHARACTER_ID = 'c5220'
+FEET = (30, 45)
 MODEL_UNITS = 16.0
 WORLD_UNITS = 1.0
 REFLECTION = np.diag([-1.0, 1.0, 1.0])
@@ -34,7 +36,7 @@ REFLECTION = np.diag([-1.0, 1.0, 1.0])
 # ancestor, not an entity locomotion track. Master also carries authored jumps.
 # Removing either loses crouch/tilt/lift and changes both feet relative to ground.
 FROZEN_ROOTS = ()
-CONVERTER_VERSION = 'source_TRS_preserve_body_and_Master_v2'
+CONVERTER_VERSION = 'source_TRS_explicit_compression_blocks_v3'
 WITNESSES = (3006, 3007, 3010, 3015, 3020, 3026, 3032)
 VISIBLE = (8, 25, 26, 30, 40, 41, 45, 54, 55, 56, 58, 60, 62, 65, 81,
            84, 114, 186, 188, 190, 193, 230, 231, 269, 271, 273, 276, 314, 315, 341, 343, 345, 348, 364)
@@ -143,8 +145,8 @@ def rig(skeleton):
                         'geometry_pivot':bone['pivot'],'pose_transform_policy':'preserve_source_local_TRS',
                         'root_motion_excluded':False})
     write(RUNTIME_RIG/'source_bone_map.json',{'method':'complete_source_TRS_with_explicit_bind_basis_helpers',
-        'source_skeleton':str((REFERENCE/'c5220.anibnd/skeleton.hkx').relative_to(ROOT)).replace('\\','/'),
-        'source_sha256':hashlib.sha256((REFERENCE/'c5220.anibnd/skeleton.hkx').read_bytes()).hexdigest(),
+        'source_skeleton':str((REFERENCE/f'{CHARACTER_ID}.anibnd/skeleton.hkx').relative_to(ROOT)).replace('\\','/'),
+        'source_sha256':hashlib.sha256((REFERENCE/f'{CHARACTER_ID}.anibnd/skeleton.hkx').read_bytes()).hexdigest(),
         'source_bone_count':len(names),'geometry_bone_count':len(bones),'source_units_to_world_units':WORLD_UNITS,'model_units_per_world_unit':MODEL_UNITS,
         'geometry_json_axes':'source XYZ; GeckoLib reflects pivot/position X during rendering',
         'renderer_basis':REFLECTION.tolist(),'world_path_basis':[[1,0,0],[0,1,0],[0,0,-1]],
@@ -162,11 +164,20 @@ def rig(skeleton):
     return parents,bp,bq,frame_names,bind_p[0],bind_r[0],rest_angles
 
 
+def decompress_source(container):
+    """The second decoder argument is a frame-block size, never a bone count."""
+    animation=container.hkx_animation
+    maximum=int(animation.maxFramesPerBlock)
+    if maximum<2 or abs(animation.blockDuration-(maximum-1)*animation.frameDuration)>1e-5:
+        raise ValueError('Inconsistent Havok compression block clock')
+    return container.spline_data.to_interleaved_transforms(container.frame_count,maximum)
+
+
 def convert(path,compendium,rig_data,precision=1.0):
     parents,bp,bq,names,bind_p,bind_r,rest_angles=rig_data
     c=AnimationHKX.from_path(path,compendium=compendium).animation_container
     c.load_spline_data()
-    frames=c.spline_data.to_interleaved_transforms(c.frame_count,c.track_count)
+    frames=decompress_source(c)
     count=len(frames); bones=len(names)
     positions=np.tile(bp,(count,1,1)); quats=np.tile(bq,(count,1,1)); scales=np.ones((count,bones,3))
     tracks=list(c.get_track_bone_indices())
@@ -228,13 +239,18 @@ def convert(path,compendium,rig_data,precision=1.0):
             'sample_times_seconds':np.linspace(0,float(motion.duration),len(motion.referenceFrameSamples)).tolist(),
             'translation_axes':'source XYZ','fourth_component':'uninterpreted source scalar; heading semantics pending validation',
             'owner':'server entity path, applied once in addition to authored local pose; never copied into bone channels'}
-    info={'hkx_id':int(path.stem[-6:]),'source':path.relative_to(ROOT).as_posix(),
+    group, number = path.stem[1:].split('_')
+    info={'hkx_id':int(group)*1_000_000+int(number),'source':path.relative_to(ROOT).as_posix(),
           'source_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'duration_seconds':duration,
           'frame_count':count,'source_sample_rate_hz':(count-1)/duration if duration else None,
           'animated_bone_count':len(out),'max_visible_joint_error_world_units':max_error,
           'root_motion':root_motion,'missing_tracks_use_source_bind_pose':sorted(set(range(bones))-set(tracks)),
           'filtered_miquella_keys':0,'retimed':False,'key_reduction_precision_multiplier':precision,
           'converter_contract_version':CONVERTER_VERSION,
+          'compression':{'max_frames_per_block':int(c.hkx_animation.maxFramesPerBlock),
+                         'transform_track_count':c.track_count,'block_count':len(c.spline_data.blocks),
+                         'block_duration_seconds':float(c.hkx_animation.blockDuration),
+                         'frame_duration_seconds':float(c.hkx_animation.frameDuration)},
           'pose_root_policy':'preserve_all_source_local_TRS',
           'extracted_motion_baked_into_pose':False,
           'pose_comparison_reference':'untouched source local FK including Master and body Root',
@@ -242,8 +258,8 @@ def convert(path,compendium,rig_data,precision=1.0):
           'master_local_Y_min_max':[float(positions[:,0,1].min()),float(positions[:,0,1].max())],
           'body_Root_local_Y_min_max':[float(positions[:,7,1].min()),float(positions[:,7,1].max())],
           'max_body_center_error_world_units':float(np.linalg.norm(model_p[:,8]-wp[:,8],axis=1).max())*WORLD_UNITS,
-          'max_feet_error_world_units':float(np.linalg.norm(model_p[:,[30,45]]-wp[:,[30,45]],axis=2).max())*WORLD_UNITS,
-          'source_skeleton_sha256':hashlib.sha256((REFERENCE/'c5220.anibnd/skeleton.hkx').read_bytes()).hexdigest(),
+          'max_feet_error_world_units':float(np.linalg.norm(model_p[:,FEET]-wp[:,FEET],axis=2).max())*WORLD_UNITS,
+          'source_skeleton_sha256':hashlib.sha256((REFERENCE/f'{CHARACTER_ID}.anibnd/skeleton.hkx').read_bytes()).hexdigest(),
           'source_units_to_world_units':WORLD_UNITS,'model_units_per_world_unit':MODEL_UNITS,
           'source_binding_blend_hint':int(c.hkx_binding.blendHint),
           'layer_playback_semantics_pending':int(c.hkx_binding.blendHint)!=0 or int(path.stem[-6:])>=40000}

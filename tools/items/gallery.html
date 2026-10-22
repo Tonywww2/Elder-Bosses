@@ -22,24 +22,24 @@
 </style>
 <main>
   <header><div class="eyebrow">ELDER BOSSES / ITEM MATERIALS</div><h1>黄金、猩红与神殿遗物</h1>
-  <p>6 件材料使用原生 16 × 16；武器、金针、翼盔和光冠共 5 件装备使用原生 32 × 32。粗像素轮廓、有限色阶和清晰边缘，下方展示背包常用的三种显示尺寸。</p>
+  <p>全部 15 件独立物品均在 16 × 16 网格中逐像素重绘。有限色阶、明确的轮廓和硬边透明，下方可对照背包原生大小与放大后的像素细节。</p>
   <button id="theme" type="button" aria-pressed="false">切换明暗背景</button></header>
   <div class="grid" id="items"></div>
-  <footer>另外 12 件方块物品沿用竞技场的自定义三维方块模型与材质。<a href="manifest.json">资源清单</a> · <a href="source_prompt.txt">imagegen 绘制提示词</a><p>当前页面直接使用游戏资源；实际手持姿态和游戏内光照仍待实机确认。</p></footer>
+  <footer>另外 18 件方块物品沿用已有三维方块模型与材质。<a href="manifest.json">资源清单</a> · <a href="pixel_sprites.json">逐像素源稿</a> · <a href="preview.png">深色总览</a> · <a href="preview-light.png">浅色总览</a><p>当前页面直接使用游戏资源；实际手持姿态和游戏内光照仍待实机确认。</p></footer>
 </main>
 <script>
   const items = [
     ['golden_needle','金针'], ['rot_goddess_remembrance','腐败女神的追忆'],
-    ['consecrated_prosthetic_blade','奉献义手刀'], ['unalloyed_winged_helm','无垢金翼盔'],
+    ['consecrated_prosthetic_blade','玛莲妮亚的义手刀'], ['unalloyed_winged_helm','无垢金翼盔'],
     ['scarlet_aeonia_core','猩红花芯'], ['haligtree_root_fragment','圣树根片'],
-    ['god_and_lord_remembrance','神与王的追忆'], ['young_lion_greatsword','年轻狮子大剑'],
-    ['circlet_of_fading_light','渐隐光冠'], ['gate_fragment','神门残片'], ['rune_fragment','卢恩残片']
+    ['god_and_lord_remembrance','神与王的追忆'], ['young_lion_greatsword','拉塔恩的大剑（光）'],
+    ['circlet_of_fading_light','渐隐光冠'], ['gate_fragment','神门残片'], ['rune_fragment','卢恩残片'],
+    ['great_rune_arc','大卢恩弯弧'], ['miquella_great_rune','米凯拉的大卢恩'], ['radahn_great_rune','拉塔恩的大卢恩'], ['malenia_great_rune','玛莲妮亚的大卢恩']
   ];
-  const equipment = new Set(['golden_needle','consecrated_prosthetic_blade','unalloyed_winged_helm','young_lion_greatsword','circlet_of_fading_light']);
   for (const [id,name] of items) {
     const src = '../../src/main/resources/assets/elder_bosses/textures/item/' + id + '.png';
     const card = document.createElement('article');
-    const nativeSize = equipment.has(id) ? 32 : 16;
+    const nativeSize = 16;
     card.innerHTML = `<a class="hero" href="${src}"><img src="${src}" alt="${name}"></a><h2>${name} · ${nativeSize}×</h2><code>${id}</code><div class="sizes">${[16,32,64].map(size=>`<img src="${src}" alt="${size} 像素预览" width="${size}" height="${size}">`).join('')}<span>16 / 32 / 64</span></div>`;
     document.querySelector('#items').append(card);
   }

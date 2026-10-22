@@ -183,11 +183,13 @@ public final class PromisedConsortCloneEntity extends PlatformArmorStand impleme
     public void bindSourceCombatMotion() {sourceCombatDriven=true;}
     public boolean usesSourceRig() { return !entityData.get(SOURCE_PLAYBACK).isEmpty(); }
     public boolean projectPresentation() {return usesSourceRig() && sourcePlayback().actor().actionSequence()>=(1L<<60);}
+    public void updateSourcePlayback(PromisedConsortSourcePlayback playback) { entityData.set(SOURCE_PLAYBACK,playback.encode()); }
     public PromisedConsortSourcePlayback sourcePlayback() { return PromisedConsortSourcePlayback.decode(entityData.get(SOURCE_PLAYBACK)); }
     public void prepareSourceFrame(float partialTick) {
         if(cinematicMiquella()) {var owner=cinematicOwner();sourceAnimationTicks=owner==null?0:owner.sourceTransitionSeconds(partialTick)*20;}
         else if (usesSourceRig()) sourceAnimationTicks=sourcePlayback().animationTicks(level().getGameTime(),partialTick);
     }
+    public double sourceAnimationTicks() {return sourceAnimationTicks;}
     private void updateSourcePosition() {
         Vec3 position=sourceOrigin.add(sourcePlayback().displacement(level().getGameTime()*50_000L,sourceYaw));
         float heading=sourcePlayback().yawAt(level().getGameTime()*50_000L,sourceYaw);
@@ -252,13 +254,13 @@ public final class PromisedConsortCloneEntity extends PlatformArmorStand impleme
         tag.putLong("AppearTick", entityData.get(APPEAR_TICK));
         tag.putLong("ImpactTick", entityData.get(IMPACT_TICK));
         tag.putLong("FadeEndTick", entityData.get(FADE_END_TICK));
-        if(projectPresentation()) tag.put("SourcePresentation",entityData.get(SOURCE_PLAYBACK));
+        if(projectPresentation()) tag.put("SourcePresentation",com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceClockState.capture(sourcePlayback(),level().getGameTime()*50_000L).save());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if(tag.contains("SourcePresentation")) entityData.set(SOURCE_PLAYBACK,tag.getCompound("SourcePresentation"));
+        if(tag.contains("SourcePresentation")) entityData.set(SOURCE_PLAYBACK,com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceClockState.read(tag.getCompound("SourcePresentation")).restore(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortConfigProvider.sourceSnapshot(),level().getGameTime()*50_000L).encode());
         ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         remainingTicks = Math.max(1, tag.getInt("RemainingTicks"));
         entityData.set(PARENT_ACTION, tag.contains("ParentAction") ? tag.getInt("ParentAction") : -1);

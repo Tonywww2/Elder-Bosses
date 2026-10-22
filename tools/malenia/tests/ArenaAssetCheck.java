@@ -10,6 +10,11 @@ public final class ArenaAssetCheck {
     static int checks;
     static CompoundTag read(Path p)throws Exception{try(var in=Files.newInputStream(p)){return PlatformArenaTemplates.readCompressed(in,64L*1024*1024);}}
     public static void main(String[] args)throws Exception{
+        if (Arrays.asList(args).contains("--summoning")) {
+            verifySummonSpace();
+            System.out.println("Summon space checks passed: " + checks);
+            return;
+        }
         verifyMaterials();
         for(String rootName:List.of("root","worldgen_root"))verify(rootName);
         System.out.println("Malenia arena asset checks passed: "+checks+"; both roots, exact dual-version parity, complete seams, four rotations and malformed resources");
@@ -50,12 +55,13 @@ public final class ArenaAssetCheck {
         }
         check(blocks.values().stream().filter(s->s.endsWith("haligtree_white_petals")).count()>650,"Flower banks lost");
         check(blocks.values().stream().noneMatch(s->s.equals("minecraft:water")||s.equals("minecraft:lava")||s.endsWith("haligtree_shallow_water")),"Uncontained fluid or legacy film in arena");
-        check(blocks.values().stream().filter(s->s.endsWith("haligtree_silt_slab")).count()>250,"Pool slab basin lost");
+        check(blocks.values().stream().filter(s->s.endsWith("haligtree_silt_slab")).count()==273,"Central pool footprint changed");
+        verifyFloor(blocks,layout,natural);
         for(var rotation:net.minecraft.world.level.block.Rotation.values()){
             BlockPos origin=new BlockPos(172,80,-256);
             Set<BlockPos> rotated=new HashSet<>();
             for(BlockPos p:blocks.keySet())check(rotated.add(origin.offset(p.rotate(rotation))),"Rotation collapses voxels");
-            check(layout.worldAnchor("boss_spawn",origin,rotation).equals(origin.offset(new BlockPos(0,1,-11).rotate(rotation))),"Spawn rotation wrong");
+            check(layout.worldAnchor("boss_spawn",origin,rotation).equals(origin.offset(new BlockPos(0,4,-11).rotate(rotation))),"Spawn rotation wrong");
         }
         var missing=new LinkedHashMap<>(parts);missing.remove(layout.parts().get(0).name());
         reject(()->MaleniaArenaLayout.read(manifest,missing),"Missing part accepted");
@@ -72,6 +78,85 @@ public final class ArenaAssetCheck {
         reject(()->MaleniaArenaLayout.read(manifest,invalid),"Bad palette index accepted");
     }
     static void reject(Runnable action,String message){try{action.run();}catch(IllegalArgumentException expected){checks++;return;}throw new AssertionError(message);}
+    static void verifySummonSpace() throws Exception {
+        // A height-only accessor cannot consult blocks, fluids, entities or support.
+        var world=new net.minecraft.world.level.LevelHeightAccessor() {
+            public int getHeight(){return 384;}
+            public int getMinBuildHeight(){return -64;}
+        };
+        var box=new net.minecraft.world.phys.AABB(-.4,4,-.4,1.4,9.8,1.4);
+        check(com.tonywww.elder_bosses.platforms.arena.PlatformArenaSummonSpace.checkHeight(world,box)==null,
+                "In-bounds spawn requires terrain data");
+        check(com.tonywww.elder_bosses.platforms.arena.PlatformArenaSummonSpace.checkHeight(world,box.move(0,320,0))
+                .reason().equals("height"),"World ceiling ignored");
+        check(com.tonywww.elder_bosses.platforms.arena.PlatformArenaSummonSpace.checkHeight(world,box.move(0,-100,0))
+                .reason().equals("height"),"World bottom ignored");
+        verifyPlaceHook();
+    }
+    static void verifyPlaceHook() throws Exception {
+        var node=new org.objectweb.asm.tree.ClassNode();
+        try(var in=ArenaAssetCheck.class.getClassLoader().getResourceAsStream("net/minecraft/server/commands/PlaceCommand.class")) {
+            new org.objectweb.asm.ClassReader(Objects.requireNonNull(in)).accept(node,0);
+        }
+        var method=node.methods.stream().filter(m->m.name.equals("placeStructure")).findFirst().orElseThrow();
+        String[] captured={"net/minecraft/server/level/ServerLevel","net/minecraft/world/level/levelgen/structure/Structure",
+                "net/minecraft/world/level/chunk/ChunkGenerator","net/minecraft/world/level/levelgen/structure/StructureStart"};
+        int returns=0,placedAt=-1;
+        for(var instruction:method.instructions) {
+            if(instruction instanceof org.objectweb.asm.tree.MethodInsnNode call && call.name.equals("forEach"))
+                placedAt=method.instructions.indexOf(instruction);
+            if(instruction.getOpcode()!=org.objectweb.asm.Opcodes.IRETURN)continue;
+            int index=method.instructions.indexOf(instruction);returns++;
+            check(placedAt>=0 && placedAt<index,"Registration return is not after successful piece placement");
+            for(int i=0;i<captured.length;i++) {
+                int slot=i+3;String type="L"+captured[i]+";";
+                check(method.localVariables.stream().anyMatch(v->v.index==slot && v.desc.equals(type)
+                        && method.instructions.indexOf(v.start)<=index && index<method.instructions.indexOf(v.end)),
+                        "Place command local capture contract changed at slot "+slot);
+            }
+        }
+        check(returns==1,"Unexpected place command success paths");
+    }
+    static boolean clear(String block){return Set.of("minecraft:air","minecraft:light","elder_bosses:haligtree_white_petals").contains(block);}
+    static void verifyFloor(Map<BlockPos,String> blocks,MaleniaArenaLayout layout,boolean natural) {
+        double minClearance=Double.POSITIVE_INFINITY;
+        for(int x=-26;x<=26;x++)for(int z=-26;z<=26;z++) {
+            if(x*x+z*z>26*26)continue;
+            String floor=blocks.get(new BlockPos(x,3,z));
+            check(!clear(floor),"Recess or gap in level floor");
+            for(int y=-4;y<3;y++)check(!clear(blocks.get(new BlockPos(x,y,z))),"Missing foundation below raised floor");
+            boolean pool=floor.equals("elder_bosses:haligtree_silt_slab");
+            if(pool)for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                check(!clear(blocks.get(new BlockPos(x,3,z).relative(direction))),"Unsealed pool shore");
+            }
+            int ceiling=4;
+            while(ceiling<=37 && clear(blocks.get(new BlockPos(x,ceiling,z))))ceiling++;
+            double clearance=ceiling-(pool?3.5:4.0);
+            check(clearance>=18,"Insufficient clearance over raised floor at "+x+","+z);
+            minClearance=Math.min(minClearance,clearance);
+        }
+        System.out.println((natural?"Natural":"Manual")+" chamber: level dry surface Y=4, pool surface Y=3.5, minimum combat clearance="+minClearance);
+        check(layout.anchors().get("arena_center").equals(new BlockPos(0,4,0)),"Center anchor not raised");
+        check(layout.anchors().get("aeonia_opening").equals(new BlockPos(0,12,0)),"Aerial anchor not raised");
+        check(layout.anchors().get("player_entry").equals(new BlockPos(0,4,23)),"Entry anchor not raised");
+        check(layout.anchors().get("fog_gate").equals(new BlockPos(0,4,31)),"Altar anchor not lowered");
+        check(layout.anchors().get("exit_gate").equals(new BlockPos(0,4,-25)),"Root seat anchor not lowered");
+        check(blocks.get(new BlockPos(0,3,31)).equals("elder_bosses:haligtree_altar"),"Altar left floating");
+        layout.anchors().forEach((name,p)->{
+            if(name.equals("arena_origin") || name.equals("aeonia_opening"))return;
+            check(!clear(blocks.get(p.below())),"Unsupported standing anchor: "+name);
+            for(int y=0;y<4;y++)check(clear(blocks.get(p.above(y))),"Obstructed standing anchor: "+name);
+        });
+        if(natural)for(int x=-4;x<=-2;x++) {
+            check(blocks.get(new BlockPos(x,4,34)).equals("minecraft:stone_brick_stairs"),"Missing lower stair approach");
+            check(blocks.get(new BlockPos(x,5,35)).equals("minecraft:stone_brick_stairs"),"Missing upper stair approach");
+            for(int z=36;z<=43;z++) {
+                check(blocks.get(new BlockPos(x,5,z)).equals("minecraft:stone_bricks"),"Unsupported stair landing");
+                if(z>=40)continue; // The return flight descends here; its normal steps take over.
+                for(int y=6;y<=8;y++)check(clear(blocks.get(new BlockPos(x,y,z))),"Low approach headroom");
+            }
+        }
+    }
     static void verifyMaterials()throws Exception {
         Path assets=Path.of("src/main/resources/assets/elder_bosses");
         for(String name:List.of("haligtree_root","haligtree_silt","haligtree_white_petals","haligtree_altar")) {

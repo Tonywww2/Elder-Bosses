@@ -74,6 +74,7 @@ public final class ClientMaleniaSkillEffects {
                         origin, new Vec3((random.nextDouble() - 0.5) * 0.25, random.nextDouble() * 0.18, (random.nextDouble() - 0.5) * 0.25));
             }
         }
+        ClientMaleniaBladeTrails.tickRot();
         for (var segment : STATE.segments()) {
             var packet = segment.packet();
             if (!(mc.level.getEntity(packet.bossEntityId()) instanceof MaleniaEntity boss)) continue;
@@ -116,7 +117,7 @@ public final class ClientMaleniaSkillEffects {
         while (PLAYED.size() > 512) PLAYED.remove(PLAYED.keySet().iterator().next());
     }
 
-    private static void particle(int bossId, ParticleOptions type, Vec3 position, Vec3 velocity) {
+    static void particle(int bossId, ParticleOptions type, Vec3 position, Vec3 velocity) {
         int used = PARTICLES.getOrDefault(bossId, 0);
         if (used >= ElderBossesCommonConfig.VALUES.skillVfx().particleBudgetPerBossPerTick()) return;
         PARTICLES.put(bossId, used + 1);
@@ -151,12 +152,12 @@ public final class ClientMaleniaSkillEffects {
             buffers.endBatch();
             if (MaleniaEffectShader.ready()) {
                 MaleniaEffectShader.mode(1);
-                var out = buffers.getBuffer(MaleniaEffectShader.EFFECT);
+                var out = buffers.getBuffer(MaleniaEffectShader.PETALS);
                 for (var segment : segments) {
                     if (point(segment.packet().anchor()).distanceToSqr(view) <= distance * distance)
                         ClientMaleniaAeonia.render(out, poses.last(), segment, now);
                 }
-                buffers.endBatch(MaleniaEffectShader.EFFECT);
+                buffers.endBatch(MaleniaEffectShader.PETALS);
                 MaleniaEffectShader.mode(0);
                 out = buffers.getBuffer(MaleniaEffectShader.EFFECT);
                 for (var segment : segments) {

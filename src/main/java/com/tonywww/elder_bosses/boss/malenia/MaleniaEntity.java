@@ -1,5 +1,7 @@
 package com.tonywww.elder_bosses.boss.malenia;
 
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaGrounding;
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSpatial;
 import com.tonywww.elder_bosses.arena.MaleniaArenaBinding;
 import com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaSavedData;
 import com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaNavigation;
@@ -9,7 +11,6 @@ import com.tonywww.elder_bosses.boss.malenia.action.MaleniaActionCatalog;
 import com.tonywww.elder_bosses.combat.action.ActionLifecycleEvent;
 import com.tonywww.elder_bosses.combat.action.BossActionDebug;
 import com.tonywww.elder_bosses.boss.malenia.config.MaleniaCombatConfigSnapshot;
-import com.tonywww.elder_bosses.boss.malenia.config.MaleniaConfigNbt;
 import com.tonywww.elder_bosses.boss.malenia.config.MaleniaConfigProvider;
 import com.tonywww.elder_bosses.boss.malenia.config.MaleniaSkillConfigSnapshot;
 import com.tonywww.elder_bosses.boss.malenia.damage.MaleniaIncomingDamageResolver;
@@ -31,8 +32,9 @@ import com.tonywww.elder_bosses.boss.malenia.runtime.MaleniaCooldownSnapshot;
 import com.tonywww.elder_bosses.boss.malenia.runtime.MaleniaCooldowns;
 import com.tonywww.elder_bosses.boss.malenia.selection.MaleniaSkillSelector;
 import com.tonywww.elder_bosses.boss.malenia.server.HitOutcome;
+import com.tonywww.elder_bosses.boss.malenia.server.MaleniaMoveControl;
+import com.tonywww.elder_bosses.boss.malenia.server.MaleniaOpeningSweep;
 import com.tonywww.elder_bosses.boss.malenia.server.MaleniaIntentExecutor;
-import com.tonywww.elder_bosses.boss.malenia.sync.MaleniaAnimationTimeline;
 import com.tonywww.elder_bosses.boss.malenia.sync.MaleniaIndicatorPacketMapper;
 import com.tonywww.elder_bosses.boss.malenia.sync.MaleniaSnapshotChangeDetector;
 import com.tonywww.elder_bosses.boss.malenia.sync.MaleniaSyncSnapshotFactory;
@@ -122,8 +124,6 @@ public final class MaleniaEntity extends PlatformMonster implements
     GeoEntity,
     MaleniaCombatController.Host,
     MaleniaSyncSnapshotFactory.Host {
-    private static final String ENCOUNTER_CONFIG_TAG = "EncounterConfig";
-    private static final String COMBAT_POLICY_TAG = "CombatPolicy";
     private static final String PHASE_HEALTH_TAG = "PhaseHealth";
     private static final String HEALING_BUDGET_TAG = "HealingBudget";
     private static final String STAGGER_TRACKER_TAG = "StaggerTracker";
@@ -157,8 +157,8 @@ public final class MaleniaEntity extends PlatformMonster implements
             "RecentInterruptWindowTicks",
             "RecentInterruptCountThreshold",
             "RecentInterruptWeightMultiplier",
-            "LongRangeThreshold",
-            "LongRangeRunningSlashWeightMultiplier",
+            "MeleeDistance",
+            "GapCloseWeightMultiplier",
             "HighThreatGroupCooldownTicks"
         );
     private static final int SECOND_PHASE_INITIALIZATION_TICK = 71;
@@ -171,6 +171,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     private static final double OBSERVATION_MIN_RANGE = 2.8;
     private long nextCruisePathTick;
     private boolean cruiseHalted = true;
+    private final MaleniaMoveControl cruiseMoveControl;
     private static final EntityDataAccessor<Integer> COMBAT_STATE =
             SynchedEntityData.defineId(MaleniaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACTIVE_PHASE =
@@ -195,6 +196,8 @@ public final class MaleniaEntity extends PlatformMonster implements
             SynchedEntityData.defineId(MaleniaEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> TARGET_ENTITY_ID =
             SynchedEntityData.defineId(MaleniaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> GRABBED_ENTITY_ID =
+            SynchedEntityData.defineId(MaleniaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> STAGGER =
             SynchedEntityData.defineId(MaleniaEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> STAGGER_CAPACITY =
@@ -212,26 +215,21 @@ public final class MaleniaEntity extends PlatformMonster implements
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private final MaleniaAnimationClock presentationClock = new MaleniaAnimationClock();
     private float animationPartialTick;
-    private int animationGrabCaptureTick = -1;
-    private int animationGrabReleaseTick = -1;
     private final MaleniaSnapshotChangeDetector snapshotChangeDetector =
             new MaleniaSnapshotChangeDetector();
     private final Map<UUID, GuardState> guardStates = new HashMap<>();
-    private final Set<String> playedInstantGuardCues = new HashSet<>();
     private final Set<String> instantGuardContacts = new HashSet<>();
     private final Map<HealingHitGroup, Double> highestHealingCandidateByGroup = new HashMap<>();
     private final Map<UUID, Deque<DamageEvent>> recentDamageByPlayer = new HashMap<>();
     private final Deque<InterruptEvent> interruptEvents = new ArrayDeque<>();
     private int stateTicks;
+    private MaleniaOpeningSweep openingSweep;
     private MaleniaCombatState stunnedReturnState = MaleniaCombatState.PHASE_1;
     private MaleniaCombatConfigSnapshot combatSnapshot;
     private int instantGuardCueRgb;
     private MaleniaSkillConfigSnapshot skillSnapshot;
     private MaleniaArenaBinding arenaBinding;
     private boolean arenaOwnershipChecked;
-    private double arenaRadius = 26;
-    private int arenaLeashGraceTicks = 100;
-    private boolean arenaUnloadResetsFight = true;
     private int arenaEmptyTicks;
     private PhaseHealthPool phaseHealthPool;
     private MaleniaActionCatalog actionCatalog;
@@ -265,9 +263,13 @@ public final class MaleniaEntity extends PlatformMonster implements
     private UUID lastStaggerAttacker;
     private long lastHurtSoundGameTime = -1L;
     private long lastGruntSoundGameTime = -1L;
+    private long deflectionStartedGameTick=Long.MIN_VALUE;
 
     public MaleniaEntity(EntityType<? extends MaleniaEntity> entityType, Level level) {
         super(entityType, level);
+        cruiseMoveControl = new MaleniaMoveControl(this,
+                () -> cruiseHalted || currentActionSnapshot != null || hasSynchronizedAnimation());
+        moveControl = cruiseMoveControl;
         bossEvent = new ServerBossEvent(
                 getName(),
                 BossEvent.BossBarColor.RED,
@@ -276,6 +278,17 @@ public final class MaleniaEntity extends PlatformMonster implements
         bossEvent.setVisible(false);
         setPersistenceRequired();
         PlatformMaleniaArenaNavigation.configure(this);
+        PlatformBossAttributes.enableBossHealthRange(this);
+        if (!level.isClientSide) applyBaseAttributes(MaleniaConfigProvider.snapshot().general());
+        super.setHealth(getMaxHealth());
+    }
+
+    private void applyBaseAttributes(MaleniaCombatConfigSnapshot.General general) {
+        if (level().isClientSide) return;
+        float health = getHealth(), maximum = getMaxHealth();
+        if (!PlatformBossAttributes.setBaseValues(getAttributes(), ElderBossesCommonConfig.VALUES.applyConfiguredBossBaseAttributes(),
+                general.phaseOneHealth(), general.attackDamage(), general.movementSpeed(), general.followRange(), general.knockbackResistance())) return;
+        super.setHealth(PlatformBossAttributes.rescaleHealth(health, maximum, getMaxHealth()));
     }
 
     public static AttributeSupplier.Builder createAttributes(ElderBossesCommonConfig.MaleniaGeneralValues general) {
@@ -302,6 +315,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         registrar.define(ANIMATION_NEXT_TICK, 0.0F);
         registrar.define(ACTION_SEED, 0L);
         registrar.define(TARGET_ENTITY_ID, -1);
+        registrar.define(GRABBED_ENTITY_ID,-1);
         registrar.define(STAGGER, 0.0F);
         registrar.define(STAGGER_CAPACITY, 0.0F);
         registrar.define(HEALING_BUDGET, 0.0F);
@@ -312,6 +326,28 @@ public final class MaleniaEntity extends PlatformMonster implements
 
     @Override
     protected void registerGoals() {
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.control.BodyRotationControl createBodyControl() {
+        return new net.minecraft.world.entity.ai.control.BodyRotationControl(this) {
+            @Override public void clientTick() {
+                if (hasSynchronizedAnimation()) {
+                    setYBodyRot(getYRot());
+                    setYHeadRot(getYRot());
+                } else super.clientTick();
+            }
+        };
+    }
+
+    @Override
+    protected float tickHeadTurn(float yaw, float movement) {
+        if (hasSynchronizedAnimation()) {
+            setYBodyRot(getYRot());
+            setYHeadRot(getYRot());
+            return movement;
+        }
+        return super.tickHeadTurn(yaw, movement);
     }
 
     @Override
@@ -327,6 +363,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (level().isClientSide) {
             return;
         }
+        refreshConfiguration();
         dialogueEvents = List.of();
 
         if (arenaBinding != null) {
@@ -336,13 +373,13 @@ public final class MaleniaEntity extends PlatformMonster implements
             }
             if (combatState() != MaleniaCombatState.DEFEATED) {
                 if (combatState() == MaleniaCombatState.DORMANT) holdArenaSpawn();
-                else if (!arenaBinding.contains(position(), arenaRadius)) {
+                else if (!arenaBinding.contains(position(), arenaRadius())) {
                     cancelActiveAction(true, false);
                     holdArenaSpawn();
                 }
                 if (combatState() != MaleniaCombatState.DORMANT) {
                     arenaEmptyTicks = countEligiblePlayers(followRange()) == 0 ? arenaEmptyTicks + 1 : 0;
-                    if (arenaEmptyTicks > 0 && arenaEmptyTicks >= Math.max(1, arenaLeashGraceTicks)) {
+                    if (arenaEmptyTicks > 0 && arenaEmptyTicks >= Math.max(1, arenaLeashGraceTicks())) {
                         resetBoundEncounter();
                         return;
                     }
@@ -370,10 +407,13 @@ public final class MaleniaEntity extends PlatformMonster implements
         }
         observeAdditionalPlayers();
         switch (combatState()) {
-            case INTRO -> transitionAfter(MaleniaTimings.INTRO_TICKS, MaleniaCombatState.PHASE_1);
+            case INTRO -> transitionAfter(MaleniaTimings.INTRO_TICKS, MaleniaCombatState.ARENA_CLEARING);
+            case ARENA_CLEARING -> tickOpeningSweep();
             case TRANSITION -> tickTransition();
-            case AEONIA_OPENING -> transitionAfter(
-                    MaleniaTimings.AEONIA_OPENING_TICKS, MaleniaCombatState.PHASE_2);
+            case AEONIA_OPENING -> {
+                if(stateTicks>=MaleniaTimings.AEONIA_OPENING_TICKS && currentActionSnapshot==null)
+                    transitionTo(MaleniaCombatState.PHASE_2);
+            }
             case STUNNED -> transitionAfter(currentConfig().stagger().stunTicks(), stunnedReturnState);
             case DEFEATED -> transitionAfterDefeat();
             default -> {
@@ -396,7 +436,6 @@ public final class MaleniaEntity extends PlatformMonster implements
             ? Optional.empty()
             : result.action();
         updateCombatNavigation(activeAction);
-        playInstantGuardCues(activeAction);
         instantGuardContacts.clear();
         List<HitOutcome> outcomes = activeAction
             .map(action -> intentExecutor.tick(this, action, result.intents()))
@@ -412,15 +451,15 @@ public final class MaleniaEntity extends PlatformMonster implements
         return playerCount > 0 && beginEncounter(playerCount);
     }
 
+    private double arenaRadius() { return ElderBossesCommonConfig.VALUES.maleniaArenaRadius(); }
+    private int arenaLeashGraceTicks() { return ElderBossesCommonConfig.VALUES.maleniaArena().leashGraceTicks(); }
+    private boolean arenaUnloadResetsFight() { return ElderBossesCommonConfig.VALUES.maleniaArena().unloadResetsFight(); }
+
     public void bindArena(MaleniaArenaBinding binding) {
         if (level().isClientSide || arenaBinding != null || phaseHealthPool != null || combatState() != MaleniaCombatState.DORMANT) {
             throw new IllegalStateException("Only a fresh dormant Malenia can bind to an arena");
         }
         arenaBinding = Objects.requireNonNull(binding);
-        var config = ElderBossesCommonConfig.VALUES.maleniaArena();
-        arenaRadius = Math.min(26, config.logicalRadius());
-        arenaLeashGraceTicks = config.leashGraceTicks();
-        arenaUnloadResetsFight = config.unloadResetsFight();
         setPersistenceRequired();
         holdArenaSpawn();
     }
@@ -428,21 +467,39 @@ public final class MaleniaEntity extends PlatformMonster implements
     public Optional<MaleniaArenaBinding> arenaBinding() { return Optional.ofNullable(arenaBinding); }
 
     public boolean insideBoundArena(Vec3 position) {
-        return arenaBinding == null || arenaBinding.contains(position, arenaRadius);
+        return arenaBinding == null || arenaBinding.contains(position, arenaRadius());
     }
 
-    /** Project into the chamber floor band, never onto the forest or the cavern roof. */
-    public Vec3 arenaSurfacePoint(Vec3 position) {
+    public boolean insideTargetArena(Vec3 position) {
+        // Targeting shares the logical height used by movement and encounter bounds.
+        return arenaBinding == null || arenaBinding.contains(position, arenaRadius());
+    }
+
+    /** Keep the requested horizontal destination within the arena. */
+    public Vec3 arenaHorizontalPoint(Vec3 position) {
         if (arenaBinding == null) throw new IllegalStateException("No bound arena");
-        Vec3 point = arenaBinding.clampHorizontal(position, Math.max(.25,arenaRadius-getBbWidth()/2.0-.1));
-        for (int y=arenaBinding.origin().getY()+6; y>=arenaBinding.origin().getY(); y--) {
-            var floor = net.minecraft.core.BlockPos.containing(point.x,y,point.z);
-            if (!level().hasChunkAt(floor)) break;
-            var state = level().getBlockState(floor);
-            double height = com.tonywww.elder_bosses.arena.MaleniaArenaFloor.top(state,level(),floor);
-            if (height > 0) return new Vec3(point.x,y+height,point.z);
-        }
-        return arenaBinding.standingAnchor("arena_center");
+        return arenaBinding.clampHorizontal(position, Math.max(.25,arenaRadius()-getBbWidth()/2.0-.1));
+    }
+
+    public Vec3 arenaSurfacePoint(Vec3 position) {
+        return arenaSurfacePoint(position, position.y);
+    }
+
+    public Vec3 arenaSurfacePoint(Vec3 position, double floorReference) {
+        if (arenaBinding == null) throw new IllegalStateException("No bound arena");
+        Vec3 point = arenaHorizontalPoint(position);
+        return MaleniaGrounding.surface(this, point,
+                arenaBinding.minimumY(), Math.min(Mth.floor(floorReference+maxUpStep()+1),
+                        arenaBinding.maximumY()-Mth.ceil(getBbHeight())))
+                .orElse(new Vec3(point.x,arenaBinding.standingAnchor("arena_center").y,point.z));
+    }
+
+    public Vec3 arenaGroundPoint(Vec3 position) {
+        if (arenaBinding == null) throw new IllegalStateException("No bound arena");
+        Vec3 point=arenaHorizontalPoint(position);
+        return MaleniaGrounding.surface(this,point,arenaBinding.minimumY(),
+                Math.min(Mth.floor(position.y),arenaBinding.maximumY()-Mth.ceil(getBbHeight())))
+                .orElse(new Vec3(point.x,arenaBinding.standingAnchor("arena_center").y,point.z));
     }
 
     private void holdArenaSpawn() {
@@ -468,9 +525,9 @@ public final class MaleniaEntity extends PlatformMonster implements
     @Override
     public void move(MoverType type, Vec3 movement) {
         if (!level().isClientSide && arenaBinding != null) {
-            double radius = Math.max(.25,arenaRadius-getBbWidth()/2.0-.1);
+            double radius = Math.max(.25,arenaRadius()-getBbWidth()/2.0-.1);
             // Commands can place the entity outside; tick() safely returns it before AI runs.
-            if (arenaBinding.contains(position(),arenaRadius)) {
+            if (arenaBinding.contains(position(),arenaRadius())) {
                 movement = arenaBinding.clampHorizontal(position().add(movement),radius).subtract(position());
             }
             fallDistance = 0;
@@ -536,9 +593,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     private void haltCruise() {
         cruiseHalted = true;
         getNavigation().stop();
-        getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
-        setSpeed(0);
-        zza = xxa = 0;
+        cruiseMoveControl.stop();
         setDeltaMovement(0, getDeltaMovement().y, 0);
         nextCruisePathTick = 0;
     }
@@ -623,16 +678,54 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (next == MaleniaCombatState.PHASE_2) {
             entityData.set(ACTIVE_PHASE, MaleniaPhase.PHASE_TWO.id());
         }
+        if (current == MaleniaCombatState.ARENA_CLEARING && openingSweep != null) {
+            openingSweep.cancel(this);
+            openingSweep = null;
+        }
+        if (next == MaleniaCombatState.ARENA_CLEARING) {
+            haltCruise();
+            openingSweep = MaleniaOpeningSweep.begin(this, targetSearchBox(followRange()));
+            setNoGravity(true);
+            setDeltaMovement(Vec3.ZERO);
+        }
         // Aeonia takes off from the end of the transition. Its server intents own
         // the entire flight; the arena anchor must never teleport a fighting boss.
         entityData.set(COMBAT_STATE, next.id());
         entityData.set(STATE_STARTED_GAME_TIME, level().getGameTime());
         stateTicks = 0;
+        deflectionStartedGameTick=Long.MIN_VALUE;
         bossEvent.setVisible(next != MaleniaCombatState.DORMANT);
         entityData.set(WINGS_VISIBLE,
                 activePhase() == MaleniaPhase.PHASE_TWO
                         && next != MaleniaCombatState.DEFEATED);
         return true;
+    }
+
+    private void tickOpeningSweep() {
+        haltCruise();
+        if (openingSweep == null || openingSweep.tick(this, stateTicks, ElderBossesCommonConfig.VALUES.maleniaOpeningSweepDamage())) {
+            transitionTo(MaleniaCombatState.PHASE_1);
+        }
+    }
+
+    @Override
+    //? if forge {
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+    //?} else {
+    /*public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+    *///?}
+        boolean snap = combatState() == MaleniaCombatState.ARENA_CLEARING;
+        //? if forge {
+        super.lerpTo(x, y, z, yaw, pitch, snap ? 1 : steps, snap || teleport);
+        //?} else {
+        /*super.lerpTo(x, y, z, yaw, pitch, snap ? 1 : steps);
+        *///?}
+        if (!snap) return;
+        // Vanilla interpolates even teleport packets. This presentation is a blink, with no travel trail.
+        setPos(x, y, z);
+        xo = x; yo = y; zo = z;
+        setYRot(yaw); setXRot(pitch); setYHeadRot(yaw); setYBodyRot(yaw);
+        yRotO = yaw; yHeadRotO = yaw; yBodyRotO = yaw; xRotO = pitch;
     }
 
     public MaleniaCombatState combatState() {
@@ -726,6 +819,71 @@ public final class MaleniaEntity extends PlatformMonster implements
         return !entityData.get(ANIMATION_CLIP).isEmpty();
     }
 
+    public boolean activeSourceAction() { return entityData.get(ACTION_ID)>=0 && animationClip().startsWith("source_"); }
+    public boolean passiveDeflecting() {
+        if(level().isClientSide)return entityData.get(ACTION_ID)<0
+                && entityData.get(ANIMATION_CLIP).equals(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(
+                com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.REACTION_CLIP));
+        return com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.eligible(combatState(),currentActionSnapshot!=null)
+                && deflectionStartedGameTick!=Long.MIN_VALUE
+                && level().getGameTime()-deflectionStartedGameTick<deflectionDuration();
+    }
+    @Override public boolean canSelectActions() {return !passiveDeflecting();}
+    private static int deflectionDuration() {
+        return (int)Math.ceil(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.instance().clip(
+                com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.REACTION_CLIP).duration()*20
+                /com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.REACTION_SPEED);
+    }
+    private boolean canDeflectIncoming() {
+        return !level().isClientSide && isAlive()
+                && com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.eligible(combatState(),
+                currentActionSnapshot!=null || actionRuntime!=null && actionRuntime.snapshot(level().getGameTime()).isPresent());
+    }
+    private void reactToDeflection() {
+        if(passiveDeflecting())return; // A projectile barrage must not restart the pose each hit.
+        deflectionStartedGameTick=level().getGameTime();
+        haltCruise();
+        setAnimationSample(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(
+                com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.REACTION_CLIP),0,
+                com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.REACTION_SPEED);
+        playSound(ModSoundEvents.MALENIA_PARRY_SUCCESS.get(),1,.95F);
+    }
+    public boolean deflectIncomingProjectile(net.minecraft.world.entity.projectile.Projectile projectile) {
+        if(!canDeflectIncoming() || projectile.isRemoved() || projectile.getOwner()==this)return false;
+        reactToDeflection();projectile.discard();return true;
+    }
+    @Override public boolean hurt(DamageSource source,float amount) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) return false;
+        if (!level().isClientSide) refreshConfiguration();
+        if(amount>0 && canDeflectIncoming()
+                && com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.ranged(
+                        this,source,currentConfig().targeting().rangedDeflectDistance())) {
+            reactToDeflection();
+            if(source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile)projectile.discard();
+            return false;
+        }
+        return super.hurt(source,amount);
+    }
+    public double sourceTicksPerSecond() {
+        if(level().isClientSide) {
+            double step=entityData.get(ANIMATION_NEXT_TICK)-entityData.get(ANIMATION_TICK);
+            return step>1e-5?20/step:20;
+        }
+        return combatController==null?20:combatController.sourceProgram()
+            .map(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceProgram::ticksPerSecond).orElse(20.0); }
+    public boolean sourceGrabFinished(int tick) {
+        if(intentExecutor==null || combatController==null)return false;
+        var program=combatController.sourceProgram().orElseThrow();
+        int captured=intentExecutor.sourceCaptureTick();
+        return captured<0 ? tick>=Math.ceil(program.gameTicks(program.missSeconds()))
+                : tick>=captured+Math.ceil(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.instance().clip(4100).duration()*program.ticksPerSecond());
+    }
+
+    public double sourceRemainingTicks(double fromSeconds,double toSeconds) {
+        return combatController.sourceProgram().map(p->p.gameTicks(toSeconds)-p.gameTicks(fromSeconds))
+                .orElse((toSeconds-fromSeconds)*20);
+    }
+
     public double animationTime(float partialTick) {
         return presentationClock.sample(entityData.get(ANIMATION_CLIP), actionSeed(),
                 entityData.get(ANIMATION_TICK), entityData.get(ANIMATION_NEXT_TICK), tickCount + partialTick);
@@ -756,6 +914,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     public int targetEntityId() {
         return entityData.get(TARGET_ENTITY_ID);
     }
+    public int grabbedEntityId() {return entityData.get(GRABBED_ENTITY_ID);}
 
     public float stagger() {
         return entityData.get(STAGGER);
@@ -876,7 +1035,7 @@ public final class MaleniaEntity extends PlatformMonster implements
 
     @Override
     public double distanceTo(LivingEntity target) {
-        return Math.sqrt(distanceToSqr(target));
+        return Math.sqrt(MaleniaSpatial.horizontalDistanceSquared(position(), target.position()));
     }
 
     @Override
@@ -1053,7 +1212,6 @@ public final class MaleniaEntity extends PlatformMonster implements
                 activeHealingActionSequence = -1L;
             }
             highestHealingCandidateByGroup.clear();
-            playedInstantGuardCues.clear();
             if (intentExecutor != null && clearActionTransients) {
                 intentExecutor.clearActionTransients();
             }
@@ -1325,6 +1483,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     private void updateCombatNavigation(Optional<MaleniaActionSnapshot> activeAction) {
         MaleniaCombatState state = combatState();
         if (activeAction.isPresent()
+                || passiveDeflecting()
                 || (state != MaleniaCombatState.PHASE_1
                 && state != MaleniaCombatState.PHASE_2)) {
             haltCruise();
@@ -1338,21 +1497,42 @@ public final class MaleniaEntity extends PlatformMonster implements
         }
 
         getLookControl().setLookAt(target, 30.0F, 30.0F);
-        double distance = distanceTo(target);
+        double distance = Math.sqrt(MaleniaSpatial.horizontalDistanceSquared(position(),target.position()));
         long now = level().getGameTime();
         boolean phaseTwo = state == MaleniaCombatState.PHASE_2;
-        boolean observing = !phaseTwo && distance < 9
-                && Math.floorMod(now + getId() * 13L, 76) < 18;
-        if (distance <= OBSERVATION_MIN_RANGE || observing
-                || combatController != null && combatController.isBreathing(now)) {
-            haltCruise();
-            return;
-        }
-        if (now >= nextCruisePathTick || getNavigation().isDone()) {
-            cruiseHalted = false;
-            getNavigation().moveTo(target, phaseTwo ? 0.95 : distance > 12 ? 0.85 : 0.48);
+        double scale = MaleniaSpatial.SCALE;
+        // The controller's breathing timer gates attacks only; locomotion keeps running.
+        double nearRange=OBSERVATION_MIN_RANGE*scale;
+        Vec3 destination=MaleniaSpatial.cruiseDestination(position(),target.position(),
+                nearRange,(getBbWidth()+target.getBbWidth())*.5+.4,(getId()&1)==0);
+        if(arenaBinding!=null) destination=arenaHorizontalPoint(destination);
+        double speed=distance<=nearRange+1.5?.48:phaseTwo?.95:distance>12*scale?.85:.48;
+        cruiseHalted = false;
+        if (now >= nextCruisePathTick) {
+            getNavigation().moveTo(destination.x,destination.y,destination.z,speed);
             nextCruisePathTick = now + 8;
         }
+        if(getNavigation().isDone()) followTargetTerrain(destination,speed);
+    }
+
+    private void followTargetTerrain(Vec3 destination, double speed) {
+        Vec3 offset=new Vec3(destination.x-getX(),0,destination.z-getZ());
+        double distance=offset.length();
+        if(distance<1e-5)return;
+        Vec3 direction=offset.scale(1/distance);
+        double stride=Math.min(distance,getAttributeValue(Attributes.MOVEMENT_SPEED)*speed);
+        Vec3 next=position().add(direction.scale(stride));
+        var floor=MaleniaGrounding.surface(this,next,Math.max(getY(),destination.y));
+        if(floor.isEmpty()) {
+            // Look across the blocking ledge, then climb with real collision-resolved steps.
+            Vec3 ahead=position().add(direction.scale(Math.min(distance,getBbWidth()+.5)));
+            floor=MaleniaGrounding.surface(this,ahead,destination.y);
+        }
+        if(floor.isEmpty())return;
+        if(arenaBinding!=null)next=arenaBinding.clampHorizontal(next,Math.max(.25,arenaRadius()-getBbWidth()/2-.1));
+        double vertical=Mth.clamp(floor.get().y-getY(),-.5,.5);
+        move(net.minecraft.world.entity.MoverType.SELF,new Vec3(next.x-getX(),vertical,next.z-getZ()));
+        fallDistance=0;
     }
 
     private void updateGuardStates() {
@@ -1383,7 +1563,7 @@ public final class MaleniaEntity extends PlatformMonster implements
                 || currentActionSnapshot == null) return Optional.empty();
         GuardState guard = guardStates.get(player.getUUID());
         if (guard == null || guard.raisedGameTime() < 0) return Optional.empty();
-        MaleniaActionPlan plan = eventPlans.get(currentActionSnapshot.actionId());
+        MaleniaActionPlan plan = planForAction(currentActionSnapshot.actionId());
         int first = Integer.MAX_VALUE, last = -1;
         for (var scheduled : plan.intents()) {
             var candidate = hitSpec(scheduled.intent());
@@ -1440,63 +1620,20 @@ public final class MaleniaEntity extends PlatformMonster implements
         return horizontalView.normalize().dot(horizontalToBoss.normalize()) > 0.0;
     }
 
-    private void playInstantGuardCues(Optional<MaleniaActionSnapshot> activeAction) {
-        if (activeAction.isEmpty() || combatSnapshot == null || !combatSnapshot.instantGuard().enabled()) {
-            return;
-        }
-        MaleniaActionSnapshot snapshot = activeAction.get();
-        MaleniaActionPlan plan = eventPlans.get(snapshot.actionId());
-        if (plan == null) {
-            return;
-        }
-        int leadTicks = combatSnapshot.instantGuard().windowTicks();
-        for (MaleniaActionPlan.ScheduledIntent scheduled : plan.intents()) {
-            MaleniaServerIntent.HitSpec hit = hitSpec(scheduled.intent());
-            if (hit == null || !hit.instantGuardEligible()) {
-                continue;
-            }
-            int cueTick = Math.max(0, scheduled.actionTick() - leadTicks);
-            String cueKey = snapshot.sequence() + ":" + hit.hitIdSuffix();
-            if (snapshot.actionTick() != cueTick || !playedInstantGuardCues.add(cueKey)) {
-                continue;
-            }
-            MaleniaCombatConfigSnapshot.NonverbalAudio audio = combatSnapshot.nonverbalAudio();
-            level().playSound(
-                    null,
-                    getX(),
-                    getY(),
-                    getZ(),
-                    resolveInstantGuardCueSound(),
-                    SoundSource.HOSTILE,
-                    (float) audio.volume(),
-                    (float) audio.pitch()
-            );
-        }
-    }
-
-    private SoundEvent resolveInstantGuardCueSound() {
-        SoundEvent fallback = ModSoundEvents.MALENIA_INSTANT_GUARD_CUE.get();
-        ResourceLocation configuredId;
-        try {
-            configuredId = PlatformResourceLocation.parse(combatSnapshot.instantGuard().cueSound());
-        } catch (RuntimeException exception) {
-            return fallback;
-        }
-        if (configuredId.equals(PlatformResourceLocation.id("malenia.instant_guard_cue"))) {
-            return fallback;
-        }
-        return level().registryAccess()
-                .registryOrThrow(Registries.SOUND_EVENT)
-                .getOptional(configuredId)
-                .orElse(fallback);
-    }
-
     private void playHurtSound() {
         playNonverbalSound(
                 ModSoundEvents.MALENIA_HURT.get(),
                 combatSnapshot.nonverbalAudio().hurtCooldownTicks(),
                 true
         );
+    }
+
+    public void playActionSound(MaleniaServerIntent.PlaySound cue, Vec3 origin) {
+        if (level().isClientSide || combatSnapshot == null) return;
+        var audio = combatSnapshot.nonverbalAudio();
+        if (!audio.enabled() || audio.volume() <= 0) return;
+        level().playSound(null,origin.x,origin.y,origin.z,ModSoundEvents.maleniaAction(cue.sound()),SoundSource.HOSTILE,
+                (float)Math.min(16,cue.volume()*audio.volume()),(float)Math.max(.5,Math.min(2,cue.pitch()*audio.pitch())));
     }
 
     private void playGruntSound(SoundEvent soundEvent) {
@@ -1538,6 +1675,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     }
 
     private static MaleniaServerIntent.HitSpec hitSpec(MaleniaServerIntent intent) {
+        if(intent instanceof MaleniaServerIntent.SourceHit hit)return hit.hit();
         if (intent instanceof MaleniaServerIntent.HitSector hitIntent) {
             return hitIntent.hit();
         }
@@ -1590,7 +1728,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         );
         StaggerTracker.StaggerUpdate update = staggerTracker.applyHealthLoss(
                 sourceKey,
-                actualHealthLoss,
+                actualHealthLoss * com.tonywww.elder_bosses.platforms.compat.PlatformCuriosCompat.staggerMultiplier(attackingPlayer),
                 horizontalDistance,
                 level().getGameTime(),
                 hasHyperArmor(currentAction())
@@ -1645,7 +1783,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         }
         MaleniaActionSnapshot snapshot = action.get();
         long elapsedTicks = level().getGameTime() - snapshot.startGameTick();
-        int totalTicks = actionCatalog.get(snapshot.actionId()).timeline().totalTicks();
+        int totalTicks = timelineFor(snapshot.actionId()).totalTicks();
         if (elapsedTicks < 0L || elapsedTicks >= totalTicks) {
             return false;
         }
@@ -1655,25 +1793,26 @@ public final class MaleniaEntity extends PlatformMonster implements
                 && isActiveActionTick(snapshot.actionId(), actionTick);
             case WATERFOWL_DANCE -> isWaterfowlHyperArmorTick(actionTick);
             case SCARLET_AEONIA -> {
-                var timeline = actionCatalog.get(snapshot.actionId()).timeline();
-                yield timeline.stages().size() == 5
-                        ? actionTick >= timeline.activeStartTick(2) && actionTick < timeline.activeStartTick(3) + 1
-                        : actionTick >= timeline.activeStartTick(0) + 1 && actionTick < timeline.activeStartTick(0) + 8;
+                var timeline = timelineFor(snapshot.actionId());
+                yield actionTick >= timeline.activeStartTick(0) + 1 && actionTick < timeline.activeStartTick(0) + 8;
             }
             case SCARLET_PHANTOMS -> skillSnapshot.scarletPhantoms().hyperArmor()
-                && isActiveActionTick(snapshot.actionId(), actionTick);
+                && actionTick >= planForAction(snapshot.actionId()).intents().stream()
+                    .filter(event -> event.intent() instanceof MaleniaServerIntent.LockPhantom)
+                    .mapToInt(MaleniaActionPlan.ScheduledIntent::actionTick).min().orElse(Integer.MAX_VALUE)
+                && actionTick < timelineFor(snapshot.actionId()).activeEndTick(0);
             default -> false;
         };
     }
 
         private boolean isActiveActionTick(MaleniaActionId actionId, int actionTick) {
-        return actionCatalog.get(actionId).timeline().windowAt(actionTick).phase()
+        return timelineFor(actionId).windowAt(actionTick).phase()
             == ActionPhase.ACTIVE;
         }
 
         private boolean isWaterfowlHyperArmorTick(int actionTick) {
-        return eventPlans.get(MaleniaActionId.WATERFOWL_DANCE).intentsAt(actionTick).stream()
-                .anyMatch(intent -> intent instanceof MaleniaServerIntent.WaterfowlBurst);
+        return planForAction(MaleniaActionId.WATERFOWL_DANCE).intentsAt(actionTick).stream()
+                .anyMatch(intent -> intent instanceof MaleniaServerIntent.WaterfowlBurst || intent instanceof MaleniaServerIntent.SourceHit);
         }
 
         private boolean isWaterfowlBurstExclusiveEnd(int actionTick) {
@@ -1770,89 +1909,58 @@ public final class MaleniaEntity extends PlatformMonster implements
     }
 
     private void syncAnimation(Optional<MaleniaActionSnapshot> action) {
+        entityData.set(GRABBED_ENTITY_ID,intentExecutor==null?-1:intentExecutor.grabbedEntityId());
         if (action.isEmpty()) {
-            String clip = switch (combatState()) {
-                case INTRO -> "intro";
-                case TRANSITION -> "transition";
-                case STUNNED -> "stunned";
-                case DEFEATED -> "defeated";
-                default -> "";
+            if (combatState() == MaleniaCombatState.ARENA_CLEARING && openingSweep != null) {
+                double time = openingSweep.animationTick(stateTicks);
+                if (time < 0) setAnimationSample("idle_phase_one", 0, 0);
+                else setAnimationSample(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(
+                        MaleniaOpeningSweep.SLASH_CLIP), time, openingSweep.animationTick(stateTicks + 1));
+                return;
+            }
+            if(passiveDeflecting()) {
+                double time=(level().getGameTime()-deflectionStartedGameTick)
+                        *com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.REACTION_SPEED;
+                setAnimationSample(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(
+                        com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.REACTION_CLIP),time,
+                        time+com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.REACTION_SPEED);
+                return;
+            }
+            int source = switch (combatState()) {
+                case INTRO -> 20;
+                case TRANSITION -> 20001;
+                case STUNNED -> 8100;
+                case DEFEATED -> 9000;
+                default -> -1;
             };
-            double speed = combatState() == MaleniaCombatState.STUNNED
-                    ? 70.0 / Math.max(1, currentConfig().stagger().stunTicks()) : 1.0;
-            setAnimationSample(clip, stateTicks * speed, (stateTicks + 1) * speed);
+            if (source < 0) { setAnimationSample("",0,0); return; }
+            double duration=com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.instance().clip(source).duration()*20;
+            int ticks=switch(combatState()) {case INTRO->MaleniaTimings.INTRO_TICKS;case TRANSITION->combatSnapshot.phaseTransition().durationTicks();
+                case STUNNED->currentConfig().stagger().stunTicks();case DEFEATED->MaleniaTimings.DEFEATED_TICKS;default->1;};
+            double speed=duration/Math.max(1,ticks);
+            setAnimationSample(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(source),
+                    Math.min(duration, stateTicks * speed), Math.min(duration, (stateTicks + 1) * speed));
             return;
         }
-        MaleniaActionSnapshot snapshot = action.orElseThrow();
-        if (snapshot.sequence() != syncedActionSequence) {
-            animationGrabCaptureTick = -1;
-            animationGrabReleaseTick = -1;
+        var snapshot=action.orElseThrow();
+        var program=combatController.sourceProgram().orElseThrow();
+        if(snapshot.actionId()==MaleniaActionId.GRAB_IMPALE && intentExecutor.sourceCaptureTick()>=0) {
+            double time=(snapshot.actionTick()-intentExecutor.sourceCaptureTick())/program.ticksPerSecond()*20;
+            setAnimationSample(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(4100),time,time+20/program.ticksPerSecond());
+            return;
         }
-        MaleniaActionId id = snapshot.actionId();
-        var timeline = actionCatalog.get(id).timeline();
-        boolean components = !skillSnapshot.tuning(id).componentStages().isEmpty();
-        int windup = timeline.stages().get(0).windupTicks();
-        int activeEnd = windup + timeline.stages().get(0).activeTicks();
-        Map<Integer, Integer> landmarks = new HashMap<>();
-        String clip = id.serializedName();
-        switch (id) {
-            case RAPID_SLASHES -> {
-                landmarks.put(components ? timeline.activeStartTick(1) : windup + 2, 16);
-                landmarks.put(components ? timeline.activeStartTick(2) : windup + 4, 18);
-                landmarks.put(components ? timeline.activeStartTick(3) : windup + 4 + Math.max(8, skillSnapshot.rapidSlashes().finisherDelayTicks()), 26);
-            }
-            case WATERFOWL_DANCE -> {
-                List<Integer> locks = skillSnapshot.waterfowlDance().burstLockTicks();
-                int[] authoredLocks = {22, 58, 78, 106};
-                for (int index = 0; index < 4; index++) {
-                    int lock = components ? Math.max(timeline.stageStartTick(index), timeline.activeStartTick(index) - (index == 0 ? 10 : 4)) : locks.get(index);
-                    landmarks.put(lock, authoredLocks[index]);
-                    if (index > 0) {
-                        landmarks.put(components ? timeline.activeStartTick(index) : locks.get(index) + 4, authoredLocks[index] + 4);
-                    }
-                }
-            }
-            case SCARLET_AEONIA -> {
-                landmarks.put(components ? timeline.activeStartTick(1) : skillSnapshot.scarletAeonia().targetLockTick(), 26);
-                landmarks.put(components ? timeline.activeStartTick(2) : windup + 1, 43);
-                landmarks.put(components ? timeline.activeStartTick(3) : windup + 7, 61);
-                landmarks.put(components ? timeline.activeStartTick(4) : windup + 16, 70);
-            }
-            case SCARLET_PLUNGE -> landmarks.put(components ? timeline.activeStartTick(1) : windup + (activeEnd - windup) / 2, 30);
-            case SCARLET_PHANTOMS -> landmarks.put(
-                    components ? timeline.activeStartTick(timeline.stages().size() - 1) : windup + skillSnapshot.scarletPhantoms().phantomCount()
-                            * skillSnapshot.scarletPhantoms().phantomIntervalTicks(), 76);
-            case UPWARD_COMBO -> landmarks.put(
-                    timeline.totalTicks() - timeline.stages().get(1).recoveryTicks() - 1, 48);
-            case GRAB_IMPALE -> {
-                boolean holding = intentExecutor != null && intentExecutor.grabbedPlayerId().isPresent();
-                if (holding && animationGrabCaptureTick < 0) {
-                    animationGrabCaptureTick = snapshot.actionTick();
-                }
-                if (!holding && animationGrabCaptureTick >= 0
-                    && snapshot.actionTick() < (components ? timeline.activeStartTick(2) : animationGrabCaptureTick + 30)
-                        && animationGrabReleaseTick < 0) {
-                    animationGrabReleaseTick = snapshot.actionTick();
-                }
-                if (animationGrabReleaseTick >= 0) {
-                    setAnimationSample("grab_cancel", snapshot.actionTick() - animationGrabReleaseTick,
-                            snapshot.actionTick() - animationGrabReleaseTick + 1);
-                    return;
-                }
-                if (animationGrabCaptureTick < 0 && snapshot.actionTick() >= activeEnd) {
-                    clip = "grab_miss";
-                } else if (animationGrabCaptureTick >= 0) {
-                    landmarks.put(animationGrabCaptureTick, 24);
-                    landmarks.put(components ? timeline.activeStartTick(1) : animationGrabCaptureTick + 20, 44);
-                    landmarks.put(components ? timeline.activeStartTick(2) : animationGrabCaptureTick + 30, 54);
-                }
-            }
-            default -> {
-            }
-        }
-        double current = MaleniaAnimationTimeline.sample(snapshot.actionTick(), id, timeline, landmarks);
-        double next = MaleniaAnimationTimeline.sample(snapshot.actionTick() + 1, id, timeline, landmarks);
-        setAnimationSample(clip, current, next);
+        var sample=program.sample(snapshot.actionTick());
+        setAnimationSample(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.clipName(com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.instance().clip(sample.clip()).poseId()),sample.seconds()*20,sample.nextSeconds()*20);
+    }
+
+    private MaleniaActionPlan planForAction(MaleniaActionId id) {
+        return combatController==null?eventPlans.get(id):combatController.planFor(id);
+    }
+
+    private com.tonywww.elder_bosses.combat.action.ActionTimeline timelineFor(MaleniaActionId id) {
+        if(combatController!=null && combatController.sourceProgram().filter(p -> p.id()==id).isPresent())
+            return combatController.sourceProgram().orElseThrow().timeline();
+        return actionCatalog.get(id).timeline();
     }
 
     private void setAnimationSample(String clip, double current, double next) {
@@ -1911,6 +2019,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         dialogueEvents = dialogueController.tick(
             combatState(),
             stateTicks,
+            combatSnapshot.phaseTransition().durationTicks(),
             level().getGameTime(),
             participantIds
         );
@@ -2028,7 +2137,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         List<IndicatorSnapshotPacket> packets = new ArrayList<>();
         if (action.isPresent() && skillSnapshot != null) {
             MaleniaActionSnapshot snapshot = action.get();
-            MaleniaActionPlan plan = eventPlans.get(snapshot.actionId());
+            MaleniaActionPlan plan = planForAction(snapshot.actionId());
             if (plan != null && hasRequiredWaterfowlPath(plan, snapshot, paths)) {
                 MaleniaIndicatorFrame frame = MaleniaIndicatorGenerator.generate(
                         plan,
@@ -2196,32 +2305,8 @@ public final class MaleniaEntity extends PlatformMonster implements
             MaleniaCombatSnapshotPacket snapshot,
             ServerPlayer player
     ) {
-        if (snapshot.dialogueEvent() == null
-                || activeDialogueParticipants.contains(player.getUUID())) {
-            return snapshot;
-        }
-        return new MaleniaCombatSnapshotPacket(
-                snapshot.entityId(),
-                snapshot.phase(),
-                snapshot.combatState(),
-                snapshot.stateStartGameTime(),
-                snapshot.actionId(),
-                snapshot.actionSequence(),
-                snapshot.actionTick(),
-                snapshot.actionStartGameTime(),
-                snapshot.seed(),
-                snapshot.actionRangeMultiplier(),
-                snapshot.targetEntityId(),
-                snapshot.phaseHealth(),
-                snapshot.phaseMaxHealth(),
-                snapshot.stagger(),
-                snapshot.staggerCapacity(),
-                snapshot.healBudget(),
-                snapshot.wings(),
-                null,
-                0L,
-                snapshot.subtitleDurationTicks()
-        );
+        return MaleniaSyncSnapshotFactory.forRecipient(snapshot,
+                activeDialogueParticipants.contains(player.getUUID()));
     }
 
     private MaleniaIndicatorGenerator.Direction currentIndicatorDirection() {
@@ -2251,12 +2336,12 @@ public final class MaleniaEntity extends PlatformMonster implements
     private List<ServerPlayer> eligiblePlayers(double range) {
         return level().getEntitiesOfClass(
                 ServerPlayer.class,
-                getBoundingBox().inflate(range),
+                targetSearchBox(range),
                 player -> player.isAlive()
                         && !player.isSpectator()
                         && !player.isCreative()
-                        && insideBoundArena(player.position())
-                        && distanceToSqr(player) <= range * range
+                        && insideTargetArena(player.position())
+                        && MaleniaSpatial.horizontalDistanceSquared(position(), player.position()) <= range * range
         );
     }
 
@@ -2264,11 +2349,14 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (!(level() instanceof ServerLevel serverLevel)) {
             return List.of();
         }
-        return serverLevel.getEntitiesOfClass(
+        List<LivingEntity> candidates = serverLevel.getEntitiesOfClass(
                 LivingEntity.class,
-                getBoundingBox().inflate(range),
+                targetSearchBox(range),
                 target -> eligibleCombatTarget(serverLevel, target, range)
         );
+        // Ambient creatures must never steal focus from a valid player on a different floor height.
+        if (candidates.stream().anyMatch(Player.class::isInstance)) candidates.removeIf(target -> !(target instanceof Player));
+        return candidates;
     }
 
     private boolean eligibleCombatTarget(
@@ -2280,13 +2368,19 @@ public final class MaleniaEntity extends PlatformMonster implements
                 && target.level() == serverLevel
                 && target.isAlive()
                 && !target.isRemoved()
-                && insideBoundArena(target.position())
+                && !(target instanceof ArmorStand)
+                && insideTargetArena(target.position())
                 && !(target instanceof Enemy)
                 && !isAlliedTo(target)
                 && !target.isAlliedTo(this)
                 && (!(target instanceof Player player)
                     || (!player.isCreative() && !player.isSpectator()))
-                && distanceToSqr(target) <= range * range;
+                && MaleniaSpatial.horizontalDistanceSquared(position(), target.position()) <= range * range;
+    }
+
+    private net.minecraft.world.phys.AABB targetSearchBox(double range) {
+        if (arenaBinding == null) return getBoundingBox().inflate(range);
+        return arenaBinding.bounds(arenaRadius());
     }
 
     private void pruneCombatHistory(long gameTime) {
@@ -2448,13 +2542,17 @@ public final class MaleniaEntity extends PlatformMonster implements
             bossEvent.removeAllPlayers();
         }
         if (!level().isClientSide && arenaBinding != null) {
-            if (reason == Entity.RemovalReason.UNLOADED_TO_CHUNK && arenaUnloadResetsFight
+            if (reason == Entity.RemovalReason.UNLOADED_TO_CHUNK && arenaUnloadResetsFight()
                     && combatState() != MaleniaCombatState.DORMANT && combatState() != MaleniaCombatState.DEFEATED) {
                 resetBoundEncounter();
             }
             if (reason.shouldDestroy() && level() instanceof ServerLevel server) {
                 PlatformMaleniaArenaSavedData.get(server).release(arenaBinding.origin(),getUUID());
             }
+        }
+        if (!level().isClientSide && intentExecutor != null) {
+            intentExecutor.releaseGrabbedPlayer();
+            entityData.set(GRABBED_ENTITY_ID,-1);
         }
         super.remove(reason);
     }
@@ -2464,6 +2562,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         MaleniaCombatState state = combatState();
         return state == MaleniaCombatState.DORMANT
                 || state == MaleniaCombatState.INTRO
+                || state == MaleniaCombatState.ARENA_CLEARING
                 || state == MaleniaCombatState.TRANSITION
                 || state == MaleniaCombatState.DEFEATED
                 || isAeoniaOpeningInvulnerable()
@@ -2476,7 +2575,7 @@ public final class MaleniaEntity extends PlatformMonster implements
             return false;
         }
         long actionTick = level().getGameTime() - currentActionSnapshot.startGameTick();
-        return actionTick >= 0L && actionTick <= 42L;
+        return actionTick >= 0L && actionTick < timelineFor(MaleniaActionId.SCARLET_AEONIA).activeStartTick(0);
     }
 
     @Override
@@ -2484,23 +2583,14 @@ public final class MaleniaEntity extends PlatformMonster implements
         super.addAdditionalSaveData(tag);
         if (arenaBinding != null) {
             tag.put("ArenaBinding",arenaBinding.save());
-            tag.putDouble("ArenaRadius",arenaRadius);
-            tag.putInt("ArenaLeashGraceTicks",arenaLeashGraceTicks);
-            tag.putBoolean("ArenaUnloadResetsFight",arenaUnloadResetsFight);
         }
         tag.putString("CombatState", combatState().serializedName());
         tag.putInt("CombatStateId", combatState().id());
         tag.putInt("ActivePhaseId", activePhase().id());
         tag.putInt("StateTicks", stateTicks);
+        if (openingSweep != null) tag.put("OpeningSweep", openingSweep.save());
         tag.putInt("StunnedReturnStateId", stunnedReturnState.id());
         tag.putBoolean("DefeatFinalized", defeatFinalized);
-        if (combatSnapshot != null && skillSnapshot != null) {
-            tag.put(
-                    ENCOUNTER_CONFIG_TAG,
-                    MaleniaConfigNbt.write(combatSnapshot, skillSnapshot)
-            );
-            tag.put(COMBAT_POLICY_TAG, writeCombatPolicy(combatSnapshot));
-        }
         if (phaseHealthPool != null) {
             tag.put(PHASE_HEALTH_TAG, writePhaseHealth(phaseHealthPool.persistentState()));
         }
@@ -2535,10 +2625,6 @@ public final class MaleniaEntity extends PlatformMonster implements
         arenaOwnershipChecked = false;
         arenaEmptyTicks = 0;
         if (arenaBinding != null) {
-            arenaRadius = tag.contains("ArenaRadius",Tag.TAG_DOUBLE) && Double.isFinite(tag.getDouble("ArenaRadius"))
-                    ? Mth.clamp(tag.getDouble("ArenaRadius"),1,26) : 26;
-            arenaLeashGraceTicks = Math.max(0,tag.getInt("ArenaLeashGraceTicks"));
-            arenaUnloadResetsFight = !tag.contains("ArenaUnloadResetsFight") || tag.getBoolean("ArenaUnloadResetsFight");
             setPersistenceRequired();
         }
         MaleniaCombatState restoredState = MaleniaCombatState.fromId(tag.getInt("CombatStateId"));
@@ -2556,6 +2642,8 @@ public final class MaleniaEntity extends PlatformMonster implements
             stateTicks = Math.max(0, tag.getInt("StateTicks"));
         }
         entityData.set(COMBAT_STATE, restoredState.id());
+        openingSweep = restoredState == MaleniaCombatState.ARENA_CLEARING && tag.contains("OpeningSweep", Tag.TAG_COMPOUND)
+                ? MaleniaOpeningSweep.load(tag.getCompound("OpeningSweep")) : null;
         entityData.set(ACTIVE_PHASE, MaleniaPhase.fromId(tag.getInt("ActivePhaseId")).id());
         stunnedReturnState = MaleniaCombatState.fromId(tag.getInt("StunnedReturnStateId"));
         if (stunnedReturnState != MaleniaCombatState.PHASE_1
@@ -2564,28 +2652,8 @@ public final class MaleniaEntity extends PlatformMonster implements
                     ? MaleniaCombatState.PHASE_2
                     : MaleniaCombatState.PHASE_1;
         }
-        boolean hasSavedEncounterConfig = tag.contains(ENCOUNTER_CONFIG_TAG);
-        Optional<MaleniaConfigNbt.EncounterConfig> savedEncounterConfig =
-                tag.contains(ENCOUNTER_CONFIG_TAG, Tag.TAG_COMPOUND)
-                        ? MaleniaConfigNbt.read(tag.getCompound(ENCOUNTER_CONFIG_TAG))
-                        : Optional.empty();
-        if (savedEncounterConfig.isPresent()) {
-            MaleniaConfigNbt.EncounterConfig encounterConfig = savedEncounterConfig.orElseThrow();
-            Optional<MaleniaCombatConfigSnapshot> restoredCombatSnapshot =
-                    readCombatPolicy(tag, encounterConfig.combat());
-            if (restoredCombatSnapshot.isPresent()) {
-                installCombatSnapshot(restoredCombatSnapshot.orElseThrow());
-            } else {
-                clearCombatSnapshot();
-            }
-            skillSnapshot = encounterConfig.skills();
-        } else if (!hasSavedEncounterConfig) {
-            installCombatSnapshot(MaleniaConfigProvider.snapshot());
-            skillSnapshot = MaleniaConfigProvider.skillSnapshot();
-        } else {
-            clearCombatSnapshot();
-            skillSnapshot = null;
-        }
+        installCombatSnapshot(MaleniaConfigProvider.snapshot());
+        skillSnapshot = MaleniaConfigProvider.skillSnapshot();
         phaseHealthPool = readPhaseHealth(tag);
         if (combatState() != MaleniaCombatState.DORMANT
                 && (phaseHealthPool == null || combatSnapshot == null || skillSnapshot == null)) {
@@ -2614,10 +2682,11 @@ public final class MaleniaEntity extends PlatformMonster implements
             );
         }
         entityData.set(STATE_STARTED_GAME_TIME, Math.max(0L, level().getGameTime() - stateTicks));
-        if (arenaBinding != null && arenaUnloadResetsFight && combatState() != MaleniaCombatState.DEFEATED) {
+        if (arenaBinding != null && arenaUnloadResetsFight() && combatState() != MaleniaCombatState.DEFEATED) {
             // Chunk serialization happens before removal; reset again on load to honor the policy.
             resetBoundEncounter();
         }
+        if (combatState() == MaleniaCombatState.DORMANT) applyBaseAttributes(MaleniaConfigProvider.snapshot().general());
     }
 
     private void tickTransition() {
@@ -2636,12 +2705,10 @@ public final class MaleniaEntity extends PlatformMonster implements
                 updateStaggerForSecondPhase(phaseTransition.resetStagger());
             syncPhaseHealth();
         }
-            transitionAfter(
-                durationTicks,
-                phaseTransition.openingAeonia()
-                    ? MaleniaCombatState.AEONIA_OPENING
-                    : MaleniaCombatState.PHASE_2
-            );
+        if (stateTicks >= durationTicks) {
+            transitionTo(phaseTransition.openingAeonia()
+                    ? MaleniaCombatState.AEONIA_OPENING : MaleniaCombatState.PHASE_2);
+        }
     }
 
             private void updateStaggerForSecondPhase(boolean resetStagger) {
@@ -2692,7 +2759,8 @@ public final class MaleniaEntity extends PlatformMonster implements
             }
 
     private void transitionAfterDefeat() {
-        if (stateTicks < MaleniaTimings.DEFEATED_TICKS || defeatFinalized) {
+        long endTick = dialogueController == null ? MaleniaTimings.DEFEATED_TICKS : dialogueController.defeatEndTick();
+        if (stateTicks < endTick || defeatFinalized) {
             return;
         }
         defeatFinalized = true;
@@ -2734,15 +2802,7 @@ public final class MaleniaEntity extends PlatformMonster implements
 
     private int countEligiblePlayers(double range) {
         MaleniaCombatConfigSnapshot snapshot = currentConfig();
-        int count = level().getEntitiesOfClass(
-                ServerPlayer.class,
-                getBoundingBox().inflate(range),
-                player -> player.isAlive()
-                        && !player.isSpectator()
-                        && !player.isCreative()
-                        && insideBoundArena(player.position())
-                        && distanceToSqr(player) <= range * range
-        ).size();
+        int count = eligiblePlayers(range).size();
         return Mth.clamp(count, 0, snapshot.general().maxActivePlayers());
     }
 
@@ -2812,8 +2872,32 @@ public final class MaleniaEntity extends PlatformMonster implements
         return getAttributeValue(Attributes.FOLLOW_RANGE);
     }
 
+    private void refreshConfiguration() {
+        if (combatSnapshot == null || actionCatalog == null) return;
+        var combat = MaleniaConfigProvider.snapshot(); var skills = MaleniaConfigProvider.skillSnapshot();
+        if (combat == combatSnapshot && skills == skillSnapshot) return;
+        combatSnapshot = combat; skillSnapshot = skills;
+        instantGuardCueRgb = MaleniaIndicatorPacketMapper.parseHexColor(combat.instantGuard().redCueColor());
+        actionCatalog.configure(skills); cooldowns.configure(combat.selector());
+        skillSelector.configure(skills, combat.selector()); combatController.configure(combat, skills);
+        eventPlans = MaleniaSkillEventPlanner.createPlans(skills);
+        intentExecutor.configure(skills,combat);
+        var healing = combat.healing();
+        healingBudget.configure(healing.actionCap(), healing.windowTicks(), healing.windowCap(),
+                combat.multiplayer().healingWindowCapPerExtraPlayer(), combat.general().maxActivePlayers());
+        healingBudget.configureActiveCap(currentActionSnapshot != null && currentActionSnapshot.actionId() == MaleniaActionId.WATERFOWL_DANCE
+                ? skills.waterfowlDance().actionHealCap() : healing.actionCap());
+        phaseHealthPool.configure(combat.general().maxActivePlayers(), combat.multiplayer().healthPerExtraPlayer(), combat.general().phaseTwoStartRatio());
+        var stagger = combat.stagger();
+        staggerTracker.configure(stagger.damageConversionRatio(), stagger.capacityHealthRatio(), stagger.rapidWindowTicks(),
+                stagger.rapidFraction(), stagger.distanceBands(), stagger.sourceDedupeTicks(), stagger.decayDelayTicks(),
+                stagger.decayPerTick(), stagger.stunTicks(), stagger.postStunImmunityTicks());
+        dialogueController.configure(combat.dialogue());
+        instantGuardEligibleItemTag = TagKey.create(Registries.ITEM, PlatformResourceLocation.parse(combat.instantGuard().eligibleItemTag()));
+    }
+
     private MaleniaCombatConfigSnapshot currentConfig() {
-        return combatSnapshot != null ? combatSnapshot : MaleniaConfigProvider.snapshot();
+        return MaleniaConfigProvider.snapshot();
     }
 
     private void installCombatSnapshot(MaleniaCombatConfigSnapshot snapshot) {
@@ -2823,6 +2907,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         );
         combatSnapshot = snapshot;
         instantGuardCueRgb = parsedCueRgb;
+        applyBaseAttributes(snapshot.general());
     }
 
     private void clearCombatSnapshot() {
@@ -2831,6 +2916,9 @@ public final class MaleniaEntity extends PlatformMonster implements
     }
 
     private void resetInvalidEncounterState() {
+        if (openingSweep != null) openingSweep.cancel(this);
+        openingSweep = null;
+        deflectionStartedGameTick=Long.MIN_VALUE;
         if (intentExecutor != null) {
             intentExecutor.clear();
         }
@@ -2858,7 +2946,6 @@ public final class MaleniaEntity extends PlatformMonster implements
         lastStaggerSyncGameTime = -1L;
         highestHealingCandidateByGroup.clear();
         guardStates.clear();
-        playedInstantGuardCues.clear();
         recentDamageByPlayer.clear();
         interruptEvents.clear();
         lastStaggerAttacker = null;
@@ -2883,6 +2970,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         entityData.set(DIALOGUE_EVENT_START_TICK, 0L);
         bossEvent.setProgress(0.0F);
         bossEvent.setVisible(false);
+        applyBaseAttributes(MaleniaConfigProvider.snapshot().general());
         super.setHealth(getMaxHealth());
     }
 
@@ -2897,9 +2985,6 @@ public final class MaleniaEntity extends PlatformMonster implements
         tag.putDouble("PhaseTwoMaximum", state.phaseTwoMaximum());
         tag.putDouble("PhaseTwoCurrent", state.phaseTwoCurrent());
         tag.putInt("PhaseTwoScaledPlayerCount", state.phaseTwoScaledPlayerCount());
-        tag.putInt("MaximumPlayers", state.maximumPlayers());
-        tag.putDouble("HealthPerExtraPlayer", state.healthPerExtraPlayer());
-        tag.putDouble("SecondPhaseStartRatio", state.secondPhaseStartRatio());
         return tag;
     }
 
@@ -2919,9 +3004,9 @@ public final class MaleniaEntity extends PlatformMonster implements
                     tag.getDouble("PhaseTwoMaximum"),
                     tag.getDouble("PhaseTwoCurrent"),
                     tag.getInt("PhaseTwoScaledPlayerCount"),
-                    tag.getInt("MaximumPlayers"),
-                    tag.getDouble("HealthPerExtraPlayer"),
-                    tag.getDouble("SecondPhaseStartRatio")
+                    MaleniaConfigProvider.snapshot().general().maxActivePlayers(),
+                    MaleniaConfigProvider.snapshot().multiplayer().healthPerExtraPlayer(),
+                    MaleniaConfigProvider.snapshot().general().phaseTwoStartRatio()
             );
             return PhaseHealthPool.restore(state);
         } catch (IllegalArgumentException exception) {
@@ -2996,9 +3081,10 @@ public final class MaleniaEntity extends PlatformMonster implements
         try {
             CompoundTag tag = parent.getCompound(STAGGER_TRACKER_TAG);
             MaleniaCombatConfigSnapshot.Stagger stagger = combatSnapshot.stagger();
+            double capacity = phaseHealthPool.currentMaximum()*stagger.capacityHealthRatio();
             StaggerTracker.PersistentState state = new StaggerTracker.PersistentState(
                     phaseHealthPool.currentMaximum(),
-                    tag.getDouble("Stagger"),
+                    tag.getBoolean("PendingStun") ? capacity : Math.min(tag.getDouble("Stagger"),Math.nextDown(capacity)),
                     stagger.damageConversionRatio(),
                     stagger.capacityHealthRatio(),
                     stagger.rapidWindowTicks(),
@@ -3013,7 +3099,7 @@ public final class MaleniaEntity extends PlatformMonster implements
                     tag.getLong("RemainingStunnedTicks"),
                     tag.getLong("RemainingImmunityTicks"),
                     tag.getBoolean("PendingStun"),
-                    tag.getBoolean("RapidLimited"), tag.getDouble("RapidBudget"), tag.getDouble("RecentRawRate"),
+                    tag.getBoolean("RapidLimited"), Math.min(tag.getDouble("RapidBudget"),capacity*stagger.rapidFraction()), tag.getDouble("RecentRawRate"),
                     tag.getInt("MilestoneTier"), tag.getInt("MilestoneElapsedTicks")
             );
             return StaggerTracker.restore(state, level().getGameTime());
@@ -3146,277 +3232,6 @@ public final class MaleniaEntity extends PlatformMonster implements
         );
         tag.putBoolean("PhaseOneWaterfowlStarted", snapshot.phaseOneWaterfowlStarted());
         return tag;
-    }
-
-    private static CompoundTag writeCombatPolicy(MaleniaCombatConfigSnapshot snapshot) {
-        CompoundTag tag = new CompoundTag();
-        MaleniaCombatConfigSnapshot.Targeting targeting = snapshot.targeting();
-        CompoundTag targetingTag = new CompoundTag();
-        targetingTag.putDouble("DistanceWeight", targeting.distanceWeight());
-        targetingTag.putDouble("RecentDamageWeight", targeting.recentDamageWeight());
-        targetingTag.putDouble("ItemUseWeight", targeting.itemUseWeight());
-        targetingTag.putDouble("InterruptWeight", targeting.interruptWeight());
-        targetingTag.putInt("RecentDamageWindowTicks", targeting.recentDamageWindowTicks());
-        tag.put("Targeting", targetingTag);
-
-        MaleniaCombatConfigSnapshot.Selector selector = snapshot.selector();
-        CompoundTag selectorTag = new CompoundTag();
-        selectorTag.putInt("PhaseOneIdleMinTicks", selector.phaseOneIdleMinTicks());
-        selectorTag.putInt("PhaseOneIdleMaxTicks", selector.phaseOneIdleMaxTicks());
-        selectorTag.putInt("PhaseTwoIdleMinTicks", selector.phaseTwoIdleMinTicks());
-        selectorTag.putInt("PhaseTwoIdleMaxTicks", selector.phaseTwoIdleMaxTicks());
-        selectorTag.putInt("AvoidLastActionCount", selector.avoidLastActionCount());
-        selectorTag.putDouble("WaterfowlRetreatMaxRange", selector.waterfowlRetreatMaxRange());
-        selectorTag.putDouble("ItemUsePunishMinRange", selector.itemUsePunishMinRange());
-        selectorTag.putDouble("ItemUsePunishMaxRange", selector.itemUsePunishMaxRange());
-        selectorTag.putDouble("ItemUseWeightMultiplier", selector.itemUseWeightMultiplier());
-        selectorTag.putInt("ShieldKickAfterTicks", selector.shieldKickAfterTicks());
-        selectorTag.putDouble("ShieldKickWeightMultiplier", selector.shieldKickWeightMultiplier());
-        selectorTag.putDouble("ShieldGrabWeightMultiplier", selector.shieldGrabWeightMultiplier());
-        selectorTag.putDouble("NearbyPlayerRange", selector.nearbyPlayerRange());
-        selectorTag.putInt("NearbyPlayerCountThreshold", selector.nearbyPlayerCountThreshold());
-        selectorTag.putDouble(
-                "NearbyPlayerRetreatWeightMultiplier",
-                selector.nearbyPlayerRetreatWeightMultiplier()
-        );
-        selectorTag.putInt("RecentInterruptWindowTicks", selector.recentInterruptWindowTicks());
-        selectorTag.putInt(
-                "RecentInterruptCountThreshold",
-                selector.recentInterruptCountThreshold()
-        );
-        selectorTag.putDouble(
-                "RecentInterruptWeightMultiplier",
-                selector.recentInterruptWeightMultiplier()
-        );
-        selectorTag.putDouble("LongRangeThreshold", selector.longRangeThreshold());
-        selectorTag.putDouble(
-                "LongRangeRunningSlashWeightMultiplier",
-                selector.longRangeRunningSlashWeightMultiplier()
-        );
-        selectorTag.putInt(
-                "HighThreatGroupCooldownTicks",
-                selector.highThreatGroupCooldownTicks()
-        );
-        tag.put("Selector", selectorTag);
-        return tag;
-    }
-
-    private static Optional<MaleniaCombatConfigSnapshot> readCombatPolicy(
-            CompoundTag parent,
-            MaleniaCombatConfigSnapshot base
-    ) {
-        if (!parent.contains(COMBAT_POLICY_TAG)) {
-            return Optional.of(base);
-        }
-        if (!parent.contains(COMBAT_POLICY_TAG, Tag.TAG_COMPOUND)) {
-            return Optional.empty();
-        }
-        try {
-            CompoundTag tag = parent.getCompound(COMBAT_POLICY_TAG);
-            requireOnlyFields(tag, COMBAT_POLICY_FIELDS);
-            CompoundTag targetingTag = optionalCompound(tag, "Targeting");
-            CompoundTag selectorTag = optionalCompound(tag, "Selector");
-            requireOnlyFields(targetingTag, TARGETING_POLICY_FIELDS);
-            requireOnlyFields(selectorTag, SELECTOR_POLICY_FIELDS);
-            MaleniaCombatConfigSnapshot.Targeting baseTargeting = base.targeting();
-            MaleniaCombatConfigSnapshot.Selector baseSelector = base.selector();
-            MaleniaCombatConfigSnapshot.Targeting targeting =
-                    new MaleniaCombatConfigSnapshot.Targeting(
-                    doubleOrDefault(
-                        targetingTag,
-                        "DistanceWeight",
-                        baseTargeting.distanceWeight()
-                    ),
-                    doubleOrDefault(
-                        targetingTag,
-                        "RecentDamageWeight",
-                        baseTargeting.recentDamageWeight()
-                    ),
-                    doubleOrDefault(
-                        targetingTag,
-                        "ItemUseWeight",
-                        baseTargeting.itemUseWeight()
-                    ),
-                    doubleOrDefault(
-                        targetingTag,
-                        "InterruptWeight",
-                        baseTargeting.interruptWeight()
-                    ),
-                    intOrDefault(
-                        targetingTag,
-                        "RecentDamageWindowTicks",
-                        baseTargeting.recentDamageWindowTicks()
-                    )
-                    );
-            MaleniaCombatConfigSnapshot.Selector selector =
-                    new MaleniaCombatConfigSnapshot.Selector(
-                    intOrDefault(
-                        selectorTag,
-                        "PhaseOneIdleMinTicks",
-                        baseSelector.phaseOneIdleMinTicks()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "PhaseOneIdleMaxTicks",
-                        baseSelector.phaseOneIdleMaxTicks()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "PhaseTwoIdleMinTicks",
-                        baseSelector.phaseTwoIdleMinTicks()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "PhaseTwoIdleMaxTicks",
-                        baseSelector.phaseTwoIdleMaxTicks()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "AvoidLastActionCount",
-                        baseSelector.avoidLastActionCount()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "WaterfowlRetreatMaxRange",
-                        baseSelector.waterfowlRetreatMaxRange()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "ItemUsePunishMinRange",
-                        baseSelector.itemUsePunishMinRange()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "ItemUsePunishMaxRange",
-                        baseSelector.itemUsePunishMaxRange()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "ItemUseWeightMultiplier",
-                        baseSelector.itemUseWeightMultiplier()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "ShieldKickAfterTicks",
-                        baseSelector.shieldKickAfterTicks()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "ShieldKickWeightMultiplier",
-                        baseSelector.shieldKickWeightMultiplier()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "ShieldGrabWeightMultiplier",
-                        baseSelector.shieldGrabWeightMultiplier()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "NearbyPlayerRange",
-                        baseSelector.nearbyPlayerRange()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "NearbyPlayerCountThreshold",
-                        baseSelector.nearbyPlayerCountThreshold()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "NearbyPlayerRetreatWeightMultiplier",
-                        baseSelector.nearbyPlayerRetreatWeightMultiplier()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "RecentInterruptWindowTicks",
-                        baseSelector.recentInterruptWindowTicks()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "RecentInterruptCountThreshold",
-                        baseSelector.recentInterruptCountThreshold()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "RecentInterruptWeightMultiplier",
-                        baseSelector.recentInterruptWeightMultiplier()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "LongRangeThreshold",
-                        baseSelector.longRangeThreshold()
-                    ),
-                    doubleOrDefault(
-                        selectorTag,
-                        "LongRangeRunningSlashWeightMultiplier",
-                        baseSelector.longRangeRunningSlashWeightMultiplier()
-                    ),
-                    intOrDefault(
-                        selectorTag,
-                        "HighThreatGroupCooldownTicks",
-                        baseSelector.highThreatGroupCooldownTicks()
-                    )
-                    );
-            return Optional.of(new MaleniaCombatConfigSnapshot(
-                    base.general(),
-                    base.resistance(),
-                    base.sourceMultiplier(),
-                    base.multiplayer(),
-                    targeting,
-                    selector,
-                    base.healing(),
-                    base.stagger(),
-                    base.instantGuard(),
-                    base.scarletRot(),
-                    base.phaseTransition(),
-                        base.performance(),
-                        base.dialogue(),
-                        base.nonverbalAudio()
-            ));
-        } catch (IllegalArgumentException exception) {
-            return Optional.empty();
-        }
-    }
-
-    private static CompoundTag requireCompound(CompoundTag tag, String key) {
-        if (!tag.contains(key, Tag.TAG_COMPOUND)) {
-            throw new IllegalArgumentException("missing compound tag: " + key);
-        }
-        return tag.getCompound(key);
-    }
-
-    private static CompoundTag optionalCompound(CompoundTag tag, String key) {
-        if (!tag.contains(key)) {
-            return new CompoundTag();
-        }
-        return requireCompound(tag, key);
-    }
-
-    private static double requireDouble(CompoundTag tag, String key) {
-        if (!tag.contains(key, Tag.TAG_DOUBLE)) {
-            throw new IllegalArgumentException("missing double tag: " + key);
-        }
-        return tag.getDouble(key);
-    }
-
-    private static int requireInt(CompoundTag tag, String key) {
-        if (!tag.contains(key, Tag.TAG_INT)) {
-            throw new IllegalArgumentException("missing int tag: " + key);
-        }
-        return tag.getInt(key);
-    }
-
-    private static double doubleOrDefault(CompoundTag tag, String key, double defaultValue) {
-        return tag.contains(key) ? requireDouble(tag, key) : defaultValue;
-    }
-
-    private static int intOrDefault(CompoundTag tag, String key, int defaultValue) {
-        return tag.contains(key) ? requireInt(tag, key) : defaultValue;
-    }
-
-    private static void requireOnlyFields(CompoundTag tag, Set<String> allowedFields) {
-        if (!allowedFields.containsAll(tag.getAllKeys())) {
-            throw new IllegalArgumentException("unexpected compound tag field");
-        }
     }
 
     private MaleniaCooldowns readCooldowns(

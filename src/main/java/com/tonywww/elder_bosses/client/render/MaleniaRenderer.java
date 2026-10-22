@@ -16,7 +16,13 @@ public final class MaleniaRenderer extends GeoEntityRenderer<MaleniaEntity> {
 
     public MaleniaRenderer(EntityRendererProvider.Context context) {
         super(context, new MaleniaModel());
-        shadowRadius = 0.45F;
+        withScale(MaleniaModel.RENDER_SCALE);
+        shadowRadius = 0.45F * MaleniaModel.RENDER_SCALE;
+    }
+
+    @Override protected float getDeathMaxRotation(MaleniaEntity entity) {
+        // The source presentation owns the corpse pose, including after vanilla die().
+        return 0;
     }
 
     @Override

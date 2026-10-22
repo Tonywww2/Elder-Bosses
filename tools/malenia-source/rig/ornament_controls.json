@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "max_bend_degrees": 12,
+  "chains": [
+    {
+      "leg": "l",
+      "parent": "prosthetic_leg_l",
+      "controls": [
+        "ornament_chain_l_1",
+        "ornament_chain_l_2"
+      ],
+      "pivots": [
+        [
+          2.433663085,
+          15.152552717400003,
+          -2.065915
+        ],
+        [
+          2.433663085,
+          9.495971907800003,
+          -2.065915
+        ]
+      ]
+    },
+    {
+      "leg": "r",
+      "parent": "thigh_r",
+      "controls": [
+        "ornament_chain_r_1",
+        "ornament_chain_r_2"
+      ],
+      "pivots": [
+        [
+          -2.22399725,
+          15.152552717400003,
+          -1.65654871
+        ],
+        [
+          -2.22399725,
+          9.495971907800003,
+          -1.65654871
+        ]
+      ]
+    }
+  ]
+}

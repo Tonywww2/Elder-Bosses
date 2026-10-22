@@ -245,7 +245,7 @@ public final class ClientConsortSourceFfxRenderer {
                         var tex=t.getAsJsonObject();String kind=tex.get("type").getAsString();
                         if(kind.contains("Albedo") || kind.contains("Diffuse")) {
                             String path=tex.get("path").getAsString().replace('\\','/');path=path.substring(path.lastIndexOf('/')+1).replace(".tif",".png");
-                            texture=PlatformResourceLocation.id("textures/particle/promised_consort/"+path);break;
+                            texture=PlatformResourceLocation.id("textures/vfx/promised_consort/"+path);break;
                         }
                     }
                     if(texture==null) throw new IllegalArgumentException("Missing original FXR diffuse texture");

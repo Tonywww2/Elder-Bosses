@@ -20,14 +20,18 @@ public final class PromisedConsortSourceProjectiles {
     private final List<Bullet> running=new ArrayList<>(),pending=new ArrayList<>();
     private long serial;
     public record BulletState(long serial,long born,Actor actor,int event,int id,Point direction,Point point,Point velocity,
-                              long through,long nextChild,Map<UUID,Integer> hits,Map<UUID,Long> lastHit,double travelled,boolean audioStarted) {}
+                              long through,long nextChild,Map<UUID,Integer> hits,Map<UUID,Long> lastHit,double travelled,boolean audioStarted,
+                              PromisedConsortSourceClockState lightClock,UUID lightTarget,Point lightOffset) {}
     public record LaunchState(Actor actor,int event,Point point) {}
     public record SavedState(long serial,List<BulletState> bullets,List<LaunchState> launches) {}
     private static final class Bullet {
-        final long serial,born;final Actor actor;final int event,id;final JsonObject row;final Vec3 direction;
+        final long serial,born;final Actor actor;final int event,id;JsonObject row;final Vec3 direction;
         final Map<UUID,Integer> hits=new HashMap<>();final Map<UUID,Long> lastHit=new HashMap<>();Vec3 point,velocity;long through,nextChild;boolean dead;
         double travelled;
         boolean audioStarted;
+        PromisedConsortSourcePlayback lightClock;
+        UUID lightTarget;
+        Vec3 lightOffset;
         Bullet(long serial,Actor actor,int event,int id,JsonObject row,Vec3 point,Vec3 direction,long born) {
             this.serial=serial;this.actor=actor;this.event=event;this.id=id;this.row=row;this.point=point;this.direction=direction;this.born=born;
             velocity=direction.scale(number(row,"initVellocity"));through=born;
@@ -39,7 +43,9 @@ public final class PromisedConsortSourceProjectiles {
         // Warning positions are estimates; release from the actual moving actor.
         Vec3 p=frame.point(launch.dummyId(),time);LivingEntity target=combat.target();
         Vec3 direction=target==null?owner.getLookAngle():target.getBoundingBox().getCenter().subtract(p).normalize();
-        if(launch.bulletId()==205220410) {
+        if(actor.taeId()==PromisedConsortGreatLight.TAE) {
+            p=PromisedConsortSourceGroundAreas.ground(owner,frame.projected(time));direction=new Vec3(0,1,0);
+        } else if(launch.bulletId()==205220410) {
             p=PromisedConsortSourceGroundAreas.ground(owner,frame.projected(time)).add(0,.08,0);
             direction=owner.getLookAngle().multiply(1,0,1).normalize();
         } else if(launch.bulletId()==205220400) {
@@ -72,6 +78,7 @@ public final class PromisedConsortSourceProjectiles {
         // reference has no executable child; do not synthesize a nearby ID.
         if(id<0 || !data.hasBullet(id)) return;
         JsonObject row=combat.bulletRow(id);int count=Math.max(0,integer(row,"numShoot"));
+        if(actor.taeId()==PromisedConsortGreatLight.TAE && id==PromisedConsortGreatLight.CARRIER) count=Math.min(1,count);
         for(int i=0;i<count;i++) {
             double spread=number(row,"shootAngleXZ")+(i-(count-1)*.5)*number(row,"shootAngleInterval");
             double elevation=number(row,"shootAngle")+(i-(count-1)*.5)*number(row,"shootAngleXInterval");
@@ -80,7 +87,19 @@ public final class PromisedConsortSourceProjectiles {
                     ?PromisedConsortSourceGroundAreas.ground(owner,p).add(0,.08,0):p;
             long born=Math.max(time+Math.round(i*number(row,"shootInterval")*1_000_000),combat.worldMicros()+50_000);
             // Child impacts get one server tick of warning before becoming damaging.
-            pending.add(new Bullet(serial++,actor,event,id,row,origin,vector,born));
+            var bullet=new Bullet(serial++,actor,event,id,row,origin,vector,born);
+            if(actor.taeId()==PromisedConsortGreatLight.TAE && id==PromisedConsortGreatLight.CARRIER) {
+                bullet.lightClock=combat.frame(actor).playback;bullet.velocity=Vec3.ZERO;
+                bullet.nextChild=PromisedConsortGreatLight.timing(owner.sourceConfig()).rise();
+            }
+            pending.add(bullet);
+        }
+    }
+    public void refreshConfiguration() {
+        var all = new ArrayList<>(running); all.addAll(pending);
+        for (Bullet bullet : all) {
+            bullet.row = combat.bulletRow(bullet.id);
+            if (bullet.lightClock != null) bullet.lightClock = PromisedConsortSourceClockState.capture(bullet.lightClock,combat.worldMicros()).restore(owner.sourceConfig(),combat.worldMicros());
         }
     }
     public void tick(long now) {
@@ -93,8 +112,10 @@ public final class PromisedConsortSourceProjectiles {
                 bullet.audioStarted=true;
                 combat.audio().projectile(bullet.actor,integer(bullet.row,"sfxId_Bullet"),bullet.point);
             }
-            long end=number(bullet.row,"life")<0?Long.MAX_VALUE:bullet.born+Math.round(number(bullet.row,"life")*1_000_000);
+            long end=bullet.lightClock!=null?lightEnd(bullet):number(bullet.row,"life")<0?Long.MAX_VALUE:bullet.born+Math.round(number(bullet.row,"life")*1_000_000);
             long until=Math.min(now,end);
+            // Stationary cylinders and their target warnings need one sample per server tick.
+            if(bullet.lightClock!=null && bullet.through<until) advanceGreatLight(bullet,until);
             while(bullet.through<until && !bullet.dead) {
                 long next=Math.min(until,bullet.through+16_667);advance(bullet,next);
             }
@@ -105,6 +126,7 @@ public final class PromisedConsortSourceProjectiles {
         running.removeIf(b->b.dead);
     }
     private void advance(Bullet b,long next) {
+        if(b.lightClock!=null) {advanceGreatLight(b,next);return;}
         JsonObject row=b.row;double dt=(next-b.through)/1_000_000.0;
         LivingEntity target=combat.target();
         // Paramdex original definition: metres travelled before homing starts,
@@ -127,7 +149,9 @@ public final class PromisedConsortSourceProjectiles {
         else b.velocity=b.velocity.add(0,-number(row,inRange?"gravityInRange":"gravityOutRange")*dt,0);
         Vec3 from=b.point,to=from.add(b.velocity.scale(dt));
         if(b.id==205220400) to=PromisedConsortSourceGroundAreas.ground(owner,to).add(0,owner.sourceConfig().number("projectiles.a205220400.flight_height"),0);
-        if((integer(row,"isPenetrateMap")==0 || b.actor.taeId()==3026 && b.id==205220315) && from.distanceToSqr(to)>0) {
+        // Only the downward Miquella branch lands on terrain to spawn its floor
+        // attacks. All other skill projectiles travel through walls and blocks.
+        if(b.actor.taeId()==3026 && b.id==205220315 && from.distanceToSqr(to)>0) {
             HitResult hit=owner.level().clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,owner));
             if(hit.getType()!=HitResult.Type.MISS) {b.point=hit.getLocation();end(b,next);return;}
         }
@@ -144,10 +168,11 @@ public final class PromisedConsortSourceProjectiles {
         boolean floorZone=number(row,"initVellocity")<=.1 && number(row,"gravityInRange")==0;
         Vec3 simpleAnchor=simple && floorZone?PromisedConsortSourceGroundAreas.ground(owner,to):to.add(0,-simpleHeight*.5,0);
         if(simple) area=new AABB(to.x-radius,simpleAnchor.y-1,to.z-radius,to.x+radius,simpleAnchor.y+simpleHeight,to.z+radius);
+        area=PromisedConsortSourceCollision.verticalTarget(area);
         for(var targetEntity:owner.level().getEntitiesOfClass(LivingEntity.class,area,e->e!=owner && e.isAlive() && !owner.isAttackImmune(e) && combat.canDamageSegment(b.actor,e.getUUID()) && b.hits.getOrDefault(e.getUUID(),0)<maximumHits && b.lastHit.getOrDefault(e.getUUID(),-1L)!=combat.worldMicros()/50_000)) {
-            AABB box=targetEntity.getBoundingBox();
+            AABB box=PromisedConsortSourceCollision.verticalTarget(targetEntity.getBoundingBox());
             if(simple) {
-                if(!(targetEntity instanceof net.minecraft.world.entity.player.Player) || targetEntity.getY()<simpleAnchor.y-1 || targetEntity.getY()>simpleAnchor.y+simpleHeight
+                if(!(targetEntity instanceof net.minecraft.world.entity.player.Player) || targetEntity.getY()<simpleAnchor.y-1-PromisedConsortSourceCollision.VERTICAL_PADDING || targetEntity.getY()>simpleAnchor.y+simpleHeight+PromisedConsortSourceCollision.VERTICAL_PADDING
                         || Math.pow(targetEntity.getX()-to.x,2)+Math.pow(targetEntity.getZ()-to.z,2)>radius*radius) continue;
             } else if(PromisedConsortSourceCollision.distanceSquared(new Point(from.x,from.y,from.z),new Point(to.x,to.y,to.z),new Point(box.minX,box.minY,box.minZ),new Point(box.maxX,box.maxY,box.maxZ))>radius*radius) continue;
             int attack=integer(row,"atkId_Bullet");
@@ -172,11 +197,80 @@ public final class PromisedConsortSourceProjectiles {
             double delay=delayMin+(delayMax-delayMin)*owner.getRandom().nextDouble();b.nextChild+=Math.max(1,Math.round(delay*1_000_000));
         }
     }
+    private long lightEnd(Bullet b) {
+        long duration=b.id==205220316?PromisedConsortGreatLight.rainDuration(owner.sourceConfig()):PromisedConsortGreatLight.timing(owner.sourceConfig()).end();
+        return b.lightClock.worldAtSource(b.lightClock.sourceMicros(b.born)+duration);
+    }
+    private void advanceGreatLight(Bullet b,long next) {
+        if(b.id==205220316) {advanceLightRain(b,next);return;}
+        var config=owner.sourceConfig();var timing=PromisedConsortGreatLight.timing(config);
+        long elapsed=b.lightClock.sourceMicros(next)-b.lightClock.sourceMicros(b.born);
+        long lastBirth=timing.mainEnd()-PromisedConsortGreatLight.rainWarning(config);
+        for(int emitted=0;b.nextChild<=elapsed && b.nextChild<=lastBirth && emitted<32;emitted++) {
+            long born=b.lightClock.worldAtSource(b.lightClock.sourceMicros(b.born)+b.nextChild);
+            spawnLightRain(b,born);
+            double minimum=config.number("projectiles.a205220313.intervalCreateTimeMin"),maximum=config.number("projectiles.a205220313.intervalCreateTimeMax");
+            b.nextChild+=Math.max(50_000,Math.round((Math.min(minimum,maximum)+Math.abs(maximum-minimum)*owner.getRandom().nextDouble())*1_000_000));
+        }
+        if(b.nextChild<=elapsed) b.nextChild=elapsed+50_000; // Never replay an unbounded catch-up backlog.
+        var previous=PromisedConsortGreatLight.sample(owner.sourceConfig(),b.lightClock.sourceMicros(b.through)-b.lightClock.sourceMicros(b.born));
+        var phase=PromisedConsortGreatLight.sample(config,elapsed);
+        if(previous.stage()!=phase.stage()) {
+            if(phase.stage()==PromisedConsortGreatLight.Stage.FULL) combat.audio().projectile(b.actor,652263,b.point);
+            else if(phase.stage()==PromisedConsortGreatLight.Stage.SMALL) combat.audio().projectile(b.actor,652292,b.point);
+        }
+        b.through=next;if(!phase.damaging()) return;
+        damageLight(b,phase);
+    }
+    private void spawnLightRain(Bullet parent,long born) {
+        var config=owner.sourceConfig();
+        long active=java.util.stream.Stream.concat(running.stream(),pending.stream()).filter(b->!b.dead && b.lightClock!=null && b.id==205220316).count();
+        int count=Math.min(8,Math.min((int)Math.max(0,64-active),(int)config.number("projectiles.a205220314.numShoot")));
+        if(count<=0) return;
+        var players=owner.level().players().stream().filter(p->p.isAlive() && !p.isSpectator() && !owner.isAttackImmune(p)
+                && PromisedConsortGreatLight.withinMaximum(config,parent.point,p.position())).toList();
+        double maximum=PromisedConsortGreatLight.maximumRadius(config),radius=PromisedConsortGreatLight.smallRadius(config);
+        for(int i=0;i<count;i++) {
+            var target=!players.isEmpty() && owner.getRandom().nextDouble()<config.number("entries.act14.rain_tracking_chance")
+                    ?players.get(owner.getRandom().nextInt(players.size())):null;
+            Vec3 point=target==null?PromisedConsortGreatLight.randomLanding(parent.point,maximum,radius,owner.getRandom().nextDouble(),owner.getRandom().nextDouble())
+                    :PromisedConsortGreatLight.nearbyRainLanding(parent.point,target.position(),maximum,radius,owner.getRandom().nextDouble(),owner.getRandom().nextDouble());
+            point=PromisedConsortSourceGroundAreas.ground(owner,point);
+            var rain=new Bullet(serial++,parent.actor,parent.event,205220316,combat.bulletRow(205220316),point,parent.point,born);
+            // Rain direction stores the cast's fixed floor center for target eligibility and clamping.
+            rain.velocity=Vec3.ZERO;rain.lightClock=parent.lightClock;rain.lightTarget=target==null?null:target.getUUID();
+            rain.lightOffset=target==null?null:point.subtract(target.position()).multiply(1,0,1);
+            pending.add(rain);
+        }
+    }
+    private void advanceLightRain(Bullet b,long next) {
+        var config=owner.sourceConfig();long elapsed=b.lightClock.sourceMicros(next)-b.lightClock.sourceMicros(b.born);
+        if(b.lightTarget!=null) {
+            var player=owner.level().getPlayerByUUID(b.lightTarget);
+            if(player!=null && player.isAlive() && !player.isSpectator() && !owner.isAttackImmune(player)
+                    && PromisedConsortGreatLight.withinMaximum(config,b.direction,player.position())) {
+                long previousElapsed=b.lightClock.sourceMicros(b.through)-b.lightClock.sourceMicros(b.born);
+                Vec3 landing=PromisedConsortGreatLight.trackRain(config,b.direction,b.point,player.position().add(b.lightOffset),previousElapsed,elapsed);
+                b.point=PromisedConsortSourceGroundAreas.ground(owner,landing);
+            } else b.lightTarget=null;
+            if(elapsed>=PromisedConsortGreatLight.rainWarning(config)) b.lightTarget=null;
+        }
+        b.through=next;
+        var phase=PromisedConsortGreatLight.rainSample(config,elapsed);
+        if(phase.damaging()) damageLight(b,phase);
+    }
+    private void damageLight(Bullet b,PromisedConsortGreatLight.Phase phase) {
+        for(var target:owner.level().getEntitiesOfClass(LivingEntity.class,phase.bounds(b.point),
+                e->e!=owner && e.isAlive() && !owner.isAttackImmune(e) && combat.canDamageSegment(b.actor,e.getUUID()))) {
+            if(phase.contains(b.point,target.position())) combat.damage(target,b.actor,(int)(b.serial&0x7fffffff),phase.attack());
+        }
+    }
     private void end(Bullet b,long time) {
         if(b.dead) return;b.dead=true;
-        combat.visuals().finishProjectile(b.serial,integer(b.row,"sfxId_Bullet"),b.point,b.direction,b.born,time);
+        if(b.lightClock!=null) return; // This cast owns its entire sequence; no old spreading child chain.
+        combat.visuals().finishProjectile(b.serial,integer(b.row,"sfxId_Bullet"),b.point,b.direction,b.born,time,b.actor.taeId());
         emit(b.actor,b.event,integer(b.row,"HitBulletID"),b.point,b.direction,time);
-        combat.visuals().pulse(integer(b.row,"sfxId_Hit"),b.point,b.direction,time);
+        combat.visuals().pulse(integer(b.row,"sfxId_Hit"),b.point,b.direction,time,b.actor.taeId());
         combat.audio().projectile(b.actor,integer(b.row,"sfxId_Hit"),b.point);
     }
     public void clear() {running.clear();pending.clear();lockedLaunches.clear();}
@@ -193,8 +287,9 @@ public final class PromisedConsortSourceProjectiles {
         var packets=new ArrayList<com.tonywww.elder_bosses.network.IndicatorSnapshotPacket>();long now=gameTick*50_000;
         lockedLaunches.keySet().removeIf(k->combat.frame(k.actor())==null);
         for(var frame:combat.frames()) for(var event:PromisedConsortSourceAssets.bank().requireClip(frame.playback.actor().taeId()).events()) {
+            if(frame.playback.actor().taeId()==PromisedConsortGreatLight.TAE) continue;
             if(event.type()!=2 || !event.appliesTo(frame.playback.actor().stateInfo())) continue;
-            long at=frame.playback.worldAtSource(event.startMicros()),lead=(long)(owner.sourceConfig().number(owner.sourceConfig().segment(frame.playback.actor().taeId())+"warning_lead_ticks")*50_000);
+            long at=frame.playback.worldAtSource(event.startMicros()),lead=(long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*50_000);
             if(at<=now || at-now>lead) continue;
             var launch=data.launch(frame.playback.actor().taeId(),event.index());var row=combat.bulletRow(launch.bulletId());
             int previewAttack=integer(row,"atkId_Bullet");
@@ -218,6 +313,7 @@ public final class PromisedConsortSourceProjectiles {
         }
         var all=new ArrayList<>(running);all.addAll(pending);
         for(var b:all) if(!b.dead) {
+            if(b.lightClock!=null) continue; // Its continuously expanding client warning shares the cast clock.
             boolean stationary=number(b.row,"initVellocity")<=.1 && number(b.row,"gravityInRange")==0 && number(b.row,"accelInRange")==0 || b.actor.taeId()==3012;
             double radius=warningRadius(b.id,b.row,b.actor.taeId());
             int attack=integer(b.row,"atkId_Bullet");
@@ -256,10 +352,15 @@ public final class PromisedConsortSourceProjectiles {
     }
     public void appendVisuals(net.minecraft.nbt.ListTag list,long now) {
         for(var b:running) if(!b.dead && now>=b.born) {
+            if(b.lightClock!=null) {
+                var tag=PromisedConsortSourceVisuals.tag(652262,b.born,lightEnd(b),b.point,new Vec3(0,1,0),Vec3.ZERO,now);
+                tag.putLong("VisualId",-b.serial);tag.putInt("Tae",PromisedConsortGreatLight.TAE);
+                tag.put(b.id==205220316?"LightRainClock":"GreatLightClock",b.lightClock.encode());list.add(tag);continue;
+            }
             int id=integer(b.row,"sfxId_Bullet");
             if(PromisedConsortSourceFfx.get().has(id)) {
                 var tag=PromisedConsortSourceVisuals.tag(id,b.born,Long.MAX_VALUE,b.point,b.velocity.lengthSqr()>0?b.velocity.normalize():b.direction,b.velocity,now);
-                tag.putLong("VisualId",-b.serial);list.add(tag);
+                tag.putLong("VisualId",-b.serial);tag.putInt("Tae",b.actor.taeId());list.add(tag);
             }
         }
     }
@@ -268,15 +369,20 @@ public final class PromisedConsortSourceProjectiles {
     public SavedState save() {
         var all=new ArrayList<>(running);all.addAll(pending);
         return new SavedState(serial,all.stream().filter(b->!b.dead).map(b->new BulletState(b.serial,b.born,b.actor,b.event,b.id,
-                point(b.direction),point(b.point),point(b.velocity),b.through,b.nextChild,Map.copyOf(b.hits),Map.copyOf(b.lastHit),b.travelled,b.audioStarted)).toList(),lockedLaunches.entrySet().stream().map(e->new LaunchState(e.getKey().actor(),e.getKey().event(),point(e.getValue()))).toList());
+                point(b.direction),point(b.point),point(b.velocity),b.through,b.nextChild,Map.copyOf(b.hits),Map.copyOf(b.lastHit),b.travelled,b.audioStarted,PromisedConsortSourceClockState.capture(b.lightClock,combat.worldMicros()),b.lightTarget,b.lightOffset==null?null:point(b.lightOffset))).toList(),lockedLaunches.entrySet().stream().map(e->new LaunchState(e.getKey().actor(),e.getKey().event(),point(e.getValue()))).toList());
     }
     public void restore(SavedState state,long shift) {
         clear();serial=state.serial();state.launches().forEach(s->lockedLaunches.put(new LaunchKey(s.actor(),s.event()),vector(s.point())));
         for(var s:state.bullets()) {
             Bullet b=new Bullet(s.serial(),s.actor(),s.event(),s.id(),combat.bulletRow(s.id()),vector(s.point()),vector(s.direction()),Math.addExact(s.born(),shift));
-            b.velocity=vector(s.velocity());b.through=Math.addExact(s.through(),shift);b.nextChild=Math.addExact(s.nextChild(),shift);
+            b.velocity=vector(s.velocity());b.through=Math.addExact(s.through(),shift);b.nextChild=s.lightClock()!=null?s.nextChild():Math.addExact(s.nextChild(),shift);
+            b.lightOffset=s.lightOffset()==null?null:vector(s.lightOffset());
+            b.lightTarget=b.lightOffset==null?null:s.lightTarget();
             b.travelled=s.travelled();
             b.audioStarted=s.audioStarted();
+            if(s.lightClock()!=null) {
+                b.lightClock=s.lightClock().restore(owner.sourceConfig(),combat.worldMicros());
+            }
             b.hits.putAll(s.hits());s.lastHit().forEach((id,t)->b.lastHit.put(id,t+shift/50_000));running.add(b);
         }
     }

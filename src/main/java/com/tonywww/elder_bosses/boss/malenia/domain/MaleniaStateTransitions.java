@@ -7,7 +7,8 @@ import java.util.Set;
 public final class MaleniaStateTransitions {
     private static final Map<MaleniaCombatState, Set<MaleniaCombatState>> ALLOWED = Map.of(
             MaleniaCombatState.DORMANT, EnumSet.of(MaleniaCombatState.INTRO),
-            MaleniaCombatState.INTRO, EnumSet.of(MaleniaCombatState.PHASE_1),
+            MaleniaCombatState.INTRO, EnumSet.of(MaleniaCombatState.ARENA_CLEARING),
+            MaleniaCombatState.ARENA_CLEARING, EnumSet.of(MaleniaCombatState.PHASE_1),
             MaleniaCombatState.PHASE_1, EnumSet.of(MaleniaCombatState.STUNNED, MaleniaCombatState.TRANSITION),
             MaleniaCombatState.TRANSITION, EnumSet.of(
                     MaleniaCombatState.AEONIA_OPENING,

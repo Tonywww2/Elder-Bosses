@@ -8,6 +8,9 @@ import com.tonywww.elder_bosses.client.vfx.ClientConsortEnergyRenderer;
 import com.tonywww.elder_bosses.client.vfx.ClientConsortBladeTrails;
 import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
 import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
+import com.tonywww.elder_bosses.client.vfx.ClientShaderWorldPass;
 //? if forge {
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -36,22 +39,36 @@ public final class ClientIndicatorEvents {
                 || minecraft.level == null) {
             return;
         }
-        ClientBossVfxController.tick(minecraft);
         //? if forge {
         float partialTick = event.getPartialTick();
+        org.joml.Matrix4f projection=com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix();
         //?} else {
         /*float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        org.joml.Matrix4f projection=event.getProjectionMatrix();
         *///?}
-        com.tonywww.elder_bosses.client.vfx.ClientConsortGravityDistortion.render(event.getPoseStack(), event.getCamera(), minecraft.level.getGameTime(), partialTick);
-        ClientConsortEnergyRenderer.render(event.getPoseStack(), event.getCamera(), minecraft.level.getGameTime(), partialTick);
-        ClientConsortBladeTrails.render(event.getPoseStack(), event.getCamera(), partialTick);
-        com.tonywww.elder_bosses.client.vfx.ClientConsortSourceFfxRenderer.render(event.getPoseStack(),event.getCamera(),minecraft.level.getGameTime(),partialTick);
-        com.tonywww.elder_bosses.client.vfx.ClientConsortSourceEffects.render(event.getPoseStack(),event.getCamera(),minecraft.level.getGameTime(),partialTick);
-        com.tonywww.elder_bosses.client.vfx.ClientConsortHolyColumns.render(event.getPoseStack(),event.getCamera(),minecraft.level.getGameTime(),partialTick);
-        com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.render(event.getPoseStack(), event.getCamera(), partialTick);
-        com.tonywww.elder_bosses.client.vfx.ClientMaleniaWings.render(event.getPoseStack(), event.getCamera(), partialTick);
-        com.tonywww.elder_bosses.client.vfx.ClientMaleniaParryCue.render(event.getPoseStack(), event.getCamera(), partialTick);
-        com.tonywww.elder_bosses.client.vfx.ClientMaleniaParryFeedback.render(event.getPoseStack(), event.getCamera(), partialTick);
+        // NeoForge already applies the camera rotation to RenderSystem's model-view stack.
+        // Its stage pose is local/identity; inserting getModelViewMatrix here rotates the scene twice.
+        PoseStack poses=event.getPoseStack();
+        ClientShaderWorldPass.submit(poses,event.getCamera(),partialTick,projection);
+    }
+
+    public static void renderWorld(PoseStack poses,Camera camera,float partialTick) {
+        Minecraft minecraft=Minecraft.getInstance();
+        if(minecraft.level==null) return;
+        GreatRuneHaloRenderer.renderCaptured();
+        ClientBossVfxController.tick(minecraft);
+        com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.render(poses,camera,minecraft.level.getGameTime(),partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientConsortGravityDistortion.render(poses, camera, minecraft.level.getGameTime(), partialTick);
+        ClientConsortEnergyRenderer.render(poses, camera, minecraft.level.getGameTime(), partialTick);
+        ClientConsortBladeTrails.render(poses, camera, partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientConsortSourceFfxRenderer.render(poses,camera,minecraft.level.getGameTime(),partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientConsortSourceEffects.render(poses,camera,minecraft.level.getGameTime(),partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientConsortHolyColumns.render(poses,camera,minecraft.level.getGameTime(),partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientConsortGreatLight.render(poses,camera,minecraft.level.getGameTime(),partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.render(poses, camera, partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientMaleniaWings.render(poses, camera, partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientMaleniaParryCue.render(poses, camera, partialTick);
+        com.tonywww.elder_bosses.client.vfx.ClientMaleniaParryFeedback.render(poses, camera, partialTick);
         ElderBossesCommonConfig.IndicatorValues indicators = ElderBossesCommonConfig.VALUES.indicators();
         if (!indicators.enabled()) {
             ClientIndicatorStateStore.clear();
@@ -62,8 +79,8 @@ public final class ClientIndicatorEvents {
             minecraft.level.getGameTime()
         );
         ClientIndicatorRenderer.render(
-                event.getPoseStack(),
-                event.getCamera(),
+                poses,
+                camera,
                 minecraft.level.getGameTime(),
             partialTick,
                 indicators

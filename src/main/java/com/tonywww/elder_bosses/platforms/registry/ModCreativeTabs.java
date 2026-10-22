@@ -24,6 +24,10 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.elder_bosses.main"))
                     .icon(() -> new ItemStack(ModItems.GOD_AND_LORD_REMEMBRANCE.get()))
                     .displayItems((parameters, output) -> {
+                        output.accept(ModItems.GREAT_RUNE_ARC.get());
+                        output.accept(ModItems.MIQUELLA_GREAT_RUNE.get());
+                        output.accept(ModItems.RADAHN_GREAT_RUNE.get());
+                        output.accept(ModItems.MALENIA_GREAT_RUNE.get());
                         output.accept(ModItems.GOLDEN_NEEDLE.get());
                         output.accept(ModItems.ROT_GODDESS_REMEMBRANCE.get());
                         output.accept(ModItems.CONSECRATED_PROSTHETIC_BLADE.get());

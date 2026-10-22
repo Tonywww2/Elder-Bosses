@@ -1,25 +1,9 @@
-# 腐败女神资源制作
+# 腐败女神：几何绑定输入与场地资源
 
-当前可编辑工程为 `malenia.bbmodel` 与 `malenia_phase_two.bbmodel`，共用 92 根骨骼和 40 段动画。
-当前几何、动画和贴图导出位于本目录的 `geo`、`animations`、`textures`，由 `current_assets.json` 固定哈希和运行目标。
-这些是当前制作输入与导出，保留以支持 Blockbench 增量编辑。
+自2026-10-06起，正式骨架、动作和技能由[原作迁移制作区](../malenia-source/README.md)管理。本目录的`malenia.bbmodel`和`malenia_phase_two.bbmodel`保留为旧网格／图集的编辑输入；其92根骨骼、40段手工动作不是当前正式动作库。
 
-## 入口
+`geo`与`textures`用于拟合新骨架。`current_assets.json`标记为`binding_input_only`；旧几何和手工动作没有正式运行目标，贴图仍使用当前图集。修改网格后导出到本目录，再按新制作区说明重新绑定、烘焙和接入。
 
-- [战斗规格](../../docs/bosses/malenia-blade-of-miquella.md)
-- [技能设计](../../docs/bosses/malenia-skill-design.md)
-- [竞技场](../../docs/arenas/malenia-arena.md)
-- [当前素材来源](SOURCES.md)
-- `scripts/export_assets.js`：导出当前 Blockbench 工程。
-- `scripts/sync_animations.js`：同步编辑器动画与运行资源。
-- `scripts/sync_shader_wings.js`：维护着色器腐败翼合同。
-- `scripts/validate_assets.js`：核对当前模型、UV、动画键和运行副本。
-- `arena`：当前圣树洞厅结构生成工具与原始输入。
-- `tests` 与 `motion`：现有定向检查。
+旧`export_assets.js`已禁止将输入模型直接覆盖正式模型。`sync_animations.js`仅维护输入工程的旧编辑器动作；当前验证入口`scripts/validate_assets.js`指向新的正式资源合同。旧手工动作的定向检查保留作输入工具参考，不能用于声称新动作已经通过游戏验收。
 
-独立 Node 工具按脚本位置解析工作区。在 Blockbench 中执行脚本前，设置
-`globalThis.elderBossesRoot` 为项目根目录，或使用环境变量 `ELDER_BOSSES_ROOT`。
-不再依赖旧机器的绝对路径。
-
-生成的预览和报告放入 `build`；共享资源核对报告为 `build/asset-validation/malenia/assets.json`。
-当前双阶段外观、着色器腐败翼、瞬防光圈和原创音源以运行资源为准，不保留过时版本文档和验收副本。
+`arena`仍为当前圣树竞技场结构生成工具与原始输入；音频、美术输入和贴图保持可编辑。当前资源哈希、迁移边界及验收状态见[迁移记录](../../docs/migration/malenia-source-migration.md)。可再生成的预览与日志放在`build`。

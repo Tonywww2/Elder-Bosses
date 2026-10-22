@@ -4,8 +4,12 @@ import java.util.Objects;
 import java.util.Random;
 
 public final class PromisedConsortBurstCadence {
-    private final Settings settings;
+    private Settings settings;
     private int remaining;
+
+    public void configure(Settings settings) {
+        this.settings = java.util.Objects.requireNonNull(settings);
+    }
 
     public PromisedConsortBurstCadence(Settings settings) {
         this.settings = Objects.requireNonNull(settings);
@@ -66,7 +70,7 @@ public final class PromisedConsortBurstCadence {
         }
 
         public static Settings defaults() {
-            return new Settings(2, 4, 0, 2, 24, 36, 6);
+            return new Settings(2, 4, 0, 2, 6, 9, 6);
         }
     }
 }

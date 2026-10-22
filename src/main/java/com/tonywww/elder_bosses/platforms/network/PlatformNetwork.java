@@ -29,7 +29,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 *///?}
 
 public final class PlatformNetwork {
-        private static final String PROTOCOL_VERSION = "5";
+        private static final String PROTOCOL_VERSION = "7";
         private static Consumer<BossDefeatedPacket> defeatClientHandler = packet -> {
         };
         private static Consumer<MaleniaCombatSnapshotPacket> combatClientHandler = packet -> {

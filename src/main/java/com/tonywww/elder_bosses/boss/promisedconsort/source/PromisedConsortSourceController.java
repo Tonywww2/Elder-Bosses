@@ -30,6 +30,7 @@ public final class PromisedConsortSourceController {
         void setSourceTimer(int slot,double seconds);
         /** Actual behavior/goal exit; the host must not derive this from a guessed TAE tail. */
         boolean bodyEngineExited(Actor actor);
+        default boolean allowShortRecovery(Actor actor) { return false; }
         default void bodyEntryCompleted(PromisedConsortSourceAi.Entry completed) {}
         void synchronize(PromisedConsortSourceSession.Snapshot snapshot);
     }
@@ -47,6 +48,8 @@ public final class PromisedConsortSourceController {
     public PromisedConsortSourceController(Host host,PromisedConsortSourceBank bank) {
         this.host=Objects.requireNonNull(host); this.session=new PromisedConsortSourceSession(bank,host.cloneSpawnWaitMicros());
     }
+
+    public void configure(PromisedConsortSourceBank bank) { session.configure(bank); }
 
     /** Server simulation only. Rendering reads snapshots and never drives this method. */
     public void tick() {
@@ -71,7 +74,9 @@ public final class PromisedConsortSourceController {
             if (!continuation.started().isEmpty()) {shootCancellation=false;host.dispatch(session.advance(now));}
             // A continuation has a new identity; an exit response for the old
             // segment cannot cancel the newly started segment.
-            if (session.bodyActor().filter(actor.get()::equals).isPresent() && host.bodyEngineExited(actor.get())) {
+            if (session.bodyActor().filter(actor.get()::equals).isPresent()
+                    && (host.bodyEngineExited(actor.get())
+                    || host.allowShortRecovery(actor.get()) && session.recoveryReady(actor.get(),now))) {
                 var exit=session.engineExit(actor.get(),now); host.dispatch(exit);
                 if (session.bodyActor().isEmpty()) {
                     var completed=entry;

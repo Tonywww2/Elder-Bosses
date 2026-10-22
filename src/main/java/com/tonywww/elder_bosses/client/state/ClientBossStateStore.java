@@ -131,9 +131,10 @@ public final class ClientBossStateStore {
         hudSnapshot = selected;
     }
 
-    private static boolean isHudEligible(MaleniaCombatSnapshotPacket snapshot) {
-        return snapshot.combatState() != MaleniaCombatState.DEFEATED
-                && snapshot.combatState() != MaleniaCombatState.DORMANT;
+    public static boolean isHudEligible(MaleniaCombatSnapshotPacket snapshot) {
+        // Defeat still owns a subtitle while the death animation is playing.
+        return snapshot.combatState() != MaleniaCombatState.DORMANT
+                && (snapshot.combatState() != MaleniaCombatState.DEFEATED || snapshot.dialogueEvent() != null);
     }
 
     public record Snapshot(
@@ -167,10 +168,11 @@ public final class ClientBossStateStore {
         }
 
         public static Snapshot from(MaleniaCombatSnapshotPacket snapshot) {
+            boolean defeated = snapshot.combatState() == MaleniaCombatState.DEFEATED;
             return new Snapshot(
                     snapshot.entityId(),
-                    snapshot.stagger(),
-                    snapshot.staggerCapacity(),
+                    defeated ? 0 : snapshot.stagger(),
+                    defeated ? 0 : snapshot.staggerCapacity(),
                     snapshot.dialogueEvent() == null ? "" : "entity.elder_bosses.malenia",
                     snapshot.dialogueEvent() == null ? "" : snapshot.dialogueEvent().languageKey(),
                     snapshot.dialogueStartTick(),

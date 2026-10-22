@@ -15,7 +15,9 @@ def main():
     number('hit_detection.trajectory_hilt_extension',1.25,0,16)
     number('hit_detection.trajectory_arm_extension',1,0,16)
     number('hit_detection.segment_immunity_ticks',10,0,1200)
+    number('hit_detection.warning_lead_ticks',5,1,200)
     flag('entries.act14.invulnerable',True)
+    number('entries.act14.rain_tracking_chance',.1,0,1)
     number('projectiles.a205220400.flight_height',1.4,.1,16)
     # Two square light layers share a two-stage decay, followed by a ground halo.
     for name,value,lo,hi in [('inner_ratio',.52,.05,.95),('slow_end_alpha',.65,0,1),('slow_end_scale',.75,0,1),('halo_width_ratio',.16,.01,1)]:
@@ -31,6 +33,8 @@ def main():
         for name,value in zip(['width','height','slow_ticks','fast_ticks','halo_radius','halo_ticks'],values):
             number(f'visuals.holy_columns.{profile}.{name}',value,.1 if name in ['width','height','halo_radius'] else 0 if name=='halo_ticks' else 1,128 if name in ['width','height','halo_radius'] else 1200)
     flag('grab.instant_kill_enabled',True)
+    number('grab.damage.flat',20)
+    number('grab.damage.attack_ratio',2,0,4096)
     for area in read('source_ground_areas')['areas']:
         for name in ['length','width','angle','forward','yaw','height']:
             lo=-360 if name=='yaw' else -64 if name=='forward' else .01
@@ -63,9 +67,10 @@ def main():
         p=f'animations.a{i}.'
         arrival=[e for e in a['events'] if e['type']==760 and e['start_micros']<=start]
         standoff=arrival[-1]['fields'].get('Arrive Dist from Target',0) if arrival and i in [3031,3032,20002,20003,20004,20005] else 3.5 if i==20010 else 2 if i==3015 else 0
-        for name,v in zip(['windup_ticks','active_ticks','recovery_ticks'],phases[str(i)]): number(p+name,v/50000,(1 if name=='windup_ticks' and any(e['type']==1 for e in attacks) else 0) if name!='active_ticks' else .00002,1200000 if v>0 else 0)
-        for name,value,lo,hi in [('range_multiplier',1,0,16),('movement_multiplier',1,0,16),('vertical_movement_multiplier',1,0,16),('turn_speed_multiplier',1,0,16),('warning_lead_ticks',5,1,200),('target_lock_lead_ticks',round((next((e['start_micros'] for e in attacks if e['type']==1 and e['start_micros']>max((v['start_micros'] for v in a['events'] if v['type']==760),default=-1)),start)-max((v['start_micros'] for v in a['events'] if v['type']==760),default=start))/50000,5) if i in [20010,3010,3011,3015] else 1,0,200),('target_standoff',standoff,-32,32)]: number(p+name,value,lo,hi)
-        flag(p+'targeted_landing',i in [20010,3010,3011,3015,3025,3028,3031,3032,20002,20003,20004,20005,20006]);flag(p+'hyper_armor_active',True)
+        if i!=20011:
+            for name,v in zip(['windup_ticks','active_ticks','recovery_ticks'],phases[str(i)]): number(p+name,v/50000,(1 if name=='windup_ticks' and any(e['type']==1 for e in attacks) else 0) if name!='active_ticks' else .00002,1200000 if v>0 else 0)
+        for name,value,lo,hi in [('range_multiplier',1,0,16),('movement_multiplier',1,0,16),('vertical_movement_multiplier',1,0,16),('turn_speed_multiplier',1,0,16),('target_standoff',standoff,-32,32)]: number(p+name,value,lo,hi)
+        flag(p+'hyper_armor_active',True)
         if i==3028:
             next(f for f in fields if f['path']==p+'target_standoff')['default']=3
     for a in runtime['attacks']:
@@ -75,7 +80,6 @@ def main():
         number(p+'knockbackDist',c['knockbackDist'],-256,256)
         for k,v in c.items():
             if k.startswith('hit') and k.endswith('_Radius') and v>0: number(p+k,v,0,256)
-        number(p+'max_hits_per_target',1,1,1000,True)
     bullet_numbers=['life','dist','shootInterval','gravityInRange','gravityOutRange','initVellocity','accelInRange','accelOutRange','maxVellocity','minVellocity','accelTime','homingBeginDist','hitRadius','hitRadiusMax','spreadTime','numShoot','shootAngle','shootAngleXZ','shootAngleInterval','shootAngleXInterval','homingAngle','intervalCreateWaitTime','intervalCreateTimeMin','intervalCreateTimeMax']
     for b in runtime['bullets']:
         c=b['cells'];radius=max(c['hitRadius'],c['hitRadiusMax'],.1)
@@ -84,16 +88,20 @@ def main():
         number(f'projectiles.a{b["id"]}.simple_height',6 if c['initVellocity']<=.1 else max(2,radius*2),.01,512)
         number(f'projectiles.a{b["id"]}.warning_length',max(1,min(12,c['initVellocity']*.25)),.01,256)
         for k in bullet_numbers:
-            if k in b['cells']: number(f'projectiles.a{b["id"]}.{k}',b['cells'][k],-1000000 if k in ['life','hitRadiusMax','shootAngle','shootAngleXZ','shootAngleInterval','shootAngleXInterval','gravityInRange','gravityOutRange','accelInRange','accelOutRange'] else 0,1000000,k in ['numShoot','homingAngle'])
-        number(f'projectiles.a{b["id"]}.max_hits_per_target',1,1,1000,True)
+            if k in b['cells']:
+                minimum=-1000000 if k in ['life','hitRadiusMax','shootAngle','shootAngleXZ','shootAngleInterval','shootAngleXInterval','gravityInRange','gravityOutRange','accelInRange','accelOutRange'] else 0
+                if k=='life' and b['id'] in [205220310,205220311,205220312,205220316,205220317]: minimum=0
+                maximum=1 if b['id']==205220310 and k=='numShoot' else 1000000
+                number(f'projectiles.a{b["id"]}.{k}',b['cells'][k],minimum,maximum,k in ['numShoot','homingAngle'])
     for e in runtime['effects']: number(f'effects.a{e["id"]}.duration_ticks',(-1 if e['duration_seconds']<0 else e['duration_seconds']*20),-1,1200000)
     for k,v,lo,hi in [('grab.max_capture_distance',10,0,1024),('grab.max_capture_height',10,0,1024),('bleed.threshold',100,1,100000),('bleed.decay_per_second',5,0,100000),('bleed.buildup_per_pulse',4,0,100000),('bleed.duration_ticks',40,0,1200000),('bleed.pulse_interval_ticks',2,.01,1200000),('bleed.health_ratio',.15,0,1),('bleed.flat',1,0,100000),('terrain.max_step_up',1.25,0,4),('terrain.ground_search_depth',32,1,256),('terrain.max_ground_drop_per_tick',.75,.01,8),('terrain.foot_clearance',.04,0,.5)]: number(k,v,lo,hi)
-    result=dict(schema_version=1,original_only=True,old_project_actions_removed=True,entries=entries,source_phases=phases,fields=fields,source_sha256={n:hashlib.sha256((DATA/f'{n}.json').read_bytes()).hexdigest() for n in ['source_contracts','source_runtime_contracts']})
+    result=dict(schema_version=2,original_only=True,old_project_actions_removed=True,entries=entries,source_phases=phases,fields=fields,source_sha256={n:hashlib.sha256((DATA/f'{n}.json').read_bytes()).hexdigest() for n in ['source_contracts','source_runtime_contracts']})
     # Current design defaults are authored in the shared catalog. No user config
     # is read at runtime or silently imported during later regeneration.
     catalog=ROOT/'tools/shared/config/registered_defaults.json'
     if catalog.exists():
-        current={r['path']:r['default'] for r in json.loads(catalog.read_text(encoding='utf-8'))}
+        current={r['path']:r['default'] for name in ['fixed_defaults.json','registered_defaults.json']
+                 for r in json.loads((catalog.parent/name).read_text(encoding='utf-8'))}
         for f in fields:
             path=f['path']
             path=re.sub(r'^entries\.act(\d+)\.',lambda m:'entries.'+entries[int(m[1])]+'.',path)
@@ -101,6 +109,7 @@ def main():
             if public in current:f['default']=current[public]
     constants=json.loads((ROOT/'tools/consort/config/source_skill_constants.json').read_text(encoding='utf-8'))
     result['constants']=constants
+    result['constant_flags']=json.loads((ROOT/'tools/consort/config/source_skill_flags.json').read_text(encoding='utf-8'))
     result['fields']=[f for f in fields if f['path'] not in constants]
     fields=result['fields']
     content=json.dumps(result,indent=2)+'\n';(DATA/'source_config_defaults.json').write_text(content,encoding='utf-8')

@@ -1,0 +1,1 @@
+{"required":true,"minVersion":"0.8","package":"com.tonywww.elder_bosses.memorycheck.mixin","compatibilityLevel":"JAVA_17","client":["MemoryClientMixin"],"injectors":{"defaultRequire":1}}

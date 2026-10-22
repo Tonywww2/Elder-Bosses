@@ -108,7 +108,6 @@ public record PromisedConsortCombatConfigSnapshot(
             Offset introOffset,
             Offset phaseReturnOffset,
             boolean allowBlockBreaking,
-            String breakableBlockTag,
             String protectedBlockTag,
             double blockBreakRadius,
             int maxBlocksBrokenPerTick,
@@ -148,7 +147,7 @@ public record PromisedConsortCombatConfigSnapshot(
                                  boolean targetUnregisteredPlayers, boolean targetCreativePlayers, boolean creativePlayersCanJoin,
                                  String primaryTargetPolicy, String attackTargetPolicy, double maxSegmentPursuitDistance) {
                         this(distanceWeight, recentDamageWeight, itemUseWeight, recentDamageWindowTicks, targetUnregisteredPlayers,
-                                targetCreativePlayers, creativePlayersCanJoin, primaryTargetPolicy, attackTargetPolicy, maxSegmentPursuitDistance, 9.0,
+                                targetCreativePlayers, creativePlayersCanJoin, primaryTargetPolicy, attackTargetPolicy, maxSegmentPursuitDistance, 18.0,
                                 PromisedConsortRangedConfig.defaults());
                 }
 
@@ -243,6 +242,7 @@ public record PromisedConsortCombatConfigSnapshot(
     }
 
     public record Meteor(
+            boolean invulnerable,
             boolean damageGate,
             String damageGateMode,
             boolean acceptsStagger,

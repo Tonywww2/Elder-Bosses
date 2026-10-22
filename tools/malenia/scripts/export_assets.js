@@ -3,6 +3,8 @@
     let fs = require("fs");
     let root = require('path').join((globalThis.elderBossesRoot || process.env.ELDER_BOSSES_ROOT || process.cwd()), "");
     let workspace = root + "/tools/malenia";
+    if (JSON.parse(fs.readFileSync(workspace + "/current_assets.json", "utf8")).role === "binding_input_only")
+        throw new Error("This is the binding-input model. Export edits into tools/malenia/geo, then run tools/malenia-source/scripts/bind_models.py, bake_skin.py and build_contracts.py.");
     if (options.texturesOnly) {
         for (let [source, target] of [["geo/malenia.geo.json", "geo/malenia/malenia.geo.json"],
                 ["animations/malenia.animation.json", "animations/malenia/malenia.animation.json"]]) {

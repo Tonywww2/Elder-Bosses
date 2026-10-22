@@ -1,11 +1,11 @@
 package com.tonywww.elder_bosses.boss.malenia.controller;
 
-/** Same burst/link/rest policy as Radahn; a cancelled action never consumes a link. */
+/** A cancelled action never consumes a link; rest follows four to six completed skills. */
 public final class MaleniaBurstCadence {
     private int remaining;
 
     public void start(long seed) {
-        if (remaining == 0) remaining = 2 + (int) Long.remainderUnsigned(seed, 3);
+        if (remaining == 0) remaining = 4 + (int) Long.remainderUnsigned(seed, 3);
     }
 
     public boolean complete() {

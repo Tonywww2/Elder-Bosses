@@ -8,7 +8,8 @@ public enum MaleniaCombatState {
     AEONIA_OPENING(4, "aeonia_opening"),
     PHASE_2(5, "phase_2"),
     STUNNED(6, "stunned"),
-    DEFEATED(7, "defeated");
+    DEFEATED(7, "defeated"),
+    ARENA_CLEARING(8, "arena_clearing");
 
     private final int id;
     private final String serializedName;

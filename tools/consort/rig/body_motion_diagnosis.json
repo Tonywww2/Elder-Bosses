@@ -105,7 +105,7 @@
           ],
           "local_translation_delta_max": [
             0.0,
-            0.011990026739340465,
+            -0.27250534463305787,
             1.4901161193847656e-08
           ],
           "rotation_from_bind_max_degrees": 100.41417195893116
@@ -123,7 +123,7 @@
             -1.1920928955078125e-06,
             0.0
           ],
-          "rotation_from_bind_max_degrees": 60.83256250717451
+          "rotation_from_bind_max_degrees": 18.356533755216336
         }
       ],
       "source_pelvis_world_Y_min_max": [
@@ -132,7 +132,7 @@
       ],
       "body_Root_pelvis_Y_min_max": [
         1.7466801404953003,
-        2.596167997625571
+        2.3116726262531726
       ],
       "old_frozen_Root_pelvis_Y_min_max": [
         2.5841779708862305,
@@ -436,10 +436,10 @@
           "local_translation_delta_min": [
             -0.15680047869682312,
             -5.541369319005465e-08,
-            -552.8715913965631
+            -4.318231970071793
           ],
           "local_translation_delta_max": [
-            2.040189030310143,
+            0.29556047916412354,
             88.52089226007334,
             143.9794918000698
           ],
@@ -450,7 +450,7 @@
           "name": "Root",
           "local_translation_delta_min": [
             0.0,
-            -85.47025487170322,
+            -3.3468124866485596,
             1.4901161193847656e-08
           ],
           "local_translation_delta_max": [
@@ -458,7 +458,7 @@
             -0.2725663185119629,
             1.4901161193847656e-08
           ],
-          "rotation_from_bind_max_degrees": 176.15517936048846
+          "rotation_from_bind_max_degrees": 88.02388674904911
         },
         {
           "index": 8,
@@ -473,24 +473,24 @@
             -1.1920928955078125e-06,
             0.0
           ],
-          "rotation_from_bind_max_degrees": 179.95352088167314
+          "rotation_from_bind_max_degrees": 9.736282822208606
         }
       ],
       "source_pelvis_world_Y_min_max": [
-        -82.88607694854727,
+        -0.7626345711760223,
         90.8325039124476
       ],
       "body_Root_pelvis_Y_min_max": [
-        -82.88607690081699,
+        -0.7626345157623291,
         2.3116116523742676
       ],
       "old_frozen_Root_pelvis_Y_min_max": [
         2.5841779708862305,
         2.5841779708862305
       ],
-      "max_pelvis_error_from_freezing_body_Root": 85.47025487170322,
-      "max_foot_error_from_freezing_body_Root": 84.35796229753345,
-      "max_local_joint_error_from_freezing_Master": 552.8753557038401,
+      "max_pelvis_error_from_freezing_body_Root": 3.3468124866485596,
+      "max_foot_error_from_freezing_body_Root": 4.2739808538042094,
+      "max_local_joint_error_from_freezing_Master": 169.01499049467773,
       "extracted_root_motion_Y_min_max": [
         0.0,
         0.0
@@ -510,7 +510,7 @@
           ],
           "local_translation_delta_max": [
             0.0,
-            4.5792345574132565,
+            4.574735355604977,
             0.18019065260887146
           ],
           "rotation_from_bind_max_degrees": 0.0
@@ -525,7 +525,7 @@
           ],
           "local_translation_delta_max": [
             0.0,
-            -0.2725803852081299,
+            -0.27257728576660156,
             1.4901161193847656e-08
           ],
           "rotation_from_bind_max_degrees": 21.427379470224842
@@ -548,19 +548,19 @@
       ],
       "source_pelvis_world_Y_min_max": [
         2.31148597385083,
-        6.890825467371142
+        6.886332941283078
       ],
       "body_Root_pelvis_Y_min_max": [
         2.3115909099578857,
-        2.3115975856781006
+        2.311600685119629
       ],
       "old_frozen_Root_pelvis_Y_min_max": [
         2.5841779708862305,
         2.5841779708862305
       ],
       "max_pelvis_error_from_freezing_body_Root": 0.2725870609283451,
-      "max_foot_error_from_freezing_body_Root": 0.8740172160155008,
-      "max_local_joint_error_from_freezing_Master": 4.582778393408894,
+      "max_foot_error_from_freezing_body_Root": 0.8909870887779834,
+      "max_local_joint_error_from_freezing_Master": 4.578282674225108,
       "extracted_root_motion_Y_min_max": [
         0.0,
         0.0

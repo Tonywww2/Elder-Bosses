@@ -1,5 +1,6 @@
 plugins {
     id("dev.isxander.modstitch.base") version "0.8.5"
+    id("me.modmuss50.mod-publish-plugin") version "2.1.1"
 }
 
 val modId = property("mod.id").toString()
@@ -101,3 +102,8 @@ java {
     withSourcesJar()
     toolchain.languageVersion.set(JavaLanguageVersion.of(javaVersion))
 }
+
+apply(from = rootProject.file("gradle/compact-animations.gradle"))
+apply(from = rootProject.file("gradle/lazy-effects.gradle"))
+apply(from = rootProject.file("gradle/optimized-textures.gradle"))
+apply(from = rootProject.file("gradle/curseforge.gradle"))

@@ -9,10 +9,11 @@ public enum CurioProfile {
     GOLDEN_NEEDLE("charm"),
     CONSECRATED_PROSTHETIC_BLADE("charm"),
     YOUNG_LION_GREATSWORD("charm"),
-    CIRCLET_OF_FADING_LIGHT("head");
+    CIRCLET_OF_FADING_LIGHT("head"),
+    UNALLOYED_WINGED_HELM("head");
 
     public enum Stat {
-        ROT_CAPACITY, ATTACK_SPEED, ATTACK_DAMAGE, ARMOR, KNOCKBACK_RESISTANCE, LUCK
+        ROT_CAPACITY, ATTACK_SPEED
     }
 
     /** Percent bonuses use Minecraft's additive base multiplier, so they do not compound. */
@@ -36,10 +37,9 @@ public enum CurioProfile {
     public List<Bonus> bonuses(EquipmentSettings settings) {
         return switch (this) {
             case GOLDEN_NEEDLE -> List.of(flat(Stat.ROT_CAPACITY, settings.needleRotCapacity()));
-            case CONSECRATED_PROSTHETIC_BLADE -> List.of(percent(Stat.ATTACK_SPEED, settings.bladeAttackSpeed()));
-            case YOUNG_LION_GREATSWORD -> List.of(percent(Stat.ATTACK_DAMAGE, settings.greatswordAttackDamage()),
-                flat(Stat.KNOCKBACK_RESISTANCE, settings.greatswordKnockbackResistance()));
-            case CIRCLET_OF_FADING_LIGHT -> List.of(flat(Stat.ARMOR, settings.circletArmor()), flat(Stat.LUCK, settings.circletLuck()));
+            case CONSECRATED_PROSTHETIC_BLADE -> List.of(percent(Stat.ATTACK_SPEED, settings.accessories().bladeAttackSpeed()));
+            // Conditional damage and the helm's shared armor/Curios bonus are applied by equipment events.
+            case YOUNG_LION_GREATSWORD, CIRCLET_OF_FADING_LIGHT, UNALLOYED_WINGED_HELM -> List.of();
         };
     }
 

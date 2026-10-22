@@ -43,6 +43,28 @@ public final class StaggerRapidCheck {
         near(tuned.applyHealthLoss("a",1000,0,0).appliedIncrease(),100);
         tuned.applyHealthLoss("b",1000,0,60);
         near(tuned.snapshot(60).stagger(),150);
+        var paused = new StaggerTracker<String>(1000,1,.5,240,.25,
+                StaggerTracker.DEFAULT_DISTANCE_BANDS,0,20,2,70,80);
+        paused.applyHealthLoss("hit",40,0,0);
+        near(paused.snapshot(10).stagger(),40);
+        paused.pauseDecay(110);
+        near(paused.snapshot(110).stagger(),40);
+        near(paused.persistentState(110).remainingDecayDelayTicks(),10);
+        paused.pauseDecay(110);
+        near(paused.persistentState(110).remainingDecayDelayTicks(),10);
+        var pausedReload=StaggerTracker.<String>restore(paused.persistentState(110),500);
+        near(pausedReload.snapshot(510).stagger(),40);
+        near(pausedReload.snapshot(511).stagger(),38);
+        near(paused.snapshot(120).stagger(),40);
+        near(paused.snapshot(121).stagger(),38);
+        paused.pauseDecay(221);
+        near(paused.snapshot(221).stagger(),38);
+        near(paused.persistentState(221).remainingDecayDelayTicks(),0);
+        near(paused.snapshot(222).stagger(),36);
+        paused.pauseDecay(232);
+        paused.pauseDecay(242);
+        near(paused.snapshot(242).stagger(),36);
+        near(paused.snapshot(243).stagger(),34);
         System.out.println("StaggerRapidCheck passed: "+checks);
     }
 }

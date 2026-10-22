@@ -80,6 +80,14 @@ public final class ModItems {
             register("circlet_of_fading_light");
     public static final Supplier<Item> GATE_FRAGMENT = register("gate_fragment");
     public static final Supplier<Item> RUNE_FRAGMENT = register("rune_fragment");
+    public static final Supplier<Item> GREAT_RUNE_ARC = ITEMS.register("great_rune_arc",
+            com.tonywww.elder_bosses.platforms.item.PlatformRuneArcItem::new);
+    public static final Supplier<Item> MIQUELLA_GREAT_RUNE = ITEMS.register("miquella_great_rune",
+            () -> new com.tonywww.elder_bosses.platforms.item.PlatformGreatRuneItem("miquella"));
+    public static final Supplier<Item> RADAHN_GREAT_RUNE = ITEMS.register("radahn_great_rune",
+            () -> new com.tonywww.elder_bosses.platforms.item.PlatformGreatRuneItem("radahn"));
+    public static final Supplier<Item> MALENIA_GREAT_RUNE = ITEMS.register("malenia_great_rune",
+            () -> new com.tonywww.elder_bosses.platforms.item.PlatformGreatRuneItem("malenia"));
     public static final Supplier<BlockItem> HALIGTREE_ROOT = registerBlock("haligtree_root", ModBlocks.HALIGTREE_ROOT);
     public static final Supplier<BlockItem> HALIGTREE_ALTAR = registerBlock("haligtree_altar", ModBlocks.HALIGTREE_ALTAR);
     public static final Supplier<BlockItem> HALIGTREE_SILT = registerBlock("haligtree_silt", ModBlocks.HALIGTREE_SILT);

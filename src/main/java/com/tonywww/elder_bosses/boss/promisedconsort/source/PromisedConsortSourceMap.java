@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import net.minecraft.world.phys.Vec3;
 
-/** Encounter-centre landing with the original map evidence retained for reference. */
+/** Player-biased encounter landing with the original map evidence retained for reference. */
 public final class PromisedConsortSourceMap {
     public record Landing(Vec3 point,float yaw) {}
     private record Region(Vec3 position,float yaw,Vec3 dimensions) {
@@ -21,7 +21,14 @@ public final class PromisedConsortSourceMap {
     private static final class Holder {static final PromisedConsortSourceMap MAP=load();}
     public static PromisedConsortSourceMap get() {return Holder.MAP;}
     public Landing landing(PromisedConsortEntity owner) {
-        Vec3 center=owner.sourceArenaPoint(owner.arenaBinding().map(a->a.standingAnchor("arena_center")).orElse(owner.combatCenter()));
+        Vec3 center=owner.sourceArenaPoint(owner.combatCenter());
+        double radius=owner.sourceArenaRadius();
+        var data=PromisedConsortSourceExecutionData.get();var config=owner.sourceConfig();
+        double footprint=0;
+        for(int id:new int[]{205220441,205220442}) footprint=Math.max(footprint,PromisedConsortSourceProjectiles.warningRadius(
+                config,id,config.override("projectiles",id,data.bullet(id)),3024));
+        double maximumOffset=PromisedConsortSourceLanding.starfallOffsetLimit(radius,footprint,owner.getBbWidth());
+        center=owner.sourceArenaPoint(PromisedConsortSourceLanding.starfallCenter(center,owner.getTarget()==null?null:owner.getTarget().position(),maximumOffset));
         Vec3 floor=owner.sourceGroundPosition(center,center.y,owner.sourceConfig().number("terrain.max_step_up")).orElse(center);
         return new Landing(floor,owner.sourceMapYaw());
     }

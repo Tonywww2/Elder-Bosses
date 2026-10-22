@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "elder_bosses:slot/great_rune"
+    }
+  ]
+}

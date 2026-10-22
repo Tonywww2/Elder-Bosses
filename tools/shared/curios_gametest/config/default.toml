@@ -15,11 +15,27 @@ rot_capacity_bonus = 40.0
 
 [equipment.curios.consecrated_prosthetic_blade]
 attack_speed_bonus = 0.1
+combo_hits_per_stack = 4
+combo_duration_ticks = 50
+combo_damage_bonus_level_1 = 0.1
+combo_damage_bonus_level_2 = 0.15
+combo_damage_bonus_level_3 = 0.2
+combo_damage_bonus_level_4 = 0.25
+
+[equipment.curios.unalloyed_winged_helm]
+rot_capacity_bonus = 40.0
+rot_damage_reduction = 0.5
 
 [equipment.curios.young_lion_greatsword]
-attack_damage_bonus = 0.1
-knockback_resistance_bonus = 0.1
+stagger_damage_bonus = 0.15
+gravity_wave_chance = 0.3
+gravity_wave_cooldown_ticks = 200
+gravity_wave_radius = 6.0
+gravity_wave_damage_ratio = 1.0
+gravity_wave_slow_level = 2
+gravity_wave_slow_ticks = 40
 
 [equipment.curios.circlet_of_fading_light]
-armor_bonus = 2.0
-luck_bonus = 1.0
+holy_damage_reduction = 0.5
+holy_damage_ratio = 0.05
+

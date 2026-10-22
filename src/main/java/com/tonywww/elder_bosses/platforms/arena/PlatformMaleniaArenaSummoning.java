@@ -8,9 +8,7 @@ import com.tonywww.elder_bosses.platforms.registry.ModBlocks;
 import com.tonywww.elder_bosses.platforms.registry.ModEntities;
 import java.io.IOException;
 import java.util.LinkedHashSet;
-import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +20,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.phys.AABB;
 //? if forge {
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -52,7 +49,9 @@ public final class PlatformMaleniaArenaSummoning {
         if (player instanceof ServerPlayer serverPlayer) {
             Result result = summon(serverPlayer, event.getPos());
             if (result == Result.INVALID && !state.is(ModBlocks.HALIGTREE_ALTAR.get())) return;
-            serverPlayer.displayClientMessage(Component.translatable("block.elder_bosses.haligtree_altar." + result.key()), true);
+            // BLOCKED already reports the specific cause and position from summon().
+            if (result != Result.BLOCKED) serverPlayer.displayClientMessage(
+                    Component.translatable("block.elder_bosses.haligtree_altar." + result.key()), true);
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
@@ -69,7 +68,9 @@ public final class PlatformMaleniaArenaSummoning {
         boolean added = false;
         try {
             binding = findBinding(level, altar);
-            if (binding == null || !level.getBlockState(altar).isFaceSturdy(level, altar, Direction.UP)) return Result.INVALID;
+            var altarState = level.getBlockState(altar);
+            if (binding == null || !(altarState.is(ModBlocks.HALIGTREE_ALTAR.get())
+                    || altarState.is(Blocks.POLISHED_ANDESITE))) return Result.INVALID;
             var instances = PlatformMaleniaArenaSavedData.get(level);
             if (instances.occupied(binding.origin())) return Result.OCCUPIED;
             // Only the chamber is needed for combat, not the surface staircase.
@@ -82,17 +83,11 @@ public final class PlatformMaleniaArenaSummoning {
             boss = ModEntities.MALENIA.get().create(level);
             if (boss == null) return Result.FAILED;
             boss.bindArena(binding);
-            for (String name : List.of("boss_spawn", "arena_center", "aeonia_opening", "player_entry")) {
-                var position = binding.standingAnchor(name);
-                double halfWidth = boss.getBbWidth()/2.0 + .1;
-                var space = new AABB(position.x-halfWidth, position.y, position.z-halfWidth,
-                        position.x+halfWidth, position.y+boss.getBbHeight(), position.z+halfWidth);
-                if (!level.getWorldBorder().isWithinBounds(space) || space.minY < level.getMinBuildHeight()
-                        || space.maxY > level.getMaxBuildHeight() || !level.noCollision(boss,space) || level.containsAnyLiquid(space)) {
-                    return Result.BLOCKED;
-                }
-                BlockPos floor = binding.anchor(name).below();
-                if (!name.equals("aeonia_opening") && com.tonywww.elder_bosses.arena.MaleniaArenaFloor.top(level.getBlockState(floor),level,floor)<0) return Result.BLOCKED;
+            var obstruction = PlatformArenaSummonSpace.check(level, boss);
+            if (obstruction != null) {
+                player.displayClientMessage(obstruction.message(), true);
+                LogUtils.getLogger().info("Malenia summon blocked at altar {}: {}", altar, obstruction);
+                return Result.BLOCKED;
             }
             if (!instances.claim(binding,boss.getUUID())) return Result.OCCUPIED;
             if (!level.addFreshEntity(boss) || boss.isRemoved()) return Result.FAILED;

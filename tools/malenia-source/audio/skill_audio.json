@@ -1,0 +1,95 @@
+{
+  "source": "Original deterministic procedural synthesis",
+  "sounds": [
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/slash.ogg",
+      "sha256": "d9ee07fcf91b42c8ec83659a23408d20c4664daa1aff12008a49b23055584fd5",
+      "duration_seconds": 0.31709750566893424,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6785374283790588,
+      "rms": 0.08571328967809677
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/heavy_slash.ogg",
+      "sha256": "748fb6b7967752aa4f31e13240121eec3a43a04d30420132a896cbc7283c5cc5",
+      "duration_seconds": 0.4770975056689342,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.706455409526825,
+      "rms": 0.10675670206546783
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/thrust.ogg",
+      "sha256": "c76584dbb5c98356ef05e3da1ef7bce1a25fd25bca9d884073b92ddfcdb92ec8",
+      "duration_seconds": 0.3570975056689342,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6705688238143921,
+      "rms": 0.10526695102453232
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/rush.ogg",
+      "sha256": "eb70037ad19f30fb92030252fa8ca0b027d97217da9a53873a81dd8160595e89",
+      "duration_seconds": 0.5570975056689342,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6995817422866821,
+      "rms": 0.10876940190792084
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/wing.ogg",
+      "sha256": "aa24e8e1ca01645c2cba4d978d2be3ac5c9a6a77836f3aa3cd0e545e16ce12ca",
+      "duration_seconds": 0.7619047619047619,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6369572281837463,
+      "rms": 0.08964455127716064
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/phantom.ogg",
+      "sha256": "cc6b091f792dad6f6a4bf9f533f78b1d58649f11cbe46a06229d0a276ad0a1a2",
+      "duration_seconds": 0.6370975056689342,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6411819458007812,
+      "rms": 0.09924822300672531
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/rot_charge.ogg",
+      "sha256": "f7b29eeb174eb57b6c4ac3ff9615f4abafa2c9b4bde28a742da0d8905b90649f",
+      "duration_seconds": 1.35,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6303274631500244,
+      "rms": 0.11449669301509857
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/bloom.ogg",
+      "sha256": "825e3f545d986f7dee22b45d1d331173b34da3975e7b20eed2b6ebacc5b99524",
+      "duration_seconds": 1.85,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6885481476783752,
+      "rms": 0.07679178565740585
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/impact.ogg",
+      "sha256": "e5c9993d0310efbb4b56feafd6be21802029a79c6ac000b6ce8c82d1f9c389c7",
+      "duration_seconds": 0.5770975056689343,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6852988600730896,
+      "rms": 0.0646703690290451
+    },
+    {
+      "file": "src/main/resources/assets/elder_bosses/sounds/entity/malenia/impale.ogg",
+      "sha256": "03ca031f13f96ed075967cb47e7b441442484f32de2ab6a82f8da87f23183b9b",
+      "duration_seconds": 0.4170975056689342,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak": 0.6886269450187683,
+      "rms": 0.07416035234928131
+    }
+  ]
+}

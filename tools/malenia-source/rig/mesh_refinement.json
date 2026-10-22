@@ -1,0 +1,2843 @@
+{
+  "version": "c2120_continuous_torso_v1",
+  "skin_controls": [
+    {
+      "name": "mesh_skin_malenia__pelvis_00_01",
+      "shear_bones": [
+        "mesh_skin_malenia__pelvis_00_01_xy_stretch",
+        "mesh_skin_malenia__pelvis_00_01_xy_basis",
+        "mesh_skin_malenia__pelvis_00_01_xz_stretch",
+        "mesh_skin_malenia__pelvis_00_01_xz_basis",
+        "mesh_skin_malenia__pelvis_00_01_yz_stretch",
+        "mesh_skin_malenia__pelvis_00_01_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        23.354027268333333,
+        0.17684740833333357
+      ],
+      "weights": {
+        "8": 0.9166666666666671,
+        "65": 0.08333333333333291
+      },
+      "cube_half_size": [
+        3.36,
+        0.415353730555556,
+        2.5199840305555554
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__pelvis_00_02",
+      "shear_bones": [
+        "mesh_skin_malenia__pelvis_00_02_xy_stretch",
+        "mesh_skin_malenia__pelvis_00_02_xy_basis",
+        "mesh_skin_malenia__pelvis_00_02_xz_stretch",
+        "mesh_skin_malenia__pelvis_00_02_xz_basis",
+        "mesh_skin_malenia__pelvis_00_02_yz_stretch",
+        "mesh_skin_malenia__pelvis_00_02_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        23.944734729444445,
+        0.1768154694444446
+      ],
+      "weights": {
+        "8": 0.6388888888888891,
+        "65": 0.361111111111111
+      },
+      "cube_half_size": [
+        3.36,
+        0.41535373055555425,
+        2.5199840305555554
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__pelvis_00_03",
+      "shear_bones": [
+        "mesh_skin_malenia__pelvis_00_03_xy_stretch",
+        "mesh_skin_malenia__pelvis_00_03_xy_basis",
+        "mesh_skin_malenia__pelvis_00_03_xz_stretch",
+        "mesh_skin_malenia__pelvis_00_03_xz_basis",
+        "mesh_skin_malenia__pelvis_00_03_yz_stretch",
+        "mesh_skin_malenia__pelvis_00_03_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        24.535442190555557,
+        0.17678353055555562
+      ],
+      "weights": {
+        "8": 0.36111111111111094,
+        "65": 0.6388888888888891
+      },
+      "cube_half_size": [
+        3.36,
+        0.415353730555556,
+        2.5199840305555554
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__pelvis_00_04",
+      "shear_bones": [
+        "mesh_skin_malenia__pelvis_00_04_xy_stretch",
+        "mesh_skin_malenia__pelvis_00_04_xy_basis",
+        "mesh_skin_malenia__pelvis_00_04_xz_stretch",
+        "mesh_skin_malenia__pelvis_00_04_xz_basis",
+        "mesh_skin_malenia__pelvis_00_04_yz_stretch",
+        "mesh_skin_malenia__pelvis_00_04_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.121801600793653,
+        0.17675478365079367
+      ],
+      "weights": {
+        "8": 0.08537798654780115,
+        "65": 0.9146220134521988
+      },
+      "cube_half_size": [
+        3.36,
+        0.41100567968253976,
+        2.519987222539682
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__pelvis_00_05",
+      "shear_bones": [
+        "mesh_skin_malenia__pelvis_00_05_xy_stretch",
+        "mesh_skin_malenia__pelvis_00_05_xy_basis",
+        "mesh_skin_malenia__pelvis_00_05_xz_stretch",
+        "mesh_skin_malenia__pelvis_00_05_xz_basis",
+        "mesh_skin_malenia__pelvis_00_05_yz_stretch",
+        "mesh_skin_malenia__pelvis_00_05_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.686420756666667,
+        0.17674199666666657
+      ],
+      "weights": {
+        "65": 0.8333333333333336,
+        "66": 0.1666666666666664
+      },
+      "cube_half_size": [
+        3.36,
+        0.3936134761904765,
+        2.5199999904761903
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__body_00_00",
+      "shear_bones": [
+        "mesh_skin_malenia__body_00_00_xy_stretch",
+        "mesh_skin_malenia__body_00_00_xy_basis",
+        "mesh_skin_malenia__body_00_00_xz_stretch",
+        "mesh_skin_malenia__body_00_00_xz_basis",
+        "mesh_skin_malenia__body_00_00_yz_stretch",
+        "mesh_skin_malenia__body_00_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.576975366190478,
+        0.1767420004761905
+      ],
+      "weights": {
+        "65": 0.8809523809523807,
+        "66": 0.1190476190476193
+      },
+      "cube_half_size": [
+        2.52,
+        0.3936134761904765,
+        1.6799999904761904
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__body_00_01",
+      "shear_bones": [
+        "mesh_skin_malenia__body_00_01_xy_stretch",
+        "mesh_skin_malenia__body_00_01_xy_basis",
+        "mesh_skin_malenia__body_00_01_xz_stretch",
+        "mesh_skin_malenia__body_00_01_xz_basis",
+        "mesh_skin_malenia__body_00_01_yz_stretch",
+        "mesh_skin_malenia__body_00_01_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        26.12420231857143,
+        0.17674198142857156
+      ],
+      "weights": {
+        "65": 0.6428571428571421,
+        "66": 0.35714285714285793
+      },
+      "cube_half_size": [
+        2.52,
+        0.3936134761904765,
+        1.6799999904761904
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__body_00_02",
+      "shear_bones": [
+        "mesh_skin_malenia__body_00_02_xy_stretch",
+        "mesh_skin_malenia__body_00_02_xy_basis",
+        "mesh_skin_malenia__body_00_02_xz_stretch",
+        "mesh_skin_malenia__body_00_02_xz_basis",
+        "mesh_skin_malenia__body_00_02_yz_stretch",
+        "mesh_skin_malenia__body_00_02_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        26.67142927095238,
+        0.17674196238095252
+      ],
+      "weights": {
+        "65": 0.404761904761905,
+        "66": 0.595238095238095
+      },
+      "cube_half_size": [
+        2.52,
+        0.3936134761904747,
+        1.6799999904761904
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__body_00_03",
+      "shear_bones": [
+        "mesh_skin_malenia__body_00_03_xy_stretch",
+        "mesh_skin_malenia__body_00_03_xy_basis",
+        "mesh_skin_malenia__body_00_03_xz_stretch",
+        "mesh_skin_malenia__body_00_03_xz_basis",
+        "mesh_skin_malenia__body_00_03_yz_stretch",
+        "mesh_skin_malenia__body_00_03_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        27.218656223333333,
+        0.17674194333333348
+      ],
+      "weights": {
+        "65": 0.1666666666666664,
+        "66": 0.8333333333333336
+      },
+      "cube_half_size": [
+        2.52,
+        0.3936134761904765,
+        1.6799999904761904
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__body_00_04",
+      "shear_bones": [
+        "mesh_skin_malenia__body_00_04_xy_stretch",
+        "mesh_skin_malenia__body_00_04_xy_basis",
+        "mesh_skin_malenia__body_00_04_xz_stretch",
+        "mesh_skin_malenia__body_00_04_xz_basis",
+        "mesh_skin_malenia__body_00_04_yz_stretch",
+        "mesh_skin_malenia__body_00_04_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        27.765888003333334,
+        0.17692449666666676
+      ],
+      "weights": {
+        "66": 0.9285709034658243,
+        "67": 0.07142909653417572
+      },
+      "cube_half_size": [
+        2.52,
+        0.3936183038095241,
+        1.6801825628571427
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__body_00_05",
+      "shear_bones": [
+        "mesh_skin_malenia__body_00_05_xy_stretch",
+        "mesh_skin_malenia__body_00_05_xy_basis",
+        "mesh_skin_malenia__body_00_05_xz_stretch",
+        "mesh_skin_malenia__body_00_05_xz_basis",
+        "mesh_skin_malenia__body_00_05_yz_stretch",
+        "mesh_skin_malenia__body_00_05_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        28.31312581785714,
+        0.1773352654761905
+      ],
+      "weights": {
+        "66": 0.6904761904761906,
+        "67": 0.3095238095238094
+      },
+      "cube_half_size": [
+        2.52,
+        0.39361951071428514,
+        1.680228205952381
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__chest_00_00",
+      "shear_bones": [
+        "mesh_skin_malenia__chest_00_00_xy_stretch",
+        "mesh_skin_malenia__chest_00_00_xy_basis",
+        "mesh_skin_malenia__chest_00_00_xz_stretch",
+        "mesh_skin_malenia__chest_00_00_xz_basis",
+        "mesh_skin_malenia__chest_00_00_yz_stretch",
+        "mesh_skin_malenia__chest_00_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        28.18543671285714,
+        0.17722876936507936
+      ],
+      "weights": {
+        "66": 0.7460317460317469,
+        "67": 0.25396825396825307
+      },
+      "cube_half_size": [
+        3.36,
+        0.37537820999999816,
+        1.6802129922222222
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__chest_00_01",
+      "shear_bones": [
+        "mesh_skin_malenia__chest_00_01_xy_stretch",
+        "mesh_skin_malenia__chest_00_01_xy_basis",
+        "mesh_skin_malenia__chest_00_01_xz_stretch",
+        "mesh_skin_malenia__chest_00_01_xz_basis",
+        "mesh_skin_malenia__chest_00_01_yz_stretch",
+        "mesh_skin_malenia__chest_00_01_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        28.69619313285714,
+        0.17765475380952378
+      ],
+      "weights": {
+        "66": 0.5238095238095246,
+        "67": 0.47619047619047533
+      },
+      "cube_half_size": [
+        3.36,
+        0.3753782100000017,
+        1.6802129922222222
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__chest_00_02",
+      "shear_bones": [
+        "mesh_skin_malenia__chest_00_02_xy_stretch",
+        "mesh_skin_malenia__chest_00_02_xy_basis",
+        "mesh_skin_malenia__chest_00_02_xz_stretch",
+        "mesh_skin_malenia__chest_00_02_xz_basis",
+        "mesh_skin_malenia__chest_00_02_yz_stretch",
+        "mesh_skin_malenia__chest_00_02_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        29.20694955285714,
+        0.1780807382539682
+      ],
+      "weights": {
+        "66": 0.3015873015873025,
+        "67": 0.6984126984126975
+      },
+      "cube_half_size": [
+        3.36,
+        0.37537820999999816,
+        1.6802129922222222
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__chest_00_03",
+      "shear_bones": [
+        "mesh_skin_malenia__chest_00_03_xy_stretch",
+        "mesh_skin_malenia__chest_00_03_xy_basis",
+        "mesh_skin_malenia__chest_00_03_xz_stretch",
+        "mesh_skin_malenia__chest_00_03_xz_basis",
+        "mesh_skin_malenia__chest_00_03_yz_stretch",
+        "mesh_skin_malenia__chest_00_03_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        29.734062085317458,
+        0.18375668257142863
+      ],
+      "weights": {
+        "66": 0.07224878769350707,
+        "67": 0.9277512123064929
+      },
+      "cube_half_size": [
+        3.36,
+        0.39173432246031836,
+        1.685462952095238
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__phase_two_body_00_00",
+      "shear_bones": [
+        "mesh_skin_malenia__phase_two_body_00_00_xy_stretch",
+        "mesh_skin_malenia__phase_two_body_00_00_xy_basis",
+        "mesh_skin_malenia__phase_two_body_00_00_xz_stretch",
+        "mesh_skin_malenia__phase_two_body_00_00_xz_basis",
+        "mesh_skin_malenia__phase_two_body_00_00_yz_stretch",
+        "mesh_skin_malenia__phase_two_body_00_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        28.8212763377551,
+        -1.922240923469388
+      ],
+      "weights": {
+        "66": 0.46938775510204056,
+        "67": 0.5306122448979594
+      },
+      "cube_half_size": [
+        3.36,
+        0.354531009183673,
+        0.4201956051020407
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__phase_two_body_00_01",
+      "shear_bones": [
+        "mesh_skin_malenia__phase_two_body_00_01_xy_stretch",
+        "mesh_skin_malenia__phase_two_body_00_01_xy_basis",
+        "mesh_skin_malenia__phase_two_body_00_01_xz_stretch",
+        "mesh_skin_malenia__phase_two_body_00_01_xz_basis",
+        "mesh_skin_malenia__phase_two_body_00_01_yz_stretch",
+        "mesh_skin_malenia__phase_two_body_00_01_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        29.290338356122447,
+        -1.9218497132653063
+      ],
+      "weights": {
+        "66": 0.26530612244897966,
+        "67": 0.7346938775510203
+      },
+      "cube_half_size": [
+        3.36,
+        0.35453100918367475,
+        0.4201956051020407
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__phase_two_body_00_02",
+      "shear_bones": [
+        "mesh_skin_malenia__phase_two_body_00_02_xy_stretch",
+        "mesh_skin_malenia__phase_two_body_00_02_xy_basis",
+        "mesh_skin_malenia__phase_two_body_00_02_xz_stretch",
+        "mesh_skin_malenia__phase_two_body_00_02_xz_basis",
+        "mesh_skin_malenia__phase_two_body_00_02_yz_stretch",
+        "mesh_skin_malenia__phase_two_body_00_02_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        29.780429661938776,
+        -1.9147085546530613
+      ],
+      "weights": {
+        "66": 0.05207497193246691,
+        "67": 0.9479250280675331
+      },
+      "cube_half_size": [
+        3.36,
+        0.3755602966326518,
+        0.42694555351020413
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__phase_two_body_01_00",
+      "shear_bones": [
+        "mesh_skin_malenia__phase_two_body_01_00_xy_stretch",
+        "mesh_skin_malenia__phase_two_body_01_00_xy_basis",
+        "mesh_skin_malenia__phase_two_body_01_00_xz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_00_xz_basis",
+        "mesh_skin_malenia__phase_two_body_01_00_yz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        23.460354611333333,
+        -1.9231583406666668
+      ],
+      "weights": {
+        "8": 0.866666666666667,
+        "65": 0.133333333333333
+      },
+      "cube_half_size": [
+        3.36,
+        0.4035395813333328,
+        0.4199846693333332
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__phase_two_body_01_01",
+      "shear_bones": [
+        "mesh_skin_malenia__phase_two_body_01_01_xy_stretch",
+        "mesh_skin_malenia__phase_two_body_01_01_xy_basis",
+        "mesh_skin_malenia__phase_two_body_01_01_xz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_01_xz_basis",
+        "mesh_skin_malenia__phase_two_body_01_01_yz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_01_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        24.027433774,
+        -1.923189002
+      ],
+      "weights": {
+        "8": 0.600000000000001,
+        "65": 0.399999999999999
+      },
+      "cube_half_size": [
+        3.36,
+        0.4035395813333328,
+        0.4199846693333332
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__phase_two_body_01_02",
+      "shear_bones": [
+        "mesh_skin_malenia__phase_two_body_01_02_xy_stretch",
+        "mesh_skin_malenia__phase_two_body_01_02_xy_basis",
+        "mesh_skin_malenia__phase_two_body_01_02_xz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_02_xz_basis",
+        "mesh_skin_malenia__phase_two_body_01_02_yz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_02_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        24.594512936666664,
+        -1.9232196633333334
+      ],
+      "weights": {
+        "8": 0.33333333333333504,
+        "65": 0.666666666666665
+      },
+      "cube_half_size": [
+        3.36,
+        0.4035395813333328,
+        0.41998466933333334
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__phase_two_body_01_03",
+      "shear_bones": [
+        "mesh_skin_malenia__phase_two_body_01_03_xy_stretch",
+        "mesh_skin_malenia__phase_two_body_01_03_xy_basis",
+        "mesh_skin_malenia__phase_two_body_01_03_xz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_03_xz_basis",
+        "mesh_skin_malenia__phase_two_body_01_03_yz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_03_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.15637443828571,
+        -1.9232464942857144
+      ],
+      "weights": {
+        "8": 0.06912025052403115,
+        "65": 0.9308797494759689
+      },
+      "cube_half_size": [
+        3.36,
+        0.39832192028571434,
+        0.41998849971428553
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__phase_two_body_01_04",
+      "shear_bones": [
+        "mesh_skin_malenia__phase_two_body_01_04_xy_stretch",
+        "mesh_skin_malenia__phase_two_body_01_04_xy_basis",
+        "mesh_skin_malenia__phase_two_body_01_04_xz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_04_xz_basis",
+        "mesh_skin_malenia__phase_two_body_01_04_yz_stretch",
+        "mesh_skin_malenia__phase_two_body_01_04_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.697365295714285,
+        -1.923258003714286
+      ],
+      "weights": {
+        "65": 0.8285714285714295,
+        "66": 0.17142857142857051
+      },
+      "cube_half_size": [
+        3.36,
+        0.382668937142859,
+        0.4199999908571428
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_01_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_01_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_01_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_01_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_01_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_01_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_01_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        27.601740435,
+        0.1777004350000002
+      ],
+      "weights": {
+        "66": 0.9999889727823247,
+        "67": 1.1027217675372816e-05
+      },
+      "cube_half_size": [
+        3.36,
+        2.2983785449999985,
+        2.520958425
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_02_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_02_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_02_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_02_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_02_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_02_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_02_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        29.685058052857144,
+        -2.6197291298571423
+      ],
+      "weights": {
+        "66": 0.0935696846313876,
+        "67": 0.9064303153686124
+      },
+      "cube_half_size": [
+        0.84,
+        3.0683514771428566,
+        0.5635289058571431
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_03_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_03_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_03_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_03_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_03_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_03_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_03_00_yz_basis"
+      ],
+      "pivot": [
+        -2.52,
+        29.39063716642857,
+        -2.714639195428571
+      ],
+      "weights": {
+        "66": 0.22166766067013133,
+        "67": 0.7783323393298687
+      },
+      "cube_half_size": [
+        0.84,
+        1.4605786635714253,
+        0.4683450274285714
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_04_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_04_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_04_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_04_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_04_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_04_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_04_00_yz_basis"
+      ],
+      "pivot": [
+        -3.7799999999999994,
+        27.93007660642857,
+        0.17770042357142857
+      ],
+      "weights": {
+        "66": 0.8571349805588033,
+        "67": 0.1428650194411967
+      },
+      "cube_half_size": [
+        0.4199999999999997,
+        1.9700423735714274,
+        1.6809584364285712
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_05_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_05_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_05_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_05_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_05_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_05_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_05_00_yz_basis"
+      ],
+      "pivot": [
+        2.52,
+        29.39063716642857,
+        -2.714639195428571
+      ],
+      "weights": {
+        "66": 0.22166766067013133,
+        "67": 0.7783323393298687
+      },
+      "cube_half_size": [
+        0.84,
+        1.4605786635714253,
+        0.4683450274285714
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_06_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_06_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_06_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_06_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_06_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_06_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_06_00_yz_basis"
+      ],
+      "pivot": [
+        3.7799999999999994,
+        27.93007660642857,
+        0.17770042357142857
+      ],
+      "weights": {
+        "66": 0.8571349805588033,
+        "67": 0.1428650194411967
+      },
+      "cube_half_size": [
+        0.4199999999999997,
+        1.9700423735714274,
+        1.6809584364285712
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_10_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_10_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_10_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_10_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_10_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_10_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_10_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        29.557351422883926,
+        -3.619955763876429
+      ],
+      "weights": {
+        "66": 0.1491328650318603,
+        "67": 0.8508671349681397
+      },
+      "cube_half_size": [
+        0.24569999999999997,
+        2.3709815897410706,
+        0.15830229166642873
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_11_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_11_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_11_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_11_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_11_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_11_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_11_00_yz_basis"
+      ],
+      "pivot": [
+        0.5376,
+        29.683831284077378,
+        -3.28162515900238
+      ],
+      "weights": {
+        "66": 0.09410343276203748,
+        "67": 0.9058965672379625
+      },
+      "cube_half_size": [
+        0.4329569999999999,
+        3.061652438839282,
+        0.1991328769023808
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_12_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_12_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_12_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_12_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_12_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_12_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_12_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        26.905639670436667,
+        -3.4247580457713327
+      ],
+      "weights": {
+        "65": 0.3028583333333331,
+        "66": 0.6971416666666669
+      },
+      "cube_half_size": [
+        0.2352,
+        0.37774802909380867,
+        0.055999986851523964
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_13_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_13_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_13_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_13_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_13_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_13_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_13_00_yz_basis"
+      ],
+      "pivot": [
+        -0.5375999999999999,
+        29.683831284077378,
+        -3.28162515900238
+      ],
+      "weights": {
+        "66": 0.09410343276203748,
+        "67": 0.9058965672379625
+      },
+      "cube_half_size": [
+        0.432957,
+        3.061652438839282,
+        0.1991328769023808
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_15_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_15_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_15_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_15_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_15_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_15_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_15_00_yz_basis"
+      ],
+      "pivot": [
+        -2.9548189999999996,
+        29.300057445687465,
+        -3.6266008255463134
+      ],
+      "weights": {
+        "66": 0.2610774968330454,
+        "67": 0.7389225031669546
+      },
+      "cube_half_size": [
+        0.34650000000000003,
+        0.676767495265036,
+        0.059805223838114596
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_16_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_16_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_16_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_16_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_16_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_16_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_16_00_yz_basis"
+      ],
+      "pivot": [
+        -2.3868494999999994,
+        29.298550583020244,
+        -3.336995235997519
+      ],
+      "weights": {
+        "66": 0.26173310948397077,
+        "67": 0.7382668905160292
+      },
+      "cube_half_size": [
+        0.3651305,
+        1.437241718425172,
+        0.09804632588721907
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_17_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_17_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_17_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_17_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_17_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_17_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_17_00_yz_basis"
+      ],
+      "pivot": [
+        -3.280928,
+        28.336720028266036,
+        -3.3792050563245355
+      ],
+      "weights": {
+        "66": 0.6802107142857134,
+        "67": 0.3197892857142865
+      },
+      "cube_half_size": [
+        0.33599999999999985,
+        0.389751839646749,
+        0.05576506340474996
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_18_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_18_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_18_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_18_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_18_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_18_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_18_00_yz_basis"
+      ],
+      "pivot": [
+        -3.5227815,
+        29.58984079046778,
+        -3.3196758723332045
+      ],
+      "weights": {
+        "66": 0.13499724347065023,
+        "67": 0.8650027565293498
+      },
+      "cube_half_size": [
+        0.3651305,
+        1.4905814545751355,
+        0.1151672325271047
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_20_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_20_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_20_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_20_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_20_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_20_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_20_00_yz_basis"
+      ],
+      "pivot": [
+        2.9548189999999996,
+        29.300057445687465,
+        -3.6266008255463134
+      ],
+      "weights": {
+        "66": 0.2610774968330454,
+        "67": 0.7389225031669546
+      },
+      "cube_half_size": [
+        0.34650000000000003,
+        0.676767495265036,
+        0.059805223838114596
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_21_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_21_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_21_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_21_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_21_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_21_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_21_00_yz_basis"
+      ],
+      "pivot": [
+        3.5227815,
+        29.58984079046778,
+        -3.3196758723332045
+      ],
+      "weights": {
+        "66": 0.13499724347065023,
+        "67": 0.8650027565293498
+      },
+      "cube_half_size": [
+        0.3651305,
+        1.4905814545751355,
+        0.1151672325271047
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_22_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_22_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_22_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_22_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_22_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_22_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_22_00_yz_basis"
+      ],
+      "pivot": [
+        3.280928,
+        28.336720028266036,
+        -3.3792050563245355
+      ],
+      "weights": {
+        "66": 0.6802107142857134,
+        "67": 0.3197892857142865
+      },
+      "cube_half_size": [
+        0.33599999999999985,
+        0.389751839646749,
+        0.05576506340474996
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_torso_23_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_torso_23_00_xy_stretch",
+        "mesh_skin_malenia__armor_torso_23_00_xy_basis",
+        "mesh_skin_malenia__armor_torso_23_00_xz_stretch",
+        "mesh_skin_malenia__armor_torso_23_00_xz_basis",
+        "mesh_skin_malenia__armor_torso_23_00_yz_stretch",
+        "mesh_skin_malenia__armor_torso_23_00_yz_basis"
+      ],
+      "pivot": [
+        2.3868495,
+        29.298550583020244,
+        -3.336995235997519
+      ],
+      "weights": {
+        "66": 0.26173310948397077,
+        "67": 0.7382668905160292
+      },
+      "cube_half_size": [
+        0.3651304999999998,
+        1.437241718425172,
+        0.09804632588721907
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_00_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_00_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_00_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_00_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_00_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_00_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_00_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        23.885663983333334,
+        0.17681866333333351
+      ],
+      "weights": {
+        "8": 0.6666666666666667,
+        "65": 0.3333333333333333
+      },
+      "cube_half_size": [
+        4.872,
+        0.7088489533333338,
+        3.3599616733333333
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_01_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_01_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_01_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_01_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_01_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_01_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_01_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        24.948937413333333,
+        0.17676117333333363
+      ],
+      "weights": {
+        "8": 0.16666666666666752,
+        "65": 0.8333333333333325
+      },
+      "cube_half_size": [
+        4.872,
+        0.3544244766666669,
+        3.359980836666667
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_02_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_02_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_02_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_02_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_02_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_02_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_02_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        24.240088460000003,
+        -3.6032004999999994
+      ],
+      "weights": {
+        "8": 0.4999999999999991,
+        "65": 0.5000000000000009
+      },
+      "cube_half_size": [
+        0.84,
+        1.0632734300000006,
+        0.4199425099999998
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_04_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_04_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_04_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_04_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_04_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_04_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_04_00_yz_basis"
+      ],
+      "pivot": [
+        5.292,
+        24.240088460000003,
+        0.1767995
+      ],
+      "weights": {
+        "8": 0.4999999999999991,
+        "65": 0.5000000000000009
+      },
+      "cube_half_size": [
+        0.41999999999999993,
+        1.0632734300000006,
+        0.83994251
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_05_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_05_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_05_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_05_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_05_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_05_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_05_00_yz_basis"
+      ],
+      "pivot": [
+        -5.292,
+        24.240088460000003,
+        0.1767995
+      ],
+      "weights": {
+        "8": 0.4999999999999991,
+        "65": 0.5000000000000009
+      },
+      "cube_half_size": [
+        0.41999999999999993,
+        1.0632734300000006,
+        0.83994251
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_06_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_06_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_06_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_06_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_06_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_06_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_06_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        24.240088460000003,
+        -4.397000499999999
+      ],
+      "weights": {
+        "8": 0.4999999999999991,
+        "65": 0.5000000000000009
+      },
+      "cube_half_size": [
+        0.3129,
+        0.5404973269166682,
+        0.04617077591666652
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_07_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_07_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_07_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_07_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_07_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_07_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_07_00_yz_basis"
+      ],
+      "pivot": [
+        0.5712035,
+        24.240088460000003,
+        -4.1870005
+      ],
+      "weights": {
+        "8": 0.4999999999999991,
+        "65": 0.5000000000000009
+      },
+      "cube_half_size": [
+        0.34985649999999996,
+        1.05736635538889,
+        0.04614282938888836
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_08_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_08_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_08_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_08_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_08_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_08_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_08_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        23.442636341037307,
+        -4.186957382659694
+      ],
+      "weights": {
+        "8": 0.8749986111111105,
+        "65": 0.12500138888888945
+      },
+      "cube_half_size": [
+        0.3024,
+        0.3268591129939171,
+        0.04618232709491643
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_09_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_09_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_09_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_09_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_09_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_09_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_09_00_yz_basis"
+      ],
+      "pivot": [
+        -0.5711965,
+        24.240088460000003,
+        -4.1870005
+      ],
+      "weights": {
+        "8": 0.4999999999999991,
+        "65": 0.5000000000000009
+      },
+      "cube_half_size": [
+        0.34985649999999996,
+        1.05736635538889,
+        0.04614282938888836
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia__armor_waist_10_00",
+      "shear_bones": [
+        "mesh_skin_malenia__armor_waist_10_00_xy_stretch",
+        "mesh_skin_malenia__armor_waist_10_00_xy_basis",
+        "mesh_skin_malenia__armor_waist_10_00_xz_stretch",
+        "mesh_skin_malenia__armor_waist_10_00_xz_basis",
+        "mesh_skin_malenia__armor_waist_10_00_yz_stretch",
+        "mesh_skin_malenia__armor_waist_10_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.03529984815122,
+        -4.187041968361496
+      ],
+      "weights": {
+        "8": 0.1260550834270271,
+        "65": 0.8739449165729729
+      },
+      "cube_half_size": [
+        0.3024,
+        0.32461247510782876,
+        0.04618397639311489
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_00_01",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_00_01_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_01_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_01_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_01_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_01_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_01_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        23.354027268333333,
+        0.17684740833333357
+      ],
+      "weights": {
+        "8": 0.9166666666666671,
+        "65": 0.08333333333333291
+      },
+      "cube_half_size": [
+        3.1919999999999997,
+        0.415353730555556,
+        2.0579840305555557
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_00_02",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_00_02_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_02_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_02_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_02_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_02_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_02_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        23.944734729444445,
+        0.17681546944444448
+      ],
+      "weights": {
+        "8": 0.6388888888888891,
+        "65": 0.361111111111111
+      },
+      "cube_half_size": [
+        3.1919999999999997,
+        0.41535373055555425,
+        2.0579840305555552
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_00_03",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_00_03_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_03_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_03_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_03_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_03_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_03_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        24.535442190555557,
+        0.17678353055555573
+      ],
+      "weights": {
+        "8": 0.36111111111111094,
+        "65": 0.6388888888888891
+      },
+      "cube_half_size": [
+        3.1919999999999997,
+        0.415353730555556,
+        2.0579840305555552
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_00_04",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_00_04_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_04_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_04_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_04_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_04_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_04_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.121801600793653,
+        0.17675478365079367
+      ],
+      "weights": {
+        "8": 0.08537798654780115,
+        "65": 0.9146220134521988
+      },
+      "cube_half_size": [
+        3.1919999999999997,
+        0.41100567968253976,
+        2.0579872225396825
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_00_05",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_00_05_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_05_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_05_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_05_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_00_05_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_00_05_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.686420756666667,
+        0.17674199666666657
+      ],
+      "weights": {
+        "65": 0.8333333333333336,
+        "66": 0.1666666666666664
+      },
+      "cube_half_size": [
+        3.1919999999999997,
+        0.3936134761904765,
+        2.0579999904761905
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_01_01",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_01_01_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_01_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_01_01_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_01_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_01_01_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_01_yz_basis"
+      ],
+      "pivot": [
+        0.07699999999999951,
+        23.442633387500003,
+        -1.9651573824999997
+      ],
+      "weights": {
+        "8": 0.8749999999999989,
+        "65": 0.12500000000000105
+      },
+      "cube_half_size": [
+        3.2129999999999996,
+        0.3858183575000006,
+        0.11198562750000007
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_01_02",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_01_02_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_02_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_01_02_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_02_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_01_02_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_02_yz_basis"
+      ],
+      "pivot": [
+        0.07699999999999951,
+        23.9742701025,
+        -1.9651861274999998
+      ],
+      "weights": {
+        "8": 0.6250000000000002,
+        "65": 0.3749999999999998
+      },
+      "cube_half_size": [
+        3.2129999999999996,
+        0.3858183575000006,
+        0.11198562749999996
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_01_03",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_01_03_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_03_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_01_03_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_03_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_01_03_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_03_yz_basis"
+      ],
+      "pivot": [
+        0.07699999999999951,
+        24.5059068175,
+        -1.9652148724999998
+      ],
+      "weights": {
+        "8": 0.3749999999999998,
+        "65": 0.6250000000000002
+      },
+      "cube_half_size": [
+        3.2129999999999996,
+        0.3858183574999988,
+        0.11198562750000018
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_01_04",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_01_04_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_04_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_01_04_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_04_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_01_04_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_01_04_yz_basis"
+      ],
+      "pivot": [
+        0.07699999999999951,
+        25.037543532500003,
+        -1.9652436174999997
+      ],
+      "weights": {
+        "8": 0.12499999999999933,
+        "65": 0.8750000000000007
+      },
+      "cube_half_size": [
+        3.2129999999999996,
+        0.3858183575000006,
+        0.11198562750000007
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_02_00",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_02_00_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_02_00_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_02_00_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_02_00_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_02_00_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_02_00_yz_basis"
+      ],
+      "pivot": [
+        1.7570000000000001,
+        24.810630376924603,
+        -2.1542236606468252
+      ],
+      "weights": {
+        "8": 0.23170498724650623,
+        "65": 0.7682950127534938
+      },
+      "cube_half_size": [
+        1.617,
+        0.7772895283134922,
+        0.13996566074206318
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_03_00",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_03_00_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_03_00_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_03_00_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_03_00_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_03_00_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_03_00_yz_basis"
+      ],
+      "pivot": [
+        -1.6555,
+        24.08650452011111,
+        -2.161192195888889
+      ],
+      "weights": {
+        "8": 0.5722222222222233,
+        "65": 0.42777777777777665
+      },
+      "cube_half_size": [
+        1.5995,
+        0.9569460869999986,
+        0.1539482590000001
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__pelvis_04_03",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__pelvis_04_03_xy_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_04_03_xy_basis",
+        "mesh_skin_malenia_phase_two__pelvis_04_03_xz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_04_03_xz_basis",
+        "mesh_skin_malenia_phase_two__pelvis_04_03_yz_stretch",
+        "mesh_skin_malenia_phase_two__pelvis_04_03_yz_basis"
+      ],
+      "pivot": [
+        -0.119,
+        23.679654756270835,
+        -1.9616701979791664
+      ],
+      "weights": {
+        "8": 0.7635416666666659,
+        "65": 0.2364583333333341
+      },
+      "cube_half_size": [
+        1.071,
+        0.37326582395138963,
+        0.1294863062013889
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__body_00_00",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__body_00_00_xy_stretch",
+        "mesh_skin_malenia_phase_two__body_00_00_xy_basis",
+        "mesh_skin_malenia_phase_two__body_00_00_xz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_00_xz_basis",
+        "mesh_skin_malenia_phase_two__body_00_00_yz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        25.576975366190478,
+        0.1767420004761905
+      ],
+      "weights": {
+        "65": 0.8809523809523807,
+        "66": 0.1190476190476193
+      },
+      "cube_half_size": [
+        2.436,
+        0.3936134761904765,
+        1.5259999904761905
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__body_00_01",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__body_00_01_xy_stretch",
+        "mesh_skin_malenia_phase_two__body_00_01_xy_basis",
+        "mesh_skin_malenia_phase_two__body_00_01_xz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_01_xz_basis",
+        "mesh_skin_malenia_phase_two__body_00_01_yz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_01_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        26.12420231857143,
+        0.17674198142857156
+      ],
+      "weights": {
+        "65": 0.6428571428571421,
+        "66": 0.35714285714285793
+      },
+      "cube_half_size": [
+        2.436,
+        0.3936134761904765,
+        1.5259999904761905
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__body_00_02",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__body_00_02_xy_stretch",
+        "mesh_skin_malenia_phase_two__body_00_02_xy_basis",
+        "mesh_skin_malenia_phase_two__body_00_02_xz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_02_xz_basis",
+        "mesh_skin_malenia_phase_two__body_00_02_yz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_02_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        26.67142927095238,
+        0.17674196238095252
+      ],
+      "weights": {
+        "65": 0.404761904761905,
+        "66": 0.595238095238095
+      },
+      "cube_half_size": [
+        2.436,
+        0.3936134761904747,
+        1.5259999904761905
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__body_00_03",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__body_00_03_xy_stretch",
+        "mesh_skin_malenia_phase_two__body_00_03_xy_basis",
+        "mesh_skin_malenia_phase_two__body_00_03_xz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_03_xz_basis",
+        "mesh_skin_malenia_phase_two__body_00_03_yz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_03_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        27.218656223333333,
+        0.17674194333333348
+      ],
+      "weights": {
+        "65": 0.1666666666666664,
+        "66": 0.8333333333333336
+      },
+      "cube_half_size": [
+        2.436,
+        0.3936134761904765,
+        1.5259999904761905
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__body_00_04",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__body_00_04_xy_stretch",
+        "mesh_skin_malenia_phase_two__body_00_04_xy_basis",
+        "mesh_skin_malenia_phase_two__body_00_04_xz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_04_xz_basis",
+        "mesh_skin_malenia_phase_two__body_00_04_yz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_04_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        27.765888003333334,
+        0.17692449666666676
+      ],
+      "weights": {
+        "66": 0.9285709034658243,
+        "67": 0.07142909653417572
+      },
+      "cube_half_size": [
+        2.436,
+        0.3936183038095241,
+        1.5261825628571428
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__body_00_05",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__body_00_05_xy_stretch",
+        "mesh_skin_malenia_phase_two__body_00_05_xy_basis",
+        "mesh_skin_malenia_phase_two__body_00_05_xz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_05_xz_basis",
+        "mesh_skin_malenia_phase_two__body_00_05_yz_stretch",
+        "mesh_skin_malenia_phase_two__body_00_05_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        28.31312581785714,
+        0.1773352654761905
+      ],
+      "weights": {
+        "66": 0.6904761904761906,
+        "67": 0.3095238095238094
+      },
+      "cube_half_size": [
+        2.436,
+        0.39361951071428514,
+        1.526228205952381
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__body_01_00",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__body_01_00_xy_stretch",
+        "mesh_skin_malenia_phase_two__body_01_00_xy_basis",
+        "mesh_skin_malenia_phase_two__body_01_00_xz_stretch",
+        "mesh_skin_malenia_phase_two__body_01_00_xz_basis",
+        "mesh_skin_malenia_phase_two__body_01_00_yz_stretch",
+        "mesh_skin_malenia_phase_two__body_01_00_yz_basis"
+      ],
+      "pivot": [
+        2.198,
+        27.204984903035715,
+        -1.4189043222023812
+      ],
+      "weights": {
+        "65": 0.17261497796086533,
+        "66": 0.8273850220391347
+      },
+      "cube_half_size": [
+        0.40600000000000014,
+        1.2449506701785715,
+        0.10535369065476197
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__chest_00_00",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__chest_00_00_xy_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_00_xy_basis",
+        "mesh_skin_malenia_phase_two__chest_00_00_xz_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_00_xz_basis",
+        "mesh_skin_malenia_phase_two__chest_00_00_yz_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_00_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        28.18543671285714,
+        0.17722876936507936
+      ],
+      "weights": {
+        "66": 0.7460317460317469,
+        "67": 0.25396825396825307
+      },
+      "cube_half_size": [
+        3.36,
+        0.37537820999999816,
+        1.6802129922222222
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__chest_00_01",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__chest_00_01_xy_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_01_xy_basis",
+        "mesh_skin_malenia_phase_two__chest_00_01_xz_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_01_xz_basis",
+        "mesh_skin_malenia_phase_two__chest_00_01_yz_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_01_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        28.69619313285714,
+        0.17765475380952378
+      ],
+      "weights": {
+        "66": 0.5238095238095246,
+        "67": 0.47619047619047533
+      },
+      "cube_half_size": [
+        3.36,
+        0.3753782100000017,
+        1.6802129922222222
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__chest_00_02",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__chest_00_02_xy_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_02_xy_basis",
+        "mesh_skin_malenia_phase_two__chest_00_02_xz_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_02_xz_basis",
+        "mesh_skin_malenia_phase_two__chest_00_02_yz_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_02_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        29.20694955285714,
+        0.1780807382539682
+      ],
+      "weights": {
+        "66": 0.3015873015873025,
+        "67": 0.6984126984126975
+      },
+      "cube_half_size": [
+        3.36,
+        0.37537820999999816,
+        1.6802129922222222
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__chest_00_03",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__chest_00_03_xy_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_03_xy_basis",
+        "mesh_skin_malenia_phase_two__chest_00_03_xz_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_03_xz_basis",
+        "mesh_skin_malenia_phase_two__chest_00_03_yz_stretch",
+        "mesh_skin_malenia_phase_two__chest_00_03_yz_basis"
+      ],
+      "pivot": [
+        0.0,
+        29.734062085317458,
+        0.18375668257142863
+      ],
+      "weights": {
+        "66": 0.07224878769350707,
+        "67": 0.9277512123064929
+      },
+      "cube_half_size": [
+        3.36,
+        0.39173432246031836,
+        1.685462952095238
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__chest_03_00",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__chest_03_00_xy_stretch",
+        "mesh_skin_malenia_phase_two__chest_03_00_xy_basis",
+        "mesh_skin_malenia_phase_two__chest_03_00_xz_stretch",
+        "mesh_skin_malenia_phase_two__chest_03_00_xz_basis",
+        "mesh_skin_malenia_phase_two__chest_03_00_yz_stretch",
+        "mesh_skin_malenia_phase_two__chest_03_00_yz_basis"
+      ],
+      "pivot": [
+        0.5424999999999998,
+        29.363824739,
+        -1.6347884236666665
+      ],
+      "weights": {
+        "66": 0.2333333333333335,
+        "67": 0.7666666666666665
+      },
+      "cube_half_size": [
+        2.852499999999999,
+        0.3498403889999996,
+        0.1471916929999999
+      ]
+    },
+    {
+      "name": "mesh_skin_malenia_phase_two__chest_03_01",
+      "shear_bones": [
+        "mesh_skin_malenia_phase_two__chest_03_01_xy_stretch",
+        "mesh_skin_malenia_phase_two__chest_03_01_xy_basis",
+        "mesh_skin_malenia_phase_two__chest_03_01_xz_stretch",
+        "mesh_skin_malenia_phase_two__chest_03_01_xz_basis",
+        "mesh_skin_malenia_phase_two__chest_03_01_yz_stretch",
+        "mesh_skin_malenia_phase_two__chest_03_01_yz_basis"
+      ],
+      "pivot": [
+        0.5424999999999998,
+        29.857853353166664,
+        -1.6233801219333333
+      ],
+      "weights": {
+        "66": 0.018389120823030902,
+        "67": 0.9816108791769691
+      },
+      "cube_half_size": [
+        2.852499999999999,
+        0.3841882251666665,
+        0.15821660873333332
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "phase": "malenia",
+      "input_sha256": "b9e79eecf55b8301da1ecee6e245415f7b281198a7314d1b4d73da09f8038c96",
+      "bones": 1156,
+      "skin_controls": 51,
+      "bindings": [
+        {
+          "mesh": "root",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "control",
+          "source_index": 7,
+          "scale": 0.7
+        },
+        {
+          "mesh": "pelvis",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "body",
+          "source_index": 65,
+          "scale": 0.7
+        },
+        {
+          "mesh": "chest",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "neck",
+          "source_index": 94,
+          "scale": 0.7
+        },
+        {
+          "mesh": "head",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "helm",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_root",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "phase_two_hair",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_01",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_01",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_02",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_02",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_03",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_03",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_04",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_04",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_05",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_05",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_06",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_06",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "upper_arm_l",
+          "source_index": 71,
+          "scale": 0.7972360749393428
+        },
+        {
+          "mesh": "forearm_l",
+          "source_index": 73,
+          "scale": 0.9501964517582735
+        },
+        {
+          "mesh": "hand_l",
+          "source_index": 76,
+          "scale": 0.7
+        },
+        {
+          "mesh": "fingers_l",
+          "source_index": 76,
+          "scale": 0.7
+        },
+        {
+          "mesh": "finger_l_0",
+          "source_index": 80,
+          "scale": 0.8075779728978805
+        },
+        {
+          "mesh": "finger_l_tip_0",
+          "source_index": 81,
+          "scale": 0.7
+        },
+        {
+          "mesh": "finger_l_1",
+          "source_index": 83,
+          "scale": 0.669182717341224
+        },
+        {
+          "mesh": "finger_l_tip_1",
+          "source_index": 84,
+          "scale": 0.7
+        },
+        {
+          "mesh": "finger_l_2",
+          "source_index": 86,
+          "scale": 0.7488024292526544
+        },
+        {
+          "mesh": "finger_l_tip_2",
+          "source_index": 87,
+          "scale": 0.7
+        },
+        {
+          "mesh": "finger_l_3",
+          "source_index": 89,
+          "scale": 0.7722753977395396
+        },
+        {
+          "mesh": "finger_l_tip_3",
+          "source_index": 90,
+          "scale": 0.7
+        },
+        {
+          "mesh": "grab_anchor",
+          "source_index": 76,
+          "scale": 0.7
+        },
+        {
+          "mesh": "thumb_l",
+          "source_index": 77,
+          "scale": 0.7483861816356094
+        },
+        {
+          "mesh": "thumb_l_tip",
+          "source_index": 78,
+          "scale": 0.7
+        },
+        {
+          "mesh": "armor_shoulder_l",
+          "source_index": 71,
+          "scale": 0.7972360749393428
+        },
+        {
+          "mesh": "prosthetic_arm_r",
+          "source_index": 105,
+          "scale": 0.8808114709699242
+        },
+        {
+          "mesh": "prosthetic_forearm_r",
+          "source_index": 107,
+          "scale": 1.2104749680969558
+        },
+        {
+          "mesh": "prosthetic_hand_r",
+          "source_index": 114,
+          "scale": 0.7
+        },
+        {
+          "mesh": "blade_mount",
+          "source_index": 108,
+          "scale": 0.6311384756179411
+        },
+        {
+          "mesh": "prosthetic_fingers_r",
+          "source_index": 114,
+          "scale": 0.7
+        },
+        {
+          "mesh": "blade",
+          "source_index": 108,
+          "scale": 0.6311384756179411
+        },
+        {
+          "mesh": "blade_root",
+          "source_index": 108,
+          "scale": 0.6311384756179411
+        },
+        {
+          "mesh": "blade_tip",
+          "source_index": 108,
+          "scale": 0.6311384756179411
+        },
+        {
+          "mesh": "armor_shoulder_r",
+          "source_index": 105,
+          "scale": 0.8808114709699242
+        },
+        {
+          "mesh": "armor_torso",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "cape_01",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "cape_02",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "cape_03",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_root_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_01_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_01_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_02_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_02_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_03_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_03_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_04_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_04_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_root_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_01_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_01_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_02_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_02_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_03_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_03_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_04_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_04_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "phase_two_body",
+          "source_index": 65,
+          "scale": 0.7
+        },
+        {
+          "mesh": "prosthetic_leg_l",
+          "source_index": 10,
+          "scale": 0.8690190579894541
+        },
+        {
+          "mesh": "prosthetic_shin_l",
+          "source_index": 12,
+          "scale": 0.7205956637131649
+        },
+        {
+          "mesh": "foot_l",
+          "source_index": 16,
+          "scale": 0.6276437472222222
+        },
+        {
+          "mesh": "thigh_r",
+          "source_index": 38,
+          "scale": 0.7268753190595441
+        },
+        {
+          "mesh": "shin_r",
+          "source_index": 39,
+          "scale": 0.8644351814356855
+        },
+        {
+          "mesh": "prosthetic_foot_r",
+          "source_index": 43,
+          "scale": 0.6276446111111111
+        },
+        {
+          "mesh": "armor_waist",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "skirt_front",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "skirt_back",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "skirt_l",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "skirt_r",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "aeonia_core",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "rot_cloud_anchor",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_01",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_02",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_03",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_04",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_05",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_06",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_07",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_08",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "prosthetic_thumb_r",
+          "source_index": 115,
+          "scale": 0.7
+        }
+      ]
+    },
+    {
+      "phase": "malenia_phase_two",
+      "input_sha256": "163f5256bda72e85b9c98f9b856ddd11ed9c5eaed938168725a1856b2dc84997",
+      "bones": 972,
+      "skin_controls": 25,
+      "bindings": [
+        {
+          "mesh": "root",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "control",
+          "source_index": 7,
+          "scale": 0.7
+        },
+        {
+          "mesh": "pelvis",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "body",
+          "source_index": 65,
+          "scale": 0.7
+        },
+        {
+          "mesh": "chest",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "neck",
+          "source_index": 94,
+          "scale": 0.7
+        },
+        {
+          "mesh": "head",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "helm",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_root",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "phase_two_hair",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_01",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_01",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_02",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_02",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_03",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_03",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_04",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_04",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_05",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_05",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_06",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "hair_end_06",
+          "source_index": 95,
+          "scale": 0.7
+        },
+        {
+          "mesh": "upper_arm_l",
+          "source_index": 71,
+          "scale": 0.7972360749393428
+        },
+        {
+          "mesh": "forearm_l",
+          "source_index": 73,
+          "scale": 0.9501964517582735
+        },
+        {
+          "mesh": "hand_l",
+          "source_index": 76,
+          "scale": 0.7
+        },
+        {
+          "mesh": "fingers_l",
+          "source_index": 76,
+          "scale": 0.7
+        },
+        {
+          "mesh": "finger_l_0",
+          "source_index": 80,
+          "scale": 0.8075779728978805
+        },
+        {
+          "mesh": "finger_l_tip_0",
+          "source_index": 81,
+          "scale": 0.7
+        },
+        {
+          "mesh": "finger_l_1",
+          "source_index": 83,
+          "scale": 0.669182717341224
+        },
+        {
+          "mesh": "finger_l_tip_1",
+          "source_index": 84,
+          "scale": 0.7
+        },
+        {
+          "mesh": "finger_l_2",
+          "source_index": 86,
+          "scale": 0.7488024292526544
+        },
+        {
+          "mesh": "finger_l_tip_2",
+          "source_index": 87,
+          "scale": 0.7
+        },
+        {
+          "mesh": "finger_l_3",
+          "source_index": 89,
+          "scale": 0.7722753977395396
+        },
+        {
+          "mesh": "finger_l_tip_3",
+          "source_index": 90,
+          "scale": 0.7
+        },
+        {
+          "mesh": "grab_anchor",
+          "source_index": 76,
+          "scale": 0.7
+        },
+        {
+          "mesh": "thumb_l",
+          "source_index": 77,
+          "scale": 0.7483861816356094
+        },
+        {
+          "mesh": "thumb_l_tip",
+          "source_index": 78,
+          "scale": 0.7
+        },
+        {
+          "mesh": "armor_shoulder_l",
+          "source_index": 71,
+          "scale": 0.7972360749393428
+        },
+        {
+          "mesh": "prosthetic_arm_r",
+          "source_index": 105,
+          "scale": 0.8808114709699242
+        },
+        {
+          "mesh": "prosthetic_forearm_r",
+          "source_index": 107,
+          "scale": 1.2104749680969558
+        },
+        {
+          "mesh": "prosthetic_hand_r",
+          "source_index": 114,
+          "scale": 0.7
+        },
+        {
+          "mesh": "blade_mount",
+          "source_index": 108,
+          "scale": 0.6311384756179411
+        },
+        {
+          "mesh": "prosthetic_fingers_r",
+          "source_index": 114,
+          "scale": 0.7
+        },
+        {
+          "mesh": "blade",
+          "source_index": 108,
+          "scale": 0.6311384756179411
+        },
+        {
+          "mesh": "blade_root",
+          "source_index": 108,
+          "scale": 0.6311384756179411
+        },
+        {
+          "mesh": "blade_tip",
+          "source_index": 108,
+          "scale": 0.6311384756179411
+        },
+        {
+          "mesh": "armor_shoulder_r",
+          "source_index": 105,
+          "scale": 0.8808114709699242
+        },
+        {
+          "mesh": "armor_torso",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "cape_01",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "cape_02",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "cape_03",
+          "source_index": 67,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_root_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_01_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_01_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_02_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_02_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_03_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_03_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_04_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_04_l",
+          "source_index": 133,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_root_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_01_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_01_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_02_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_02_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_03_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_03_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_branch_04_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "wing_membrane_04_r",
+          "source_index": 138,
+          "scale": 0.7
+        },
+        {
+          "mesh": "phase_two_body",
+          "source_index": 65,
+          "scale": 0.7
+        },
+        {
+          "mesh": "prosthetic_leg_l",
+          "source_index": 10,
+          "scale": 0.8690190579894541
+        },
+        {
+          "mesh": "prosthetic_shin_l",
+          "source_index": 12,
+          "scale": 0.7205956637131649
+        },
+        {
+          "mesh": "foot_l",
+          "source_index": 16,
+          "scale": 0.6276437472222222
+        },
+        {
+          "mesh": "thigh_r",
+          "source_index": 38,
+          "scale": 0.7268753190595441
+        },
+        {
+          "mesh": "shin_r",
+          "source_index": 39,
+          "scale": 0.8644351814356855
+        },
+        {
+          "mesh": "prosthetic_foot_r",
+          "source_index": 43,
+          "scale": 0.6276446111111111
+        },
+        {
+          "mesh": "armor_waist",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "skirt_front",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "skirt_back",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "skirt_l",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "skirt_r",
+          "source_index": 8,
+          "scale": 0.7
+        },
+        {
+          "mesh": "aeonia_core",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "rot_cloud_anchor",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_01",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_02",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_03",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_04",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_05",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_06",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_07",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "petal_08",
+          "source_index": 0,
+          "scale": 0.7
+        },
+        {
+          "mesh": "prosthetic_thumb_r",
+          "source_index": 115,
+          "scale": 0.7
+        }
+      ]
+    }
+  ]
+}

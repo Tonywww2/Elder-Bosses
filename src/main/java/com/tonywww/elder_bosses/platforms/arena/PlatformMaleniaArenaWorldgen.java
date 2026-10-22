@@ -30,14 +30,14 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 *///?}
 
 public final class PlatformMaleniaArenaWorldgen {
-    private static final Map<ResourceManager, Optional<Definition>> PREPARED = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<StructureTemplateManager, Optional<Definition>> ACTIVE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<ResourceManager, LazyArenaDefinition<Definition>> PREPARED = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<StructureTemplateManager, LazyArenaDefinition<Definition>> ACTIVE = Collections.synchronizedMap(new WeakHashMap<>());
 
     private PlatformMaleniaArenaWorldgen() {
     }
 
     public static Optional<Definition> definition(StructureTemplateManager manager) {
-        return ACTIVE.getOrDefault(manager, Optional.empty());
+        var lazy=ACTIVE.get(manager);return lazy==null?Optional.empty():lazy.get();
     }
 
     public static void register() {
@@ -54,14 +54,14 @@ public final class PlatformMaleniaArenaWorldgen {
 
     private static void onReload(AddReloadListenerEvent event) {
         Registry<Block> blocks = event.getRegistryAccess().registryOrThrow(Registries.BLOCK);
-        event.addListener(new SimplePreparableReloadListener<Optional<Definition>>() {
+        event.addListener(new SimplePreparableReloadListener<LazyArenaDefinition<Definition>>() {
             @Override
-            protected Optional<Definition> prepare(ResourceManager resources, ProfilerFiller profiler) {
-                return read(resources, blocks);
+            protected LazyArenaDefinition<Definition> prepare(ResourceManager resources, ProfilerFiller profiler) {
+                return new LazyArenaDefinition<>(resources,blocks,resources.getResource(PlatformMaleniaArenaTemplates.resourcePath("worldgen_root")).isPresent(),PlatformMaleniaArenaWorldgen::read);
             }
 
             @Override
-            protected void apply(Optional<Definition> definition, ResourceManager resources, ProfilerFiller profiler) {
+            protected void apply(LazyArenaDefinition<Definition> definition, ResourceManager resources, ProfilerFiller profiler) {
                 PREPARED.put(resources, definition);
             }
         });
@@ -79,14 +79,12 @@ public final class PlatformMaleniaArenaWorldgen {
 
     private static void activate(MinecraftServer server) {
         ResourceManager resources = server.getResourceManager();
-        Optional<Definition> definition = PREPARED.get(resources);
-        if (definition == null) definition = read(resources, server.registryAccess().registryOrThrow(Registries.BLOCK));
-        ACTIVE.put(server.getStructureManager(), definition);
-        if (definition.isPresent()) {
-            LogUtils.getLogger().info("Malenia arena generation ready: {} fixed parts", definition.get().loaded().templates().size());
-        } else {
-            LogUtils.getLogger().info("Malenia arena generation disabled: no authored root template");
-        }
+        LazyArenaDefinition<Definition> definition = PREPARED.get(resources);
+        if (definition == null) definition = new LazyArenaDefinition<>(resources,server.registryAccess().registryOrThrow(Registries.BLOCK),
+                resources.getResource(PlatformMaleniaArenaTemplates.resourcePath("worldgen_root")).isPresent(),PlatformMaleniaArenaWorldgen::read);
+        var previous=ACTIVE.put(server.getStructureManager(), definition);
+        if(previous!=null&&previous!=definition)synchronized(PREPARED){PREPARED.values().removeIf(value->value==previous);}
+        LogUtils.getLogger().info("Malenia arena generation {}",definition.present()?"available; templates load on first generation":"disabled: no authored root template");
     }
 
     private static void onServerStarting(ServerAboutToStartEvent event) {

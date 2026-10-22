@@ -17,10 +17,10 @@ public final class PromisedConsortSourceGroundAreas {
         public List<Float> ranges() {
             return switch(shape) {case SECTOR->List.of((float)length,(float)angle);case RECTANGLE->List.of((float)length,(float)width);default->List.of((float)length);};
         }
-        public AABB bounds() {double r=shape==ShapeType.RECTANGLE?length+width:length;return new AABB(anchor.x()-r,anchor.y()-1,anchor.z()-r,anchor.x()+r,anchor.y()+height,anchor.z()+r);}
+        public AABB bounds() {double r=shape==ShapeType.RECTANGLE?length+width:length;return new AABB(anchor.x()-r,anchor.y()-1-PromisedConsortSourceCollision.VERTICAL_PADDING,anchor.z()-r,anchor.x()+r,anchor.y()+height+PromisedConsortSourceCollision.VERTICAL_PADDING,anchor.z()+r);}
         /** Player feet in the floor footprint, with an explicit vertical limit. */
         public boolean contains(double x,double y,double z) {
-            if(y<anchor.y()-1 || y>anchor.y()+height) return false;
+            if(y<anchor.y()-1-PromisedConsortSourceCollision.VERTICAL_PADDING || y>anchor.y()+height+PromisedConsortSourceCollision.VERTICAL_PADDING) return false;
             double dx=x-anchor.x(),dz=z-anchor.z(),radians=Math.toRadians(yaw);
             double lateral=dx*Math.cos(radians)+dz*Math.sin(radians),forward=-dx*Math.sin(radians)+dz*Math.cos(radians);
             return switch(shape) {
@@ -34,6 +34,11 @@ public final class PromisedConsortSourceGroundAreas {
     public static Area forEvent(PromisedConsortEntity owner,PromisedConsortSourceCombat.Frame frame,int event,long at) {
         Vec3 projected=frame.projected(at);
         Area area=configured(owner.sourceConfig(),frame.playback.actor().taeId(),event,new Point(projected.x,projected.y,projected.z),frame.playback.yawAt(at,frame.initialYaw));
+        if(frame.playback.actor().taeId()==3020 && event==19) {
+            Vec3 remaining=frame.projected(frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_END)).subtract(projected);
+            double radians=Math.toRadians(area.yaw()),ahead=-remaining.x*Math.sin(radians)+remaining.z*Math.cos(radians);
+            area=new Area(area.shape(),area.anchor(),area.yaw(),area.length()+Math.max(0,ahead),area.width(),area.angle(),area.height());
+        }
         Vec3 p=ground(owner,new Vec3(area.anchor().x(),area.anchor().y(),area.anchor().z()));
         return new Area(area.shape(),new Point(p.x,p.y,p.z),area.yaw(),area.length(),area.width(),area.angle(),area.height());
     }
@@ -42,8 +47,18 @@ public final class PromisedConsortSourceGroundAreas {
         String key="a"+tae+"_e"+event,prefix="ground_areas."+key+".";double scale=config.range(tae);
         double yaw=facing+config.number(prefix+"yaw"),radians=Math.toRadians(yaw);
         Point p=new Point(anchor.x()-Math.sin(radians)*config.number(prefix+"forward")*scale,anchor.y(),anchor.z()+Math.cos(radians)*config.number(prefix+"forward")*scale);
-        return new Area(Objects.requireNonNull(Definitions.TYPES.get(key),"Unmapped original area "+key),p,yaw,
-                Math.max(.001,config.number(prefix+"length")*scale),Math.max(.001,config.number(prefix+"width")*scale),config.number(prefix+"angle"),config.number(prefix+"height")*scale);
+        ShapeType shape=Objects.requireNonNull(Definitions.TYPES.get(key),"Unmapped original area "+key);
+        double width=Math.max(.001,config.number(prefix+"width")*scale);
+        if(tae==3020 && event==19) {shape=ShapeType.RECTANGLE;width=Math.max(width,3*scale);}
+        return new Area(shape,p,yaw,Math.max(.001,config.number(prefix+"length")*scale),width,config.number(prefix+"angle"),config.number(prefix+"height")*scale);
+    }
+    /** Telegraph the remaining route; damage still samples only the current body footprint. */
+    public static Area warningArea(PromisedConsortEntity owner,PromisedConsortSourceCombat.Frame frame,int event,long at) {
+        Area area=forEvent(owner,frame,event,at);int tae=frame.playback.actor().taeId();
+        if(!PromisedConsortSourceHitVolumes.dashPath(tae) || !PromisedConsortSourceHitVolumes.charging(tae,frame.playback.sourceMicros(at))) return area;
+        Vec3 remaining=frame.projected(frame.playback.worldAtSource(PromisedConsortSourceHitVolumes.dashStrikeMicros(tae))).subtract(frame.projected(at));
+        double radians=Math.toRadians(area.yaw()),ahead=-remaining.x*Math.sin(radians)+remaining.z*Math.cos(radians);
+        return new Area(area.shape(),area.anchor(),area.yaw(),area.length()+Math.max(0,ahead),area.width(),area.angle(),area.height());
     }
     public static Vec3 ground(PromisedConsortEntity owner,Vec3 p) {
         // Raycast a floor point, not a boss-sized standing box: a warning also covers narrow steps.

@@ -101,7 +101,7 @@ for(let name of ["root_relief_stone","pale_sediment","consort_altar"]) {
     if(name==="root_relief_stone") for(let element of model.elements) for(let face of Object.values(element.faces)) delete face.cullface;
     write(path.join(assets,"models/block",name+".json"),model);
 }
-let protectedNames=["divine_foundation"];
+let protectedNames=[...families,"weathered_divine_stone","root_relief_stone","pale_sediment","consort_altar"];
 for(let folder of ["blocks","block"]) {
     let file=path.join(data,"elder_bosses/tags",folder,"arena_protected.json");
     let tag=json(file);tag.values=[...new Set([...tag.values,...protectedNames.map(name=>"elder_bosses:"+name)])];write(file,tag);

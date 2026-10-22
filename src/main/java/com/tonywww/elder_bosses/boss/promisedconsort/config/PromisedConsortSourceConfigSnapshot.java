@@ -7,10 +7,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** Current original-only skill configuration. No legacy field aliases or migrations. */
-public record PromisedConsortSourceConfigSnapshot(Map<String,Double> numbers,Map<String,Boolean> flags) {
-    public static final int SAVE_VERSION=8;
+public record PromisedConsortSourceConfigSnapshot(Map<String,Double> numbers,Map<String,Boolean> flags,int transitionDurationTicks) {
+    public PromisedConsortSourceConfigSnapshot(Map<String,Double> numbers,Map<String,Boolean> flags) {this(numbers,flags,140);}
     public static final String RESOURCE="/assets/elder_bosses/boss/promised_consort/source_config_defaults.json";
     public PromisedConsortSourceConfigSnapshot {
+        if(transitionDurationTicks<1 || transitionDurationTicks>com.tonywww.elder_bosses.network.NetworkLimits.MAX_TICKS)
+            throw new IllegalArgumentException("Invalid phase transition duration");
         numbers=Map.copyOf(numbers);flags=Map.copyOf(flags);
         var numericKeys=new HashSet<String>();var flagKeys=new HashSet<String>();
         for(var field:definition().getAsJsonArray("fields")) {
@@ -25,9 +27,15 @@ public record PromisedConsortSourceConfigSnapshot(Map<String,Double> numbers,Map
     private static final class Definition {
         static final JsonObject VALUE=loadDefinition();
         static final Map<String,Double> CONSTANTS=constants();
+        static final Map<String,Boolean> FLAGS=flags();
         private static Map<String,Double> constants() {
             var values=new LinkedHashMap<String,Double>();
             VALUE.getAsJsonObject("constants").entrySet().forEach(e->values.put(e.getKey(),e.getValue().getAsDouble()));
+            return Map.copyOf(values);
+        }
+        private static Map<String,Boolean> flags() {
+            var values=new LinkedHashMap<String,Boolean>();
+            VALUE.getAsJsonObject("constant_flags").entrySet().forEach(e->values.put(e.getKey(),e.getValue().getAsBoolean()));
             return Map.copyOf(values);
         }
     }
@@ -45,26 +53,17 @@ public record PromisedConsortSourceConfigSnapshot(Map<String,Double> numbers,Map
         return value;
     }
     public boolean enabled(int act) {return flags.getOrDefault("entries.act"+act+".enabled",false);}
-    public boolean flag(String key) {return flags.getOrDefault(key,false);}
+    public boolean flag(String key) {return flags.getOrDefault(key,Definition.FLAGS.getOrDefault(key,false));}
     public double optional(String key,double fallback) {return numbers.getOrDefault(key,Definition.CONSTANTS.getOrDefault(key,fallback));}
-    public net.minecraft.nbt.CompoundTag save() {
-        var tag=new net.minecraft.nbt.CompoundTag();tag.putInt("Version",SAVE_VERSION);
-        tag.putByteArray("Snapshot",new Gson().toJson(this).getBytes(StandardCharsets.UTF_8));return tag;
-    }
-    public static PromisedConsortSourceConfigSnapshot read(net.minecraft.nbt.CompoundTag tag) {
-        if(tag.getInt("Version")!=SAVE_VERSION) throw new IllegalArgumentException("Invalid original skill config snapshot");
-        var result=new Gson().fromJson(new String(tag.getByteArray("Snapshot"),StandardCharsets.UTF_8),PromisedConsortSourceConfigSnapshot.class);
-        var defaults=defaults();
-        if(result==null || !result.numbers.keySet().equals(defaults.numbers.keySet()) || !result.flags.keySet().equals(defaults.flags.keySet()))
-            throw new IllegalArgumentException("Incomplete original skill config snapshot");
-        return result;
-    }
     public String segment(int tae) {return "animations.a"+tae+".";}
     public double rangeFactor() {return number("range_percent")/100;}
     public double motionScale(int tae) {return number(segment(tae)+"range_multiplier");}
     public double range(int tae) {return motionScale(tae)*rangeFactor();}
     public PromisedConsortSourceTimeWarp warp(int tae) {
         var phases=definition().getAsJsonObject("source_phases").getAsJsonArray(Integer.toString(tae));
+        // The entire cinematic has one public duration, shared with the common combat snapshot.
+        if(tae==20011) return new PromisedConsortSourceTimeWarp(0,phases.get(0).getAsLong()+phases.get(1).getAsLong()+phases.get(2).getAsLong(),0,
+                0,transitionDurationTicks*50_000L,0);
         String prefix=segment(tae);
         return new PromisedConsortSourceTimeWarp(phases.get(0).getAsLong(),phases.get(1).getAsLong(),phases.get(2).getAsLong(),
                 Math.round(number(prefix+"windup_ticks")*50_000),Math.round(number(prefix+"active_ticks")*50_000),Math.round(number(prefix+"recovery_ticks")*50_000));
@@ -81,11 +80,13 @@ public record PromisedConsortSourceConfigSnapshot(Map<String,Double> numbers,Map
                     e.index(),e.type(),e.startMicros(),Math.max(e.endMicros(),chargeEnd),e.stateInfo(),e.referenceId()):e).toList();
         clips.put(3024,new com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceTimeline.Clip(
                 meteor.taeId(),meteor.hkxId(),meteor.durationMicros(),events));
-        var dash=bank.requireClip(3031);
-        long dashBegin=dash.events().stream().filter(e->e.type()==760).mapToLong(e->e.startMicros()).min().orElseThrow();
-        var dashEvents=dash.events().stream().map(e->e.type()==1
-                ?new PromisedConsortSourceTimeline.Event(e.index(),e.type(),dashBegin,e.endMicros(),e.stateInfo(),e.referenceId()):e).toList();
-        clips.put(3031,new PromisedConsortSourceTimeline.Clip(dash.taeId(),dash.hkxId(),dash.durationMicros(),dashEvents));
+        for(int id:new int[]{3031,3033,3034}) {
+            var dash=bank.requireClip(id);
+            long dashBegin=dash.events().stream().filter(e->e.type()==760).mapToLong(e->e.startMicros()).min().orElseThrow();
+            var dashEvents=dash.events().stream().map(e->e.type()==1
+                    ?new PromisedConsortSourceTimeline.Event(e.index(),e.type(),dashBegin,e.endMicros(),e.stateInfo(),e.referenceId()):e).toList();
+            clips.put(id,new PromisedConsortSourceTimeline.Clip(dash.taeId(),dash.hkxId(),dash.durationMicros(),dashEvents));
+        }
         return new PromisedConsortSourceBank(clips,bank.cloneChains(),bank.motions(),bank.jumpTables(),warps);
     }
     public JsonObject override(String kind,int id,JsonObject original) {

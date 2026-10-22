@@ -1,4 +1,13 @@
 # Config leaf key | Simplified Chinese name | English override (optional)
+apply_configured_base_attributes|应用配置基础属性|Apply configured base attributes
+allow_natural_spawns|场地内自然刷怪|Natural spawning in boss arenas
+default_active_limit|默认激活上限|Default active limit
+radahn_health_bonus|拉塔恩生命加成|Radahn health bonus
+radahn_damage_bonus|拉塔恩伤害加成|Radahn damage bonus
+rally_window_ticks|虚血保留时间|Rally damage window
+rally_heal_ratio|虚血转化比例|Rally healing ratio
+tame_health|驯服后保留生命|Health retained on taming
+taming_enabled|启用致命伤驯服|Enable lethal-hit taming
 enabled|启用
 attack_damage|攻击伤害
 attack_speed|攻击速度
@@ -141,9 +150,11 @@ avoid_last_action_count|避免重复的近期动作数量
 shield_kick_after_ticks|持续举盾后的踢击起点
 shield_kick_weight_multiplier|盾牌踢击权重倍率
 shield_grab_weight_multiplier|盾牌投技权重倍率
-long_range_threshold|远距离阈值
-long_range_running_slash_weight_multiplier|远距离奔跑斩权重倍率
-waterfowl_retreat_max_range|水鸟乱舞后退距离上限
+melee_distance|近战距离|Melee distance
+ranged_deflect_distance|远程格挡距离|Ranged deflection distance
+rain_tracking_chance|落光追踪概率|Light rain tracking chance
+gap_close_weight_multiplier|突进优先倍率|Gap closer weight multiplier
+waterfowl_retreat_max_range|后退与水鸟准备距离|Retreat and waterfowl preparation distance
 high_threat_group_cooldown_ticks|高威胁技能组冷却
 recent_interrupt_window_ticks|近期中断统计窗口
 recent_interrupt_count_threshold|近期中断次数阈值
@@ -396,3 +407,26 @@ fast_ticks|快衰减时间|Fast decay
 halo_radius|光圈半径|Halo radius
 halo_ticks|光圈持续时间|Halo duration
 range_percent|技能范围百分比|Skill range percent
+
+damage_reduction_percent|远程减伤百分比|Ranged damage reduction percent
+retaliation_flat|远程反击固定伤害|Ranged retaliation flat damage
+retaliation_attack_ratio|远程反击攻击力比例|Ranged retaliation attack ratio
+
+projectile_detection|弹射物判定
+
+combo_hits_per_stack|连击叠层命中次数|Hits per Combo stack
+combo_duration_ticks|连击持续时间|Combo duration
+combo_damage_bonus_level_1|连击1层伤害加成|Combo level 1 damage bonus
+combo_damage_bonus_level_2|连击2层伤害加成|Combo level 2 damage bonus
+combo_damage_bonus_level_3|连击3层伤害加成|Combo level 3 damage bonus
+combo_damage_bonus_level_4|连击4层伤害加成|Combo level 4 damage bonus
+rot_damage_reduction|腐败伤害减免|Scarlet Rot damage reduction
+stagger_damage_bonus|韧性削减加成|Poise damage bonus
+gravity_wave_chance|重力波动概率|Gravity Wave chance
+gravity_wave_cooldown_ticks|重力波动冷却|Gravity Wave cooldown
+gravity_wave_radius|重力波动半径|Gravity Wave radius
+gravity_wave_damage_ratio|重力波动伤害比例|Gravity Wave damage ratio
+gravity_wave_slow_level|重力波动缓慢等级|Gravity Wave Slowness level
+gravity_wave_slow_ticks|重力波动缓慢时间|Gravity Wave Slowness duration
+holy_damage_reduction|圣属性伤害减免|Holy damage reduction
+holy_damage_ratio|圣属性附伤比例|Bonus Holy damage ratio

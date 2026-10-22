@@ -1,0 +1,29 @@
+// Authored JSON stays in the repository/sources jar. Runtime only receives exact numeric curves.
+def curveAssets=rootProject.file('src/main/resources/assets/elder_bosses')
+def authoredCurves=fileTree(new File(curveAssets,'animations')) {
+    include 'entity/promised_consort/source_*.animation.json'
+    include 'malenia/source/*.animation.json'
+}
+def verifyCurves=tasks.register('verifyCompactAnimations') {
+    inputs.files(authoredCurves)
+    inputs.dir(new File(curveAssets,'animation_curves'))
+    doLast {
+        authoredCurves.each { source ->
+            def relative=new File(curveAssets,'animations').toPath().relativize(source.toPath()).toString()
+            def binary=new File(curveAssets,'animation_curves/'+relative.replace('.animation.json','.ebanim'))
+            if(!binary.isFile())throw new GradleException('Missing compact animation; run python tools/shared/compile_animation_curves.py')
+            binary.withDataInputStream { input ->
+                if(input.readInt()!=0x45424131)throw new GradleException('Invalid animation format: '+binary)
+                byte[] expected=new byte[32];input.readFully(expected)
+                def digest=java.security.MessageDigest.getInstance('SHA-256')
+                source.withInputStream { stream ->byte[] buffer=new byte[65536];int n;while((n=stream.read(buffer))!=-1)digest.update(buffer,0,n)}
+                if(!java.util.Arrays.equals(expected,digest.digest()))throw new GradleException('Stale compact animation '+source.name+'; run python tools/shared/compile_animation_curves.py')
+            }
+        }
+    }
+}
+tasks.named('processResources') {
+    dependsOn verifyCurves
+    exclude 'assets/elder_bosses/animations/entity/promised_consort/source_*.animation.json'
+    exclude 'assets/elder_bosses/animations/malenia/source/*.animation.json'
+}

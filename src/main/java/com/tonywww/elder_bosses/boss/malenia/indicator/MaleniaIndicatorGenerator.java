@@ -52,7 +52,9 @@ public final class MaleniaIndicatorGenerator {
             return new MaleniaIndicatorFrame(serverGameTick, List.of(), List.of(), List.of());
         }
 
-        ActionMapping mapping = mappingFor(action.actionId());
+        boolean source = plan.intents().stream().anyMatch(s -> s.intent() instanceof MaleniaServerIntent.SourceFrame);
+        ActionMapping mapping = source && action.actionId() != MaleniaActionId.SCARLET_AEONIA
+                ? ActionMapping.STANDARD : mappingFor(action.actionId());
         List<SegmentBatch> batches = batches(segments(plan, skillConfig, mapping));
         int currentIndex = currentBatchIndex(batches, action.actionTick());
         if (currentIndex < 0) {
@@ -181,6 +183,13 @@ public final class MaleniaIndicatorGenerator {
             return Optional.empty();
         }
         IndicatorPoint origin = resolvedOrigin.get();
+        if (intent instanceof MaleniaServerIntent.SourceHit hit) {
+            var event=com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.instance().clip(hit.clip()).events().stream()
+                    .filter(e -> e.index()==hit.eventIndex()).findFirst().orElseThrow();
+            double radius=event.attack().get("hit0_Radius").getAsDouble()*hit.rangeMultiplier();
+            return Optional.of(new ResolvedShape(origin,facing.yawDegrees(), event.attack().get("hit0_Radius").getAsDouble()>1
+                    ? new IndicatorGeometry.Circle(radius) : new IndicatorGeometry.Sector(3.4*hit.rangeMultiplier(),120)));
+        }
         if (intent instanceof MaleniaServerIntent.HitSector sector) {
             double arcDegrees = sector.arcDegrees().orElse(
                     skillConfig.singleSlash().arcDegrees()
@@ -421,20 +430,9 @@ public final class MaleniaIndicatorGenerator {
             return Optional.of(explicit);
         }
         if (mapping == ActionMapping.AEONIA) {
-            if (action.actionTick() >= segment.activeTick()) {
-                if (segment.persistent() && action.actionTick() > segment.activeTick()) {
-                    return Optional.empty();
-                }
-                return Optional.of(context.bossPosition());
-            }
-            IndicatorPoint impact = context.lockedPoints().get("aeonia_impact");
-            if (impact != null) {
-                return Optional.of(impact);
-            }
-            if (action.actionTick() >= segment.lockTick()) {
-                return Optional.empty();
-            }
-            return context.trackingTarget();
+            if (segment.persistent() && action.actionTick() > segment.activeTick()) return Optional.empty();
+            // Never publish a moving target/boss substitute for the landing mark.
+            return Optional.ofNullable(context.lockedPoints().get("aeonia_impact"));
         }
         return Optional.of(context.bossPosition());
     }
@@ -560,7 +558,7 @@ public final class MaleniaIndicatorGenerator {
         int startTick = mapping == ActionMapping.AEONIA
                 ? skillConfig.scarletAeonia().telegraphStartTick()
                 : 0;
-        if (mapping == ActionMapping.AEONIA && !skillConfig.tuning(MaleniaActionId.SCARLET_AEONIA).componentStages().isEmpty()) {
+        if (mapping == ActionMapping.AEONIA) {
             startTick = plan.intents().stream().filter(scheduled -> scheduled.intent() instanceof MaleniaServerIntent.LockPoint point
             && point.pointId().equals("aeonia_impact")).mapToInt(ScheduledIntent::actionTick).findFirst().orElse(0) + 1;
         }
@@ -613,6 +611,7 @@ public final class MaleniaIndicatorGenerator {
     }
 
     private static HitSpec hitOf(MaleniaServerIntent intent) {
+        if (intent instanceof MaleniaServerIntent.SourceHit value) return value.hit();
         if (intent instanceof MaleniaServerIntent.HitSector value) {
             return value.hit();
         }

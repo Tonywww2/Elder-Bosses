@@ -1,0 +1,27 @@
+{
+  "status": "candidate_awaiting_user_approval",
+  "protected_files_verified": 287,
+  "unchanged_production": true,
+  "phases": {
+    "malenia": {
+      "nodes": 1156,
+      "cubes_before": 341,
+      "cubes_after": 324,
+      "skeleton_identical": true,
+      "embedded_texture_matches": true,
+      "geometry_errors": 0,
+      "geometry_warnings": 0
+    },
+    "malenia_phase_two": {
+      "nodes": 972,
+      "cubes_before": 269,
+      "cubes_after": 260,
+      "skeleton_identical": true,
+      "embedded_texture_matches": true,
+      "geometry_errors": 0,
+      "geometry_warnings": 0
+    }
+  },
+  "shared_idle_targets_exist_in_combined_phase_skeleton": true,
+  "note": "Shared animation contains both phase skeletons. Geometry/UV checked individually; animation target membership checked on their union. No game launched."
+}

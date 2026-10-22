@@ -1,0 +1,11 @@
+{
+  "files": 137,
+  "exact_keys": 5769337,
+  "channels": 230779,
+  "render_samples": 14539077,
+  "max_rotation_error_radians": 5.169878828456423E-26,
+  "max_position_error_model_units": 2.8421709430404007E-14,
+  "max_scale_error": 0.0,
+  "max_fk_joint_error_blocks": 0.0,
+  "max_fk_attachment_error_blocks": 0.0
+}

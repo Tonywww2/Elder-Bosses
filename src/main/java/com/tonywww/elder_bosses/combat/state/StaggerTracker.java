@@ -6,6 +6,49 @@ import java.util.Map;
 import java.util.Objects;
 
 public final class StaggerTracker<S> {
+    public void configure(
+            double damageConversionRatio,
+            double capacityHealthRatio,
+            int rapidWindowTicks,
+            double rapidFraction,
+            List<DistanceBand> distanceBands,
+            int sourceDedupeTicks,
+            int decayDelayTicks,
+            double decayPerTick,
+            int stunnedTicks,
+            int immunityTicks
+    ) {
+        requirePositiveFinite(phaseMaximumHealth, "phaseMaximumHealth");
+        this.damageConversionRatio = requireNonNegativeFinite(
+                damageConversionRatio,
+                "damageConversionRatio"
+        );
+        this.capacityHealthRatio = requirePositiveFinite(capacityHealthRatio, "capacityHealthRatio");
+        if (rapidWindowTicks <= 0) throw new IllegalArgumentException("rapidWindowTicks must be positive");
+        if (!Double.isFinite(rapidFraction) || rapidFraction <= 0 || rapidFraction >= 1)
+            throw new IllegalArgumentException("rapidFraction must be between zero and one");
+        this.rapidWindowTicks = rapidWindowTicks;
+        this.rapidFraction = rapidFraction;
+        this.distanceBands = validateDistanceBands(distanceBands);
+        if (sourceDedupeTicks < 0) {
+            throw new IllegalArgumentException("sourceDedupeTicks must be non-negative");
+        }
+        if (decayDelayTicks < 0) {
+            throw new IllegalArgumentException("decayDelayTicks must be non-negative");
+        }
+        this.sourceDedupeTicks = sourceDedupeTicks;
+        this.decayDelayTicks = decayDelayTicks;
+        this.decayPerTick = requireNonNegativeFinite(decayPerTick, "decayPerTick");
+        if (stunnedTicks <= 0 || immunityTicks <= 0) {
+            throw new IllegalArgumentException("stunnedTicks and immunityTicks must be positive");
+        }
+        this.stunnedTicks = stunnedTicks;
+        this.immunityTicks = immunityTicks;
+        this.capacity = calculateCapacity(phaseMaximumHealth);
+        stagger = pendingStun ? capacity : Math.min(stagger,Math.nextDown(capacity));
+        rapidBudget = Math.min(rapidBudget,capacity*rapidFraction);
+    }
+
     public static final double DEFAULT_DAMAGE_CONVERSION_RATIO = 1.0;
     public static final double DEFAULT_CAPACITY_HEALTH_RATIO = 0.50;
     public static final int DEFAULT_RAPID_WINDOW_TICKS = 240;
@@ -22,16 +65,16 @@ public final class StaggerTracker<S> {
             new DistanceBand(Double.POSITIVE_INFINITY, 0.20)
     );
 
-    private final double damageConversionRatio;
-    private final double capacityHealthRatio;
-    private final int rapidWindowTicks;
-    private final double rapidFraction;
-    private final List<DistanceBand> distanceBands;
-    private final int sourceDedupeTicks;
-    private final int decayDelayTicks;
-    private final double decayPerTick;
-    private final int stunnedTicks;
-    private final int immunityTicks;
+    private double damageConversionRatio;
+    private double capacityHealthRatio;
+    private int rapidWindowTicks;
+    private double rapidFraction;
+    private List<DistanceBand> distanceBands;
+    private int sourceDedupeTicks;
+    private int decayDelayTicks;
+    private double decayPerTick;
+    private int stunnedTicks;
+    private int immunityTicks;
     private final Map<S, Long> lastAcceptedTickBySource = new HashMap<>();
 
     private double phaseMaximumHealth;
@@ -62,33 +105,8 @@ public final class StaggerTracker<S> {
             int stunnedTicks,
             int immunityTicks
     ) {
-        this.phaseMaximumHealth = requirePositiveFinite(phaseMaximumHealth, "phaseMaximumHealth");
-        this.damageConversionRatio = requireNonNegativeFinite(
-                damageConversionRatio,
-                "damageConversionRatio"
-        );
-        this.capacityHealthRatio = requirePositiveFinite(capacityHealthRatio, "capacityHealthRatio");
-        if (rapidWindowTicks <= 0) throw new IllegalArgumentException("rapidWindowTicks must be positive");
-        if (!Double.isFinite(rapidFraction) || rapidFraction <= 0 || rapidFraction >= 1)
-            throw new IllegalArgumentException("rapidFraction must be between zero and one");
-        this.rapidWindowTicks = rapidWindowTicks;
-        this.rapidFraction = rapidFraction;
-        this.distanceBands = validateDistanceBands(distanceBands);
-        if (sourceDedupeTicks < 0) {
-            throw new IllegalArgumentException("sourceDedupeTicks must be non-negative");
-        }
-        if (decayDelayTicks < 0) {
-            throw new IllegalArgumentException("decayDelayTicks must be non-negative");
-        }
-        this.sourceDedupeTicks = sourceDedupeTicks;
-        this.decayDelayTicks = decayDelayTicks;
-        this.decayPerTick = requireNonNegativeFinite(decayPerTick, "decayPerTick");
-        if (stunnedTicks <= 0 || immunityTicks <= 0) {
-            throw new IllegalArgumentException("stunnedTicks and immunityTicks must be positive");
-        }
-        this.stunnedTicks = stunnedTicks;
-        this.immunityTicks = immunityTicks;
-        this.capacity = calculateCapacity(phaseMaximumHealth);
+        this.phaseMaximumHealth = requirePositiveFinite(phaseMaximumHealth,"phaseMaximumHealth");
+        configure(damageConversionRatio, capacityHealthRatio, rapidWindowTicks, rapidFraction, distanceBands, sourceDedupeTicks, decayDelayTicks, decayPerTick, stunnedTicks, immunityTicks);
     }
 
     public static <S> StaggerTracker<S> withDefaults(double phaseMaximumHealth) {
@@ -438,6 +456,16 @@ public final class StaggerTracker<S> {
         }
     }
 
+    /** Freeze only decay and its delay, while stun/immunity and rapid pacing keep their clocks. */
+    public void pauseDecay(long gameTick) {
+        requireNonNegativeGameTick(gameTick);
+        if(gameTick<lastObservedGameTick) throw new IllegalArgumentException("gameTick must not move backwards");
+        if(firstDecayTick>=0 && lastObservedGameTick>=0)
+            firstDecayTick=addTicks(firstDecayTick,gameTick-lastObservedGameTick,"paused decay ticks");
+        lastDecayProcessedTick=gameTick;
+        advanceTo(gameTick);
+    }
+
     private double calculateCapacity(double maximumHealth) {
         return requirePositiveFinite(maximumHealth * capacityHealthRatio, "capacity");
     }
@@ -663,28 +691,23 @@ public final class StaggerTracker<S> {
         if (checkedStagger > capacity) {
             throw new IllegalArgumentException("stagger must not exceed capacity");
         }
-        if (remainingDecayDelayTicks < 0L || remainingDecayDelayTicks > decayDelayTicks) {
+        if (remainingDecayDelayTicks < 0L) {
             throw new IllegalArgumentException(
                     "remainingDecayDelayTicks must be between 0 and decayDelayTicks"
             );
         }
-        if (remainingStunnedTicks < 0L || remainingStunnedTicks > stunnedTicks) {
+        if (remainingStunnedTicks < 0L) {
             throw new IllegalArgumentException(
                     "remainingStunnedTicks must be between 0 and stunnedTicks"
             );
         }
-        if (remainingImmunityTicks < 0L || remainingImmunityTicks > immunityTicks) {
+        if (remainingImmunityTicks < 0L) {
             throw new IllegalArgumentException(
                     "remainingImmunityTicks must be between 0 and immunityTicks"
             );
         }
 
         boolean hasTimedState = remainingStunnedTicks > 0L || remainingImmunityTicks > 0L;
-        if (remainingStunnedTicks > 0L && remainingImmunityTicks != immunityTicks) {
-            throw new IllegalArgumentException(
-                    "a persisted stun must retain the full configured immunity duration"
-            );
-        }
         if (hasTimedState && (checkedStagger != 0.0 || remainingDecayDelayTicks != 0L || pendingStun)) {
             throw new IllegalArgumentException(
                     "stunned or immune state cannot retain stagger, decay delay, or a pending stun"

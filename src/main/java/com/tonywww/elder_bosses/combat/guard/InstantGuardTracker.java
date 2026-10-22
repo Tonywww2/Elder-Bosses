@@ -9,23 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class InstantGuardTracker {
-    public static final int DEFAULT_WINDOW_START_TICK = 3;
-    public static final int DEFAULT_WINDOW_END_TICK = 6;
-    public static final int MINIMUM_RAISE_INTERVAL_TICKS = 4;
-    public static final int DEFAULT_MINIMUM_RAISE_INTERVAL_TICKS = MINIMUM_RAISE_INTERVAL_TICKS;
-
-    private static final double NORMAL_MULTIPLIER = 1.0;
-
-    private final int windowStartTick;
-    private final int windowEndTick;
-    private final int minimumRaiseIntervalTicks;
-    private final double blockedDamageMultiplier;
-    private final double shieldDurabilityMultiplier;
-    private final Map<UUID, GuardState> statesByTarget = new HashMap<>();
-
-    private long lastObservedGameTick = -1L;
-
-    public InstantGuardTracker(
+    public void configure(
             int windowStartTick,
             int windowEndTick,
             int minimumRaiseIntervalTicks,
@@ -59,6 +43,32 @@ public final class InstantGuardTracker {
         this.minimumRaiseIntervalTicks = minimumRaiseIntervalTicks;
         this.blockedDamageMultiplier = blockedDamageMultiplier;
         this.shieldDurabilityMultiplier = shieldDurabilityMultiplier;
+    }
+
+    public static final int DEFAULT_WINDOW_START_TICK = 3;
+    public static final int DEFAULT_WINDOW_END_TICK = 6;
+    public static final int MINIMUM_RAISE_INTERVAL_TICKS = 4;
+    public static final int DEFAULT_MINIMUM_RAISE_INTERVAL_TICKS = MINIMUM_RAISE_INTERVAL_TICKS;
+
+    private static final double NORMAL_MULTIPLIER = 1.0;
+
+    private int windowStartTick;
+    private int windowEndTick;
+    private int minimumRaiseIntervalTicks;
+    private double blockedDamageMultiplier;
+    private double shieldDurabilityMultiplier;
+    private final Map<UUID, GuardState> statesByTarget = new HashMap<>();
+
+    private long lastObservedGameTick = -1L;
+
+    public InstantGuardTracker(
+            int windowStartTick,
+            int windowEndTick,
+            int minimumRaiseIntervalTicks,
+            double blockedDamageMultiplier,
+            double shieldDurabilityMultiplier
+    ) {
+        configure(windowStartTick, windowEndTick, minimumRaiseIntervalTicks, blockedDamageMultiplier, shieldDurabilityMultiplier);
     }
 
     public void updateGuarding(

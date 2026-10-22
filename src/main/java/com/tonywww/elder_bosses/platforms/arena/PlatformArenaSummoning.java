@@ -7,13 +7,13 @@ import com.tonywww.elder_bosses.platforms.PlatformResourceLocation;
 import com.tonywww.elder_bosses.platforms.block.ConsortAltarBlock;
 import com.tonywww.elder_bosses.platforms.registry.ModEntities;
 import java.util.LinkedHashSet;
-import java.util.List;
+import java.util.Comparator;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -21,7 +21,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.ChunkPos;
 //? if forge {
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -32,6 +32,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public final class PlatformArenaSummoning {
     private static final TagKey<Item> OFFERINGS = TagKey.create(Registries.ITEM, PlatformResourceLocation.id("consort_offerings"));
+    private static final TicketType<ChunkPos> SUMMON_LOADING = TicketType.create(
+            "elder_bosses_consort_summon", Comparator.comparingLong(ChunkPos::toLong), 200);
 
     private PlatformArenaSummoning() {
     }
@@ -66,31 +68,35 @@ public final class PlatformArenaSummoning {
         PromisedConsortArenaBinding binding = null;
         boolean added = false;
         try {
+            var instances = PlatformArenaSavedData.get(level);
             var start = findStart(level, altar);
-            if (start == null) {
-                message(player, "invalid");
-                return;
-            }
-            binding = binding(start, altar);
+            binding = start == null ? null : binding(start, altar);
             if (binding == null) {
                 message(player, "invalid");
                 return;
             }
-            var instances = PlatformArenaSavedData.get(level);
             var occupant = instances.occupant(binding.origin());
             if (occupant != null && level.getEntity(occupant) != null) {
                 message(player, "occupied");
                 return;
             }
             var bounds = start.getBoundingBox();
+            boolean ready = true;
             for (int chunkX = bounds.minX() >> 4; chunkX <= bounds.maxX() >> 4; chunkX++) {
                 for (int chunkZ = bounds.minZ() >> 4; chunkZ <= bounds.maxZ() >> 4; chunkZ++) {
                     if (level.getChunkSource().getChunkNow(chunkX, chunkZ) == null
                             || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ))) {
-                        message(player, "not_ready");
-                        return;
+                        // The expanded far edge can lie beyond the altar's view distance.
+                        // Keep the full entity-load check before reconciling a saved boss lease.
+                        var chunk = new ChunkPos(chunkX, chunkZ);
+                        level.getChunkSource().addRegionTicket(SUMMON_LOADING, chunk, 1, chunk);
+                        ready = false;
                     }
                 }
+            }
+            if (!ready) {
+                message(player, "not_ready");
+                return;
             }
             // Loading can reject an entity's NBT without invoking its remove()
             // hook. The persistent arena lease must not survive a missing boss.
@@ -100,7 +106,8 @@ public final class PlatformArenaSummoning {
             BlockPos arenaOrigin = binding.origin();
             for (var entity : level.getAllEntities()) {
                 if (entity instanceof PromisedConsortEntity consort && !consort.isRemoved()
-                        && consort.arenaBinding().map(b -> b.origin().equals(arenaOrigin)).orElse(false)) {
+                        && !consort.isRecoveringArena()
+                        && consort.arenaBinding().map(b -> !b.logicalOnly() && b.origin().equals(arenaOrigin)).orElse(false)) {
                     presentBoss = consort.getUUID();
                     break;
                 }
@@ -115,22 +122,11 @@ public final class PlatformArenaSummoning {
                 return;
             }
             boss.bindArena(binding);
-            for (String anchor : List.of("boss_spawn", "arena_center", "phase_return", "player_entry")) {
-                var position = binding.standingAnchor(anchor);
-                double halfWidth = Math.max(2.5, boss.getBbWidth() / 2.0);
-                var space = new AABB(position.x - halfWidth, position.y, position.z - halfWidth,
-                        position.x + halfWidth, position.y + Math.max(6.0, boss.getBbHeight()), position.z + halfWidth);
-                if (space.minY < level.getMinBuildHeight() || space.maxY > level.getMaxBuildHeight()
-                        || !level.getWorldBorder().isWithinBounds(space) || !level.noCollision(boss, space)
-                        || level.containsAnyLiquid(space)) {
-                    message(player, "blocked");
-                    return;
-                }
-                var floor = binding.anchor(anchor).below();
-                if (!level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {
-                    message(player, "blocked");
-                    return;
-                }
+            var obstruction = PlatformArenaSummonSpace.check(level, boss);
+            if (obstruction != null) {
+                player.displayClientMessage(obstruction.message(), true);
+                LogUtils.getLogger().info("Consort summon blocked at altar {}: {}", altar, obstruction);
+                return;
             }
             if (!instances.claim(binding, boss.getUUID())) {
                 message(player, "occupied");

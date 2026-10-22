@@ -22,11 +22,14 @@ def catalog(name):
 NAMES = catalog("field_names.tsv")
 HELP = catalog("field_help.tsv")
 GROUP_NAMES = {
+    "bosses": ("Boss属性应用", "Boss attribute application"),
+    "unalloyed_winged_helm": ("无垢金翼盔", "Unalloyed winged helm"),
+    "great_runes": ("大卢恩与神授", "Great runes and attunement"),
     "equipment": ("装备与饰品", "Equipment and curios"),
     "weapons": ("武器属性", "Weapon attributes"),
     "curios": ("Curios功能槽加成", "Functional Curios slot bonuses"),
-    "consecrated_prosthetic_blade": ("奉献义手刀", "Consecrated prosthetic blade"),
-    "young_lion_greatsword": ("年轻狮子大剑", "Young lion greatsword"),
+    "consecrated_prosthetic_blade": ("玛莲妮亚的义手刀", "Hand of Malenia"),
+    "young_lion_greatsword": ("拉塔恩的大剑（光）", "Greatsword of Radahn, Light"),
     "golden_needle": ("金针", "Golden needle"),
     "circlet_of_fading_light": ("渐隐光冠", "Circlet of fading light"),
     "boss_music": ("Boss音乐（客户端）", "Boss music (client)"),
@@ -37,6 +40,7 @@ GROUP_NAMES = {
     "general": ("基础属性", "Base attributes"), "debug": ("调试输出", "Debug output"),
     "multiplayer": ("多人缩放与轮换目标", "Multiplayer scaling and target rotation"),
     "targeting": ("锁定与远程判断", "Targeting and ranged detection"),
+    "ranged_counter": ("远程应对", "Ranged response"),
     "arena": ("竞技场与位置", "Arena and positioning"),
     "stagger": ("架势与失衡", "Stagger"), "instant_guard": ("瞬防与提示", "Instant guard and cues"),
     "healing": ("命中回血", "Healing on hit"), "resistance": ("入伤抗性", "Incoming damage resistance"),
@@ -46,6 +50,7 @@ GROUP_NAMES = {
     "phase_two_rot": ("二阶段腐败累积", "Phase two rot buildup"),
     "selector": ("选招与连段", "Action selection and combos"),
     "phase_transition": ("转阶段保护与演出", "Phase transition protection and presentation"),
+    "opening_sweep": ("开场清场", "Opening sweep"),
     "performance": ("运行预算", "Runtime budgets"), "dialogue": ("台词与字幕", "Dialogue and subtitles"),
     "nonverbal_audio": ("动作与非语言音效", "Action and nonverbal audio"),
     "skills": ("技能参数", "Skill parameters"), "components": ("组成段时间", "Component timing"),
@@ -54,7 +59,7 @@ GROUP_NAMES = {
     "presentation": ("血条与架势显示对象", "Boss bar and stagger audience"),
     "burst": ("连续释放节奏", "Burst cadence"), "meteor": ("大荒星陨触发保护", "Consort meteor protection"),
     "light_echo": ("圣光余波", "Holy light echoes"), "visuals": ("重力、陨石与圣光外观", "Gravity, meteor and holy visuals"),
-    "hit_detection": ("命中判定模式", "Hit detection mode"), "grab": ("投技与重复魅惑秒杀", "Grab and repeated charm instant kill"),
+    "hit_detection": ("命中判定模式", "Hit detection mode"), "grab": ("投技与重复魅惑", "Grab and repeated charm"),
     "ground_areas": ("各攻击段的地面范围", "Ground area per attack segment"),
     "entries": ("选招", "Action selection"),
     "animations": ("动画段", "Animation segments"),
@@ -157,6 +162,9 @@ def parameter_name(kind, identity):
 
 def group_name(path):
     parts = path.split("."); key = parts[-1]
+    if path=="promised_consort.skills.grab.damage": return ("投技伤害", "Grab damage")
+    if path.startswith("malenia.skills.") and key=="components":
+        return ("动作节奏参考", "Cadence reference")
     if len(parts)>1 and parts[-2]=="entries": return (key,key)
     if key=="burst" and ".holy_columns." in path: return ("圣光爆发","Holy burst")
     if key in GROUP_NAMES: return GROUP_NAMES[key]
@@ -181,6 +189,8 @@ def group_name(path):
 
 
 def timing(path):
+    if path.startswith("arena."):
+        return ("生效：服务端配置重载后，下一次自然生成判定。", "Applies to the next natural spawn check after server config reload.")
     if path.startswith("equipment."):
         return ("生效：重启游戏／服务器；装备值由服务端同步。", "Applies after game/server restart; equipment values are synchronized by the server.")
     if path.split(".")[0] in ["boss_music", "indicators", "skill_vfx"]:
@@ -191,15 +201,20 @@ def timing(path):
         return ("此玛莲妮亚竞技场参数当前为预留项。", "This Malenia arena parameter is currently reserved.")
     if ".debug." in path:
         return ("用途：调试信息输出。", "Purpose: debug information output.")
-    return ("生效：下一场战斗快照；进行中的战斗保留原值。", "Applies to the next encounter snapshot; an ongoing fight retains its captured values.")
+    return ("生效：服务端配置重载后；现有Boss与进行中的战斗读取当前配置。", "Applies after server config reload; existing bosses and ongoing fights read the current configuration.")
 
 
 def group_help(path):
+    if path == "arena":
+        return ("两个Boss场地共用；服务端配置重载后生效。", "Shared by both boss arenas; applies after server config reload.")
+    if path.startswith("malenia.skills.") and path.endswith(".components"):
+        return ("各段时间之和调节整套动作速度，命中时刻随动作同步。", "The sum sets the whole action speed; contacts follow the animation.")
     notes = {
         "equipment": ("修改后重启。", "Restart after changes."),
         "promised_consort": ("战斗设置在开战时生效。", "Combat settings apply when an encounter starts."),
         "malenia": ("战斗设置在开战时生效。", "Combat settings apply when an encounter starts."),
         "incoming_damage": ("伤害使用原版结算。", "Damage uses vanilla resolution."),
+        "opening_sweep": ("开场结束后，一秒内逐个攻击场内非玩家生物，再返回原点。", "After the intro, strike each non-player creature in the arena within one second, then return."),
         "skills": ("时间用tick，距离用格。", "Time in ticks, distance in blocks."),
         "animations": ("动画段代号。20tick为1秒。", "Animation segment codes. 20 ticks = 1 second."),
         "entries": ("技能代号。控制选招和冷却。", "Skill codes. Selection and cooldowns."),
@@ -249,9 +264,54 @@ def value_row(row):
     labels=NAMES[key]; zh=concise(labels[0]); en=concise(labels[1] if len(labels)>1 else human(key))
     help_pair=HELP.get(key, ("", ""))
     zh_help, en_help = map(concise, help_pair)
+    if path.startswith("malenia.skills.") and key in ["windup_ticks", "active_ticks", "recovery_ticks"]:
+        zh_help = "同技能各段时间合计控制整体节奏，默认值保持基准速度。"
+        en_help = "Combined timing sets the action cadence; defaults preserve the base speed."
+    if path=="malenia.skills.thrust.width":
+        zh_help,en_help="调整刺击的整体范围倍率。","Adjusts the thrust's overall range multiplier."
+    if path == "boss_music.volume":
+        zh_help = "音量增益：1为正常，2为两倍，0为静音；仍受音乐和主音量滑块控制。"
+        en_help = "Gain: 1 is normal, 2 doubles the amplitude, 0 mutes; music and master sliders still apply."
     if path == "promised_consort.general.meteor_health_ratio":
         zh_help = "按总体剩余生命比例触发，默认85%；与二阶段门槛分别计算。"
         en_help = "Remaining total health for the first meteor, default 85%, independent of the phase-two threshold."
+    if path == "promised_consort.meteor.invulnerable":
+        zh,en="大荒星陨期间无敌","Invulnerable during Consort Meteor"
+        zh_help="启用后在升空至落地收招期间免疫伤害；关闭后按正常受伤规则结算，服务端配置重载后生效。"
+        en_help="Immune from ascent through landing recovery when enabled; otherwise use normal damage rules. Applies after server config reload."
+    if path == "promised_consort.skills.grab.instant_kill_enabled":
+        zh_help="再次抓住已魅惑玩家时执行秒杀；关闭后造成首次投技的2倍伤害，首次投技始终造成普通伤害。"
+        en_help="Instantly kills an already charmed victim on a repeated grab; when disabled, deals twice the first grab's damage. The first grab always deals normal damage."
+    if path.startswith("promised_consort.skills.grab.damage."):
+        zh_help="每次投技结算一次，首次默认20加攻击力的200%；关闭秒杀时重复投技在此基础上再加一倍，即总伤害乘2。"
+        en_help="Applies once per grab: the first defaults to 20 plus 200% attack damage; repeated grabs deal 2x total when instant kill is disabled."
+    light_stages={
+        205220310:("升空预警时长","Ascent warning duration","升空后地面预警从小到大扩张，尚不造成伤害。","The expanding ascent warning does not deal damage."),
+        205220311:("主光柱扩张时长","Main column growth duration","脚下细高光柱持续扩大，范围内持续造成伤害。","The tall column expands continuously and damages targets inside it."),
+        205220312:("最大光柱维持时长","Full column duration","主光柱保持最大范围并持续造成伤害。","The main column stays at maximum size and deals repeated damage."),
+        205220314:("落光预警时长","Light rain warning duration","小光柱下落并追踪目标，落地前不造成伤害。","Small columns descend and track targets without dealing damage before landing."),
+        205220316:("小光柱维持时长","Small column duration","落地后固定位置，在可见范围内持续造成伤害。","After landing, columns lock their position and deal repeated damage within their visible area."),
+        205220317:("小光柱消散时长","Small column fade duration","小光柱短暂消散，结束时停止伤害。","Small columns fade briefly; damage stops when they disappear."),
+    }
+    for identity,labels in light_stages.items():
+        if path==f"promised_consort.skills.projectiles.a{identity}.life":
+            zh,en,zh_help,en_help=labels
+            zh_help+="使用原作时钟秒，随动作变速同步；0跳过该阶段。"
+            en_help+=" Uses source-clock seconds, retimed with the action; 0 skips this stage."
+    if path=="promised_consort.skills.projectiles.a205220310.numShoot":
+        zh_help,en_help="0关闭米凯拉之光，1启用一套连续光柱流程。","0 disables Light of Miquella; 1 enables one continuous column sequence."
+    if path=="promised_consort.skills.projectiles.a205220314.numShoot":
+        zh,en="每波落光数量","Columns per rain wave"
+        zh_help,en_help="每波随机小光柱的数量，默认2根，每波最多8根、同时最多64根。","Random columns per wave, default 2, capped at 8 per wave and 64 active columns."
+    if path.startswith("promised_consort.skills.projectiles.a205220313.intervalCreateTime"):
+        zh,en=("落光最短间隔","Minimum rain interval") if path.endswith("Min") else ("落光最长间隔","Maximum rain interval")
+        zh_help,en_help="随机落光波次间隔，使用动作时钟秒，最短0.05秒。","Random delay between rain waves in action-clock seconds, at least 0.05 seconds."
+    if path == "promised_consort.phase_transition.duration_ticks":
+        zh_help = "统一缩放转场动作、光效、米凯拉出现及台词时刻，默认7秒。"
+        en_help = "Scales the entire cinematic, lights, Miquella appearance and dialogue timing; default 7 seconds."
+    if path == "promised_consort.skills.hit_detection.warning_lead_ticks":
+        zh_help = "全部技能共用的预警提前量，默认5tick。"
+        en_help = "Shared warning lead for all skills, default 5 ticks."
     if path == "promised_consort.skills.entries.consort_meteor.cooldown_ticks":
         zh_help = "首次星陨不受此值限制；0关闭后续重复，正数从收招结束开始计时。"
         en_help = "The first meteor is unaffected; 0 disables repeats, positive values count from recovery completion."
@@ -271,7 +331,7 @@ def value_row(row):
         elif "单位：格" in uzh: suffix=("格", "blocks")
         else: suffix=None
         if suffix: zh+=" · "+suffix[0]; en+=" · "+suffix[1]
-    if key in ["flat", "attack_ratio"]:
+    if key in ["flat", "attack_ratio"] and not path.startswith("promised_consort.skills.grab.damage."):
         zh_help, en_help = (("固定加值。", "Flat addition.") if key=="flat" else ("攻击力系数。", "Attack damage coefficient."))
     if key in ["atkPhys","atkMag","atkFire","atkThun","atkDark"]:
         kind={"atkPhys":("物理","Physical"),"atkMag":("魔法","Magic"),"atkFire":("火焰","Fire"),"atkThun":("雷电","Lightning"),"atkDark":("圣属性","Holy")}[key]
@@ -296,6 +356,7 @@ def fixed_value(row):
     if path.startswith("malenia.arena."): return True
     if path.startswith("promised_consort.selector."): return True
     if path.startswith("promised_consort.nonverbal_audio.") and key in ["intro_roar_tick","victory_roar_delay_ticks","hurt_cooldown_ticks"]: return True
+    if key in ["projectile_detection","damage_reduction_percent","retaliation_flat","retaliation_attack_ratio"]: return False
     if ".ranged_counter." in path:
         # Removed project-only selector/history knobs; retain live detection and cooldowns.
         return key not in ["enabled","exit_distance","global_cooldown_ticks","defense_shared_cooldown_ticks","accept_owned_projectile_entity","damage_type_tags","additional_damage_type_ids","additional_damage_type_tags","excluded_damage_type_ids","excluded_damage_type_tags"]
@@ -328,6 +389,17 @@ def main():
     for row in all_rows:
         match=re.search(r"\.skills\.entries\.act(\d+)\.",row["path"])
         if match: row["path"]=row["path"].replace(".entries.act"+match[1]+".",".entries."+source["entries"][match[1]]+".")
+    # Obsolete public settings are removed, including metadata, rather than retained as aliases.
+    def obsolete(path):
+        common=path.removeprefix("promised_consort.")
+        if not path.startswith("promised_consort."): return False
+        if common.startswith(("light_echo.","performance.","phase_transition.return_physical_damage.","phase_transition.return_holy_damage.")): return True
+        if common in ["phase_transition.return_impact_tick","dialogue.transition_call_tick","dialogue.phase_two_vow_tick","visuals.visual_clones_enabled","visuals.clone_render_mode"]: return True
+        return common.startswith("skills.") and (
+            common.endswith((".max_hits_per_target",".target_lock_lead_ticks",".targeted_landing"))
+            or common.startswith("skills.animations.") and common.endswith(".warning_lead_ticks")
+            or common in ["skills.animations.a20011."+part for part in ["windup_ticks","active_ticks","recovery_ticks"]])
+    all_rows=[row for row in all_rows if not obsolete(row["path"])]
     rows=[row for row in all_rows if not fixed_value(row)]
     fixed=[row for row in all_rows if fixed_value(row)]
     (HERE / "registered_defaults.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
@@ -353,8 +425,8 @@ def main():
         p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = ["# Elder Bosses / 主配置", "# config/elder_bosses-common.toml",
              "# 20tick = 1秒 / second. 距离 / distance: 格 / blocks.",
-             "# 装备和基础属性需重启；战斗设置在下一场生效。",
-             "# Restart for equipment and base attributes; combat settings apply to the next encounter.", ""]
+             "# 装备需重启；Boss基础属性按实体规则应用；其他战斗设置在服务端配置重载后生效。",
+             "# Restart for equipment; boss base attributes follow entity rules; other combat settings apply after server config reload.", ""]
     for section, entries in sections.items():
         group=groups[section]
         lines += ["# "+group["zh_name"]+" / "+group["en_name"], "["+section+"]"]

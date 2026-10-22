@@ -7,6 +7,8 @@ import java.util.*;
 
 /** Decoded original FXR appearance programs. Material rendering is a Minecraft adapter. */
 public final class PromisedConsortSourceFfx {
+    private static final String[] FIELD_GROUPS={"fields1","fields2"};
+    private static final String[] PROPERTY_GROUPS={"properties1","properties2"};
     private static final Set<Integer> HOLY=Set.of(652214,652215,652216,652217,652218,652219,652240,652241,
             652252,652253,652254,652255,652256,652260,652261,652262,652263,652264,652265,652266,652267,
             652270,652271,652272,652273,652274,652275,652276,652290,652291,652292,652293);
@@ -55,40 +57,62 @@ public final class PromisedConsortSourceFfx {
         public JsonObject emitterShape() {return emitterShape;}
         public List<Node> parents() {return parents;}
     }
-    private final Map<Integer,List<Node>> effects=new HashMap<>();
-    private static final class Holder {static final PromisedConsortSourceFfx DATA=load();}
+    private static final long CACHE_BUDGET=32L*1024*1024;
+    private final Map<Integer,Long> programs;
+    private final Map<Integer,List<Node>> effects=new LinkedHashMap<>(16,.75f,true);
+    private long cachedBytes;
+    private PromisedConsortSourceFfx(Map<Integer,Long> programs){this.programs=Map.copyOf(programs);}
+    private static final class Holder {static final PromisedConsortSourceFfx DATA=loadIndex();}
     public static PromisedConsortSourceFfx get() {return Holder.DATA;}
-    public List<Node> nodes(int id) {return effects.getOrDefault(id,List.of());}
-    public boolean has(int id) {return effects.containsKey(id);}
-    private static PromisedConsortSourceFfx load() {
-        var stream=PromisedConsortSourceFfx.class.getResourceAsStream("/assets/elder_bosses/boss/promised_consort/source_fxr_contracts.json");
-        if(stream==null) throw new IllegalStateException("Missing original FXR contracts");
-        try(var reader=new InputStreamReader(stream,StandardCharsets.UTF_8)) {
+    public static void clearCache(){var data=Holder.DATA;synchronized(data){data.effects.clear();data.cachedBytes=0;}}
+    public boolean has(int id) {return programs.containsKey(id);}
+    public synchronized List<Node> nodes(int id) {
+        if(!has(id))return List.of();
+        var cached=effects.get(id);if(cached!=null)return cached;
+        var result=readEffect(id);long cost=programs.get(id);
+        if(cost<=CACHE_BUDGET){
+            var iterator=effects.entrySet().iterator();
+            while(cachedBytes+cost>CACHE_BUDGET&&iterator.hasNext()){var old=iterator.next();cachedBytes-=programs.get(old.getKey());iterator.remove();}
+            effects.put(id,result);cachedBytes+=cost;
+        }
+        return result;
+    }
+    private static PromisedConsortSourceFfx loadIndex() {
+        try(var stream=PromisedConsortSourceFfx.class.getResourceAsStream("/assets/elder_bosses/boss/promised_consort/fxr/index.json");
+            var reader=new InputStreamReader(Objects.requireNonNull(stream,"Missing FXR index"),StandardCharsets.UTF_8)) {
             var root=JsonParser.parseReader(reader).getAsJsonObject();
-            if(root.get("schema_version").getAsInt()!=2) throw new IllegalArgumentException("Invalid FXR contract");
-            var result=new PromisedConsortSourceFfx();
-            for(var e:root.getAsJsonArray("effects")) {
-                var effect=e.getAsJsonObject();
-                // Remove the costly death burst from runtime; keep the extracted contract as evidence.
-                if(effect.get("id").getAsInt()==214) continue;
-                var nodes=new ArrayList<Node>();
-                for(var n:effect.getAsJsonArray("nodes")) {
-                    var node=n.getAsJsonObject();var actions=new ArrayList<JsonObject>();
-                    for(var a:node.getAsJsonArray("actions")) actions.add(a.getAsJsonObject());
-                    nodes.add(new Node(node.get("path").getAsString(),List.copyOf(actions)));
-                }
-                for(var node:nodes) node.parents=nodes.stream().filter(parent->parent.path().endsWith("/Effects/0")
-                        && parent.action("Appearance")==null
-                        && node.path().startsWith(parent.path().substring(0,parent.path().length()-10)+"/Containers/"))
-                        .toList();
-                result.effects.put(effect.get("id").getAsInt(),List.copyOf(nodes));
+            if(root.get("schema_version").getAsInt()!=2)throw new IllegalArgumentException("Invalid FXR index");
+            var programs=new LinkedHashMap<Integer,Long>();
+            for(var value:root.getAsJsonArray("effects")){var row=value.getAsJsonObject();int id=row.get("id").getAsInt();
+                if(id==214||!row.get("file").getAsString().equals(id+".json"))throw new IllegalArgumentException("Invalid FXR entry");
+                // Expansion allowance bounds the retained program set; this is an estimated loading budget.
+                programs.put(id,4096+row.get("bytes").getAsLong()*8);
             }
-            return result;
-        } catch(java.io.IOException e) {throw new IllegalStateException("Cannot read FXR",e);}
+            return new PromisedConsortSourceFfx(programs);
+        }catch(java.io.IOException e){throw new IllegalStateException("Cannot load FXR index",e);}
+    }
+    private static List<Node> readEffect(int id) {
+        String resource="/assets/elder_bosses/boss/promised_consort/fxr/"+id+".json";
+        try(var stream=PromisedConsortSourceFfx.class.getResourceAsStream(resource);
+            var reader=new InputStreamReader(Objects.requireNonNull(stream,"Missing FXR "+id),StandardCharsets.UTF_8)) {
+            var effect=JsonParser.parseReader(reader).getAsJsonObject();
+            if(effect.get("id").getAsInt()!=id)throw new IllegalArgumentException("Wrong FXR program");
+            var nodes=new ArrayList<Node>();
+            for(var n:effect.getAsJsonArray("nodes")) {
+                var node=n.getAsJsonObject();var actions=new ArrayList<JsonObject>();
+                for(var a:node.getAsJsonArray("actions"))actions.add(a.getAsJsonObject());
+                nodes.add(new Node(node.get("path").getAsString(),actions));
+            }
+            for(var node:nodes)node.parents=nodes.stream().filter(parent->parent.path().endsWith("/Effects/0")
+                    &&parent.action("Appearance")==null
+                    &&node.path().startsWith(parent.path().substring(0,parent.path().length()-10)+"/Containers/"))
+                    .toList();
+            return List.copyOf(nodes);
+        }catch(java.io.IOException e){throw new IllegalStateException("Cannot read FXR "+id,e);}
     }
     public static double field(JsonObject action,String name,int component,double fallback) {
         if(action==null) return fallback;
-        for(String group:List.of("fields1","fields2")) for(var f:action.getAsJsonArray(group)) {
+        for(String group:FIELD_GROUPS) for(var f:action.getAsJsonArray(group)) {
             var row=f.getAsJsonObject();
             if(row.get("name").getAsString().equals(name) && (!row.has("component") || row.get("component").getAsInt()==component)) return row.get("value").getAsDouble();
         }
@@ -96,7 +120,7 @@ public final class PromisedConsortSourceFfx {
     }
     public static double[] value(JsonObject action,String name,double active,double emission,double age,double...fallback) {
         if(action==null) return fallback.clone();
-        for(String group:List.of("properties1","properties2")) for(var p:action.getAsJsonArray(group)) {
+        for(String group:PROPERTY_GROUPS) for(var p:action.getAsJsonArray(group)) {
             var row=p.getAsJsonObject();if(!row.get("name").getAsString().equals(name)) continue;
             if(row.has("constant")) return array(row.getAsJsonArray("constant"));
             if(!row.has("keyframes")) return fallback.clone();
@@ -131,7 +155,39 @@ public final class PromisedConsortSourceFfx {
         }
         return fallback.clone();
     }
-    public static double scalar(JsonObject action,String name,double active,double emission,double age,double fallback) {return value(action,name,active,emission,age,fallback)[0];}
+    /** Sample the first component directly; scalar motion queries must not allocate vector arrays. */
+    public static double scalar(JsonObject action,String name,double active,double emission,double age,double fallback) {
+        if(action==null) return fallback;
+        for(String group:PROPERTY_GROUPS) for(var p:action.getAsJsonArray(group)) {
+            var row=p.getAsJsonObject();if(!row.get("name").getAsString().equals(name)) continue;
+            if(row.has("constant")) return row.getAsJsonArray("constant").get(0).getAsDouble();
+            if(!row.has("keyframes")) return fallback;
+            String argument=row.has("argument")?row.get("argument").getAsString():"Constant0";
+            double time=switch(argument) {case "ParticleAge"->age;case "EmissionTime"->emission;case "ActiveTime"->active;default->0;};
+            var keys=row.getAsJsonArray("keyframes");if(keys.isEmpty()) return fallback;
+            var last=keys.get(keys.size()-1).getAsJsonObject();double duration=last.get("time").getAsDouble();
+            if(row.get("loop").getAsBoolean() && duration>0) time=Math.max(0,time)%duration;
+            JsonObject left=keys.get(0).getAsJsonObject();
+            if(time<=left.get("time").getAsDouble()) return left.getAsJsonArray("value").get(0).getAsDouble();
+            for(int i=1;i<keys.size();i++) {
+                var right=keys.get(i).getAsJsonObject();double t1=left.get("time").getAsDouble(),t2=right.get("time").getAsDouble();
+                if(time<=t2) {
+                    double a=left.getAsJsonArray("value").get(0).getAsDouble(),b=right.getAsJsonArray("value").get(0).getAsDouble();
+                    int function=row.get("function").getAsInt();if(function==3) return a;
+                    double t=t2==t1?1:(time-t1)/(t2-t1);
+                    if(function==5) {
+                        double tangentIn=left.getAsJsonArray("in").get(0).getAsDouble(),tangentOut=right.getAsJsonArray("out").get(0).getAsDouble();
+                        return bezier(a,a+tangentIn/3,b-tangentOut/3,b,t);
+                    }
+                    double blend=function==6?angleBlend(left.getAsJsonArray("in").get(0).getAsDouble(),right.getAsJsonArray("out").get(0).getAsDouble(),t):t;
+                    return a+(b-a)*blend;
+                }
+                left=right;
+            }
+            return last.getAsJsonArray("value").get(0).getAsDouble();
+        }
+        return fallback;
+    }
     public record AtlasCell(float u0,float v0,float u1,float v1) {}
     /** FXR frame grids are sprite sheets. Sampling 0..1 would display the entire sheet. */
     public static AtlasCell atlasCell(JsonObject action,double active,double emission,double age,long seed) {

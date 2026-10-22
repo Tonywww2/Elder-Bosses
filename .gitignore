@@ -11,8 +11,15 @@ crash-reports/
 logs/
 saves/
 *.log
+*.log.index
 hs_err_pid*
 replay_pid*
+*.hprof
+*.hprof.*
+*.heapdump
+*.jfr
+*.dmp
+*.dump
 
 # IDE-local files
 .idea/
@@ -36,6 +43,15 @@ Desktop.ini
 .venv/
 **/__pycache__/
 *.py[cod]
+
+# Local credentials (publishing tokens belong in user Gradle properties or the environment).
+.env
+.env.*
+!.env.example
+
+# Local recovery backups and raw diagnostic archives; retain these on disk.
+/backups/
+/artifacts/memory-*/**/*.zip
 
 # Private conversation archives and raw research media
 chats/

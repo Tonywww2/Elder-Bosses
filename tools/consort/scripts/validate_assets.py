@@ -7,10 +7,10 @@ def main():
     contracts=json.loads((DATA/'source_contracts.json').read_text(encoding='utf-8'))
     clips={int(clip['hkx_id']) for clip in contracts['animations']}
     cinematic=json.loads((DATA/'phase_transition.json').read_text(encoding='utf-8'))
-    derived={cinematic['pose_id'],930013,930017,934100,934101}
+    derived={cinematic['pose_id'],930013,934100,934101}
     files=[GEOMETRY, *RUNTIME_RIG.glob('*.json'), *DATA.glob('*.json'),
            *ANIMATIONS.glob('source_*.animation.json'), *TEXTURES.glob('*.png'),
-           *(ASSETS/'textures/particle/promised_consort').glob('*.png')]
+           *(ASSETS/'textures/vfx/promised_consort').glob('*.png')]
     for hkx in clips|derived:
         path=ANIMATIONS/f'source_{hkx:06d}.animation.json'
         assert path.is_file(), f'Missing animation: {path}'

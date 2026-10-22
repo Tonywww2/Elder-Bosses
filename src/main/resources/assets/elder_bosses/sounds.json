@@ -24,15 +24,6 @@
       }
     ]
   },
-  "malenia.instant_guard_cue": {
-    "subtitle": "subtitles.elder_bosses.malenia.instant_guard_cue",
-    "sounds": [
-      {
-        "name": "minecraft:item.shield.block",
-        "type": "event"
-      }
-    ]
-  },
   "promised_consort.instant_guard_cue": {
     "subtitle": "subtitles.elder_bosses.promised_consort.instant_guard_cue",
     "sounds": [
@@ -146,6 +137,96 @@
         "name": "elder_bosses:entity/malenia/parry_success",
         "preload": true,
         "attenuation_distance": 32
+      }
+    ]
+  },
+  "entity.malenia.slash": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.slash",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/slash",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.malenia.heavy_slash": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.heavy_slash",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/heavy_slash",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.malenia.thrust": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.thrust",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/thrust",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.malenia.rush": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.rush",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/rush",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.malenia.wing": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.wing",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/wing",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.malenia.phantom": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.phantom",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/phantom",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.malenia.rot_charge": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.rot_charge",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/rot_charge",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.malenia.bloom": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.bloom",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/bloom",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "entity.malenia.impact": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.impact",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/impact",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.malenia.impale": {
+    "subtitle": "subtitles.elder_bosses.entity.malenia.impale",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/malenia/impale",
+        "attenuation_distance": 40
       }
     ]
   }

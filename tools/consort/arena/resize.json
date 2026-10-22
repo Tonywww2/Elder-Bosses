@@ -1,0 +1,10 @@
+{
+  "revision": "promised_consort_arena_v12_radius68",
+  "source_archive": "resize_source_v11.zip",
+  "source_sha256": "198afe6fe78866ca5d37429e32bcfa6ad666dec2c0517e32c9bd9da23aaad489",
+  "horizontal_scale": 1.5,
+  "combat_floor_radius": 68,
+  "foundation_bottom_y": -28,
+  "height_scale": 1.0,
+  "date": "2026-10-09"
+}

@@ -1,0 +1,21 @@
+{
+  "gif": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\artifacts\\animation-comparison\\malenia-before-after.gif",
+  "frames": 241,
+  "duration_ms": 12050,
+  "size_bytes": 7347658,
+  "clips": [
+    {
+      "id": 3010,
+      "title": "水鸟乱舞",
+      "before": "6afb6153369daebffabaf96d24eb3f7b27db256bf0c8b3f74d2924a23f07ae09",
+      "after": "6fa76583e38bad9e2a4c3a18cc446bb21914a422eac3136a14697d30dd6e8559"
+    },
+    {
+      "id": 3016,
+      "title": "突刺",
+      "before": "c379344e598dde0aba8f6de0c5ed5ab0650ce19224990249d2db215c4b392670",
+      "after": "37f212ea07dcdf5a312f780e21dadbaddb4fe756f19a322da469e7503f4b24a0"
+    }
+  ],
+  "scope": "Exact backed-up/current numeric model channels; common production geometry, texture, axis/pivot conventions and normalized actor Master. Shared fixed camera per clip, no gameplay VFX or extracted actor path."
+}

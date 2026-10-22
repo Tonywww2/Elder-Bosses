@@ -15,20 +15,20 @@ float band(float distance, float width) {
 }
 
 void main() {
-    vec2 centered = effectUv * 2.0 - 1.0;
-    float radius = length(centered);
-    float angle = atan(centered.y, centered.x);
     float opacity = 0.0;
     float core = 0.0;
     if (EffectMode == 18) {
         fragColor = vertexColor * ColorModulator;
         if (fragColor.a < 0.004) discard;
         return;
-    } else if (EffectMode == 0) {
+    }
+    vec2 centered = effectUv * 2.0 - 1.0;
+    if (EffectMode == 0) {
         float lengthFade = smoothstep(0.0, 0.12, effectUv.y) * (1.0 - smoothstep(0.75, 1.0, effectUv.y));
         core = band(centered.x, 0.10);
         opacity = (band(centered.x, 0.95) * 0.55 + core * 0.4) * lengthFade;
     } else if (EffectMode == 1) {
+        float radius = length(centered), angle = atan(centered.y, centered.x);
         float ring = max(InnerRatio + 0.035, 0.90);
         core = band(radius - ring, 0.018);
         opacity = (band(radius - ring, 0.085) * 0.65 + core * 0.3)
@@ -45,6 +45,9 @@ void main() {
         opacity = (band(fracture, 0.28) * 0.40 + core * 0.5)
             * smoothstep(0.0, 0.08, effectUv.y) * (1.0 - smoothstep(0.88, 1.0, effectUv.y));
     } else if (EffectMode == 4) {
+        float radius = length(centered);
+        // This annulus has zero coverage outside its radial fade; skip the flow there.
+        if (radius <= 0.04 || radius >= 1.0) discard;
         vec2 flow = vec2(sin(centered.y * 4.7 + EffectTime * 1.3) + 0.5 * sin(centered.x * 8.1 - EffectTime * 0.8),
             sin(centered.x * 5.3 - EffectTime * 1.1) + 0.5 * cos(centered.y * 7.7 + EffectTime * 0.9));
         vec2 warped = centered + flow * 0.30;
@@ -61,6 +64,9 @@ void main() {
         core = band(effectUv.y - 0.90, 0.13) * bladeLength;
         opacity = bladeLength * (0.38 + wake * 0.42) + core * 0.2;
     } else if (EffectMode == 7) {
+        float radius = length(centered);
+        if (radius >= 1.0) discard;
+        float angle = atan(centered.y, centered.x);
         float corona = exp(-radius * radius * 5.5) * (1.0 - smoothstep(0.72, 1.0, radius));
         float rays = pow(abs(cos(angle * 2.0)), 30.0) * (1.0 - smoothstep(0.18, 1.0, radius));
         float filaments = pow(abs(cos(angle * 6.0 + EffectTime * 0.22)), 28.0)
@@ -78,6 +84,8 @@ void main() {
         core = band(tear, 0.09);
         opacity = (core * 0.75 + band(tear, 0.8) * 0.32) * ends;
     } else if (EffectMode == 10) {
+        float radius = length(centered);
+        if (radius >= 1.0) discard;
         core = exp(-radius * radius * 28.0);
         opacity = (core * 0.65 + exp(-radius * radius * 3.8) * 0.30)
             * (1.0 - smoothstep(0.82, 1.0, radius)) * (1.0 - Progress * 0.55);
@@ -103,14 +111,18 @@ void main() {
         core = band(sweep - 0.5, 0.16);
         opacity = 0.32 + core * 0.55 + band(strands, 0.13) * 0.13;
     } else if (EffectMode == 15) {
-        float branches = sin(angle * 13.0 + sin(radius * 31.0) * 0.5 + sin(angle * 5.0) * 1.1);
+        float radius = length(centered);
         float front = mix(0.16, 0.99, smoothstep(0.0, 0.28, Progress));
+        if (radius <= 0.04 || radius >= min(1.0, front + 0.02)) discard;
         float revealed = 1.0 - smoothstep(front - 0.035, front + 0.02, radius);
+        float angle = atan(centered.y, centered.x);
+        float branches = sin(angle * 13.0 + sin(radius * 31.0) * 0.5 + sin(angle * 5.0) * 1.1);
         core = band(branches, 0.07) * revealed;
         opacity = (core * 0.95 + band(branches, 0.22) * 0.32) * revealed
             * smoothstep(0.04, 0.16, radius) * (1.0 - smoothstep(0.9, 1.0, radius))
             * (1.0 - smoothstep(0.55, 1.0, Progress));
     } else if (EffectMode == 16) {
+        float radius = length(centered), angle = atan(centered.y, centered.x);
         // A fine continuous halo, without decorative runes or repeating radial spokes.
         float ringDistance = radius - 0.76;
         core = exp(-ringDistance * ringDistance * 7000.0);
@@ -129,6 +141,7 @@ void main() {
             * smoothstep(0.0, 0.06, effectUv.y) * (1.0 - smoothstep(0.65, 1.0, effectUv.y))
             * (1.0 - smoothstep(0.70, 1.0, abs(centered.x))) * (1.0 - Progress * 0.65);
     } else {
+        float radius = length(centered);
         float wave = mix(max(0.12, InnerRatio), 0.98, clamp(Progress, 0.0, 1.0));
         core = band(radius - wave, 0.022);
         opacity = band(radius - wave, 0.16) * 0.34 + core * 0.45;

@@ -35,6 +35,12 @@ public final class PromisedConsortCloneModel extends PlatformPromisedConsortClon
     @Override
     protected void afterAnimations(PromisedConsortCloneEntity entity) {
         var bones=getAnimationProcessor().getRegisteredBones();
+        int pose=entity.cinematicMiquella()?com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceTransition.POSE_ID
+                :entity.sourcePlayback()==null?2000:entity.sourcePlayback().actor().hkxId();
+        var clip=CompactModelPoses.clip(PromisedConsortSourceAssets.animationResource(pose),
+                "animation.promised_consort.source_"+String.format(java.util.Locale.ROOT,"%06d",pose));
+        CompactModelPoses.apply(bones,clip,entity.sourceAnimationTicks(),false);
+
         if(entity.cinematicMiquella() && cachedBoneCount!=bones.size()) {
             miquellaBones.clear();cachedBoneCount=bones.size();
             for(var bone:bones) for(var parent=(software.bernie.geckolib.cache.object.GeoBone)bone;parent!=null;parent=parent.getParent())

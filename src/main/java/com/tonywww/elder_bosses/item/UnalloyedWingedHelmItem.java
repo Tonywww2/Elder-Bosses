@@ -4,10 +4,8 @@ import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig.Malenia
 import com.tonywww.elder_bosses.platforms.registry.ModItems;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
-public final class UnalloyedWingedHelmItem extends ArmorItem implements RotBuildupMultiplierItem {
-    private final double rotBuildupMultiplier;
+public final class UnalloyedWingedHelmItem extends ArmorItem {
 
     public UnalloyedWingedHelmItem(MaleniaUnalloyedWingedHelmValues values) {
         super(
@@ -15,12 +13,6 @@ public final class UnalloyedWingedHelmItem extends ArmorItem implements RotBuild
                 ArmorItem.Type.HELMET,
                 new Item.Properties().durability(values.durability())
         );
-        rotBuildupMultiplier = values.rotBuildupMultiplier();
-    }
-
-    @Override
-    public double rotBuildupMultiplier(ItemStack stack) {
-        return rotBuildupMultiplier;
     }
 
 }

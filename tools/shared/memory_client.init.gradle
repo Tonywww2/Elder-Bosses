@@ -1,0 +1,70 @@
+// Opt-in A/B client measurement. Each case has its own build output, config and worlds.
+allprojects {
+    afterEvaluate {
+        if (!(path in [':1.20.1-forge', ':1.21.1-neoforge'])) return
+        def mode = project.findProperty('memoryCase') ?: 'with'
+        def label = project.findProperty('memoryLabel') ?: 'trial'
+        if (!(mode in ['with','without','compat'])) throw new GradleException('Unknown memory case')
+        if (!(label ==~ /[a-z0-9-]+/)) throw new GradleException('Invalid memory label')
+        def forgeCheck = path.endsWith('-forge')
+        def heap = project.findProperty('memoryHeap') ?: '8G'
+        if(!(heap ==~ /[1-9][0-9]*[MG]/)) throw new GradleException('Invalid measurement heap size')
+        def fixture = rootProject.file('tools/shared/memory/client')
+        def runFolder = rootProject.file('build/memory-client/'+project.name+'/'+label+'-'+mode)
+        layout.buildDirectory.set(new File(runFolder,'gradle'))
+        if (mode == 'without') {
+            sourceSets.main.java.setSrcDirs([new File(fixture,'java'),new File(fixture,forgeCheck?'forge':'neo')])
+            sourceSets.main.resources.setSrcDirs([new File(fixture,'resources'),new File(fixture,forgeCheck?'baseline-forge':'baseline-neo')])
+            // Stonecutter may have registered its generated tree earlier; compile only the fixture.
+            tasks.named('compileJava') {setSource(files(fileTree(new File(fixture,'java')),fileTree(new File(fixture,forgeCheck?'forge':'neo'))))}
+        } else {
+            sourceSets.main.java.srcDirs(new File(fixture,'java'),new File(fixture,forgeCheck?'forge':'neo'))
+            sourceSets.main.resources.srcDir(new File(fixture,'resources'))
+        }
+        tasks.named('processResources') {
+            doLast {
+                def metadata = new File(destinationDir,forgeCheck?'META-INF/mods.toml':'META-INF/neoforge.mods.toml')
+                if(mode!='without') metadata.append('\n[[mods]]\nmodId="elder_memory_check"\nversion="1"\ndisplayName="Isolated memory measurement"\n')
+                if(!forgeCheck) metadata.append('\n[[mixins]]\nconfig="elder_memory_check.mixins.json"\n')
+                if(mode=='without') new File(destinationDir,'elder_bosses.mixins.json').text='{"required":true,"minVersion":"0.8","package":"com.tonywww.elder_bosses.memorycheck.empty","compatibilityLevel":"JAVA_17","client":[]}'
+            }
+        }
+        if(forgeCheck) {
+            loom.forge {mixinConfig('elder_memory_check.mixins.json')}
+            loom.runs.create('memoryCheck') {
+                client();runDir('../../build/memory-client/'+project.name+'/'+runFolder.name);ideConfigGenerated(false)
+                vmArgs('-Xms256M','-Xmx'+heap,'-XX:+UseG1GC','-XX:-OmitStackTraceInFastThrow','-XX:NativeMemoryTracking=summary',
+                       '-Xlog:gc*:file=gc.log:time,uptime,level,tags','-Delder.memory.case='+mode)
+                if(project.findProperty('memoryQuick')) vmArgs('-Delder.memory.quick=true')
+                if(project.findProperty('memoryProfile')) vmArgs('-Delder.memory.profile=true','-XX:StartFlightRecording=name=memory,settings=profile,filename=allocations.jfr,dumponexit=true,maxsize=512M')
+                if(project.findProperty('memorySourceCaches')) vmArgs('-Delder.memory.sourceCaches=true')
+                if(project.findProperty('memoryActions')) vmArgs('-Delder.memory.actions=true')
+            }
+        } else {
+            neoForge.runs.create('memoryCheck') {
+                client();gameDirectory.set(runFolder)
+                jvmArguments.addAll('-Xms256M','-Xmx'+heap,'-XX:+UseG1GC','-XX:-OmitStackTraceInFastThrow','-XX:NativeMemoryTracking=summary',
+                                    '-Xlog:gc*:file=gc.log:time,uptime,level,tags','-Delder.memory.case='+mode)
+                if(project.findProperty('memoryQuick')) jvmArguments.add('-Delder.memory.quick=true')
+                if(project.findProperty('memoryProfile')) jvmArguments.addAll('-Delder.memory.profile=true','-XX:StartFlightRecording=name=memory,settings=profile,filename=allocations.jfr,dumponexit=true,maxsize=512M')
+                if(project.findProperty('memorySourceCaches')) jvmArguments.add('-Delder.memory.sourceCaches=true')
+                if(project.findProperty('memoryActions')) jvmArguments.add('-Delder.memory.actions=true')
+            }
+        }
+        if(mode=='compat' && forgeCheck) {
+            def deps = rootProject.file('build/shader-compat/deps')
+            dependencies.add('modRuntimeOnly',files(new File(deps,'embeddium-0.3.31+mc1.20.1.jar'),new File(deps,'oculus-mc1.20.1-1.8.0.jar'),new File(deps,'mixinextras-forge-0.3.5.jar')))
+            dependencies.add('forgeRuntimeLibrary',files(new File(deps,'MixinExtras-0.3.5.jar'),new File(deps,'jcpp-1.4.14.jar')))
+            dependencies.add('modRuntimeOnly',fileTree(rootProject.file('build/crash-investigation/deps')){include 'flerovium*.jar'})
+        }
+        tasks.matching {it.name=='runMemoryCheck'}.configureEach {
+            doFirst {
+                runFolder.mkdirs();new File(runFolder,'config').mkdirs()
+                new File(runFolder,'options.txt').text='version:3465\nrenderDistance:4\nsimulationDistance:5\nmaxFps:60\nenableVsync:false\nfullscreen:false\npauseOnLostFocus:false\noverrideWidth:960\noverrideHeight:540\nsoundCategory_master:0.0\n'
+                new File(runFolder,'config/elder_bosses-common.toml').text='[promised_consort.targeting]\ncreative_players_can_join=true\n'
+                new File(runFolder,'config/oculus.properties').text='enableShaders=false\n'
+                new File(runFolder,'config/forge-client.toml').text='[client]\nshowLoadWarnings=false\n'
+            }
+        }
+    }
+}

@@ -47,6 +47,7 @@ public final class ClientGameEvents {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             ClientBossMusic.tick();
+            com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.tick();
             ClientBossVictoryBanner.tick();
             com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.lockLocalInput();
         com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.tick();
@@ -56,6 +57,7 @@ public final class ClientGameEvents {
     //?} else {
     /*public static void onClientTick(ClientTickEvent.Post event) {
         ClientBossMusic.tick();
+        com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.tick();
         ClientBossVictoryBanner.tick();
         com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.lockLocalInput();
         com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.tick();
@@ -65,9 +67,7 @@ public final class ClientGameEvents {
 
     @SubscribeEvent
     public static void onGrabPlayerRender(RenderPlayerEvent.Pre event) {
-        if(event.getEntity() instanceof net.minecraft.client.player.AbstractClientPlayer player
-                && com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.render(player,event.getPartialTick(),
-                event.getPoseStack(),event.getMultiBufferSource(),event.getPackedLight())) event.setCanceled(true);
+        com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.prepare(event.getEntity(),event.getPartialTick(),event.getPoseStack());
     }
 
     @SubscribeEvent
@@ -86,7 +86,8 @@ public final class ClientGameEvents {
 
     @SubscribeEvent
     public static void onPlaySound(PlaySoundEvent event) {
-        if (ClientBossMusic.suppress(event.getSound())) event.setSound(null);
+        event.setSound(ClientBossMusic.filterBackgroundMusic(event.getSound(),event.getOriginalSound(),
+                net.minecraft.client.Minecraft.getInstance().getSoundManager()));
     }
 
     @SubscribeEvent
@@ -95,6 +96,7 @@ public final class ClientGameEvents {
             return;
         }
 
+        com.tonywww.elder_bosses.client.vfx.ClientShaderWorldPass.clear();
         int entityId = event.getEntity().getId();
         ClientBossMusic.onTrackingEnd(entityId);
         ClientBossStateStore.onTrackingEnd(entityId);
@@ -110,6 +112,7 @@ public final class ClientGameEvents {
             return;
         }
 
+        clearConsortTransientEffects();
         ClientBossStateStore.onDimensionChanged();
         ClientBossVictoryBanner.clear();
         ClientBossMusic.clear();
@@ -118,10 +121,16 @@ public final class ClientGameEvents {
         ClientBossVfxController.clear();
         com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.clear();
         com.tonywww.elder_bosses.client.vfx.ClientConsortGravityDistortion.clear();
+        com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.clear();
+        com.tonywww.elder_bosses.client.vfx.ClientConsortGreatLight.clear();
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        clearConsortTransientEffects();
+        com.tonywww.elder_bosses.client.vfx.ClientShaderWorldPass.clear();
+        com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.clear();
+        com.tonywww.elder_bosses.client.vfx.ClientConsortGreatLight.clear();
         com.tonywww.elder_bosses.platforms.config.PlatformEquipmentConfig.disconnect();
         ClientBossStateStore.onDisconnect();
         ClientBossVictoryBanner.clear();
@@ -131,5 +140,13 @@ public final class ClientGameEvents {
         ClientBossVfxController.clear();
         com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.clear();
         com.tonywww.elder_bosses.client.vfx.ClientConsortGravityDistortion.clear();
+    }
+
+    private static void clearConsortTransientEffects() {
+        PlatformAnimationQueryCleanup.clear();
+        com.tonywww.elder_bosses.client.render.CompactModelPoses.clear();
+        com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceFfx.clearCache();
+        com.tonywww.elder_bosses.client.vfx.ClientConsortHolyColumns.clear();
+        com.tonywww.elder_bosses.client.vfx.ClientConsortEnergyRenderer.clear();
     }
 }

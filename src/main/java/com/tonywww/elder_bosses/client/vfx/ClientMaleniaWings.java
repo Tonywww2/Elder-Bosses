@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.client.vfx;
 
+import com.tonywww.elder_bosses.client.render.MaleniaModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tonywww.elder_bosses.boss.malenia.MaleniaEntity;
 import com.tonywww.elder_bosses.boss.malenia.domain.MaleniaCombatState;
@@ -23,6 +24,7 @@ public final class ClientMaleniaWings {
 
     /** Capture after bones have rendered, so the wings follow torso lean, twist and translation exactly. */
     public static void capture(MaleniaEntity boss, GeoModel<MaleniaEntity> model, float partialTick) {
+        if (ClientShaderWorldPass.renderingShadow()) return;
         if (!visible(boss) || boss.isInvisible()) { FRAMES.remove(boss); return; }
         model.getBone("chest").ifPresent(chest -> {
             Matrix4f anchor = new Matrix4f().translation(
@@ -30,6 +32,7 @@ public final class ClientMaleniaWings {
                     (float) Mth.lerp(partialTick, boss.yo, boss.getY()) + 0.01F,
                     (float) Mth.lerp(partialTick, boss.zo, boss.getZ()))
                     .rotateY((180 - Mth.rotLerp(partialTick, boss.yBodyRotO, boss.yBodyRot)) * Mth.DEG_TO_RAD)
+                    .scale(MaleniaModel.RENDER_SCALE)
                     .mul(MaleniaWingGeometry.anchor(chest));
             FRAMES.put(boss, new Frame(anchor));
         });
@@ -50,17 +53,17 @@ public final class ClientMaleniaWings {
             double tick = boss.animationTime(partialTick);
             float opacity = 1, spread = 1;
             if (boss.combatState() == MaleniaCombatState.TRANSITION) {
-                opacity = (float) MaleniaEffectTimeline.smooth((tick - 38) / 32);
+                opacity = MaleniaEffectTimeline.transitionWings(tick);
                 spread = opacity;
             } else if (boss.combatState() == MaleniaCombatState.DEFEATED) {
                 opacity = 1 - (float) MaleniaEffectTimeline.smooth(tick / 36);
             }
-            if (boss.animationClip().equals("scarlet_aeonia")) {
+            if ((boss.animationClip().equals("source_0003019") || boss.animationClip().equals("source_0020002"))) {
                 // Fold during the dive and flower, then reopen continuously during recovery.
-                spread = 1 - 0.78F * (float) (MaleniaEffectTimeline.smooth((tick - 26) / 17)
-                        * (1 - MaleniaEffectTimeline.smooth((tick - 106) / 28)));
-                opacity *= 1 - 0.8F * (float) (MaleniaEffectTimeline.smooth((tick - 55) / 15)
-                        * (1 - MaleniaEffectTimeline.smooth((tick - 106) / 28)));
+                spread = 1 - 0.78F * (float) (MaleniaEffectTimeline.smooth((tick - 32) / 34)
+                        * (1 - MaleniaEffectTimeline.smooth((tick - 205) / 70)));
+                opacity *= 1 - 0.8F * (float) (MaleniaEffectTimeline.smooth((tick - 66) / 20)
+                        * (1 - MaleniaEffectTimeline.smooth((tick - 205) / 70)));
             }
             if (opacity <= 0.001F) continue;
             float activity = boss.hasSynchronizedAnimation() ? 1 : 0.25F;

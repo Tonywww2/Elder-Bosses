@@ -17,6 +17,7 @@ OUT = Path(__file__).resolve().parent
 MIN = (-36, -4, -38)
 MAX = (36, 37, 44)
 AIR = 'minecraft:air'
+FLOOR_Y = 3
 voxels = {}
 
 
@@ -32,12 +33,8 @@ def put(x, y, z, block):
 
 
 def floor(x, z):
-    r = math.hypot(x, z)
-    if r <= 18:
-        return 0
-    angle = math.atan2(z,x)
-    drift = (math.sin(angle*3+.5)*.8 + math.sin(angle*5)*.4) * min(1,(r-18)/8)
-    return min(5, max(0, int((r - 18 + drift) * 5 / 8 + 0.25)))
+    # Fill the former basin up to the vestibule; only pool slabs sit half a block lower.
+    return FLOOR_Y
 
 
 def root_tube(points, radii, salt):
@@ -76,9 +73,9 @@ def architecture():
             surface = floor(x, z)
             for y in range(MIN[1], MAX[1]+1):
                 block = AIR
-                # A sealed, irregular stone shell and a fixed four-block foundation.
+                # A sealed, irregular stone shell and solid fill below the level floor.
                 inside_room = r < wall
-                passage = abs(x) <= 5 and 27 <= z <= 44 and 6 <= y <= 13
+                passage = abs(x) <= 5 and 27 <= z <= 44 and 4 <= y <= 11
                 if y <= surface or not inside_room or y >= roof:
                     patch = math.sin(x*.23 + z*.08) + math.sin(z*.29-y*.22)
                     block = 'minecraft:deepslate' if patch < -.65 else 'minecraft:tuff'
@@ -91,11 +88,11 @@ def architecture():
                         block = 'minecraft:deepslate'
                 if passage:
                     block = AIR
-                if abs(x) <= 5 and z >= 27 and y == 5:
+                if abs(x) <= 5 and z >= 27 and y == 3:
                     block = 'minecraft:polished_andesite'
                 put(x, y, z, block)
 
-    # Root buttresses twist inward only above the aerial clearance envelope.
+    # Wall-root buttresses remain; no separate root strands cross the hall overhead.
     roots = [
         ([(-29,5,-13),(-31,12,-16),(-23,22,-21),(-17,30,-24),(-8,35,-22)],[4,4,3.6,3,2]),
         ([(29,5,-7),(31,12,-9),(26,23,-18),(16,31,-25),(4,36,-29)],[4,4.6,4,3,2]),
@@ -107,8 +104,6 @@ def architecture():
         ([(8,7,-31),(10,17,-31),(5,28,-33),(1,36,-32)],[3,3.5,4,3]),
         ([(-31,5,2),(-32,14,3),(-28,23,13),(-18,30,22),(-7,34,26)],[3,3,2.4,2,1]),
         ([(31,5,-24),(30,17,-26),(19,26,-22),(11,30,-17)],[3,3,2,1]),
-        ([(-24,31,-24),(-16,29,-20),(-8,27,-10),(3,28,-3),(18,31,9)],[2.6,2.4,2,1.7,1]),
-        ([(25,30,-24),(20,28,-18),(13,26,-9),(16,28,1),(24,31,10)],[2.3,2,1.7,1.3,.8]),
     ]
     for index, (points, radii) in enumerate(roots):
         root_tube(points, radii, index)
@@ -117,23 +112,24 @@ def architecture():
         a = i * math.tau / 14
         if abs(math.sin(a)-1) < .12:
             continue
-        pts = [(math.cos(a)*r, y, math.sin(a)*r) for r,y in [(29,6),(31,10),(32,16)]]
+        pts = [(math.cos(a)*r, y, math.sin(a)*r) for r,y in [(29,4),(31,8),(32,16)]]
         root_tube(pts, [1.2,1,.6], i+20)
 
     # A hollow in the rear trunk frames the seat; the recess is outside combat.
     for x in range(-6,7):
         for z in range(-32,-27):
-            for y in range(6,20):
-                if (x/6)**2 + ((y-11)/9)**2 < 1:
+            for y in range(4,18):
+                if (x/6)**2 + ((y-9)/9)**2 < 1:
                     put(x,y,z,AIR)
     for x in range(-3,4):
         for z in range(-27,-24):
-            put(x,5,z,'minecraft:stripped_birch_wood[axis=x]')
+            for y in range(floor(x,z),4):
+                put(x,y,z,'minecraft:stripped_birch_wood[axis=x]')
     for x in [-4,4]:
-        for y in range(6,10):
+        for y in range(4,8):
             put(x,y,-26,'elder_bosses:haligtree_root[axis=y]')
     for x in range(-3,4):
-        for y in range(6,12-abs(x)):
+        for y in range(4,10-abs(x)):
             put(x,y,-28,'minecraft:stripped_birch_wood[axis=y]')
 
     # Three visible dark alcoves are sealed at the floor by the root bank.
@@ -149,21 +145,21 @@ def architecture():
     # Southern vestibule: two stone ribs and a short, broad stair approach.
     for z in [31,40]:
         for x in range(-6,7):
-            arch = 15 - max(0,abs(x)-2)
-            for y in range(5,17):
+            arch = 13 - max(0,abs(x)-2)
+            for y in range(3,15):
                 if abs(x) in (5,6) or arch <= y <= arch+1:
                     put(x,y,z,'minecraft:stone_bricks' if (x+y+z)%5 else 'minecraft:cracked_stone_bricks')
     for z in range(27,45):
         for x in [-5,5]:
-            put(x,5,z,'minecraft:chiseled_stone_bricks')
+            put(x,3,z,'minecraft:chiseled_stone_bricks')
     # Vanilla light blocks provide soft illumination, with visible lichen on banks.
     for x,z in [(-7,-7),(8,-8),(-8,8),(8,8),(0,-19),(-18,0),(18,1),(0,20)]:
         put(x,floor(x,z)+3,z,'minecraft:light[level=9,waterlogged=false]')
     for x,z in [(-4,34),(4,34),(-4,42),(4,42)]:
-        put(x,6,z,'minecraft:ochre_froglight[axis=y]')
+        put(x,4,z,'minecraft:ochre_froglight[axis=y]')
     for x,z in [(-22,-19),(23,-17),(-26,6),(26,10),(-13,-27),(14,-27)]:
-        put(x,5,z,'minecraft:ochre_froglight[axis=y]')
-        put(x,6,z,'elder_bosses:haligtree_white_petals')
+        put(x,floor(x,z),z,'minecraft:ochre_froglight[axis=y]')
+        put(x,floor(x,z)+1,z,'elder_bosses:haligtree_white_petals')
 
     for x in range(-28,29):
         for z in range(-28,29):
@@ -192,9 +188,9 @@ def architecture():
                         put(x+dx,y+dy,z+dz,AIR)
 
 
-ANCHORS = {'arena_origin':(0,0,0),'arena_center':(0,1,0),'boss_spawn':(0,1,-11),
-           'aeonia_opening':(0,9,0),'player_entry':(0,4,23),'fog_gate':(0,6,31),
-           'exit_gate':(0,6,-25)}
+ANCHORS = {'arena_origin':(0,0,0),'arena_center':(0,FLOOR_Y+1,0),'boss_spawn':(0,FLOOR_Y+1,-11),
+           'aeonia_opening':(0,FLOOR_Y+9,0),'player_entry':(0,FLOOR_Y+1,23),'fog_gate':(0,4,31),
+           'exit_gate':(0,4,-25)}
 
 
 # Small, explicit NBT encoder (big-endian, compound root). No runtime generator.
@@ -301,14 +297,15 @@ def models():
 def worldgen_entrance(base_parts):
     """Fixed underground variant: preserve the room; replace only stairwell tiles.
 
-    Eight three-wide return flights rise from vestibule Y=6 to surface Y=58.
+    Two approach steps join vestibule Y=4 to the eight original return flights
+    at Y=6, preserving the surface entrance at Y=58.
     The shaft fits inside the existing southern vestibule, so no runtime tunnel
     carving or terrain-dependent building is required.
     """
     scene=voxels.copy()
     for x in range(-5,6):
         for z in range(34,45):
-            for y in range(6,38):
+            for y in range(4,38):
                 boundary=abs(x)==5 or z in (34,44)
                 block='minecraft:stone_bricks' if boundary else AIR
                 if z==34 and abs(x)<=4 and y<11:
@@ -316,6 +313,14 @@ def worldgen_entrance(base_parts):
                 if abs(x)<=1 and 36<=z<=42:
                     block='elder_bosses:haligtree_root[axis=y]'
                 scene[x,y,z]=block
+    # The lower vestibule reaches the original staircase without a two-block lip.
+    # This short southbound approach passes below the first northbound flight.
+    for x in range(-4,-1):
+        for z in range(35,44):
+            for y in range(4,6):
+                scene[x,y,z]='minecraft:stone_bricks'
+        for z,y in [(34,4),(35,5)]:
+            scene[x,y,z]='minecraft:stone_brick_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]'
     # Upper shaft and an irregular low root stump above the forest floor.
     for x in range(-7,8):
         for z in range(32,49):
@@ -376,14 +381,14 @@ def worldgen_entrance(base_parts):
             compressed=gzip.compress(b'\x0a\x00\x00'+payload(10,template(size,entries,version)),mtime=0)
             (target/f'{name}.nbt').write_bytes(compressed)
             hashes[f'{folder}/{name}']=hashlib.sha256(compressed).hexdigest()
-    write_json(OUT/'worldgen_manifest.json',{'revision':2,'bounds':[MIN,(36,64,48)],'surface_entry':anchors['surface_entry'],
-        'stair_width':3,'stair_rise':52,'parts':[{'name':n,'offset':p,'size':s} for n,p,s,_ in parts],'sha256':hashes})
+    write_json(OUT/'worldgen_manifest.json',{'revision':5,'bounds':[MIN,(36,64,48)],'surface_entry':anchors['surface_entry'],
+        'stair_width':3,'stair_rise':54,'approach_steps':2,'parts':[{'name':n,'offset':p,'size':s} for n,p,s,_ in parts],'sha256':hashes})
 
 
 def export():
     architecture()
     # A flush prayer tile below the fog_gate anchor preserves walking clearance.
-    voxels[0,5,31]='elder_bosses:haligtree_altar'
+    voxels[0,3,31]='elder_bosses:haligtree_altar'
     parts=[]
     # Maximum part edge 32. Includes explicit air for a clean authored room.
     for x in range(MIN[0],MAX[0]+1,32):
@@ -412,8 +417,8 @@ def export():
             hashes[f'{folder}/{name}']=hashlib.sha256(compressed).hexdigest()
     worldgen_entrance(parts)
     models()
-    write_json(OUT/'manifest.json',{'revision':2,'theme':'haligtree_roots','bounds':[MIN,MAX],
-        'combat_radius':26,'clear_core_radius':18,'anchors':ANCHORS,
+    write_json(OUT/'manifest.json',{'revision':5,'theme':'haligtree_roots','bounds':[MIN,MAX],
+        'combat_radius':26,'clear_core_radius':18,'floor_y':FLOOR_Y,'max_bank_rise':0,'pool_depth':.5,'anchors':ANCHORS,
         'parts':[{'name':n,'offset':p,'size':s} for n,p,s,_ in parts],
         'block_counts':dict(Counter(voxels.values())),'sha256':hashes})
     # Geometry review input, not a second runtime source.

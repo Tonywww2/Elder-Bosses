@@ -20,6 +20,15 @@ public final class PromisedConsortRenderer extends GeoEntityRenderer<PromisedCon
         shadowRadius = 0.9F;
     }
 
+    @Override public boolean shouldRender(PromisedConsortEntity entity,net.minecraft.client.renderer.culling.Frustum frustum,
+                                          double cameraX,double cameraY,double cameraZ) {
+        if(super.shouldRender(entity,frustum,cameraX,cameraY,cameraZ)) return true;
+        // Root-driven lunges and the paired throw extend beyond the collision
+        // box. Keep their visible rig in the frustum even when the feet leave it.
+        return com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourcePresentation.explicitModelPose(entity.sourcePlayback())
+                && entity.shouldRender(cameraX,cameraY,cameraZ) && frustum.isVisible(entity.getBoundingBoxForCulling().inflate(16));
+    }
+
     @Override
     public void render(PromisedConsortEntity entity, float yaw, float partialTick, PoseStack poses, MultiBufferSource buffers, int light) {
         entity.prepareAnimationFrame(partialTick);
@@ -27,6 +36,15 @@ public final class PromisedConsortRenderer extends GeoEntityRenderer<PromisedCon
         var offset = entity.usesSourceRig()?net.minecraft.world.phys.Vec3.ZERO:ClientConsortMeteorRenderer.visualOffset(entity, partialTick);
         double bodyOffset=entity.usesSourceRig()?entity.sourceBodyOffsetY():0;
         var playback=entity.sourcePlayback();
+        if(com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourcePresentation.explicitModelPose(playback)
+                && !com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourcePresentation.airborne(
+                    playback,entity.level().getGameTime()*50_000L+(long)(partialTick*50_000))) {
+            // Match the server's grounded rig on the render partial-frame clock,
+            // rather than stepping through its tick-only body offsets.
+            long source=playback.poseMicros(entity.level().getGameTime()*50_000L+(long)(partialTick*50_000));
+            bodyOffset=-com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceGrounding.soleY(
+                    com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceAssets.pose(playback.poseId()),source);
+        }
         if(playback!=null && playback.actor().taeId()==3024)
             bodyOffset=com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceGrounding.starfallOffset(
                     playback.sourceMicros(entity.level().getGameTime()*50_000L+(long)(partialTick*50_000)));

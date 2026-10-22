@@ -6,6 +6,10 @@ import static com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConso
 
 /** Exact minimum segment/AABB distance; inflated box corner false positives are excluded. */
 public final class PromisedConsortSourceCollision {
+    public static final double VERTICAL_PADDING=6;
+    public static net.minecraft.world.phys.AABB verticalTarget(net.minecraft.world.phys.AABB box) {
+        return box.inflate(0,VERTICAL_PADDING,0);
+    }
     private PromisedConsortSourceCollision() {}
     public static double distanceSquared(Point first,Point second,Point min,Point max) {
         double[] a={first.x(),first.y(),first.z()},b={second.x(),second.y(),second.z()};

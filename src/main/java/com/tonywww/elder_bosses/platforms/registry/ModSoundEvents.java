@@ -24,11 +24,6 @@ public final class ModSoundEvents {
             DeferredRegister.create(Registries.SOUND_EVENT, ElderBosses.MOD_ID);
     *///?}
 
-    public static final Supplier<SoundEvent> MALENIA_INSTANT_GUARD_CUE = SOUNDS.register(
-            "malenia.instant_guard_cue",
-            () -> SoundEvent.createVariableRangeEvent(
-                    PlatformResourceLocation.id("malenia.instant_guard_cue"))
-    );
     public static final Supplier<SoundEvent> CONSORT_MUSIC_PHASE_ONE = register("music.promised_consort.phase_one");
     public static final Supplier<SoundEvent> CONSORT_MUSIC_PHASE_TWO = register("music.promised_consort.phase_two");
     public static final Supplier<SoundEvent> MALENIA_MUSIC_PHASE_ONE = register("music.malenia.phase_one");
@@ -44,6 +39,20 @@ public final class ModSoundEvents {
         public static final Supplier<SoundEvent> MALENIA_STAGGER = register("entity.malenia.stagger");
         public static final Supplier<SoundEvent> MALENIA_GRUNT = register("entity.malenia.grunt");
         private static final java.util.Map<PromisedConsortActionSoundPlan.Sound, Supplier<SoundEvent>> CONSORT_ACTIONS = consortActions();
+        private static final java.util.Map<com.tonywww.elder_bosses.boss.malenia.execution.MaleniaActionSoundPlan.Sound, Supplier<SoundEvent>> MALENIA_ACTIONS = maleniaActions();
+
+    private static java.util.Map<com.tonywww.elder_bosses.boss.malenia.execution.MaleniaActionSoundPlan.Sound, Supplier<SoundEvent>> maleniaActions() {
+        var sounds = new java.util.EnumMap<com.tonywww.elder_bosses.boss.malenia.execution.MaleniaActionSoundPlan.Sound, Supplier<SoundEvent>>(
+                com.tonywww.elder_bosses.boss.malenia.execution.MaleniaActionSoundPlan.Sound.class);
+        for (var sound : com.tonywww.elder_bosses.boss.malenia.execution.MaleniaActionSoundPlan.Sound.values())
+            sounds.put(sound,SOUNDS.register(sound.eventId(),()->SoundEvent.createFixedRangeEvent(
+                    PlatformResourceLocation.id(sound.eventId()),sound.distance())));
+        return java.util.Map.copyOf(sounds);
+    }
+
+    public static SoundEvent maleniaAction(com.tonywww.elder_bosses.boss.malenia.execution.MaleniaActionSoundPlan.Sound sound) {
+        return MALENIA_ACTIONS.get(sound).get();
+    }
 
     private static java.util.Map<PromisedConsortActionSoundPlan.Sound, Supplier<SoundEvent>> consortActions() {
         var sounds = new java.util.EnumMap<PromisedConsortActionSoundPlan.Sound, Supplier<SoundEvent>>(PromisedConsortActionSoundPlan.Sound.class);

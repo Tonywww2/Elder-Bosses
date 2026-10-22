@@ -30,7 +30,7 @@ public final class PromisedConsortCombatController {
     private static final int MAXIMUM_IDLE_TICKS = 14;
 
     private final Host host;
-    private final PromisedConsortCombatConfigSnapshot config;
+    private PromisedConsortCombatConfigSnapshot config;
     private final PromisedConsortActionCatalog catalog;
     private final PromisedConsortActionRuntime runtime;
     private final PromisedConsortCooldowns cooldowns;
@@ -43,6 +43,11 @@ public final class PromisedConsortCombatController {
     private long nextRetargetTick;
     private long nextSelectionTick;
     private long lastTick = -1L;
+
+    public void configure(PromisedConsortCombatConfigSnapshot config) {
+        this.config = Objects.requireNonNull(config);
+        selector.configure(config.selector()); burst.configure(config.selector().burst());
+    }
 
     public PromisedConsortCombatController(
             Host host,

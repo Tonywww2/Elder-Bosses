@@ -105,7 +105,7 @@ public final class PlatformMaleniaArenaTemplates {
             if(x*x+z*z>26*26)continue;
             int floor = -1;
             double height = -1;
-            for(int rise=5;rise>=0;rise--) {
+            for(int rise=3;rise>=0;rise--) {
                 BlockPos pos=center.offset(x,rise-1,z);
                 var state=blocks.get(pos);
                 double top=state==null ? -1 : MaleniaArenaFloor.top(state,EmptyBlockGetter.INSTANCE,pos);

@@ -10,6 +10,7 @@ import java.util.Map;
 public final class PromisedConsortSourceAssets {
     private static final String BASE="/assets/elder_bosses/";
     private static final Map<Integer,PromisedConsortSourcePose> POSES=new LinkedHashMap<>(16,.75f,true);
+    private static final Map<Integer,PromisedConsortSourcePose.ModelPose> MODEL_POSES=new LinkedHashMap<>(4,.75f,true);
     private PromisedConsortSourceAssets() {}
     private static final class Contracts {
         // Freeze immutable rig inputs before combat. A development build may
@@ -27,8 +28,9 @@ public final class PromisedConsortSourceAssets {
         PromisedConsortSourcePose existing=POSES.get(hkxId);
         if (existing!=null) return existing;
         try (Reader rig=new java.io.StringReader(Contracts.RIG);
-             Reader geo=new java.io.StringReader(Contracts.GEOMETRY);
-             Reader animation=reader(animationResource(hkxId))) {
+             Reader geo=new java.io.StringReader(Contracts.GEOMETRY)) {
+            var animation=com.tonywww.elder_bosses.animation.CompactAnimation.packaged(animationResource(hkxId),name->name.startsWith("frame_"))
+                    .clip("animation.promised_consort.source_"+String.format(java.util.Locale.ROOT,"%06d",hkxId));
             var loaded=PromisedConsortSourcePose.load(rig,geo,animation,hkxId);
             POSES.put(hkxId,loaded);
             if (POSES.size()>8) POSES.remove(POSES.keySet().iterator().next());
@@ -40,6 +42,18 @@ public final class PromisedConsortSourceAssets {
     public static String animationResource(int hkxId) {
         if (hkxId<0) throw new IllegalArgumentException("Invalid source pose ID");
         return "animations/entity/promised_consort/source_"+String.format(java.util.Locale.ROOT,"%06d",hkxId)+".animation.json";
+    }
+    public static synchronized PromisedConsortSourcePose.ModelPose modelPose(int poseId) {
+        var existing=MODEL_POSES.get(poseId);
+        if(existing!=null) return existing;
+        {
+            var animation=com.tonywww.elder_bosses.animation.CompactAnimation.packaged(animationResource(poseId),name->true)
+                    .clip("animation.promised_consort.source_"+String.format(java.util.Locale.ROOT,"%06d",poseId));
+            var loaded=PromisedConsortSourcePose.loadModelPose(animation);
+            MODEL_POSES.put(poseId,loaded);
+            if(MODEL_POSES.size()>2) MODEL_POSES.remove(MODEL_POSES.keySet().iterator().next());
+            return loaded;
+        }
     }
     private static PromisedConsortSourceBank loadBank() {
         try (Reader input=reader("boss/promised_consort/source_contracts.json")) {

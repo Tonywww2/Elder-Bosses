@@ -13,7 +13,6 @@ public abstract class PlatformMaleniaGeoModel extends GeoModel<MaleniaEntity> {
     @Override
     public void handleAnimations(MaleniaEntity entity, long instanceId, AnimationState<MaleniaEntity> state) {
         entity.prepareAnimationFrame(state.getPartialTick());
-        super.handleAnimations(entity, instanceId, state);
         afterAnimations(entity);
     }
     //?} else {
@@ -21,7 +20,6 @@ public abstract class PlatformMaleniaGeoModel extends GeoModel<MaleniaEntity> {
     public void handleAnimations(MaleniaEntity entity, long instanceId,
                                  AnimationState<MaleniaEntity> state, float partialTick) {
         entity.prepareAnimationFrame(partialTick);
-        super.handleAnimations(entity, instanceId, state, partialTick);
         afterAnimations(entity);
     }
     *///?}

@@ -120,15 +120,15 @@ public record MaleniaCombatConfigSnapshot(
     }
 
     private static Targeting defaultTargeting() {
-        return new Targeting(0.45, 0.35, 0.10, 0.10, 160);
+        return new Targeting(0.45, 0.35, 0.10, 0.10, 160, 18.0);
     }
 
     static Selector defaultSelector() {
         return new Selector(
-                15,
-                35,
-                8,
                 20,
+                40,
+                15,
+                30,
                 2,
                 4.0,
                 4.0,
@@ -143,8 +143,8 @@ public record MaleniaCombatConfigSnapshot(
                 100,
                 2,
                 1.40,
-                12.0,
-                1.60,
+                6.0,
+                3.00,
                 140
         );
     }
@@ -294,7 +294,8 @@ public record MaleniaCombatConfigSnapshot(
             double recentDamageWeight,
             double itemUseWeight,
             double interruptWeight,
-            int recentDamageWindowTicks
+            int recentDamageWindowTicks,
+            double rangedDeflectDistance
         ) {
         public Targeting {
             requireNonNegativeFinite(distanceWeight, "targeting.distanceWeight");
@@ -305,6 +306,7 @@ public record MaleniaCombatConfigSnapshot(
             throw new IllegalArgumentException("targeting weights must include a positive value");
             }
             requirePositive(recentDamageWindowTicks, "targeting.recentDamageWindowTicks");
+            requirePositiveFinite(rangedDeflectDistance, "targeting.rangedDeflectDistance");
         }
         }
 
@@ -327,8 +329,8 @@ public record MaleniaCombatConfigSnapshot(
                 int recentInterruptWindowTicks,
                 int recentInterruptCountThreshold,
                 double recentInterruptWeightMultiplier,
-                double longRangeThreshold,
-                double longRangeRunningSlashWeightMultiplier,
+                double meleeDistance,
+                double gapCloseWeightMultiplier,
             int highThreatGroupCooldownTicks
         ) {
         public Selector {
@@ -394,10 +396,10 @@ public record MaleniaCombatConfigSnapshot(
                     recentInterruptWeightMultiplier,
                     "selector.recentInterruptWeightMultiplier"
                 );
-                requireNonNegativeFinite(longRangeThreshold, "selector.longRangeThreshold");
+                requireNonNegativeFinite(meleeDistance, "selector.meleeDistance");
                 requireNonNegativeFinite(
-                    longRangeRunningSlashWeightMultiplier,
-                    "selector.longRangeRunningSlashWeightMultiplier"
+                    gapCloseWeightMultiplier,
+                    "selector.gapCloseWeightMultiplier"
                 );
             requireNonNegative(
                 highThreatGroupCooldownTicks,
@@ -483,9 +485,6 @@ public record MaleniaCombatConfigSnapshot(
             requireNonBlank(eligibleItemTag, "instantGuard.eligibleItemTag");
         }
 
-        public String cueSound() {
-            return "elder_bosses:malenia.instant_guard_cue";
-        }
     }
 
     public record ScarletRot(

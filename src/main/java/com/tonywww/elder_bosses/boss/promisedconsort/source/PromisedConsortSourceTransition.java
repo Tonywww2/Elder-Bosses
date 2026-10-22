@@ -9,8 +9,7 @@ import java.nio.charset.StandardCharsets;
 public final class PromisedConsortSourceTransition {
     private static final JsonObject DATA=load();
     public static final int POSE_ID=DATA.get("pose_id").getAsInt();
-    public static final double RISE_BEGIN=stage("rise","begin"), WALK_BEGIN=stage("walk","begin"), WALK_END=stage("walk_stop","end");
-    public static final double TURN_BEGIN=WALK_END, TURN_END=stage("turn","end");
+    public static final double FALL_BEGIN=stage("fall","begin"), FALL_END=stage("fall","end");
     public static final double LIGHT_BEGIN=value("gate_light_begin"), APPEAR=value("miquella_appear");
     public static final double APPEAR_END=value("miquella_appear_end"), BRIGHT_END=value("gate_bright_end");
     public static final double BACK_LIGHT_BEGIN=value("back_light_begin"), TELEPORT=value("miquella_teleport");
@@ -33,7 +32,7 @@ public final class PromisedConsortSourceTransition {
     }
     public static double scale(PromisedConsortSourcePlayback playback) {
         long original=PromisedConsortSourceAssets.bank().requireClip(20011).durationMicros();
-        return playback.warp().gameAt(original)/(double)original/playback.speed();
+        return playback.warp().gameAt(original)/(END*1_000_000)/playback.speed();
     }
     public static double seconds(PromisedConsortSourcePlayback playback,long worldMicros) {
         return Math.max(0,worldMicros-playback.startWorldMicros())/1_000_000.0/scale(playback);
@@ -45,6 +44,9 @@ public final class PromisedConsortSourceTransition {
 
 
 
+    public static float facingCenter(float startYaw,float desiredYaw,double seconds) {
+        return startYaw+net.minecraft.util.Mth.wrapDegrees(desiredYaw-startYaw)*(float)progress(seconds,FALL_BEGIN,FALL_END);
+    }
     public static float miquellaOpacity(double seconds) {
         return seconds>=TELEPORT?0:(float)progress(seconds,APPEAR,APPEAR_END);
     }

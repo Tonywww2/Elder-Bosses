@@ -21,6 +21,8 @@ public final class ClientConsortHolyColumns {
     private static final Map<PromisedConsortEntity,Effects> BOSSES=new WeakHashMap<>();
     private static Object effectLevel;
     private static final int MAX_COLUMNS=128,MAX_SOURCES=512;
+    private static final double[] HALO_X=new double[33],HALO_Z=new double[33];
+    static {for(int i=0;i<=32;i++) {double angle=i*Math.PI/16;HALO_X[i]=Math.cos(angle);HALO_Z[i]=Math.sin(angle);}}
     private static final class Emission {
         Vec3 lastPoint;double lastTime,lastSeen;
         Emission(Vec3 point,double time) {lastPoint=point;lastTime=time;lastSeen=time;}
@@ -34,6 +36,10 @@ public final class ClientConsortHolyColumns {
         long tick=Long.MIN_VALUE;int spawned;
     }
     private ClientConsortHolyColumns() {}
+    public static void clear() {
+        BOSSES.clear();
+        effectLevel=null;
+    }
     public static void render(PoseStack poses,Camera camera,long tick,float partial) {
         var mc=Minecraft.getInstance();var config=ElderBossesCommonConfig.VALUES.skillVfx();
         if(effectLevel!=mc.level || !config.enabled()) {BOSSES.clear();effectLevel=mc.level;}
@@ -57,6 +63,9 @@ public final class ClientConsortHolyColumns {
                 double born=tag.getLong("Born")/50_000.0;if(now<born) continue;
                 var point=ClientConsortSourceEffects.gravityPoint(tag,now*50_000);
                 String key="fx:"+tag.getLong("VisualId")+":"+tag.getLong("Born");
+                if(tag.getInt("Tae")==3026) {
+                    continue; // The continuous cast is rendered by ClientConsortGreatLight.
+                }
                 // Long moving projectiles leave individually decaying columns along their path.
                 boolean moving=(fxr==652252 || fxr==652293) && tag.getLong("Stop")==Long.MAX_VALUE;
                 observe(boss,effects,key,profile(fxr),point,born,now,1,moving,config.particleBudgetPerBossPerTick());
@@ -102,6 +111,10 @@ public final class ClientConsortHolyColumns {
     private static void observe(PromisedConsortEntity boss,Effects effects,String key,String profile,Vec3 point,
                                 double born,double now,double size,boolean moving,int budget,double columnTicks) {
         var settings=settings(boss,effects,profile).limitedTo(columnTicks);
+        observe(boss,effects,key,settings,point,born,now,size,moving,budget);
+    }
+    private static void observe(PromisedConsortEntity boss,Effects effects,String key,Settings settings,Vec3 point,
+                                double born,double now,double size,boolean moving,int budget) {
         var old=effects.seen.get(key);
         if(old!=null) {
             old.lastSeen=now;
@@ -149,25 +162,31 @@ public final class ClientConsortHolyColumns {
             prism(consumer,pose,c.floor().add(0,.004,0),width*s.innerRatio(),height*1.03,0xFFFBE9,phase.alpha());
         } else if(phase.haloAlpha()>0) {
             double radius=s.haloRadius()*phase.haloScale()*c.size(),inner=radius*(1-s.haloWidthRatio());
+            Vec3 p=c.floor();
             for(int i=0;i<32;i++) {
-                double a=i*Math.PI/16,b=(i+1)*Math.PI/16;
-                quad(consumer,pose,c.floor().add(Math.cos(a)*inner,0,Math.sin(a)*inner),c.floor().add(Math.cos(a)*radius,0,Math.sin(a)*radius),
-                        c.floor().add(Math.cos(b)*radius,0,Math.sin(b)*radius),c.floor().add(Math.cos(b)*inner,0,Math.sin(b)*inner),0xFFF0BE,phase.haloAlpha());
+                quad(consumer,pose,p.x+HALO_X[i]*inner,p.y,p.z+HALO_Z[i]*inner,
+                        p.x+HALO_X[i]*radius,p.y,p.z+HALO_Z[i]*radius,
+                        p.x+HALO_X[i+1]*radius,p.y,p.z+HALO_Z[i+1]*radius,
+                        p.x+HALO_X[i+1]*inner,p.y,p.z+HALO_Z[i+1]*inner,0xFFF0BE,phase.haloAlpha());
             }
         }
     }
     private static void prism(VertexConsumer consumer,PoseStack.Pose pose,Vec3 p,double width,double height,int color,double alpha) {
-        double half=width*.5;Vec3 a=p.add(-half,0,-half),b=p.add(half,0,-half),c=p.add(half,0,half),d=p.add(-half,0,half);
-        Vec3 at=a.add(0,height,0),bt=b.add(0,height,0),ct=c.add(0,height,0),dt=d.add(0,height,0);
-        quad(consumer,pose,a,b,bt,at,color,alpha);quad(consumer,pose,b,c,ct,bt,color,alpha);
-        quad(consumer,pose,c,d,dt,ct,color,alpha);quad(consumer,pose,d,a,at,dt,color,alpha);
-        quad(consumer,pose,at,bt,ct,dt,color,alpha);quad(consumer,pose,d,c,b,a,color,alpha);
+        double half=width*.5,x0=p.x-half,x1=p.x+half,z0=p.z-half,z1=p.z+half,y0=p.y,y1=p.y+height;
+        quad(consumer,pose,x0,y0,z0,x1,y0,z0,x1,y1,z0,x0,y1,z0,color,alpha);
+        quad(consumer,pose,x1,y0,z0,x1,y0,z1,x1,y1,z1,x1,y1,z0,color,alpha);
+        quad(consumer,pose,x1,y0,z1,x0,y0,z1,x0,y1,z1,x1,y1,z1,color,alpha);
+        quad(consumer,pose,x0,y0,z1,x0,y0,z0,x0,y1,z0,x0,y1,z1,color,alpha);
+        quad(consumer,pose,x0,y1,z0,x1,y1,z0,x1,y1,z1,x0,y1,z1,color,alpha);
+        quad(consumer,pose,x0,y0,z1,x1,y0,z1,x1,y0,z0,x0,y0,z0,color,alpha);
     }
-    private static void quad(VertexConsumer consumer,PoseStack.Pose pose,Vec3 a,Vec3 b,Vec3 c,Vec3 d,int color,double alpha) {
-        vertex(consumer,pose,a,color,alpha);vertex(consumer,pose,b,color,alpha);vertex(consumer,pose,c,color,alpha);vertex(consumer,pose,d,color,alpha);
+    private static void quad(VertexConsumer consumer,PoseStack.Pose pose,double ax,double ay,double az,double bx,double by,double bz,
+                             double cx,double cy,double cz,double dx,double dy,double dz,int color,double alpha) {
+        vertex(consumer,pose,ax,ay,az,color,alpha);vertex(consumer,pose,bx,by,bz,color,alpha);
+        vertex(consumer,pose,cx,cy,cz,color,alpha);vertex(consumer,pose,dx,dy,dz,color,alpha);
     }
-    private static void vertex(VertexConsumer consumer,PoseStack.Pose pose,Vec3 p,int color,double alpha) {
-        PlatformVertexConsumer.addPositionColor(consumer,pose,(float)p.x,(float)p.y,(float)p.z,(color>>16)&255,(color>>8)&255,color&255,(int)Math.round(alpha*255));
+    private static void vertex(VertexConsumer consumer,PoseStack.Pose pose,double x,double y,double z,int color,double alpha) {
+        PlatformVertexConsumer.addPositionColor(consumer,pose,(float)x,(float)y,(float)z,(color>>16)&255,(color>>8)&255,color&255,(int)Math.round(alpha*255));
     }
     private static final class ColumnType extends RenderType {
         private ColumnType() {super("unused",DefaultVertexFormat.POSITION_COLOR,VertexFormat.Mode.QUADS,1536,false,false,()->{},()->{});}

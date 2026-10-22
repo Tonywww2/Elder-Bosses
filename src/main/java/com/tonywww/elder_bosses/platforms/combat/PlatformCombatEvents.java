@@ -44,7 +44,9 @@ public final class PlatformCombatEvents {
     public static void onHeldPlayerAttack(AttackEntityEvent event) {
         if(com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceGrab.held(event.getEntity())) event.setCanceled(true);
     }
+    //? if forge {
     @SubscribeEvent
+    //?}
     public static void onHeldPlayerInteract(PlayerInteractEvent event) {
         //? if forge {
         if(com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceGrab.held(event.getEntity()) && event.isCancelable()) event.setCanceled(true);
@@ -53,6 +55,14 @@ public final class PlatformCombatEvents {
                 && event instanceof net.neoforged.bus.api.ICancellableEvent cancelable) cancelable.setCanceled(true);
         *///?}
     }
+
+    //? if neoforge {
+    /*@SubscribeEvent public static void onHeldLeftClick(PlayerInteractEvent.LeftClickBlock event) {onHeldPlayerInteract(event);}
+    @SubscribeEvent public static void onHeldRightClick(PlayerInteractEvent.RightClickBlock event) {onHeldPlayerInteract(event);}
+    @SubscribeEvent public static void onHeldUseItem(PlayerInteractEvent.RightClickItem event) {onHeldPlayerInteract(event);}
+    @SubscribeEvent public static void onHeldUseEntity(PlayerInteractEvent.EntityInteract event) {onHeldPlayerInteract(event);}
+    @SubscribeEvent public static void onHeldUseEntityPart(PlayerInteractEvent.EntityInteractSpecific event) {onHeldPlayerInteract(event);}
+    *///?}
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
@@ -76,9 +86,15 @@ public final class PlatformCombatEvents {
     @SubscribeEvent
     public static void onProjectileImpact(ProjectileImpactEvent event) {
         if(!event.getProjectile().level().isClientSide()
-                && event.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+                && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult maleniaHit
+                && maleniaHit.getEntity() instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia
+                && malenia.deflectIncomingProjectile(event.getProjectile())) {
+            event.setCanceled(true);
+            return;
+        }
+        if(!event.getProjectile().level().isClientSide()
                 && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
-                && hit.getEntity() instanceof PromisedConsortEntity boss && boss.reflectIncomingArrow(arrow)) {
+                && hit.getEntity() instanceof PromisedConsortEntity boss && boss.reflectIncomingProjectile(event.getProjectile())) {
             event.setCanceled(true);
         }
     }

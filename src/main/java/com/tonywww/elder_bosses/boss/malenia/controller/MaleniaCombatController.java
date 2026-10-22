@@ -33,15 +33,32 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class MaleniaCombatController {
+    public void configure(MaleniaCombatConfigSnapshot combat, MaleniaSkillConfigSnapshot skills) {
+        combatConfig = Objects.requireNonNull(combat); sourceConfig = Objects.requireNonNull(skills);
+        eventPlans = com.tonywww.elder_bosses.boss.malenia.execution.MaleniaSkillEventPlanner.createPlans(skills);
+        actionRuntime.snapshot(host.gameTime()).ifPresent(action -> {
+            sourceProgram = com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceProgram.create(
+                    skills, action.actionId(), host.phase(), action.seed(), sourceCatalog.configuredTimeline(action.actionId()),
+                    sourceProgram!=null && sourceProgram.id()==action.actionId()?sourceProgram.opening():
+                            host.combatState() == MaleniaCombatState.AEONIA_OPENING);
+            var base = sourceCatalog.get(action.actionId());
+            actionRuntime.configureActive(new MaleniaActionDefinition(base.id(), sourceProgram.timeline(), base.cooldownTicks(),
+                    base.availablePhases(), base.tags(), base.events(), base.highThreat()));
+        });
+    }
+
     public static final double DEFAULT_PHASE_TWO_AERIAL_WEIGHT_MULTIPLIER = 1.50;
     public static final int AEONIA_POST_ACTION_WINDOW_TICKS = 30;
 
     private final Host host;
-    private final MaleniaCombatConfigSnapshot combatConfig;
+    private MaleniaCombatConfigSnapshot combatConfig;
     private final MaleniaActionRuntime actionRuntime;
     private final MaleniaCooldowns cooldowns;
     private final MaleniaSkillSelector skillSelector;
-    private final Map<MaleniaActionId, MaleniaActionPlan> eventPlans;
+    private Map<MaleniaActionId, MaleniaActionPlan> eventPlans;
+    private MaleniaSkillConfigSnapshot sourceConfig;
+    private final MaleniaActionCatalog sourceCatalog;
+    private com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceProgram sourceProgram;
     private final Deque<MaleniaActionId> completedActionHistory = new ArrayDeque<>();
     private final MaleniaBurstCadence burst = new MaleniaBurstCadence();
     private long breathingUntilGameTime;
@@ -68,6 +85,8 @@ public final class MaleniaCombatController {
         this.combatConfig = Objects.requireNonNull(combatConfig, "combatConfig");
         Objects.requireNonNull(skillConfig, "skillConfig");
         Objects.requireNonNull(actionCatalog, "actionCatalog");
+        sourceConfig=skillConfig;
+        sourceCatalog=actionCatalog;
         this.actionRuntime = Objects.requireNonNull(actionRuntime, "actionRuntime");
         this.cooldowns = Objects.requireNonNull(cooldowns, "cooldowns");
         this.skillSelector = Objects.requireNonNull(skillSelector, "skillSelector");
@@ -99,7 +118,13 @@ public final class MaleniaCombatController {
             actionEnded = finishAction(actionRuntime.advance(gameTime));
         }
         if (stateChanged) burst.reset();
-        if (actionEnded.isEmpty() && !stateChanged && isRandomSelectionState(state)
+        if(actionEnded.isEmpty() && sourceProgram!=null && sourceProgram.id()==MaleniaActionId.GRAB_IMPALE
+                && host instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity malenia
+                && actionRuntime.actionTick(gameTime).isPresent()
+                && malenia.sourceGrabFinished(actionRuntime.actionTick(gameTime).getAsInt())) {
+            actionEnded=finishAction(actionRuntime.finishRecovery(gameTime,1));
+        }
+        if (sourceProgram == null && actionEnded.isEmpty() && !stateChanged && isRandomSelectionState(state)
                 && burst.mayShortenRecovery() && currentTarget().isPresent()
                 && actionRuntime.definition(gameTime).map(definition -> switch (definition.id()) {
                     case SINGLE_SLASH, DOUBLE_SLASH, RAPID_SLASHES, RUNNING_SLASH,
@@ -131,11 +156,12 @@ public final class MaleniaCombatController {
         if (actionEnded.isPresent() && isRandomSelectionState(state)) {
             if (!actionEnded.get().completed()) burst.reset();
             boolean breathing = burst.complete();
-            nextSelectionGameTime = breathing ? nextSelectionTime(gameTime, phase) : addSaturated(gameTime, 2);
+            nextSelectionGameTime = breathing ? nextSelectionTime(gameTime, phase) : addSaturated(gameTime, 1);
             if (breathing) breathingUntilGameTime = Math.max(nextSelectionGameTime, aeoniaRecoveryUntilGameTime);
         }
 
         if (isRandomSelectionState(state)
+                && host.canSelectActions()
                 && actionRuntime.snapshot(gameTime).isEmpty()
             && gameTime >= aeoniaRecoveryUntilGameTime
                 && gameTime >= nextSelectionGameTime) {
@@ -289,7 +315,8 @@ public final class MaleniaCombatController {
         long seed = stableSeed(gameTime, phase, selectedTarget.getUUID());
         Optional<LivingEntity> actionTarget = target;
         return skillSelector.select(context, seed)
-            .map(actionId -> startAction(actionId, phase, actionTarget, gameTime));
+            .map(actionId -> startAction(actionId, phase, actionTarget, gameTime,
+                    actionId==MaleniaActionId.RETREAT_SLASH && skillSelector.preparesWaterfowl(context)));
     }
 
     private Optional<LivingEntity> selectTarget(long gameTime) {
@@ -425,15 +452,32 @@ public final class MaleniaCombatController {
             Optional<LivingEntity> target,
             long gameTime
     ) {
+        return startAction(actionId,phase,target,gameTime,false);
+    }
+
+    private MaleniaActionSnapshot startAction(
+            MaleniaActionId actionId,
+            MaleniaPhase phase,
+            Optional<LivingEntity> target,
+            long gameTime,
+            boolean waterfowlPreparation
+    ) {
         UUID selectedTargetId = target.map(LivingEntity::getUUID).orElse(null);
         long seed = stableSeed(gameTime, phase, selectedTargetId);
+        if(waterfowlPreparation)seed=com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceProgram.waterfowlPreparationSeed(seed);
+        sourceProgram=com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceProgram.create(
+                sourceConfig,actionId,phase,seed,sourceCatalog.configuredTimeline(actionId),host.combatState()==MaleniaCombatState.AEONIA_OPENING);
+        var base=sourceCatalog.get(actionId);
+        var definition=new MaleniaActionDefinition(actionId,sourceProgram.timeline(),base.cooldownTicks(),
+                base.availablePhases(),base.tags(),base.events(),base.highThreat());
         if (isRandomSelectionState(host.combatState())) burst.start(seed);
         MaleniaActionSnapshot started = actionRuntime.start(
                 actionId,
                 phase,
                 gameTime,
                 seed,
-                selectedTargetId
+                selectedTargetId,
+                definition
         );
         cooldowns.recordActionStarted(actionId, phase, gameTime);
         return started;
@@ -529,12 +573,17 @@ public final class MaleniaCombatController {
         return gameTime > Long.MAX_VALUE - ticks ? Long.MAX_VALUE : gameTime + ticks;
     }
 
-    private MaleniaActionPlan planFor(MaleniaActionId actionId) {
+    public MaleniaActionPlan planFor(MaleniaActionId actionId) {
+        if(sourceProgram!=null && sourceProgram.id()==actionId)return sourceProgram.plan();
         MaleniaActionPlan plan = eventPlans.get(actionId);
         if (plan == null) {
             throw new IllegalStateException("missing event plan for " + actionId);
         }
         return plan;
+    }
+
+    public Optional<com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceProgram> sourceProgram() {
+        return Optional.ofNullable(sourceProgram);
     }
 
     private void validateGameTime(long gameTime) {
@@ -609,6 +658,8 @@ public final class MaleniaCombatController {
 
     public interface Host {
         long gameTime();
+
+        default boolean canSelectActions() {return true;}
 
         default double followRange(double configuredRange) {
             return configuredRange;

@@ -1,0 +1,48 @@
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
+
+// Forge publishes Loom's remapped JAR; NeoForge publishes ModDevGradle's default JAR.
+def isForge = project.name.endsWith('-forge')
+def loader = isForge ? 'forge' : 'neoforge'
+def minecraftVersion = property(isForge ? 'vers.mcVersion' : 'deps.minecraft').toString()
+def runtimeJavaVersion = isForge ? 17 : 21
+def releaseJar = tasks.named(isForge ? 'remapJar' : 'jar', AbstractArchiveTask)
+def publishDryRun = providers.gradleProperty('publish.dryRun').map { it.toBoolean() }.orElse(false)
+def publishToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+    .orElse(providers.gradleProperty('curseforge.token'))
+def publisher = extensions.getByName('publishMods')
+def releaseTypes = [release: publisher.STABLE, beta: publisher.BETA, alpha: publisher.ALPHA]
+
+publishMods {
+    file = releaseJar.flatMap { it.archiveFile }
+    version = project.version.toString()
+    displayName = "${property('mod.name')} ${property('mod.version')} - MC ${minecraftVersion} (${loader})"
+    modLoaders.add(loader)
+    type = providers.gradleProperty('curseforge.releaseType').map { value ->
+        if (!releaseTypes.containsKey(value)) {
+            throw new GradleException('curseforge.releaseType must be release, beta or alpha')
+        }
+        releaseTypes[value]
+    }
+    dryRun = publishDryRun
+    changelog = providers.environmentVariable('CHANGELOG')
+        .orElse(providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText)
+
+    curseforge {
+        projectId = providers.gradleProperty('curseforge.projectId')
+        // Dry runs neither need nor resolve the real credential.
+        accessToken = publishDryRun.flatMap { dry ->
+            dry ? providers.provider { 'dry-run' } : publishToken
+        }
+        minecraftVersions.add(minecraftVersion)
+        javaVersions.add(JavaVersion.toVersion(runtimeJavaVersion))
+        client = true
+        server = true
+        requires('geckolib', 'attributefix')
+        optional('curios', 'jei', 'configured')
+        changelogType = 'markdown'
+    }
+}
+
+tasks.matching { it.name == 'publishCurseforge' }.configureEach {
+    dependsOn(tasks.named('build'))
+}

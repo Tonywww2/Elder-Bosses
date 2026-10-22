@@ -79,7 +79,9 @@ public final class MaleniaIndicatorPacketMapper {
             int cueLeadTicks
     ) {
         GeometryPacket geometry = geometryPacket(snapshot.geometry());
-        long lockTick = instantGuardCue
+        boolean phantom=snapshot.actionId()==com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId.SCARLET_PHANTOMS
+                && snapshot.segmentId().startsWith("phantom_");
+        long lockTick = instantGuardCue && !phantom
                 ? Math.max(snapshot.startGameTick(), snapshot.activeGameTick() - cueLeadTicks)
             : Math.max(snapshot.startGameTick(), snapshot.lockGameTick());
         return new IndicatorSnapshotPacket(

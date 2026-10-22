@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.platforms.registry;
 
+import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSpatial;
 import com.tonywww.elder_bosses.ElderBosses;
 import com.tonywww.elder_bosses.boss.malenia.MaleniaEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortCloneEntity;
@@ -30,7 +31,9 @@ public final class ModEntities {
     public static final Supplier<EntityType<MaleniaEntity>> MALENIA = ENTITIES.register(
             "malenia",
             () -> EntityType.Builder.of(MaleniaEntity::new, MobCategory.MONSTER)
-                    .sized(0.9F, 2.9F)
+                    .fireImmune()
+                    .sized(0.9F * MaleniaSpatial.SCALE,
+                            2.9F * MaleniaSpatial.SCALE)
                     .clientTrackingRange(6)
                     .updateInterval(1)
                     .build(ElderBosses.MOD_ID + ":malenia")
@@ -40,6 +43,7 @@ public final class ModEntities {
             ENTITIES.register(
                     "promised_consort",
                     () -> EntityType.Builder.of(PromisedConsortEntity::new, MobCategory.MONSTER)
+                            .fireImmune()
                             .sized(1.9F, 4.6F)
                             .clientTrackingRange(8)
                             .updateInterval(2)

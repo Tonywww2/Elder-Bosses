@@ -36,9 +36,23 @@ void main() {
     float body = smoothstep(-0.012, 0.065, edge);
     body *= smoothstep(0.0, 0.055, v) * (1.0 - smoothstep(0.94, 1.0, v));
     body *= smoothstep(0.015, 0.10, u);
+    // Establish an upper bound on coverage before evaluating the hole and material noise.
+    vec2 motes = vec2(u - time * 0.085, v + sin(time + u * 8.0 + seed) * 0.009) * vec2(63, 79);
+    vec2 cell = floor(motes), local = fract(motes) - 0.5;
+    float random = hash(cell + seed);
+    float flutter = abs(local.x) * (1.6 + sin(time * 12.0 + random * 30.0) * 0.7) + abs(local.y);
+    float flecks = (1.0 - smoothstep(0.10, 0.26, flutter)) * step(0.87, random);
+    flecks *= smoothstep(0.38, 0.72, u) * (1.0 - smoothstep(0.98, 1.12, u));
+    flecks *= smoothstep(0.02, 0.09, v) * (1.0 - smoothstep(0.91, 0.99, v));
+    if (max(body * (0.64 - layer * 0.12), flecks * 0.75) * wingData.a < 0.015) discard;
+    if (body > 0.0) {
+        float holes = fbm(vec2(u * 13.0 - time * 0.5, angle * 38.0 + seed));
+        body *= smoothstep(0.19 + u * 0.14, 0.38 + u * 0.13, holes);
+    }
+    float alpha = max(body * (0.64 - layer * 0.12), flecks * 0.75) * wingData.a;
+    if (alpha < 0.015) discard;
+
     float grain = noise(uv * vec2(87.0, 103.0) + seed);
-    float holes = fbm(vec2(u * 13.0 - time * 0.5, angle * 38.0 + seed));
-    body *= smoothstep(0.19 + u * 0.14, 0.38 + u * 0.13, holes);
     float filament = pow(0.5 + 0.5 * sin(angle * 76.0 + turbulence * 7.0 - u * 8.0), 4.0);
     float heat = clamp(turbulence * 0.90 + filament * 0.20 + grain * 0.10 + 0.10, 0.0, 1.0);
     vec3 soot = vec3(0.065, 0.027, 0.055);
@@ -55,17 +69,8 @@ void main() {
     float emberRim = (1.0 - smoothstep(0.01, 0.12, abs(edge))) * filament;
     color = mix(color, yellow, emberRim * 0.65);
 
-    // Detached, fluttering ash/butterfly flecks follow the same outward flow as the tongues.
-    vec2 motes = vec2(u - time * 0.085, v + sin(time + u * 8.0 + seed) * 0.009) * vec2(63, 79);
-    vec2 cell = floor(motes), local = fract(motes) - 0.5;
-    float random = hash(cell + seed);
-    float flutter = abs(local.x) * (1.6 + sin(time * 12.0 + random * 30.0) * 0.7) + abs(local.y);
-    float flecks = (1.0 - smoothstep(0.10, 0.26, flutter)) * step(0.87, random);
-    flecks *= smoothstep(0.38, 0.72, u) * (1.0 - smoothstep(0.98, 1.12, u));
-    flecks *= smoothstep(0.02, 0.09, v) * (1.0 - smoothstep(0.91, 0.99, v));
+    // Detached ash/butterfly flecks retain the original outward flow and material.
     color = mix(color, mix(orange, yellow, random), flecks);
-    float alpha = max(body * (0.64 - layer * 0.12), flecks * 0.75) * wingData.a;
-    if (alpha < 0.015) discard;
     float fog = smoothstep(FogStart, max(FogStart + 0.01, FogEnd), vertexDistance);
     fragColor = vec4(mix(color * ColorModulator.rgb, FogColor.rgb, fog * FogColor.a), alpha * ColorModulator.a);
 }

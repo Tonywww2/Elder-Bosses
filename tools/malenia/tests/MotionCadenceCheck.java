@@ -14,7 +14,7 @@ public final class MotionCadenceCheck {
     public static void main(String[] args) {
         for(long seed=0;seed<100;seed++) {
             var cadence=new MaleniaBurstCadence();cadence.start(seed);int count=cadence.remaining();
-            check(count>=2&&count<=4,"Burst length");
+            check(count>=4&&count<=6,"Burst length");
             for(int i=0;i<count;i++) {
                 cadence.start(seed+20);check(cadence.remaining()==count-i,"Starting a link reset the burst");
                 check(cadence.mayShortenRecovery()==(i<count-1),"Last skill lost its recovery");

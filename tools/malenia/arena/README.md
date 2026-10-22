@@ -1,4 +1,4 @@
-# Haligtree chamber R2
+# Haligtree chamber R5
 
 The arena is authored offline and exported as eighteen fixed structure pieces and
 one metadata root for each supported Minecraft version. Runtime Java loads the NBT;
@@ -13,17 +13,39 @@ archived imagegen originals; see [prompts and provenance](textures/PROMPTS.md).
 records dimensions, anchors, block counts and exact output hashes. Rerunning the
 exporter is deterministic and overwrites only this arena's resources.
 
+R5 (2026-10-18) removes the two overhead strands crossing the combat hall below
+the ceiling. Wall-root buttresses remain, and overlapping shell/wall-root blocks
+are restored by the exporter. The change is confined to Y=25..33; the floor,
+pool, anchors and minimum 19-block clearance are preserved. A six-face geometry
+connectivity check found no detached solid blocks after removal. Both manual
+and natural-generation templates include the change; saved buildings are not rebuilt.
+
+R4 (2026-10-17) fills the central depression up to the outer shore and vestibule.
+All combat floor blocks sit at Y=3: dry standing height is Y=4, and only the
+273 waterlogged bottom slabs have a lower surface at Y=3.5. The foundation is
+solid, and roots yield to the raised flight envelope. The minimum clearance
+across the radius-26 combat floor is 19 blocks in both variants. Flowers, lights,
+center/spawn anchors and the aerial reference move up with the floor; the entry
+anchor is `(0,4,23)`. Fog gate `(0,4,31)`, exit `(0,4,-25)`, and surface entry
+`(3,58,46)` retain their positions. Two three-wide approach steps connect the
+vestibule to the return staircase, with a total rise of 54 blocks. Existing saved
+buildings are not rebuilt. The structure origin remains `(0,0,0)`, below the floor.
+
 ```powershell
 python tools/malenia/arena/build_arena.py
 java tools/malenia/arena/ExportTextures.java
-node tools/consort/tests/run_attack_plan_check.js ../../malenia/tests/ArenaAssetCheck.java
-node tools/consort/tests/run_attack_plan_check.js ../../malenia/tests/ArenaVisualCheck.java
+$runtime = (Get-Content versions/1.20.1-forge/build/checks/runtime-classpath.txt -Raw).Trim()
+$output = 'build/checks/malenia-arena-flat'
+New-Item -ItemType Directory -Path $output -Force | Out-Null
+$checkPath = "$output;src/main/resources;versions/1.20.1-forge/build/classes/java/main;$runtime"
+javac -encoding UTF-8 -cp $checkPath -d $output tools/malenia/tests/ArenaAssetCheck.java
+java -cp $checkPath ArenaAssetCheck
 .\gradlew.bat -PmaleniaSurfaceCheck -I tools/malenia/arena/gametest.init.gradle :1.20.1-forge:runMaleniaArenaTest --offline
 .\gradlew.bat :1.20.1-forge:build :1.21.1-neoforge:build --offline
 ```
 
-Java 25 is used to launch Gradle and the standalone checks. The standalone runner
-uses the existing exported Forge runtime classpath. GameTest adds test sources and
+Java 25 is used to launch Gradle and the standalone checks. The asset check
+uses the existing exported Forge runtime classpath and compiled main classes. GameTest adds test sources and
 a one-block fixture only for that invocation, under `build/malenia-arena-gametest`;
 normal release builds must run afterwards without the init script. Pass
 `-PmaleniaWorldgenCheck` for the separate `build/malenia-worldgen-gametest` world.
@@ -67,12 +89,15 @@ continues to reject existing fluids in the destination before overwriting it.
 `haligtree_shallow_water` remains registered for old world saves but is absent
 from new templates and the creative tab. Existing chambers keep their saved
 geometry; their shared flower models and textures update immediately. Build a
-new chamber or explore new chunks to obtain the R2 pool.
+new chamber or explore new chunks to obtain the current geometry.
 
 Dimension-local saved data records one boss UUID per origin. Chunk unload keeps
 ownership; destructive removal releases it. The bound entity persists anchors
-and arena settings, rejects duplicate owners, constrains movement/targeting,
+and reads arena settings from current configuration, rejects duplicate owners, constrains movement/targeting,
 projects aerial attack landings onto the chamber floor, and resets to its spawn
 after the configured empty-arena grace period. Unload resets the fight by default.
+The logical combat volume has a 31-block radius and extends 48 blocks above the saved arena origin. Boss
+leashing, participant and target scans, opening clearing and local landing searches
+share that height; this does not change the authored chamber blocks.
 Manual undo rejects occupied chambers. Battle doors, encounter damage logging,
 block restoration and a custom sky are not implemented.

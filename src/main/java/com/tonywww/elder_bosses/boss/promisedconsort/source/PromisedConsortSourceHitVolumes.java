@@ -23,6 +23,25 @@ public final class PromisedConsortSourceHitVolumes {
         public Attack { primitives=List.copyOf(primitives); }
     }
     public record Capsule(int primitiveSlot,int sourcePointIndex,Point first,Point second,double radius,int hitType,int priority) {}
+    public static boolean dashPath(int tae) {return tae==3031 || tae==3033 || tae==3034;}
+    private static final class DashWindows {
+        static final Map<Integer,long[]> WINDOWS=load();
+        private static Map<Integer,long[]> load() {
+            var result=new LinkedHashMap<Integer,long[]>();
+            for(int id:new int[]{3031,3033,3034}) {
+                var events=PromisedConsortSourceAssets.bank().requireClip(id).events();
+                result.put(id,new long[]{events.stream().filter(e->e.type()==760).mapToLong(e->e.startMicros()).min().orElseThrow(),
+                        events.stream().filter(e->e.type()==1).mapToLong(e->e.startMicros()).min().orElseThrow()});
+            }
+            return Map.copyOf(result);
+        }
+    }
+    public static long dashStrikeMicros(int tae) {return DashWindows.WINDOWS.get(tae)[1];}
+    public static boolean charging(int tae,long sourceMicros) {
+        if(!dashPath(tae)) return false;
+        var window=DashWindows.WINDOWS.get(tae);
+        return sourceMicros>=window[0] && sourceMicros<window[1];
+    }
     /** MC dash contact covers the charging body while the authored swords are still raised. */
     public static Capsule dashBody(Point feet,double height,double radius) {
         return new Capsule(-1,0,new Point(feet.x(),feet.y()+radius,feet.z()),

@@ -1,0 +1,39 @@
+{
+  "status": "integrated_after_explicit_user_approval",
+  "date": "2026-10-17",
+  "files": [
+    {
+      "path": "src/main/resources/assets/elder_bosses/geo/malenia/malenia.geo.json",
+      "sha256": "33967df040a7109c2ee3eadabb887d0df50d7b8d1ae4d8abd62453ab33f2ec59"
+    },
+    {
+      "path": "src/main/resources/assets/elder_bosses/textures/entity/malenia/malenia.png",
+      "sha256": "d8b829c4ec7149f19d82b2284aca75060d9b7e0f52bf8c429f16e94ba27e2234"
+    },
+    {
+      "path": "src/main/resources/assets/elder_bosses/geo/malenia/malenia_phase_two.geo.json",
+      "sha256": "50e788d48ea4fb3e242e1d590613c5267d497a0c40053c0f9d795f423e8a3e5f"
+    },
+    {
+      "path": "src/main/resources/assets/elder_bosses/textures/entity/malenia/malenia_phase_two.png",
+      "sha256": "cd649eca78b4be41ffb6b8dd3cfd3a7b2b49eb0d8b85d8568ff3773dc2e4edba"
+    }
+  ],
+  "protected_animation_and_rig_files_unchanged": 261,
+  "generator_matches_approved_geometry_and_uv": true,
+  "world_scale": 2,
+  "build": "Forge 1.20.1 and NeoForge 1.21.1 default build successful; both JARs contain the approved model and texture bytes",
+  "jars": [
+    {
+      "jar": "versions/1.20.1-forge/build/libs/elder_bosses-forge-0.1.0+1.20.1.jar",
+      "approved_resources_match": true,
+      "size_bytes": 131986357
+    },
+    {
+      "jar": "versions/1.21.1-neoforge/build/libs/elder_bosses-neoforge-0.1.0+1.21.1.jar",
+      "approved_resources_match": true,
+      "size_bytes": 131953594
+    }
+  ],
+  "build_log": "build/malenia-source/minecraft-review/integration-build.log"
+}

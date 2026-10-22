@@ -1,5 +1,4 @@
 import com.tonywww.elder_bosses.boss.malenia.action.MaleniaActionCatalog;
-import com.tonywww.elder_bosses.boss.malenia.config.MaleniaConfigNbt;
 import com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId;
 import com.tonywww.elder_bosses.boss.malenia.execution.*;
 import com.tonywww.elder_bosses.boss.malenia.indicator.*;
@@ -24,8 +23,6 @@ public final class CombatReadabilityCheck {
                 && consortStagger.rapidWindowTicks() == 240 && consortStagger.rapidFraction() == .25,
                 "Consort stagger defaults differ from the current spec");
         var skills=ElderBossesCommonConfig.VALUES.maleniaSkillSnapshot();
-        var loaded=MaleniaConfigNbt.read(MaleniaConfigNbt.write(combat,skills)).orElseThrow();
-        check(loaded.combat().equals(combat)&&loaded.skills().equals(skills),"Current config NBT roundtrip failed");
         var catalog=new MaleniaActionCatalog(skills);
         for(var id:List.of(MaleniaActionId.SINGLE_SLASH,MaleniaActionId.DOUBLE_SLASH,MaleniaActionId.RUNNING_SLASH,
                 MaleniaActionId.THRUST,MaleniaActionId.GRAB_IMPALE)) {

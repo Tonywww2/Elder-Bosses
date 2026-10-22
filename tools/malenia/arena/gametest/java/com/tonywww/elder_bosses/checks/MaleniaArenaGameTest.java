@@ -35,14 +35,14 @@ public final class MaleniaArenaGameTest {
             var metadata=PlatformMaleniaArenaPlacement.build(level,origin,rotation);
             check(metadata.getString("Rotation").equals(rotation.name()),"Rotation metadata changed");
             BlockPos center=PlatformMaleniaArenaPlacement.anchor(level,origin,"arena_center");
-            check(center.equals(origin.above()),"Center marker drifted");
+            check(center.equals(origin.above(4)),"Center marker drifted");
             check(level.getBlockState(center).isAir(),"Legacy surface remains over the pool");
             check(MaleniaArenaFloor.isPoolSlab(level.getBlockState(center.below())),"Missing waterlogged bottom slab");
             check(level.getFluidState(center.below()).isSource(),"Pool is not real source water");
             check(level.getBlockState(center.below()).getCollisionShape(level,center.below()).max(net.minecraft.core.Direction.Axis.Y)==.5,"Pool floor is not half-height");
             for(int x=-18;x<=18;x++) for(int z=-18;z<=18;z++) {
                 if(x*x+z*z>18*18)continue;
-                BlockPos foot=origin.offset(x,1,z);
+                BlockPos foot=center.offset(x,0,z);
                 check(MaleniaArenaFloor.top(level.getBlockState(foot.below()),level,foot.below())>0,"Hole in core floor");
                 for(int y=0;y<18;y++) check(level.getBlockState(foot.above(y)).getCollisionShape(level,foot.above(y)).isEmpty(),"Blocked flight clearance");
             }
@@ -55,7 +55,7 @@ public final class MaleniaArenaGameTest {
             if(path==null || !path.canReach()) {
                 System.out.println("Pool navigation diagnostic: "+path+" end="+(path==null?null:path.getEndNode())+" target="+center);
                 for(int z=-12;z<=2;z++) {
-                    var pos=origin.offset(new BlockPos(0,1,z).rotate(rotation));
+                    var pos=center.offset(new BlockPos(0,0,z).rotate(rotation));
                     var type=net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getBlockPathTypeStatic(level,pos.mutable());
                     System.out.println("Pool node "+pos+" type="+type+" cost="+boss.getPathfindingMalus(type)+" below="+level.getBlockState(pos.below())+" floor="+net.minecraft.world.level.pathfinder.WalkNodeEvaluator.getFloorLevel(level,pos));
                 }
@@ -72,13 +72,13 @@ public final class MaleniaArenaGameTest {
                 BlockPos wet=origin.offset(entry.getKey().rotate(rotation));
                 level.getFluidState(wet).tick(level,wet);
             }
-            for(int x=-12;x<=12;x++)for(int z=-12;z<=12;z++)for(int y=-1;y<=1;y++) {
+            for(int x=-12;x<=12;x++)for(int z=-12;z<=12;z++)for(int y=2;y<=4;y++) {
                 BlockPos local=new BlockPos(x,y,z), actual=origin.offset(local.rotate(rotation));
                 check(level.getBlockState(actual).equals(loaded.composition().get(local)),"Pool flow changed the authored shore or floor");
             }
             // Overlap and post-build edits must reject without consuming the recovery journal.
             rejected(() -> PlatformMaleniaArenaPlacement.build(level,origin,rotation),"overlap");
-            BlockPos edited=origin.offset(2,1,2);
+            BlockPos edited=center.offset(2,0,2);
             var saved=level.getBlockState(edited);
             level.setBlock(edited,Blocks.GOLD_BLOCK.defaultBlockState(),18);
             rejected(() -> PlatformMaleniaArenaPlacement.undo(level,origin),"later edit");

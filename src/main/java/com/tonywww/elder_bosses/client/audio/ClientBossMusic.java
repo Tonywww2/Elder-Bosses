@@ -6,6 +6,7 @@ import com.tonywww.elder_bosses.platforms.registry.ModSoundEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -89,9 +90,19 @@ public final class ClientBossMusic {
         fading = playing; fading.fadeOut(ticks); playing = null; owner = -1;
     }
 
+    public static boolean isBattleMusic(SoundInstance sound) { return sound instanceof Loop; }
+
     public static boolean suppress(SoundInstance sound) {
         return sound != null && sound.getSource() == SoundSource.MUSIC && !(sound instanceof Loop)
                 && ((playing != null && !playing.isStopped()) || (fading != null && !fading.isStopped()));
+    }
+
+    /** PlaySoundEvent precedes vanilla resolve; music owners can still read a cancelled instance afterwards. */
+    public static SoundInstance filterBackgroundMusic(SoundInstance sound, SoundInstance original, SoundManager manager) {
+        if (!suppress(sound)) return sound;
+        if (original != null && original.getSound() == null) original.resolve(manager);
+        if (sound != original && sound.getSound() == null) sound.resolve(manager);
+        return null;
     }
 
     private static void stopStreams(Minecraft mc) {

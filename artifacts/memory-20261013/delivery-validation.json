@@ -1,0 +1,21 @@
+{
+  "default_build": "passed; clean build --offline without any test init script",
+  "jars": [
+    {
+      "jar": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\versions\\1.20.1-forge\\build\\libs\\elder_bosses-forge-0.1.0+1.20.1.jar",
+      "bytes": 152596908,
+      "sha256": "ceb2eaea2c814274423878dcf20d886cf92bd515f983ddb56d39fb6e1a92e462",
+      "animation_hashes_verified": 137,
+      "test_entries": [],
+      "query_cleanup_class": true
+    },
+    {
+      "jar": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\versions\\1.21.1-neoforge\\build\\libs\\elder_bosses-neoforge-0.1.0+1.21.1.jar",
+      "bytes": 152564753,
+      "sha256": "2b5562ec6bc47ca16c7572edd5ebcf0078dc92d03a08ad1d5c907476e0e95659",
+      "animation_hashes_verified": 137,
+      "test_entries": [],
+      "query_cleanup_class": true
+    }
+  ]
+}

@@ -38,7 +38,7 @@ public final class PromisedConsortSourceSession {
                            Set<Integer> observedEffects, List<ActorSnapshot> actors) {
         public Snapshot { pendingSegments=List.copyOf(pendingSegments); observedEffects=Set.copyOf(observedEffects); actors=List.copyOf(actors); }
     }
-    public record RunningState(Actor actor,long startWorldMicros,double speed,int cloneEndEffect,SavedCursor cursor) {}
+    public record RunningState(Actor actor,long startWorldMicros,long sourceMicros,double speed,int cloneEndEffect,SavedCursor cursor) {}
     public record SavedState(long sequence,long lastWorldMicros,int sourceAct,int segmentIndex,double speed,
                              List<Integer> pending,Set<Integer> observers,List<RunningState> actors) {}
 
@@ -46,16 +46,21 @@ public final class PromisedConsortSourceSession {
         final Clip clip;
         final Actor actor;
         final Cursor cursor;
-        final long startWorldMicros;
+        long startWorldMicros;
         final double speed;
         final int cloneEndEffect;
-        final PromisedConsortSourceTimeWarp warp;
+        final long lastAttackMicros;
+        PromisedConsortSourceTimeWarp warp;
         Running(Clip clip, Actor actor, long start, double speed, int endEffect) {
             this(clip,actor,start,speed,endEffect,new SavedCursor(actor,-1,false));
         }
         Running(Clip clip, Actor actor, long start, double speed, int endEffect,SavedCursor saved) {
             this.clip=clip; this.actor=actor; this.cursor=new Cursor(clip,saved);
             this.startWorldMicros=start; this.speed=speed; this.cloneEndEffect=endEffect;
+            lastAttackMicros=clip.events().stream().filter(e->e.appliesTo(actor.stateInfo())
+                    && (e.type()==1 || e.type()==2 || e.type()==66 || e.type()==67))
+                    .mapToLong(e->e.type()==1 ? (e.endMicros()<0?clip.durationMicros():e.endMicros()) : e.startMicros())
+                    .max().orElse(clip.durationMicros());
             var configured=bank.timeWarps().getOrDefault(actor.taeId(),PromisedConsortSourceTimeWarp.IDENTITY);
             this.warp=actor.slot()==-1 && actor.taeId()==3024 && bank.timeWarps().containsKey(3024)
                     ?PromisedConsortSourceLanding.starfallClock(bank,configured,speed,cloneSpawnWaitMicros):configured;
@@ -73,7 +78,7 @@ public final class PromisedConsortSourceSession {
         }
     }
 
-    private final PromisedConsortSourceBank bank;
+    private PromisedConsortSourceBank bank;
     private final long cloneSpawnWaitMicros;
     private final Deque<Integer> pending = new ArrayDeque<>();
     private final Set<Integer> observers = new LinkedHashSet<>();
@@ -86,6 +91,18 @@ public final class PromisedConsortSourceSession {
     public PromisedConsortSourceSession(PromisedConsortSourceBank bank) {this(bank,0);}
     public PromisedConsortSourceSession(PromisedConsortSourceBank bank,long cloneSpawnWaitMicros) {
         this.bank=Objects.requireNonNull(bank);if(cloneSpawnWaitMicros<0) throw new IllegalArgumentException("Invalid clone wait");this.cloneSpawnWaitMicros=cloneSpawnWaitMicros;
+    }
+
+    public void configure(PromisedConsortSourceBank bank) {
+        this.bank = Objects.requireNonNull(bank);
+        for (Running running : actors.values()) {
+            long progress = running.sourceAt(lastWorldMicros);
+            var configured = bank.timeWarps().getOrDefault(running.actor.taeId(),PromisedConsortSourceTimeWarp.IDENTITY);
+            running.warp = running.actor.slot() == -1 && running.actor.taeId() == 3024
+                    ? PromisedConsortSourceLanding.starfallClock(bank,configured,running.speed,cloneSpawnWaitMicros) : configured;
+            if (running.startWorldMicros <= lastWorldMicros)
+                running.startWorldMicros = Math.max(0,lastWorldMicros-(long)Math.ceil(running.warp.gameAt(progress)/running.speed));
+        }
     }
 
     /** The movement adapter calls this only after the Entry approach is satisfied. */
@@ -167,6 +184,14 @@ public final class PromisedConsortSourceSession {
                 gate==Gate.CONTINUATION_ATTACK ? 23 : 86,body.cursor.activeSpans());
     }
 
+    /** Finish only a completed chain, after its final attack/spawn and a short real-time recovery. */
+    public boolean recoveryReady(Actor expectedBody, long worldMicros) {
+        return isCurrentBody(expectedBody) && pending.isEmpty()
+                && expectedBody.taeId()>=3000 && expectedBody.taeId()<=3034
+                && (gateOpen(expectedBody,Gate.CONTINUATION_ATTACK) || gateOpen(expectedBody,Gate.NEW_ATTACK))
+                && worldMicros>=body.worldAt(body.lastAttackMicros)+6*GAME_TICK_MICROS;
+    }
+
     /** Called after advance and AI interrupt dispatch, preserving the HKS engine's gate ordering. */
     public Update continueAtGate(Actor expectedBody, long worldMicros) {
         return continueAtGate(expectedBody,worldMicros,Gate.CONTINUATION_ATTACK);
@@ -216,7 +241,7 @@ public final class PromisedConsortSourceSession {
     }
     public SavedState save() {
         return new SavedState(sequence,lastWorldMicros,sourceAct,segmentIndex,speed,List.copyOf(pending),Set.copyOf(observers),
-                actors.values().stream().map(r->new RunningState(r.actor,r.startWorldMicros,r.speed,r.cloneEndEffect,r.cursor.save())).toList());
+                actors.values().stream().map(r->new RunningState(r.actor,r.startWorldMicros,r.sourceAt(lastWorldMicros),r.speed,r.cloneEndEffect,r.cursor.save())).toList());
     }
     public void restore(SavedState saved,long timeShift) {
         if(!actors.isEmpty() || body!=null || timeShift<0) throw new IllegalStateException("Invalid source restore");
@@ -227,6 +252,8 @@ public final class PromisedConsortSourceSession {
             if(state.actor().hkxId()!=bank.requireClip(state.actor().taeId()).hkxId() || !state.actor().equals(state.cursor().actor()))
                 throw new IllegalArgumentException("Inconsistent saved source actor");
             Running running=new Running(bank.requireClip(state.actor().taeId()),state.actor(),Math.addExact(state.startWorldMicros(),timeShift),state.speed(),state.cloneEndEffect(),state.cursor());
+            if (state.startWorldMicros() <= saved.lastWorldMicros())
+                running.startWorldMicros = Math.max(0,lastWorldMicros-(long)Math.ceil(running.warp.gameAt(state.sourceMicros())/running.speed));
             if(actors.put(state.actor(),running)!=null) throw new IllegalArgumentException("Duplicate restored actor");
             if(state.actor().slot()==-1) {
                 if(body!=null) throw new IllegalArgumentException("Duplicate restored source body");body=running;

@@ -22,7 +22,8 @@ public final class SkillVisualCheck {
     private static final int W = 512, H = 384;
     private static int vao, vbo;
     public static void main(String[] args) throws Exception {
-        Path output = Path.of("build/malenia-v16/previews"); Files.createDirectories(output);
+        boolean flowerOnly=args.length>0 && args[0].equals("--aeonia");
+        Path output = Path.of(flowerOnly?"build/malenia-source/aeonia-checks/preview":"build/malenia-v16/previews"); Files.createDirectories(output);
         System.setProperty("org.lwjgl.system.SharedLibraryExtractPath", output.resolve("lwjgl").toAbsolutePath().toString());
         if (!GLFW.glfwInit()) throw new AssertionError("No GLFW context");
         GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, GLFW.GLFW_FALSE);
@@ -39,23 +40,68 @@ public final class SkillVisualCheck {
             vao = GL30.glGenVertexArrays(); GL30.glBindVertexArray(vao); vbo = GL15.glGenBuffers();
             GL11.glViewport(0,0,W,H); GL11.glEnable(GL11.GL_BLEND); GL11.glBlendFunc(GL11.GL_SRC_ALPHA,GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glEnable(GL11.GL_DEPTH_TEST); GL11.glDepthFunc(GL11.GL_LEQUAL);
-            BufferedImage sheet = new BufferedImage(W * 3, H * 2, BufferedImage.TYPE_INT_RGB);
+            BufferedImage sheet = new BufferedImage(W * 3, H*2, BufferedImage.TYPE_INT_RGB);
             var labels = sheet.createGraphics(); labels.setFont(new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 18));
             var packet = new IndicatorSnapshotPacket(7,"9:scarlet_aeonia:zone",IndicatorSnapshotPacket.SegmentSlot.CURRENT,
                     IndicatorSnapshotPacket.StyleRole.SCARLET_ROT_DARK_RED,IndicatorSnapshotPacket.Semantic.SCARLET_ROT,
                     IndicatorSnapshotPacket.IndicatorState.PERSISTENT,IndicatorSnapshotPacket.ShapeType.ZONE,
                     new IndicatorSnapshotPacket.Point(0,0,0),0,List.of(8.25F),List.of(),100,100,100,184,false);
             var segment = new MaleniaEffectState.Segment(packet,MaleniaEffectState.identity(packet.indicatorId()),184);
-            for (int i = 0; i < 3; i++) {
+            // Exercise the game resource-provider entry point, including recovery
+            // from a missing asset before any model has been initialized.
+            com.tonywww.elder_bosses.client.vfx.MaleniaAeoniaModel.reload(id -> Optional.empty());
+            Capture unavailable=new Capture();
+            ClientMaleniaAeonia.render(unavailable,new PoseStack().last(),segment,118);
+            require(unavailable.vertices.isEmpty(),"Missing model must safely skip its mesh");
+            com.tonywww.elder_bosses.client.vfx.MaleniaAeoniaModel.reload(id -> {
+                require(id.toString().equals("elder_bosses:models/effect/malenia_aeonia.json"),"Wrong pack resource ID");
+                return Optional.of(new net.minecraft.server.packs.resources.Resource(null,
+                        () -> Files.newInputStream(Path.of("src/main/resources/assets/elder_bosses/models/effect/malenia_aeonia.json"))));
+            });
+            com.tonywww.elder_bosses.client.vfx.MaleniaAeoniaModel.reload(id -> Optional.empty());
+            int petalTexture = texture(Path.of("src/main/resources/assets/elder_bosses/textures/effect/malenia_aeonia_petal.png"));
+            for (int i = 0; i < (flowerOnly ? 6 : 3); i++) {
                 Capture capture = new Capture();
-                double age = new double[]{0.5,7,18}[i];
+                double age = new double[]{0.5,7,18,18,18,18}[i];
                 ClientMaleniaAeonia.render(capture,new PoseStack().last(),segment,100+age);
-                require(capture.vertices.size() == 42 * 4 * 4 * 4,"Flower lost petal strips");
-                draw(effect,capture,new Matrix4f().lookAt(12,13,17,0,0.5F,0,0,1,0),14,1);
+                require(capture.vertices.size() == 32 * 8 * 2 * 4,"Flower lost remade petal surfaces");
+                double minY=capture.vertices.stream().mapToDouble(v->v[1]).min().orElseThrow();
+                require(Math.abs(minY-.04)<1e-4,"Petal opening floated or entered the floor");
+                double maxY=capture.vertices.stream().mapToDouble(v->v[1]).max().orElseThrow();
+                require(maxY>1 && maxY<12,"Implausible petal height");
+                double extent=capture.vertices.stream().mapToDouble(v->Math.hypot(v[0],v[2])).max().orElseThrow();
+                require(extent<=8.25*1.32+1e-4,"Flower exceeded its normalized radius");
+                if(age>=18)require(extent>10.8,"Open flower lost its extent");
+                Matrix4f view = switch(i) {
+                    case 3 -> new Matrix4f().lookAt(0,5,23,0,3,0,0,1,0);
+                    case 4 -> new Matrix4f().lookAt(0,27,.01F,0,0,0,0,0,-1);
+                    case 5 -> new Matrix4f().lookAt(-16,12,-16,0,3,0,0,1,0);
+                    default -> new Matrix4f().lookAt(12,14,17,0,3,0,0,1,0);
+                };
+                GL11.glBindTexture(GL11.GL_TEXTURE_2D,petalTexture);
+                draw(effect,capture,view,14,1);
                 Capture ground = new Capture();
                 ClientMaleniaAeonia.ground(ground,new PoseStack().last(),segment,100+age);
-                draw(effect,ground,new Matrix4f().lookAt(12,13,17,0,0.5F,0,0,1,0),14,0,false);
-                labels.drawImage(readPixels(),i*W,H,null); label(labels,"Aeonia +"+age+" ticks",i*W,H);
+                draw(effect,ground,view,14,0,false);
+                int row=flowerOnly?(i/3)*H:H;
+                labels.drawImage(readPixels(),i%3*W,row,null);
+                label(labels,i<3?"Aeonia +"+age+" ticks":new String[]{"Open / low view","Open / top","Open / reverse"}[i-3],i%3*W,row);
+            }
+            if(flowerOnly) {
+                for (double age : new double[]{0,1,3,5,9,11,13,14,40,68,80,83.5}) {
+                    Capture sample=new Capture();
+                    ClientMaleniaAeonia.render(sample,new PoseStack().last(),segment,100+age);
+                    require(Math.abs(sample.vertices.stream().mapToDouble(v->v[1]).min().orElseThrow()-.04)<1e-4,
+                            "Flower lost ground anchor during interpolated opening");
+                    if(age>68)require(sample.vertices.get(0)[8]<.96,"Flower did not fade at its existing end time");
+                }
+                for (double now : new double[]{99,184,200}) {
+                    Capture sample=new Capture();ClientMaleniaAeonia.render(sample,new PoseStack().last(),segment,now);
+                    require(sample.vertices.isEmpty(),"Flower rendered outside its authoritative lifetime");
+                }
+                labels.dispose();javax.imageio.ImageIO.write(sheet,"png",output.resolve("aeonia-remake.png").toFile());
+                System.out.println("Actual remade flower geometry, ground anchoring, lifetime and six OpenGL views passed: "+output.resolve("aeonia-remake.png"));
+                return;
             }
             Model raw = JsonUtil.GEO_GSON.fromJson(Files.readString(Path.of("src/main/resources/assets/elder_bosses/geo/malenia/malenia_phase_two.geo.json")),Model.class);
             var baked = BakedModelFactory.DEFAULT_FACTORY.constructGeoModel(GeometryTree.fromModel(raw));
@@ -110,6 +156,7 @@ public final class SkillVisualCheck {
         GL20.glUniform4f(GL20.glGetUniformLocation(program,"ColorModulator"),1,1,1,1);
         GL20.glUniform1i(GL20.glGetUniformLocation(program,"EffectMode"),mode);
         GL20.glUniform1i(GL20.glGetUniformLocation(program,"Skin"),0);
+        GL20.glUniform1i(GL20.glGetUniformLocation(program,"Sampler0"),0);
         List<float[]> triangles = new ArrayList<>();
         for(int i=0;i<capture.vertices.size();i+=4) for(int n:new int[]{0,1,2,0,2,3}) triangles.add(capture.vertices.get(i+n));
         float[] data=new float[triangles.size()*9]; int cursor=0;

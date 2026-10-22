@@ -35,7 +35,7 @@ public record PromisedConsortSourcePlayback(Actor actor,long startWorldMicros,do
         return productionPose(actor.hkxId());
     }
     public static int productionPose(int sourceHkx) {
-        return switch(sourceHkx) {case 3013->930013;case 3017->930017;case 4100->934100;case 4101->934101;default->sourceHkx;};
+        return switch(sourceHkx) {case 3013->930013;case 4100->934100;case 4101->934101;default->sourceHkx;};
     }
     public static boolean matchesSourcePose(int sourceHkx,int sampledPose) {
         return sampledPose==sourceHkx || sampledPose==productionPose(sourceHkx);

@@ -22,6 +22,9 @@ Minecraft Boss 模组，支持 1.20.1 Forge 与 1.21.1 NeoForge。
 不进入Git提交和发布JAR。具体目录见[资源工具说明](tools/consort/README.md)。约定之王的动画和特效合同直接生成到运行资源目录，
 工具目录不再保留一套部署副本。原始网格输入仍用于重建当前腰部蒙皮和双刀绑定。
 
+`backups/` 和 `artifacts/memory-*` 中的 ZIP 是保留在本机的恢复备份与分析归档，不提交到 Git。
+可共享的分析结论见 `docs/performance/` 与对应的 JSON 摘要。
+
 ## 构建
 
 ```powershell
@@ -31,6 +34,10 @@ Minecraft Boss 模组，支持 1.20.1 Forge 与 1.21.1 NeoForge。
 Gradle 使用 Java 25；Forge 目标 Java 17，NeoForge 目标 Java 21。
 活动源码视图在 `stonecutter.gradle.kts` 中选择。跨版本代码置于 `platforms` 包。
 发布时保留已有必要依赖；JEI、Curios 和 Configured 不内嵌于模组 JAR。
+
+CurseForge 项目 ID 为 `1759189`。使用 `.\scripts\dryrun.ps1` 预演发布，
+`.\scripts\publish.ps1` 构建并发布两端默认 JAR；无交互调用使用 `-Yes`。
+环境、凭据与发布频道说明见 [CurseForge 发布](docs/publishing.md)。
 
 ## 当前战斗
 

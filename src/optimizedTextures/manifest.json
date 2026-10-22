@@ -1,0 +1,126 @@
+{
+  "algorithm": "2x2 premultiplied-alpha box, aspect ratio and normalized UV unchanged",
+  "source_rgba_bytes": 209715200,
+  "runtime_rgba_bytes": 52428800,
+  "textures": [
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s21021_a.png",
+      "source_sha256": "dd2f5bb6c80272a1efd3acc8eb44376a12a044557ff88a2affc002159737a441",
+      "runtime_sha256": "f8d683282d1d584d384c9576075934dcad35ab31172668895108c89c1efb9b04",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s21091_a.png",
+      "source_sha256": "075267e335dc63cae0cb4d2a89ac3b7fe98b46cc6117f0c3720f09ac451ad213",
+      "runtime_sha256": "9ce6bd881f0aa568d872536eff5e6325088968d1dc4a109529d3d8bb37c41bb3",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s31031_a.png",
+      "source_sha256": "ae18ceabe222c7c9fc7fb25e40ab82b1953f377626cfe1a01b06c41e6c09224c",
+      "runtime_sha256": "b93988b3e200ef095fd4004d2f205dca3bf9cc7887ddd14d21655a7927132b46",
+      "source_width": 2048,
+      "source_height": 1024,
+      "runtime_width": 1024,
+      "runtime_height": 512
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s31041_a.png",
+      "source_sha256": "da9ef09fb14bd32392b12efdabb15ecf94fc2915c9a8bb38f0e37f6c24374ff3",
+      "runtime_sha256": "782d8457b8633db8261871319a5999ee3608fa9579dd2d8b35186f0688fd2051",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s31101_a.png",
+      "source_sha256": "ceaf7bc66807b6c85a8ead36d849b59a53af5bf2792a8649576af8d643810fc6",
+      "runtime_sha256": "fac1993009b122a8c92f1318c93ff90d2eca3da88cbd62459d34942dbb769f54",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s31241_a.png",
+      "source_sha256": "cc00cf2e1f9ee05dbd831096447477cf82de497636cd851a3fd574b8602760ac",
+      "runtime_sha256": "1973bd236575a279f3c5520166e4b4d4ac0baaab233012d33545e9da3bf8400b",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s31251_a.png",
+      "source_sha256": "da8fa470ab751224020b091ec73560e989fc7a90dc7e688e6fd7c77272364d08",
+      "runtime_sha256": "b1734bf35422be1176732bee77e849698d9a5033510d6b2f5a407d4062f4bccc",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s31261_a.png",
+      "source_sha256": "fb845e458873bbce429794f557e70d4af972c85b850d0a9b96cb916b8ce66f6e",
+      "runtime_sha256": "bca8eb5363fbc4e270efadc3fa3ff57162410a39c0842f39af35b7effae126b1",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s31271_a.png",
+      "source_sha256": "04947872786a0a0301ff22cf1cd9c0765e5ee56488dd17bd28d856e28bd8d250",
+      "runtime_sha256": "bbaf9b538431cfdc7eca2060639b1d1d33ff1d58f4ed279361de9187bb95cdee",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s33025_a.png",
+      "source_sha256": "2df270d917decde8c095fcd1ed1675ca3abf0db9a32a843fe7311184c3a014da",
+      "runtime_sha256": "ba5ec5922a8308f0fc6ef83ff9c039a7e84703b7f97fa8cfd799d03f1d13f9a1",
+      "source_width": 1024,
+      "source_height": 4096,
+      "runtime_width": 512,
+      "runtime_height": 2048
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s51001_a.png",
+      "source_sha256": "6c24bab7baec76561eabc1a02f63ae3948f811dea6333408a918560c2224f0bc",
+      "runtime_sha256": "a18852f92329d5ef6fe91547b45500dfa8a3923b0511fc34fe65d11259d310e0",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s51011_a.png",
+      "source_sha256": "4b2616070c88071b07d62074d3e18bdd0c42244fdb5c89361abcab4675ca1ee0",
+      "runtime_sha256": "42996fe0d8a5804da97449c037eee31b01452766b6883d61641a8b6fd11f1256",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    },
+    {
+      "resource": "assets/elder_bosses/textures/vfx/promised_consort/s51201_a.png",
+      "source_sha256": "bf797578de398d4f40b7e4afbe8d440235bfa1836379cf6da421988e53efc11b",
+      "runtime_sha256": "352aa3a4d2f9a1410e47d1b577f5468121366c836d0c809a1cb9ee2892c60629",
+      "source_width": 2048,
+      "source_height": 2048,
+      "runtime_width": 1024,
+      "runtime_height": 1024
+    }
+  ],
+  "metadata_source_sha256": "3528f2fee7deb30d47c0407230124d4958a256106968c37816a4c26bf5733a11",
+  "metadata_runtime_sha256": "050c0ba8186cded3cce3df891541b1ef2f2519318ce308a10d86a46dd7944c85"
+}

@@ -1,4 +1,4 @@
-"""Apply the explicit v10 design to pinned production templates, or verify it.
+"""Apply v11 detailing, or delegate current v12 templates to resize_arena.
 
 Requires Python 3.10+ and nbtlib. No terrain sampling, random geometry or runtime code.
 Both targets are staged and checked before publication. --write applies; default checks.
@@ -10,7 +10,7 @@ import nbtlib as nbt
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
 RESOURCES=ROOT/'src/main/resources'
-STAGE=ROOT/'build/arena-v10'
+STAGE=ROOT/'build/arena-v11'
 SOURCE=HERE/'refinement.json'
 MANIFEST=HERE/'production_manifest.json'
 MOD='elder_bosses:'
@@ -45,6 +45,11 @@ def changes(source):
                     assert x*x+z*z>41*41,'Architecture intrudes on combat margin: '+box['name']
                     assert not (-8<=x<=8 and z>=40),'Architecture obstructs entrance: '+box['name']
                     result[x,y,z]=state(box['block'],box.get('properties'))
+    expansion=json.loads((HERE/source['floor_expansion']).read_text(encoding='utf-8'))
+    for x,y,z,material in expansion['cells']:
+        assert expansion['base_radius']**2<x*x+z*z<=expansion['radius']**2 and y<=0,'Floor expansion escapes its outer band'
+        assert (x,y,z) not in result,'Floor expansion overlaps authored detail'
+        result[x,y,z]=state(material)
     return result
 def markers(root):
     return {str(b['nbt']['metadata']):tuple(map(int,b['pos'])) for b in root['blocks']}
@@ -52,8 +57,12 @@ def markers(root):
 def main():
     writing='--write' in sys.argv
     base=json.loads(MANIFEST.read_text(encoding='utf-8'))
-    assert base['revision'] in ('promised_consort_arena_v9','promised_consort_arena_v10')
+    if base['revision']=='promised_consort_arena_v12_radius68':
+        import resize_arena
+        return resize_arena.main()
     source=json.loads(SOURCE.read_text(encoding='utf-8')); edits=changes(source)
+    assert base['revision'] in ('promised_consort_arena_v10_gate_spawn',source['revision'])
+    expansion=json.loads((HERE/source['floor_expansion']).read_text(encoding='utf-8'))
     versions=[]; canonical={}; staged={}; reports=[]
     for version in base['versions']:
         folder=RESOURCES/version['resource_directory']; root=nbt.load(folder/'root.nbt')
@@ -89,6 +98,9 @@ def main():
                 if pos[1]==0 and pos[0]**2+pos[2]**2<=1600:
                     assert nameAfter in {MOD+s for s in ('weathered_divine_stone','divine_flagstone','cracked_divine_flagstone','divine_masonry')},'Combat floor changed collision'
                     counts['combat_floor_cells']+=1
+                if pos[1]==0 and pos[0]**2+pos[2]**2<=expansion['radius']**2:
+                    assert nameAfter.startswith(MOD),'Expanded floor has a gap: '+str(pos)
+                    counts['expanded_floor_cells']+=1
             normalized=copy.deepcopy(template);del normalized['DataVersion']
             digest=sha(encode(normalized))
             if name in canonical:assert canonical[name]==digest,'Loader geometry differs: '+name
@@ -110,6 +122,7 @@ def main():
             assert supported,'Unsupported detail: '+str((x,y,z))
         assert counts['foundation_columns']==12493,'Foundation footprint changed'
         assert counts['combat_floor_cells']==5025,'Radius-40 floor has gaps'
+        assert counts['expanded_floor_cells']==6361,'Radius-45 floor has gaps'
         assert counts['authored_blocks']+counts['explicit_air']==356550+371456,'Clearing volume changed'
         if not writing:assert changed['cells']==0,'Production templates do not match refinement source'
         versions.append({**version,'template_sha256':hashes})
@@ -125,11 +138,13 @@ def main():
             if not backup.exists():backup.parent.mkdir(parents=True,exist_ok=True);backup.write_bytes(file.read_bytes())
         if not (STAGE/'baseline/production_manifest.json').exists():(STAGE/'baseline/production_manifest.json').write_bytes(MANIFEST.read_bytes())
         for file,data in staged.items():file.write_bytes(data)
-        manifest={**base,'revision':source['revision'],'refinement_date':'2026-09-26',
+        manifest={**base,'revision':source['revision'],'refinement_date':'2026-10-05',
             'refinement_source_sha256':sha(SOURCE.read_bytes()),'authored_blocks':reports[0]['authored_blocks'],
             'explicit_air':reports[0]['explicit_air'],'original_v7_voxels_unchanged':False,
             'original_v8_voxels_unchanged':False,'v9_foundation_and_metadata_unchanged':True,
-            'visual_acceptance':'pending','natural_generation_in_world_verified':False,'versions':versions}
+            'visual_acceptance':'pending','natural_generation_in_world_verified':False,'versions':versions,
+            'combat_floor_radius':45,'floor_expansion_source_sha256':sha((HERE/source['floor_expansion']).read_bytes()),
+            'expanded_floor_columns':expansion['columns']}
         MANIFEST.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
     report={'revision':source['revision'],'source_sha256':sha(SOURCE.read_bytes()),'authored_edit_cells':len(edits),
         'metadata_unchanged':True,'foundation_unchanged':True,'targets':reports,'world_tested':False}

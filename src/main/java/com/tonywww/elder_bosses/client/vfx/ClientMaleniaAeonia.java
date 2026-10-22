@@ -19,40 +19,8 @@ public final class ClientMaleniaAeonia {
         Vec3 center = new Vec3(packet.anchor().x(), packet.anchor().y() + 0.04, packet.anchor().z());
         double radius = packet.ranges().get(0) * 1.32;
         double age = now - packet.activeTick();
-        double opening = MaleniaEffectTimeline.smooth(age / 14.0);
         float fade = (float) Math.min(1, (packet.endTick() - now) / 16.0);
-        for (int layer = 0; layer < 5; layer++) {
-            int count = Math.max(6, 12 - layer * 2);
-            double extent = radius * (0.98 - layer * 0.155);
-            double spread = MaleniaEffectTimeline.smooth((age - layer * 1.5) / 12.0);
-            for (int petal = 0; petal < count; petal++) {
-                double angle = petal * Math.PI * 2 / count + layer * 0.43;
-                Vec3 forward = new Vec3(Math.cos(angle), 0, Math.sin(angle));
-                Vec3 side = new Vec3(-forward.z, 0, forward.x);
-                Vec3 previous = center.add(forward.scale(radius * 0.055)).add(0, 0.20 + layer * 0.16, 0);
-                double oldWidth = extent * 0.045;
-                for (int joint = 1; joint <= 4; joint++) {
-                    double t = joint / 4.0;
-                    double horizontal = extent * (0.12 + 0.88 * spread) * t;
-                    double height = extent * ((1 - spread) * t * 0.95
-                            + spread * (0.18 * t + Math.sin(t * Math.PI * 0.70) * 0.58));
-                    Vec3 next = center.add(forward.scale(horizontal)).add(0, height + layer * 0.20 + 0.16, 0);
-                    double width = extent * (joint == 4 ? 0.06 : 0.30) * (0.65 + opening * 0.35);
-                    double thickness = 0.12 + extent * 0.022 * Math.sin(t * Math.PI);
-                    Vec3 a = previous.subtract(side.scale(oldWidth)), b = previous.add(side.scale(oldWidth));
-                    Vec3 c = next.add(side.scale(width)), d = next.subtract(side.scale(width));
-                    Vec3 down = new Vec3(0, -thickness, 0);
-                    int color = layer < 2 ? (joint == 4 ? 0xFFB458 : 0xF87331) : layer < 4 ? 0xFF913C : 0xFFD079;
-                    float from = (joint - 1) / 4F, to = joint / 4F;
-                    MaleniaEffectGeometry.petal(out, pose, a, b, c, d, color, fade * 0.90F, from, to);
-                    MaleniaEffectGeometry.petal(out, pose, b.add(down), a.add(down), d.add(down), c.add(down),
-                            0xC74C36, fade * 0.82F, from, to);
-                    MaleniaEffectGeometry.petal(out, pose, a.add(down), a, d, d.add(down), 0xFF9F50, fade * 0.88F, from, to);
-                    MaleniaEffectGeometry.petal(out, pose, b, b.add(down), c.add(down), c, 0xFF9F50, fade * 0.88F, from, to);
-                    previous = next; oldWidth = width;
-                }
-            }
-        }
+        MaleniaAeoniaModel.render(out, pose, center, radius, age, fade * 0.96F);
     }
 
     public static void ground(VertexConsumer out, PoseStack.Pose pose, MaleniaEffectState.Segment segment, double now) {

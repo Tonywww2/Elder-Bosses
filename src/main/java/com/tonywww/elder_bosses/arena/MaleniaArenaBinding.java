@@ -5,10 +5,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Immutable, dimension-local binding to the anchors saved with an authored chamber. */
 public final class MaleniaArenaBinding {
+    public static final int LOGICAL_HEIGHT = 48;
     private final CompoundTag metadata;
     private final BlockPos origin;
     private final Rotation rotation;
@@ -18,8 +20,11 @@ public final class MaleniaArenaBinding {
                 || !data.contains("Rotation", Tag.TAG_STRING) || data.getString("RootHash").isEmpty()) {
             throw new IllegalArgumentException("Invalid Malenia arena binding");
         }
-        metadata = data.copy();
-        metadata.remove("Part");
+        metadata = new CompoundTag();
+        for (String key : Set.of("Format","Origin","Rotation","RootHash","Anchors","Volumes")) {
+            var value = data.get(key);
+            if (value != null) this.metadata.put(key,value.copy());
+        }
         origin = BlockPos.of(data.getLong("Origin"));
         rotation = Rotation.valueOf(data.getString("Rotation"));
         var anchors = metadata.getCompound("Anchors");
@@ -35,6 +40,8 @@ public final class MaleniaArenaBinding {
     }
 
     public BlockPos origin() { return origin; }
+    public int minimumY() { return origin.getY(); }
+    public int maximumY() { return minimumY() + LOGICAL_HEIGHT; }
     public Rotation rotation() { return rotation; }
     public CompoundTag save() { return metadata.copy(); }
 
@@ -57,10 +64,19 @@ public final class MaleniaArenaBinding {
     }
 
     public boolean contains(Vec3 point, double radius) {
+        return containsHorizontal(point, radius) && point.y >= minimumY() && point.y <= maximumY();
+    }
+
+    public AABB bounds(double radius) {
+        Vec3 center = standingAnchor("arena_center");
+        return new AABB(center.x-radius, minimumY(), center.z-radius,
+                center.x+radius, Math.nextUp((double)maximumY()), center.z+radius);
+    }
+
+    public boolean containsHorizontal(Vec3 point, double radius) {
         Vec3 center = standingAnchor("arena_center");
         double dx = point.x - center.x, dz = point.z - center.z;
-        return dx * dx + dz * dz <= radius * radius
-                && point.y >= origin.getY() && point.y <= origin.getY() + 32;
+        return dx * dx + dz * dz <= radius * radius;
     }
 
     public Vec3 clampHorizontal(Vec3 point, double radius) {

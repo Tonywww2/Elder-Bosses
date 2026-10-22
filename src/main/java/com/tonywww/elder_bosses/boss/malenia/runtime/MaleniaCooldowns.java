@@ -14,8 +14,8 @@ import java.util.OptionalInt;
 
 public final class MaleniaCooldowns {
     private final MaleniaActionCatalog catalog;
-    private final MaleniaSkillConfigSnapshot.WaterfowlDance waterfowlDance;
-    private final int highThreatGroupCooldownTicks;
+    private MaleniaSkillConfigSnapshot.WaterfowlDance waterfowlDance;
+    private int highThreatGroupCooldownTicks;
     private final EnumMap<MaleniaActionId, Long> completionTicks = new EnumMap<>(MaleniaActionId.class);
     private final EnumMap<MaleniaPhase, Long> phaseStartTicks = new EnumMap<>(MaleniaPhase.class);
     private Long highThreatCompletionTick;
@@ -33,6 +33,11 @@ public final class MaleniaCooldowns {
             selectorConfig,
             "selectorConfig"
         ).highThreatGroupCooldownTicks();
+    }
+
+    public void configure(MaleniaCombatConfigSnapshot.Selector selector) {
+        waterfowlDance = catalog.skillConfig().waterfowlDance();
+        highThreatGroupCooldownTicks = selector.highThreatGroupCooldownTicks();
     }
 
     public static MaleniaCooldowns restore(
@@ -322,10 +327,9 @@ public final class MaleniaCooldowns {
     }
 
     private static int requireAtMost(int value, int maximum, String name) {
-        if (value < 0 || value > maximum) {
-            throw new IllegalArgumentException(name + " must be between 0 and " + maximum);
-        }
-        return value;
+        if (value < 0) throw new IllegalArgumentException(name + " must be non-negative");
+        // Remaining time is runtime state; a shorter current cooldown must not reject the save.
+        return Math.min(value, maximum);
     }
 
     private static void validateGameTick(long gameTick) {

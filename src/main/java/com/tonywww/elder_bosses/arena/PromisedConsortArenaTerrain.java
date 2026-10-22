@@ -15,15 +15,15 @@ import net.minecraft.world.level.material.Fluids;
 
 public record PromisedConsortArenaTerrain(int maxHeightDifference, int maxEntryHeightDifference,
                                          int maxWaterDepth, int maxWaterPercentage) {
-    public static final PromisedConsortArenaTerrain DEFAULT = new PromisedConsortArenaTerrain(16, 4, 4, 25);
+    public static final PromisedConsortArenaTerrain DEFAULT = new PromisedConsortArenaTerrain(32, 8, 8, 50);
     public static final Codec<PromisedConsortArenaTerrain> CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT).comapFlatMap(values -> {
         if (!Set.of("max_height_difference", "max_entry_height_difference", "max_water_depth", "max_water_percentage").containsAll(values.keySet())) {
             return DataResult.error(() -> "Unknown terrain rule");
         }
-        int span = values.getOrDefault("max_height_difference", 16);
-        int entrySpan = values.getOrDefault("max_entry_height_difference", 4);
-        int waterDepth = values.getOrDefault("max_water_depth", 4);
-        int waterPercentage = values.getOrDefault("max_water_percentage", 25);
+        int span = values.getOrDefault("max_height_difference", DEFAULT.maxHeightDifference());
+        int entrySpan = values.getOrDefault("max_entry_height_difference", DEFAULT.maxEntryHeightDifference());
+        int waterDepth = values.getOrDefault("max_water_depth", DEFAULT.maxWaterDepth());
+        int waterPercentage = values.getOrDefault("max_water_percentage", DEFAULT.maxWaterPercentage());
         if (span < 0 || span > 64 || entrySpan < 0 || entrySpan > 64 || waterDepth < 0 || waterDepth > 64
                 || waterPercentage < 0 || waterPercentage > 100) {
             return DataResult.error(() -> "Terrain heights must be in 0..64 and water percentage in 0..100");

@@ -4,7 +4,7 @@ package com.tonywww.elder_bosses.boss.promisedconsort.source;
 public final class PromisedConsortSourceGrounding {
     private PromisedConsortSourceGrounding() {}
     private static final class GravityRecovery {
-        static final PromisedConsortSourcePose POSE=PromisedConsortSourceAssets.pose(930017);
+        static final PromisedConsortSourcePose POSE=PromisedConsortSourceAssets.pose(3017);
         static final double BEGIN_SOLE=soleY(POSE,PromisedConsortSourceLanding.GRAVITY_DESCENT_BEGIN);
     }
     public static double soleY(PromisedConsortSourcePose pose,long sourceMicros) {
@@ -16,7 +16,7 @@ public final class PromisedConsortSourceGrounding {
         return PromisedConsortSourceLanding.gravityBodyOffset(sourceMicros,GravityRecovery.BEGIN_SOLE,soleY(GravityRecovery.POSE,sourceMicros));
     }
     public static double gravityMeteorOffset(long sourceMicros,int poseId) {
-        if(poseId==930017) return gravityMeteorOffset(sourceMicros);
+        if(poseId==3017) return gravityMeteorOffset(sourceMicros);
         if(sourceMicros<PromisedConsortSourceLanding.GRAVITY_DESCENT_BEGIN) return 0;
         var pose=PromisedConsortSourceAssets.pose(poseId);
         return PromisedConsortSourceLanding.gravityBodyOffset(sourceMicros,soleY(pose,PromisedConsortSourceLanding.GRAVITY_DESCENT_BEGIN),soleY(pose,sourceMicros));
