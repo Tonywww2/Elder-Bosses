@@ -30,13 +30,15 @@ public final class ClientConsortGreatLight {
         }
     }
     private ClientConsortGreatLight() {}
+    public static boolean hasEffects() { return !CASTS.isEmpty(); }
+    public static void remove(int entityId) { CASTS.keySet().removeIf(key -> key.boss()==entityId); }
     public static void clear() {CASTS.clear();level=null;}
     private static List<Cast> casts(double now,double distance) {
         var mc=Minecraft.getInstance();
         if(level!=mc.level) {clear();level=mc.level;}
         if(mc.level==null || mc.player==null) return List.of();
         var result=new ArrayList<Cast>();var live=new HashSet<Key>();int bosses=0;
-        for(var entity:mc.level.entitiesForRendering()) {
+        for(var entity:ClientBossRenderIndex.sources()) {
             if(!(entity instanceof PromisedConsortEntity boss) || !boss.isAlive() || boss.isRemoved()
                     || boss.combatState()==PromisedConsortCombatState.DORMANT
                     || boss.distanceToSqr(mc.gameRenderer.getMainCamera().getPosition())>distance*distance) continue;

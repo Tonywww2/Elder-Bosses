@@ -239,7 +239,7 @@
   {
     "path": "bosses.apply_configured_base_attributes",
     "default": true,
-    "comment": "中文：应用配置基础属性。默认开启，应用配置中的生命、攻击力、移动速度、索敌距离和击退抗性。关闭后，两个Boss在开战、读档和重置时保留实体已有的属性基础值。\nEnglish: Apply configured base attributes. Enabled by default. Applies configured health, attack damage, movement speed, follow range and knockback resistance. Disable to retain both bosses' existing attribute bases when starting combat, loading or resetting.",
+    "comment": "中文：应用配置基础属性。默认开启，应用配置中的生命、攻击力、移动速度、索敌距离、击退抗性、护甲和盔甲韧性。关闭后，两个Boss在开战、读档和重置时保留实体已有的属性基础值。\nEnglish: Apply configured base attributes. Enabled by default. Applies configured health, attack damage, movement speed, follow range, knockback resistance, armor and armor toughness. Disable to retain both bosses' existing attribute bases when starting combat, loading or resetting.",
     "translation_key": "config.elder_bosses.bosses.apply_configured_base_attributes"
   },
   {
@@ -403,6 +403,20 @@
     "comment": "中文：击退抗性。\nEnglish: Knockback resistance. \nRange: 0.0 ~ 1.0",
     "translation_key": "config.elder_bosses.malenia.general.knockback_resistance",
     "range": "0.0 ~ 1.0"
+  },
+  {
+    "path": "malenia.general.armor",
+    "default": 10.0,
+    "comment": "中文：护甲。\nEnglish: Armor. \nRange: 0.0 ~ 30.0",
+    "translation_key": "config.elder_bosses.malenia.general.armor",
+    "range": "0.0 ~ 30.0"
+  },
+  {
+    "path": "malenia.general.armor_toughness",
+    "default": 4.0,
+    "comment": "中文：盔甲韧性。\nEnglish: Armor toughness. \nRange: 0.0 ~ 20.0",
+    "translation_key": "config.elder_bosses.malenia.general.armor_toughness",
+    "range": "0.0 ~ 20.0"
   },
   {
     "path": "malenia.general.max_active_players",
@@ -1372,7 +1386,7 @@
   },
   {
     "path": "malenia.skills.single_slash.damage.attack_ratio",
-    "default": 0.45,
+    "default": 0.65,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.single_slash.damage.attack_ratio"
   },
@@ -1451,7 +1465,7 @@
   },
   {
     "path": "malenia.skills.double_slash.damage.stage1.attack_ratio",
-    "default": 0.42,
+    "default": 0.55,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.double_slash.damage.stage1.attack_ratio"
   },
@@ -1463,7 +1477,7 @@
   },
   {
     "path": "malenia.skills.double_slash.damage.stage2.attack_ratio",
-    "default": 0.42,
+    "default": 0.55,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.double_slash.damage.stage2.attack_ratio"
   },
@@ -1548,7 +1562,7 @@
   },
   {
     "path": "malenia.skills.rapid_slashes.opening_damage.attack_ratio",
-    "default": 0.34,
+    "default": 0.45,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.rapid_slashes.opening_damage.attack_ratio"
   },
@@ -1560,7 +1574,7 @@
   },
   {
     "path": "malenia.skills.rapid_slashes.finisher_damage.attack_ratio",
-    "default": 0.5,
+    "default": 0.7,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.rapid_slashes.finisher_damage.attack_ratio"
   },
@@ -1633,7 +1647,7 @@
   },
   {
     "path": "malenia.skills.running_slash.damage.attack_ratio",
-    "default": 0.55,
+    "default": 0.75,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.running_slash.damage.attack_ratio"
   },
@@ -1712,7 +1726,7 @@
   },
   {
     "path": "malenia.skills.upward_combo.damage.stage1.attack_ratio",
-    "default": 0.5,
+    "default": 0.7,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.upward_combo.damage.stage1.attack_ratio"
   },
@@ -1724,7 +1738,7 @@
   },
   {
     "path": "malenia.skills.upward_combo.damage.stage2.attack_ratio",
-    "default": 0.65,
+    "default": 0.9,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.upward_combo.damage.stage2.attack_ratio"
   },
@@ -1797,7 +1811,7 @@
   },
   {
     "path": "malenia.skills.kick.damage.attack_ratio",
-    "default": 0.42,
+    "default": 0.55,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.kick.damage.attack_ratio"
   },
@@ -1890,7 +1904,7 @@
   },
   {
     "path": "malenia.skills.thrust.damage.attack_ratio",
-    "default": 0.7,
+    "default": 1.0,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.thrust.damage.attack_ratio"
   },
@@ -2076,7 +2090,7 @@
   },
   {
     "path": "malenia.skills.retreat_slash.damage.attack_ratio",
-    "default": 0.45,
+    "default": 0.6,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.retreat_slash.damage.attack_ratio"
   },
@@ -2189,7 +2203,7 @@
   },
   {
     "path": "malenia.skills.waterfowl_dance.slash_damage.attack_ratio",
-    "default": 0.22,
+    "default": 0.3,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.waterfowl_dance.slash_damage.attack_ratio"
   },
@@ -2284,7 +2298,7 @@
   },
   {
     "path": "malenia.skills.scarlet_aeonia.dive_damage.attack_ratio",
-    "default": 0.6,
+    "default": 0.85,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_aeonia.dive_damage.attack_ratio"
   },
@@ -2296,7 +2310,7 @@
   },
   {
     "path": "malenia.skills.scarlet_aeonia.explosion_damage.attack_ratio",
-    "default": 0.9,
+    "default": 1.25,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_aeonia.explosion_damage.attack_ratio"
   },
@@ -2308,7 +2322,7 @@
   },
   {
     "path": "malenia.skills.scarlet_aeonia.zone_damage.attack_ratio",
-    "default": 0.15,
+    "default": 0.2,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_aeonia.zone_damage.attack_ratio"
   },
@@ -2422,7 +2436,7 @@
   },
   {
     "path": "malenia.skills.scarlet_plunge.blade_damage.attack_ratio",
-    "default": 0.65,
+    "default": 0.9,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_plunge.blade_damage.attack_ratio"
   },
@@ -2434,7 +2448,7 @@
   },
   {
     "path": "malenia.skills.scarlet_plunge.burst_damage.attack_ratio",
-    "default": 0.45,
+    "default": 0.6,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_plunge.burst_damage.attack_ratio"
   },
@@ -2527,7 +2541,7 @@
   },
   {
     "path": "malenia.skills.flying_slash.damage.stage1.attack_ratio",
-    "default": 0.5,
+    "default": 0.7,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.flying_slash.damage.stage1.attack_ratio"
   },
@@ -2539,7 +2553,7 @@
   },
   {
     "path": "malenia.skills.flying_slash.damage.stage2.attack_ratio",
-    "default": 0.65,
+    "default": 0.9,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.flying_slash.damage.stage2.attack_ratio"
   },
@@ -2636,7 +2650,7 @@
   },
   {
     "path": "malenia.skills.scarlet_phantoms.phantom_damage.attack_ratio",
-    "default": 0.28,
+    "default": 0.4,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_phantoms.phantom_damage.attack_ratio"
   },
@@ -2648,7 +2662,7 @@
   },
   {
     "path": "malenia.skills.scarlet_phantoms.dive_damage.attack_ratio",
-    "default": 0.75,
+    "default": 1.05,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_phantoms.dive_damage.attack_ratio"
   },
@@ -2741,7 +2755,7 @@
   },
   {
     "path": "malenia.skills.winged_sweep.damage.attack_ratio",
-    "default": 0.55,
+    "default": 0.75,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.",
     "translation_key": "config.elder_bosses.malenia.skills.winged_sweep.damage.attack_ratio"
   },
@@ -2792,6 +2806,20 @@
     "comment": "中文：击退抗性。\nEnglish: Knockback resistance. \nRange: 0.0 ~ 1.0",
     "translation_key": "config.elder_bosses.promised_consort.general.knockback_resistance",
     "range": "0.0 ~ 1.0"
+  },
+  {
+    "path": "promised_consort.general.armor",
+    "default": 16.0,
+    "comment": "中文：护甲。\nEnglish: Armor. \nRange: 0.0 ~ 30.0",
+    "translation_key": "config.elder_bosses.promised_consort.general.armor",
+    "range": "0.0 ~ 30.0"
+  },
+  {
+    "path": "promised_consort.general.armor_toughness",
+    "default": 8.0,
+    "comment": "中文：盔甲韧性。\nEnglish: Armor toughness. \nRange: 0.0 ~ 20.0",
+    "translation_key": "config.elder_bosses.promised_consort.general.armor_toughness",
+    "range": "0.0 ~ 20.0"
   },
   {
     "path": "promised_consort.general.phase_two_health_ratio",
@@ -5775,14 +5803,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220100.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220100.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220100.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220100.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -5831,14 +5859,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220110.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220110.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220110.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220110.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -5894,7 +5922,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220120.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220120.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -5950,7 +5978,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220121.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220121.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6006,7 +6034,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220122.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220122.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6062,7 +6090,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220123.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220123.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6118,7 +6146,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220130.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220130.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6167,14 +6195,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220131.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220131.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220131.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220131.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6223,14 +6251,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220140.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220140.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220140.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220140.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6279,14 +6307,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220150.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220150.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220150.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220150.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6335,14 +6363,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220151.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220151.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220151.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220151.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6391,14 +6419,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220160.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220160.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220160.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220160.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6447,14 +6475,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220161.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220161.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220161.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220161.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6510,7 +6538,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220162.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220162.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6566,7 +6594,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220163.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220163.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6615,14 +6643,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220170.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220170.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220170.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220170.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6671,14 +6699,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220171.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220171.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220171.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220171.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6727,14 +6755,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220180.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220180.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220180.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220180.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6783,14 +6811,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220181.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220181.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220181.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220181.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6846,7 +6874,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220190.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220190.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6895,14 +6923,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220191.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220191.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220191.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220191.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -6951,14 +6979,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220200.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220200.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220200.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220200.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7007,14 +7035,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220201.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220201.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220201.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220201.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7070,7 +7098,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220202.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220202.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7119,14 +7147,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220210.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220210.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220210.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220210.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7182,7 +7210,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220211.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220211.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7238,7 +7266,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220220.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220220.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7294,7 +7322,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220221.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220221.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7350,7 +7378,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220222.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220222.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7406,7 +7434,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220223.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220223.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7462,7 +7490,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220224.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220224.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7518,7 +7546,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220225.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220225.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7567,14 +7595,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220230.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220230.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220230.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220230.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7623,14 +7651,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220231.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220231.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220231.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220231.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7679,14 +7707,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220232.flat",
-    "default": 0.0,
+    "default": 4.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220232.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220232.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220232.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7735,14 +7763,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220240.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220240.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220240.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220240.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7791,14 +7819,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220241.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220241.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220241.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220241.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7847,14 +7875,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220242.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220242.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220242.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220242.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7903,14 +7931,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220250.flat",
-    "default": 0.0,
+    "default": 5.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220250.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220250.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220250.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -7959,14 +7987,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220251.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220251.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220251.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220251.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8015,14 +8043,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220252.flat",
-    "default": 0.0,
+    "default": 5.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220252.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220252.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220252.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8071,14 +8099,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220260.flat",
-    "default": 0.0,
+    "default": 5.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220260.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220260.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220260.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8134,7 +8162,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220261.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220261.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8190,7 +8218,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220262.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220262.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8239,14 +8267,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220265.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220265.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220265.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220265.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8302,7 +8330,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220270.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220270.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8351,14 +8379,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220271.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220271.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220271.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220271.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8575,14 +8603,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220290.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220290.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220290.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220290.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8631,14 +8659,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220310.flat",
-    "default": 0.0,
+    "default": 4.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220310.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220310.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220310.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8687,14 +8715,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220320.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220320.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220320.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220320.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8743,14 +8771,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220321.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220321.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220321.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220321.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8799,14 +8827,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220330.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220330.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220330.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220330.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8862,7 +8890,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220331.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220331.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8918,7 +8946,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220340.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220340.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -8974,7 +9002,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220341.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220341.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9030,7 +9058,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220342.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220342.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9086,7 +9114,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220343.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220343.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9135,14 +9163,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220350.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220350.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220350.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220350.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9191,14 +9219,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220360.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220360.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220360.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220360.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9247,14 +9275,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220370.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220370.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220370.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220370.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9303,14 +9331,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220371.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220371.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220371.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220371.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9366,7 +9394,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220380.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220380.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9422,7 +9450,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220390.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220390.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9478,7 +9506,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220391.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220391.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9527,14 +9555,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220400.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220400.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220400.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220400.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9583,14 +9611,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220410.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220410.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220410.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220410.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9639,14 +9667,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220420.flat",
-    "default": 0.0,
+    "default": 1.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220420.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220420.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220420.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9702,7 +9730,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220430.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220430.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9758,7 +9786,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220431.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220431.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9814,7 +9842,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220432.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220432.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9870,7 +9898,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220433.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220433.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9926,7 +9954,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220434.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220434.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -9975,14 +10003,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220435.flat",
-    "default": 0.0,
+    "default": 6.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220435.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220435.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220435.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10031,14 +10059,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220436.flat",
-    "default": 0.0,
+    "default": 3.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220436.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220436.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220436.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10262,7 +10290,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220800.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220800.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10318,7 +10346,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220810.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220810.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10374,7 +10402,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220820.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220820.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10430,7 +10458,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220830.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220830.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10486,7 +10514,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220840.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220840.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10647,14 +10675,14 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220900.flat",
-    "default": 0.0,
+    "default": 2.0,
     "comment": "中文：固定伤害加值。固定加值。\nEnglish: Flat. Flat addition.\nRange: 0.0 ~ 1200000.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220900.flat",
     "range": "0.0 ~ 1200000.0"
   },
   {
     "path": "promised_consort.skills.attacks.a5220900.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220900.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10710,7 +10738,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220910.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220910.attack_ratio",
     "range": "0.0 ~ 4096.0"
@@ -10766,7 +10794,7 @@
   },
   {
     "path": "promised_consort.skills.attacks.a5220920.attack_ratio",
-    "default": 1.0,
+    "default": 0.227272,
     "comment": "中文：攻击力系数。攻击力系数。\nEnglish: Attack ratio. Attack damage coefficient.\nRange: 0.0 ~ 4096.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.attacks.a5220920.attack_ratio",
     "range": "0.0 ~ 4096.0"

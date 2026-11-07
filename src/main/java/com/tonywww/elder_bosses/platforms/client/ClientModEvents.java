@@ -108,6 +108,9 @@ public final class ClientModEvents {
                 PlatformResourceLocation.id("malenia_effect"), DefaultVertexFormat.POSITION_TEX_COLOR),
                 com.tonywww.elder_bosses.client.vfx.MaleniaEffectShader::install);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                PlatformResourceLocation.id("malenia_petals"), DefaultVertexFormat.POSITION_TEX_COLOR),
+                com.tonywww.elder_bosses.client.vfx.MaleniaEffectShader::installPetals);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
                 PlatformResourceLocation.id("consort_energy"), DefaultVertexFormat.POSITION_TEX_COLOR),
                 ConsortEnergyShader::install);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),PlatformResourceLocation.id("consort_source"),DefaultVertexFormat.POSITION_TEX_COLOR),

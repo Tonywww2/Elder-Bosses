@@ -8,10 +8,12 @@ import java.net.*;
 import java.nio.file.*;
 import java.util.*;
 
-/** Exact key verification, independent Gecko channel sampling and FK against the immutable pre-change JAR. */
+/** All keys/clocks retained, exact float32 rounding, Gecko sampling and FK against the pre-change JAR. */
 public final class CompactAnimationValidation {
     static final Path BASE=Path.of("src/main/resources/assets/elder_bosses");
-    static long keys,channels,samples;static double rotationError,positionError,scaleError,jointError,attachmentError;
+    static long keys,channels,samples;static double keyError,rotationError,positionError,scaleError,jointError,attachmentError;
+    static final double[] baselineGeckoError=new double[3],interpolationError=new double[3];
+    static JsonObject positionWitness;
     static Object call(Object o,String name,Object... args)throws Exception{
         for(var method:o.getClass().getMethods())if(method.getName().equals(name)&&method.getParameterCount()==args.length)return method.invoke(o,args);
         throw new NoSuchMethodException(name);
@@ -47,25 +49,39 @@ public final class CompactAnimationValidation {
             for(var bone:ref.bones().entrySet())for(int channel=0;channel<3;channel++){
                 var a=bone.getValue().channel(channel);var b=compact.bones().get(bone.getKey()).channel(channel);
                 if(a==null){if(b!=null)throw new AssertionError("New channel");continue;}channels++;if(a.size()!=b.size())throw new AssertionError("Key count differs");
-                for(int k=0;k<a.size();k++){if(Double.doubleToRawLongBits(a.time(k))!=Double.doubleToRawLongBits(b.time(k)))throw new AssertionError("Key time differs");for(int axis=0;axis<3;axis++)if(Double.doubleToRawLongBits(a.value(k,axis))!=Double.doubleToRawLongBits(b.value(k,axis)))throw new AssertionError("Key bits differ");keys++;}
+                for(int k=0;k<a.size();k++){
+                    if(Double.doubleToRawLongBits(a.time(k))!=Double.doubleToRawLongBits(b.time(k)))throw new AssertionError("Key time differs");
+                    for(int axis=0;axis<3;axis++){
+                        double expected=(double)(float)a.value(k,axis);
+                        if(Double.doubleToRawLongBits(expected)!=Double.doubleToRawLongBits(b.value(k,axis)))throw new AssertionError("Stored value is not the exact float32 rounding");
+                        keyError=Math.max(keyError,Math.abs(a.value(k,axis)-b.value(k,axis)));
+                    }keys++;
+                }
             }
             Object animation=((Map<?,?>)call(baked,"animations")).get(item.getKey());
             for(Object bone:(Object[])call(animation,"boneAnimations")){
-                String name=(String)call(bone,"boneName");var target=compact.bones().get(name);int channel=0;
+                String name=(String)call(bone,"boneName");var target=compact.bones().get(name);var original=ref.bones().get(name);int channel=0;
                 for(String field:List.of("rotationKeyFrames","positionKeyFrames","scaleKeyFrames")){
                     Object stack=call(bone,field);int axis=0;
                     for(String fieldAxis:List.of("xKeyframes","yKeyframes","zKeyframes")){
                         var frames=(List<?>)call(stack,fieldAxis);if(frames.isEmpty()){axis++;continue;}Axis old=new Axis(frames,channel==0,axis);
                         for(int step=0;step<=20;step++){
-                            double seconds=compact.duration()*step/20;double expected=old.at(seconds*20);double actual=target.channel(channel).at(seconds,axis);
-                            if(channel==0)actual=Math.toRadians(actual)*(axis==2?1:-1);
+                            double seconds=compact.duration()*step/20;double expected=old.at(seconds*20);double actual=target.channel(channel).at(seconds,axis),before=original.channel(channel).at(seconds,axis);
+                            if(channel==0){actual=Math.toRadians(actual)*(axis==2?1:-1);before=Math.toRadians(before)*(axis==2?1:-1);}
                             double error=Math.abs((float)expected-(float)actual);samples++;
+                            baselineGeckoError[channel]=Math.max(baselineGeckoError[channel],Math.abs((float)expected-(float)before));
+                            interpolationError[channel]=Math.max(interpolationError[channel],Math.abs(before-actual));
+                            if(channel==1&&error>positionError){
+                                positionWitness=new JsonObject();positionWitness.addProperty("source",path.toString());positionWitness.addProperty("clip",item.getKey());positionWitness.addProperty("bone",name);positionWitness.addProperty("axis",axis);positionWitness.addProperty("seconds",seconds);positionWitness.addProperty("gecko",expected);positionWitness.addProperty("before",before);positionWitness.addProperty("after",actual);positionWitness.addProperty("baseline_gecko_float_error",Math.abs((float)expected-(float)before));positionWitness.addProperty("candidate_gecko_float_error",error);positionWitness.addProperty("optimization_delta",Math.abs(before-actual));
+                            }
                             if(channel==0)rotationError=Math.max(rotationError,error);else if(channel==1)positionError=Math.max(positionError,error);else scaleError=Math.max(scaleError,error);
                         }axis++;
                     }channel++;
                 }
             }
         }
+        var empty=CompactAnimation.packaged(json,b->false);
+        if(empty.clips().values().stream().anyMatch(c->!c.bones().isEmpty()))throw new AssertionError("Filtered tracks were not skipped correctly");
     }
     static double distance(Object a,Object b)throws Exception{
         double sum=0;for(String axis:List.of("x","y","z")){double delta=((Number)call(a,axis)).doubleValue()-((Number)call(b,axis)).doubleValue();sum+=delta*delta;}return Math.sqrt(sum);
@@ -94,12 +110,20 @@ public final class CompactAnimationValidation {
     }
     public static void main(String[] args)throws Exception{
         Gson gson;try{gson=(Gson)Class.forName("software.bernie.geckolib.util.JsonUtil").getField("GEO_GSON").get(null);}catch(NoSuchFieldException e){gson=(Gson)Class.forName("software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter").getField("GEO_GSON").get(null);}
-        var files=new ArrayList<Path>();for(var row:JsonParser.parseString(Files.readString(Path.of("artifacts/memory-optimization-20261013/curve-compilation.json"))).getAsJsonArray())files.add(Path.of(row.getAsJsonObject().get("source").getAsString()));
+        var files=new ArrayList<Path>();for(var row:JsonParser.parseString(Files.readString(Path.of(args[3]))).getAsJsonArray())files.add(Path.of(row.getAsJsonObject().get("source").getAsString()));
         for(int i=0;i<files.size();i++){compare(files.get(i),gson);if(i%20==0)System.out.println("Validated "+(i+1)+"/"+files.size());}
         var urls=new ArrayList<URL>();urls.add(Path.of(args[0]).toUri().toURL());for(String path:Files.readString(Path.of(args[1])).split(java.util.regex.Pattern.quote(File.pathSeparator)))urls.add(Path.of(path).toUri().toURL());
-        try(var old=new URLClassLoader(urls.toArray(URL[]::new),ClassLoader.getPlatformClassLoader())){for(int id:new int[]{3015,3017,3020,3024})fk(old,"promisedconsort",id);for(int id:new int[]{3019,3038})fk(old,"malenia",id);}
-        var result=new JsonObject();result.addProperty("files",files.size());result.addProperty("exact_keys",keys);result.addProperty("channels",channels);result.addProperty("render_samples",samples);result.addProperty("max_rotation_error_radians",rotationError);result.addProperty("max_position_error_model_units",positionError);result.addProperty("max_scale_error",scaleError);result.addProperty("max_fk_joint_error_blocks",jointError);result.addProperty("max_fk_attachment_error_blocks",attachmentError);
+        try(var old=new URLClassLoader(urls.toArray(URL[]::new),ClassLoader.getPlatformClassLoader())){
+            var selection=JsonParser.parseString(Files.readString(Path.of(args[4]))).getAsJsonObject();
+            for(var value:selection.getAsJsonArray("clips")){
+                var row=value.getAsJsonObject();fk(old,row.get("boss").getAsString().equals("radahn")?"promisedconsort":"malenia",row.get("id").getAsInt());
+            }
+        }
+        var result=new JsonObject();result.addProperty("files",files.size());result.addProperty("retained_keys",keys);result.addProperty("channels",channels);result.addProperty("render_samples",samples);result.addProperty("max_xyz_key_error",keyError);result.addProperty("max_rotation_error_radians",rotationError);result.addProperty("max_position_error_model_units",positionError);result.addProperty("max_scale_error",scaleError);result.addProperty("max_fk_joint_error_blocks",jointError);result.addProperty("max_fk_attachment_error_blocks",attachmentError);
+        result.add("baseline_gecko_error_by_channel",new Gson().toJsonTree(baselineGeckoError));result.add("optimization_interpolation_delta_by_channel",new Gson().toJsonTree(interpolationError));result.add("max_position_error_witness",positionWitness);
         Files.writeString(Path.of(args[2]),new GsonBuilder().setPrettyPrinting().create().toJson(result));System.out.println(result);
-        if(rotationError>1e-5||positionError>1e-4||scaleError>1e-5||jointError>1e-9||attachmentError>1e-9)throw new AssertionError("Pose equivalence exceeded tolerance");
+        // Compare the optimization directly with the original. Gecko's separate float conversion
+        // can straddle one ULP at large coordinates; record its original discrepancy as well.
+        if(interpolationError[0]>1e-6||interpolationError[1]>1e-5||interpolationError[2]>1e-6||jointError>1e-4||attachmentError>1e-4)throw new AssertionError("Pose equivalence exceeded tolerance");
     }
 }

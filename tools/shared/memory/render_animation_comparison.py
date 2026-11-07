@@ -51,7 +51,7 @@ def setup():
     classes.mkdir(exist_ok=True)
     classpath = ";".join(str(p) for p in dict.fromkeys(libraries))
     args = WORK / "compile.args"
-    argfile(args, ["-cp", classpath, "-d", classes, ROOT / "tools/shared/memory/AnimationComparisonRenderer.java"])
+    argfile(args, ["-cp", classpath, "-d", classes, ROOT / "src/main/java/com/tonywww/elder_bosses/animation/CompactAnimation.java", ROOT / "tools/shared/memory/AnimationComparisonRenderer.java"])
     subprocess.run([JAVA / "javac.exe", "@" + str(args)], check=True, cwd=ROOT)
     return str(classes) + ";" + classpath
 

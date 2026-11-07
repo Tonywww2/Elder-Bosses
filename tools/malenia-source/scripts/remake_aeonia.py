@@ -184,7 +184,7 @@ def remake():
                 n /= max(np.linalg.norm(n), 1e-8)
                 illumination = .77 + .20 * abs(float(n @ np.array([.35, .8, .48])))
                 illumination += ((p * 7) % 5 - 2) * .018
-                value = int(round(illumination * 255 / 10) * 10)
+                value = max(0, min(255, int(round(illumination * 255 / 10) * 10)))
                 colors.append([value, value, value])
     uv = [[col / 2, float(t)] for _ in range(32) for t in stations for col in range(3)]
     runtime = {

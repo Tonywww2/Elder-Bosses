@@ -7,12 +7,14 @@ import net.minecraft.client.renderer.ShaderInstance;
 
 public final class MaleniaEffectShader {
     private static ShaderInstance shader;
+    private static ShaderInstance petalsShader;
     public static final RenderType EFFECT = EffectRenderType.createEffect(false);
     public static final RenderType PETALS = EffectRenderType.createEffect(true);
     private MaleniaEffectShader() {}
     public static void install(ShaderInstance instance) { shader = instance; }
+    public static void installPetals(ShaderInstance instance) { petalsShader = instance; }
     public static boolean ready() { return shader != null; }
-    public static void mode(int mode) { shader.safeGetUniform("EffectMode").set(mode); }
+    public static boolean petalsReady() { return petalsShader != null; }
 
     private static final class EffectRenderType extends RenderType {
         private EffectRenderType(String name, VertexFormat format, VertexFormat.Mode mode, int size,
@@ -21,7 +23,8 @@ public final class MaleniaEffectShader {
         }
         private static RenderType createEffect(boolean petals) {
             var state = CompositeState.builder()
-                            .setShaderState(new ShaderStateShard(() -> shader))
+                            // A queued petal draw must never inherit a blade trail's untextured mode.
+                            .setShaderState(new ShaderStateShard(() -> petals ? petalsShader : shader))
                             .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(LEQUAL_DEPTH_TEST)
                             .setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE);
             if (petals) state.setTextureState(new TextureStateShard(

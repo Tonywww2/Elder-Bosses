@@ -31,6 +31,14 @@ public final class ClientConsortEnergyRenderer {
     private ClientConsortEnergyRenderer() {
     }
 
+    public static boolean hasAfterglows() { return !AFTERGLOWS.isEmpty(); }
+
+    public static void remove(int entityId) {
+        AFTERGLOWS.keySet().removeIf(key -> key.entityId() == entityId);
+        PARTICLE_TICKS.keySet().removeIf(key -> key.entityId() == entityId);
+        PARTICLE_BUDGETS.remove(entityId);
+    }
+
     public static void clear() {
         AFTERGLOWS.clear();
         PARTICLE_TICKS.clear();
@@ -202,7 +210,7 @@ public final class ClientConsortEnergyRenderer {
         poses.pushPose();
         poses.translate(-view.x, -view.y, -view.z);
         try {
-            for (var entity : minecraft.level.entitiesForRendering()) {
+            for (var entity : ClientBossRenderIndex.sources()) {
                 if (!(entity instanceof com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortGravityRockEntity rock)
                         || rock.isRemoved() || rock.distanceToSqr(view) > distance * distance) continue;
                 if (++count > 48) break;
@@ -261,7 +269,7 @@ public final class ClientConsortEnergyRenderer {
         poses.pushPose();
         poses.translate(-view.x,-view.y,-view.z);
         try {
-            for(var entity:minecraft.level.entitiesForRendering()) {
+            for(var entity:ClientBossRenderIndex.sources()) {
                 if(!(entity instanceof PromisedConsortEntity boss) || boss.isRemoved() || !boss.rangedDefending()
                         || boss.distanceToSqr(view)>distance*distance) continue;
                 if(boss.usesSourceRig()) {

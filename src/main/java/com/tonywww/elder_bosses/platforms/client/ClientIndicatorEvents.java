@@ -3,7 +3,6 @@ package com.tonywww.elder_bosses.platforms.client;
 import com.tonywww.elder_bosses.ElderBosses;
 import com.tonywww.elder_bosses.client.indicator.ClientIndicatorRenderer;
 import com.tonywww.elder_bosses.client.state.ClientIndicatorStateStore;
-import com.tonywww.elder_bosses.client.vfx.ClientBossVfxController;
 import com.tonywww.elder_bosses.client.vfx.ClientConsortEnergyRenderer;
 import com.tonywww.elder_bosses.client.vfx.ClientConsortBladeTrails;
 import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
@@ -55,8 +54,11 @@ public final class ClientIndicatorEvents {
     public static void renderWorld(PoseStack poses,Camera camera,float partialTick) {
         Minecraft minecraft=Minecraft.getInstance();
         if(minecraft.level==null) return;
+        boolean bossEffects=hasBossEffects(camera);
+        if(!bossEffects && !GreatRuneHaloRenderer.hasCaptured()) return;
         GreatRuneHaloRenderer.renderCaptured();
-        ClientBossVfxController.tick(minecraft);
+        // A player's rune halo must not wake the whole Boss VFX/indicator pipeline.
+        if(!bossEffects) return;
         com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.render(poses,camera,minecraft.level.getGameTime(),partialTick);
         com.tonywww.elder_bosses.client.vfx.ClientConsortGravityDistortion.render(poses, camera, minecraft.level.getGameTime(), partialTick);
         ClientConsortEnergyRenderer.render(poses, camera, minecraft.level.getGameTime(), partialTick);
@@ -72,6 +74,7 @@ public final class ClientIndicatorEvents {
         ElderBossesCommonConfig.IndicatorValues indicators = ElderBossesCommonConfig.VALUES.indicators();
         if (!indicators.enabled()) {
             ClientIndicatorStateStore.clear();
+            ClientIndicatorRenderer.clear();
             return;
         }
         ClientIndicatorStateStore.setMaxActiveIndicators(
@@ -85,5 +88,27 @@ public final class ClientIndicatorEvents {
             partialTick,
                 indicators
         );
+    }
+
+    public static boolean hasWorldEffects(Camera camera) {
+        return GreatRuneHaloRenderer.hasCaptured() || hasBossEffects(camera);
+    }
+
+    private static boolean hasBossEffects(Camera camera) {
+        var config=ElderBossesCommonConfig.VALUES;
+        // Wings and instant-guard cues have independent fixed distances (128 and 64).
+        double distance=Math.max(128,Math.max(config.skillVfx().renderDistance(),config.indicators().renderDistance()));
+        boolean effects=com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex.hasNearbySource(camera.getPosition(),distance)
+                || ClientIndicatorStateStore.hasSnapshots()
+                || com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.hasEffects()
+                || ClientConsortEnergyRenderer.hasAfterglows()
+                || com.tonywww.elder_bosses.client.vfx.ClientConsortGreatLight.hasEffects()
+                || com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.hasPendingEffects()
+                || com.tonywww.elder_bosses.client.vfx.ClientMaleniaWings.hasCaptured()
+                || com.tonywww.elder_bosses.client.vfx.ClientMaleniaParryCue.hasPendingEffects()
+                || com.tonywww.elder_bosses.client.vfx.ClientMaleniaParryFeedback.hasPendingEffects();
+        // The renderer no longer runs on empty frames to release the last encounter's meshes.
+        if(!effects) ClientIndicatorRenderer.clear();
+        return effects;
     }
 }

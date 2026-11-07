@@ -2,6 +2,7 @@ param(
     [string]$OutputDirectory = 'build/shader-perf/benchmark',
     [string]$ReferenceDirectory = '',
     [switch]$GreatRuneEnergyOnly,
+    [switch]$AeoniaOnly,
     [ValidateRange(24,1536)][int]$Samples = 96
 )
 $ErrorActionPreference = 'Stop'
@@ -30,6 +31,7 @@ try {
     $taskArguments = @('--enable-native-access=ALL-UNNAMED', '-cp', ($taskClasses + ';' + $taskClasspath), 'ShaderGpuBenchmark', $taskOutputPath)
     if ($ReferenceDirectory) { $taskArguments += [IO.Path]::GetFullPath((Join-Path $taskProjectRoot $ReferenceDirectory)) }
     if ($GreatRuneEnergyOnly) { $taskArguments += '--great-rune-energy' }
+    if ($AeoniaOnly) { $taskArguments += '--aeonia' }
     if ($Samples % 24 -ne 0) { throw 'Samples must be a multiple of 24' }
     $taskArguments += "--samples=$Samples"
     & $taskJava @taskArguments

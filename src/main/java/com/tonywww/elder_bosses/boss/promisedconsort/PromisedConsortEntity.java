@@ -305,7 +305,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if (level().isClientSide) return;
         float health = getHealth(), maximum = getMaxHealth();
         if (!PlatformBossAttributes.setBaseValues(getAttributes(), ElderBossesCommonConfig.VALUES.applyConfiguredBossBaseAttributes(),
-                general.baseHealth(), general.attackDamage(), general.movementSpeed(), general.followRange(), general.knockbackResistance())) return;
+                general.baseHealth(), general.attackDamage(), general.movementSpeed(), general.followRange(), general.knockbackResistance(),
+                general.armor(), general.armorToughness())) return;
         super.setHealth(PlatformBossAttributes.rescaleHealth(health, maximum, getMaxHealth()));
     }
 
@@ -315,7 +316,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 .add(Attributes.ATTACK_DAMAGE, general.attackDamage())
                 .add(Attributes.MOVEMENT_SPEED, general.movementSpeed())
                 .add(Attributes.FOLLOW_RANGE, general.followRange())
-                .add(Attributes.KNOCKBACK_RESISTANCE, general.knockbackResistance());
+                .add(Attributes.KNOCKBACK_RESISTANCE, general.knockbackResistance())
+                .add(Attributes.ARMOR, general.armor())
+                .add(Attributes.ARMOR_TOUGHNESS, general.armorToughness());
     }
 
     @Override

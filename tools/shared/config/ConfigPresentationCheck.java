@@ -162,10 +162,99 @@ public final class ConfigPresentationCheck {
         System.out.println("Malenia deflection defaults, range validation, config reload, threshold boundaries and translations passed.");
     }
 
+    private static void checkOrdinaryDamageDefaults(Object spec,List<Map<String,Object>> rows) throws Exception {
+        var defaults=new java.util.HashMap<String,Object>();
+        for(var row:rows) defaults.put((String)row.get("path"),row.get("default"));
+        java.util.function.ToDoubleFunction<String> number=path->((Number)defaults.get(path)).doubleValue();
+        var source=com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot.defaults();
+        var originalRows=com.google.gson.JsonParser.parseString(Files.readString(Path.of(
+                "src/main/resources/assets/elder_bosses/boss/promised_consort/source_runtime_contracts.json")))
+                .getAsJsonObject().getAsJsonArray("attacks");
+        var originalAttacks=new java.util.HashMap<Integer,com.google.gson.JsonObject>();
+        for(var row:originalRows) originalAttacks.put(row.getAsJsonObject().get("id").getAsInt(),row.getAsJsonObject().getAsJsonObject("cells"));
+        var mechanics=java.util.Set.of(5220280,5220281,5220282,5220440,5220441,5220442,5220850,5220851);
+        String prefix="promised_consort.skills.attacks.";
+        int consort=0,malenia=0;
+        Double ordinaryScale=null;
+        double maximumOrdinary=0;
+        var ordinaryCoefficients=new java.util.HashSet<Double>();
+        for(var row:rows) {
+            String path=(String)row.get("path");
+            if(path.startsWith(prefix) && path.endsWith(".attack_ratio")) {
+                String attack=path.substring(prefix.length(),path.length()-".attack_ratio".length());
+                int id=Integer.parseInt(attack.substring(1));
+                String base=prefix+attack+".";
+                double weight=0;
+                for(String channel:List.of("atkPhys","atkMag","atkFire","atkThun","atkDark")) {
+                    var original=originalAttacks.get(id);
+                    double originalWeight=original.has(channel)?original.get(channel).getAsDouble():0;
+                    if(number.applyAsDouble(base+channel)!=originalWeight)
+                        throw new AssertionError("Original damage-channel weight changed: "+attack+" / "+channel);
+                    weight+=number.applyAsDouble(base+channel);
+                }
+                double flat=number.applyAsDouble(base+"flat"),ratio=number.applyAsDouble(path);
+                if(source.number("attacks."+attack+".attack_ratio")!=ratio || source.number("attacks."+attack+".flat")!=flat)
+                    throw new AssertionError("Registered defaults differ from source definition: "+attack);
+                if(mechanics.contains(id)) {
+                    if(ratio!=1 || flat!=0) throw new AssertionError("Grab/starfall attack defaults changed: "+attack);
+                    continue;
+                }
+                double effective=weight/100*ratio;
+                if(effective>1.25+1e-9 || flat<0 || flat>6)
+                    throw new AssertionError("Ordinary attack exceeds default balance: "+attack+" "+effective+" / flat "+flat);
+                if(weight>0) {
+                    if(ordinaryScale!=null && Math.abs(ordinaryScale-ratio)>1e-12)
+                        throw new AssertionError("Original relative attack strength lost: "+attack);
+                    ordinaryScale=ratio;
+                    ordinaryCoefficients.add(effective);
+                    maximumOrdinary=Math.max(maximumOrdinary,effective);
+                }
+                consort++;
+            } else if(path.startsWith("malenia.skills.") && path.endsWith(".attack_ratio")
+                    && !path.startsWith("malenia.skills.grab_impale.")) {
+                if(number.applyAsDouble(path)>1.25) throw new AssertionError("Malenia ordinary attack exceeds 125%: "+path);
+                malenia++;
+            }
+        }
+        if(consort==0 || malenia==0) throw new AssertionError("Missing ordinary damage defaults");
+        if(maximumOrdinary<1.24 || ordinaryCoefficients.size()<10)
+            throw new AssertionError("Ordinary damage tiers were flattened or the strongest attack no longer approaches 125%");
+        if(number.applyAsDouble("malenia.skills.scarlet_aeonia.explosion_damage.attack_ratio")!=1.25
+                || number.applyAsDouble("malenia.skills.waterfowl_dance.slash_damage.attack_ratio")!=.30)
+            throw new AssertionError("Malenia heavy/multihit balance changed");
+        if(number.applyAsDouble("malenia.opening_sweep.damage.attack_ratio")!=4
+                || number.applyAsDouble("malenia.opening_sweep.damage.flat")!=20
+                || number.applyAsDouble("malenia.skills.grab_impale.impale_damage.attack_ratio")!=.95
+                || number.applyAsDouble("malenia.skills.grab_impale.impale_damage.flat")!=6
+                || number.applyAsDouble("malenia.scarlet_rot.damage.attack_ratio")!=.1
+                || source.number("grab.damage.attack_ratio")!=2 || source.number("grab.damage.flat")!=20
+                || source.number("bleed.health_ratio")!=.15 || source.number("bleed.flat")!=1)
+            throw new AssertionError("Excluded opening/grab/status mechanics changed");
+        // These are default balances, not caps on server owners' configuration.
+        expectValidation(spec,prefix+"a5220100.attack_ratio",2.0,true);
+        expectValidation(spec,"malenia.skills.single_slash.damage.attack_ratio",3.0,true);
+        var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        loadMemoryConfig(spec,config);
+        config.set(prefix+"a5220100.attack_ratio",2.0);
+        config.set("malenia.skills.single_slash.damage.attack_ratio",3.0);
+        spec.getClass().getMethod("afterReload").invoke(spec);
+        Object values=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
+        var edited=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot)invoke(values,"promisedConsortSourceSnapshot");
+        var editedMalenia=(com.tonywww.elder_bosses.boss.malenia.config.MaleniaSkillConfigSnapshot)invoke(values,"maleniaSkillSnapshot");
+        if(edited.number("attacks.a5220100.attack_ratio")!=2 || editedMalenia.singleSlash().damage().attackRatio()!=3)
+            throw new AssertionError("Custom damage multiplier was clamped to the default balance");
+        System.out.println("Ordinary damage defaults passed: Radahn "+consort+", Malenia "+malenia+"; excluded mechanics and custom multipliers preserved.");
+    }
+
     public static void main(String[] args) throws Exception {
         Object spec=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("SPEC").get(null);
         var rows=new ArrayList<Map<String,Object>>();collect((UnmodifiableConfig)invoke(spec,"getSpec"),"",rows);
         Files.writeString(Path.of(args[1]),new GsonBuilder().setPrettyPrinting().create().toJson(rows)+"\n",StandardCharsets.UTF_8);
+        if(args[0].equals("--check-ordinary-damage-defaults")) {
+            checkOrdinaryDamageDefaults(spec,rows);
+            return;
+        }
         if(args[0].equals("--check-consort-light-tuning")) {
             var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
             spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
@@ -417,8 +506,8 @@ public final class ConfigPresentationCheck {
         var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
         spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
         String[] bosses={"malenia","promised_consort"};
-        String[] fields={"attack_damage","movement_speed","follow_range","knockback_resistance"};
-        double[][] edited={{3200.5,37.5,.42,144,.2},{4800.25,61.25,.51,160,.4}};
+        String[] fields={"attack_damage","movement_speed","follow_range","knockback_resistance","armor","armor_toughness"};
+        double[][] edited={{3200.5,37.5,.42,144,.2,12.5,5.5},{4800.25,61.25,.51,160,.4,18.5,9.5}};
         for(int i=0;i<bosses.length;i++) {
             String prefix=bosses[i]+".general.";
             config.set(prefix+(i==0?"phase_one_health":"base_health"),edited[i][0]);
@@ -439,21 +528,23 @@ public final class ConfigPresentationCheck {
                 net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
                 net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
                 net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE,
-                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+                net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
+                net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+                net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
         for(int i=0;i<bosses.length;i++) {
             String snapshotMethod=i==0?"maleniaCombatSnapshot":"promisedConsortCombatSnapshot";
             Object general=invoke(invoke(values,snapshotMethod),"general");
-            String[] getters={i==0?"phaseOneHealth":"baseHealth","attackDamage","movementSpeed","followRange","knockbackResistance"};
+            String[] getters={i==0?"phaseOneHealth":"baseHealth","attackDamage","movementSpeed","followRange","knockbackResistance","armor","armorToughness"};
             var builder=net.minecraft.world.entity.ai.attributes.AttributeSupplier.builder();
             for(var key:keys) builder.add(key);
             var attributes=new net.minecraft.world.entity.ai.attributes.AttributeMap(builder.build());
-            double[] actual=new double[5];
+            double[] actual=new double[7];
             for(int j=0;j<actual.length;j++) {
                 actual[j]=((Number)invoke(general,getters[j])).doubleValue();
                 if(actual[j]!=edited[i][j]) throw new AssertionError("Edited base value did not reach snapshot: "+bosses[i]+" / "+getters[j]);
             }
             if(!com.tonywww.elder_bosses.platforms.entity.PlatformBossAttributes.setBaseValues(attributes,
-                    (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],actual[1],actual[2],actual[3],actual[4]))
+                    (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],actual[1],actual[2],actual[3],actual[4],actual[5],actual[6]))
                 throw new AssertionError("Enabled attribute application was skipped");
             for(int j=0;j<actual.length;j++) if(attributes.getBaseValue(keys.get(j))!=edited[i][j])
                 throw new AssertionError("Loaded config did not replace registry defaults: "+bosses[i]+" / "+getters[j]);
@@ -476,7 +567,7 @@ public final class ConfigPresentationCheck {
             if(newAttack!=actual[1]+10 || ((Number)invoke(general,"attackDamage")).doubleValue()!=actual[1])
                 throw new AssertionError("Current config must apply edited bases without mutating an earlier immutable view");
             attributes.load(saved);
-            double[] external={6500+i*100,91+i,.72,190,.65};
+            double[] external={6500+i*100,91+i,.72,190,.65,7+i,3+i};
             for(int j=0;j<external.length;j++) attributes.getInstance(keys.get(j)).setBaseValue(external[j]);
             var externalSaved=attributes.save();
             config.set(applicationPath,false);
@@ -486,7 +577,7 @@ public final class ConfigPresentationCheck {
             for(int attempt=0;attempt<2;attempt++) {
                 if(attempt==1)attributes.load(externalSaved);
                 if(com.tonywww.elder_bosses.platforms.entity.PlatformBossAttributes.setBaseValues(attributes,
-                        (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],newAttack,actual[2],actual[3],actual[4]))
+                        (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],newAttack,actual[2],actual[3],actual[4],actual[5],actual[6]))
                     throw new AssertionError("Disabled attribute application still reported a write");
                 for(int j=0;j<external.length;j++) if(attributes.getBaseValue(keys.get(j))!=external[j])
                     throw new AssertionError("Disabled application overwrote an external base after start/load: "+bosses[i]+" / "+getters[j]);
@@ -496,7 +587,7 @@ public final class ConfigPresentationCheck {
             config.set(applicationPath,true);
             spec.getClass().getMethod("afterReload").invoke(spec);
             if(!com.tonywww.elder_bosses.platforms.entity.PlatformBossAttributes.setBaseValues(attributes,
-                    (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],newAttack,actual[2],actual[3],actual[4]))
+                    (Boolean)invoke(values,"applyConfiguredBossBaseAttributes"),actual[0],newAttack,actual[2],actual[3],actual[4],actual[5],actual[6]))
                 throw new AssertionError("Re-enabling attribute application was ignored");
             if(attributes.getValue(keys.get(1))!=newAttack+3 || attributes.getInstance(keys.get(1)).getModifiers().size()!=1)
                 throw new AssertionError("Reapplying config after NBT must preserve external modifiers exactly once");

@@ -139,6 +139,78 @@ public final class ShaderGpuBenchmark {
         result.addProperty("mean_channel_error",total/(a.getWidth()*a.getHeight()*4.0));
         return result;
     }
+    /** Focused regression: actual petal mesh/material, then alternate the former shared mode. */
+    private static void aeoniaCheck(Path folder,Path reference) throws Exception {
+        if(reference==null) throw new IllegalArgumentException("Aeonia check needs the pre-fix shader directory");
+        var mesh=JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/models/effect/malenia_aeonia.json"))).getAsJsonObject();
+        var points=mesh.getAsJsonArray("frames").get(mesh.getAsJsonArray("frames").size()-1).getAsJsonArray();
+        var uv=mesh.getAsJsonArray("uv");var faces=mesh.getAsJsonArray("quads");var colors=mesh.getAsJsonArray("colors");
+        float[] data=new float[faces.size()*6*9];int at=0;
+        for(int f=0;f<faces.size();f++) for(int corner:new int[]{0,1,2,0,2,3}) {
+            int v=faces.get(f).getAsJsonArray().get(corner).getAsInt();
+            for(int axis=0;axis<3;axis++) data[at++]=points.get(v*3+axis).getAsFloat();
+            for(int axis=0;axis<3;axis++) data[at++]=Math.max(0,Math.min(255,colors.get(f).getAsJsonArray().get(axis).getAsInt()))/255f;
+            data[at++]=.96f;data[at++]=uv.get(v).getAsJsonArray().get(0).getAsFloat();data[at++]=uv.get(v).getAsJsonArray().get(1).getAsFloat();
+        }
+        var current=program("malenia_petals");current=upload(current.id,current.metadata,data);
+        var effect=program("malenia_effect");effect=upload(effect.id,effect.metadata,data);
+        Path saved=SHADERS;Program original;
+        try {SHADERS=reference;original=program("malenia_effect");original=upload(original.id,original.metadata,data);}finally {SHADERS=saved;}
+        var input=ImageIO.read(Path.of("src/main/resources/assets/elder_bosses/textures/effect/malenia_aeonia_petal.png").toFile());
+        var bytes=BufferUtils.createByteBuffer(input.getWidth()*input.getHeight()*4);
+        for(int y=0;y<input.getHeight();y++) for(int x=0;x<input.getWidth();x++) {int c=input.getRGB(x,y);bytes.put((byte)(c>>16)).put((byte)(c>>8)).put((byte)c).put((byte)(c>>24));}
+        bytes.flip();glyph=texture(input.getWidth(),input.getHeight(),bytes);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL11.GL_TEXTURE_MIN_FILTER,GL11.GL_NEAREST);GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL11.GL_TEXTURE_MAG_FILTER,GL11.GL_NEAREST);
+        var view=new org.joml.Matrix4f().lookAt(1.6f,1.15f,-2.2f,0,.25f,0,0,1,0);
+        float minx=Float.POSITIVE_INFINITY,miny=minx,maxx=-minx,maxy=-minx;
+        for(int p=0;p<points.size();p+=3) {
+            var v=view.transformPosition(new org.joml.Vector3f(points.get(p).getAsFloat(),points.get(p+1).getAsFloat(),points.get(p+2).getAsFloat()));
+            minx=Math.min(minx,v.x);maxx=Math.max(maxx,v.x);miny=Math.min(miny,v.y);maxy=Math.max(maxy,v.y);
+        }
+        float half=Math.max((maxy-miny)/2,(maxx-minx)/2*270/480)*1.08f,cx=(minx+maxx)/2,cy=(miny+maxy)/2;
+        var projection=new org.joml.Matrix4f().ortho(cx-half*480/270,cx+half*480/270,cy-half,cy+half,.1f,10);
+        var before=aeoniaCapture(original,1,1,view,projection,folder.resolve("images/original-textured.png"));
+        var white=aeoniaCapture(original,0,1,view,projection,folder.resolve("images/original-untextured-mode.png"));
+        var fixed=aeoniaCapture(current,0,1,view,projection,folder.resolve("images/fixed-petals.png"));
+        if(difference(before,fixed,0,0).get("max_channel_error").getAsInt()!=0) throw new AssertionError("Correctly textured appearance changed");
+        int warm=0,whiteWarm=0;
+        for(int y=0;y<fixed.getHeight();y++) for(int x=0;x<fixed.getWidth();x++) {
+            int c=fixed.getRGB(x,y),w=white.getRGB(x,y);
+            if((c>>>24)>0 && ((c>>16)&255)>((c>>8)&255)*1.08 && ((c>>16)&255)>(c&255)*1.15) warm++;
+            if((w>>>24)>0 && ((w>>16)&255)>((w>>8)&255)*1.08) whiteWarm++;
+        }
+        if(warm<500 || whiteWarm!=0) throw new AssertionError("Petal texture color was not verified");
+        int sequences=0;
+        for(int mode:new int[]{0,1,0,1}) {
+            aeoniaCapture(original,mode,1,view,projection,folder.resolve("images/preceding-pass.png"));
+            // Change texture/unit as a preceding effect might. Petal setup must select its own material.
+            GL13.glActiveTexture(GL13.GL_TEXTURE3);GL11.glBindTexture(GL11.GL_TEXTURE_2D,scene);
+            var after=aeoniaCapture(current,0,1,view,projection,folder.resolve("images/after-mode-"+sequences+".png"));
+            if(difference(fixed,after,0,0).get("max_channel_error").getAsInt()!=0) throw new AssertionError("Preceding effect changed flower color");
+            sequences++;
+        }
+        var groundBefore=aeoniaCapture(original,0,1,view,projection,folder.resolve("images/effect-before.png"));
+        var groundAfter=aeoniaCapture(effect,0,1,view,projection,folder.resolve("images/effect-after.png"));
+        if(difference(groundBefore,groundAfter,0,0).get("max_channel_error").getAsInt()!=0) throw new AssertionError("Blade/ground shader changed");
+        var fades=new JsonArray();int previous=256;
+        for(float alpha:new float[]{1,.3f,.01f}) {
+            var image=aeoniaCapture(current,0,alpha,view,projection,folder.resolve("images/fade-"+alpha+".png"));int maximum=0;
+            for(int y=0;y<image.getHeight();y++) for(int x=0;x<image.getWidth();x++) maximum=Math.max(maximum,image.getRGB(x,y)>>>24);
+            if(maximum<=0 || maximum>=previous) throw new AssertionError("Petal fade was lost");previous=maximum;fades.add(maximum);
+        }
+        if(GL11.glGetError()!=GL11.GL_NO_ERROR) throw new AssertionError("Aeonia OpenGL error");
+        var result=new JsonObject();result.addProperty("gpu",GL11.glGetString(GL11.GL_RENDERER));result.addProperty("exact_textured_pixels",true);result.addProperty("preceding_pass_sequences",sequences);result.addProperty("warm_petal_pixels",warm);result.addProperty("untextured_warm_pixels",whiteWarm);result.addProperty("exact_blade_ground_pixels",true);result.add("fade_max_alpha",fades);
+        Files.writeString(folder.resolve("aeonia.json"),new GsonBuilder().setPrettyPrinting().create().toJson(result));
+        System.out.println("AEONIA_RENDER PASS: textured appearance unchanged; "+sequences+" preceding-pass sequences; blade/ground unchanged; fade preserved");
+    }
+    private static BufferedImage aeoniaCapture(Program p,int mode,float alpha,org.joml.Matrix4f view,org.joml.Matrix4f projection,Path path) throws Exception {
+        GL11.glViewport(0,0,480,270);GL11.glDisable(GL11.GL_BLEND);GL11.glClearColor(0,0,0,0);GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        var c=new Case("aeonia", "malenia_effect",mode,0);setup(p,c,0,480,270);
+        uniform(p,"ModelViewMat",view.get(new float[16]));uniform(p,"ProjMat",projection.get(new float[16]));uniform(p,"ColorModulator",1,1,1,alpha);draw(p,c);
+        var pixels=BufferUtils.createByteBuffer(480*270*4);GL11.glReadPixels(0,0,480,270,GL11.GL_RGBA,GL11.GL_UNSIGNED_BYTE,pixels);var image=new BufferedImage(480,270,BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<270;y++) for(int x=0;x<480;x++){int n=(y*480+x)*4;image.setRGB(x,269-y,((pixels.get(n+3)&255)<<24)|((pixels.get(n)&255)<<16)|((pixels.get(n+1)&255)<<8)|(pixels.get(n+2)&255));}
+        ImageIO.write(image,"png",path.toFile());return image;
+    }
     private static void batch(Program p,Case c,int offset,double[] times) {
         setup(p,c,3.75f,WIDTH,HEIGHT);int count=12;int[] queries=new int[count];
         for(int i=0;i<count;i++) {
@@ -221,11 +293,12 @@ public final class ShaderGpuBenchmark {
             output=texture(WIDTH,HEIGHT,null);fbo=GL30.glGenFramebuffers();GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER,fbo);GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER,GL30.GL_COLOR_ATTACHMENT0,GL11.GL_TEXTURE_2D,output,0);
             if(GL30.glCheckFramebufferStatus(GL30.GL_FRAMEBUFFER)!=GL30.GL_FRAMEBUFFER_COMPLETE) throw new AssertionError("FBO");
             GL11.glViewport(0,0,WIDTH,HEIGHT);GL11.glDisable(GL11.GL_DEPTH_TEST);GL11.glDisable(GL11.GL_CULL_FACE);GL11.glEnable(GL11.GL_BLEND);
+            if(Arrays.asList(args).contains("--aeonia")) {aeoniaCheck(folder,referenceDirectory);return;}
             var programs=new LinkedHashMap<String,Program>();var cases=new ArrayList<Case>();
-            for(String name:runeOnly?List.of("great_rune_energy"):List.of("consort_energy","consort_gravity","consort_source","consort_source_add","consort_source_mask","malenia_effect","malenia_parry_cue","malenia_wings","great_rune_energy")) {
+            for(String name:runeOnly?List.of("great_rune_energy"):List.of("consort_energy","consort_gravity","consort_source","consort_source_add","consort_source_mask","malenia_effect","malenia_petals","malenia_parry_cue","malenia_wings","great_rune_energy")) {
                 programs.put(name,program(name));
                 if(name.equals("consort_energy")) for(int i=0;i<=18;i++) cases.add(new Case(name+"_"+i,name,i,0));
-                else if(name.equals("malenia_effect") || name.equals("malenia_parry_cue")) for(int i=0;i<=1;i++) cases.add(new Case(name+"_"+i,name,i,i));
+                else if(name.equals("malenia_parry_cue")) for(int i=0;i<=1;i++) cases.add(new Case(name+"_"+i,name,i,i));
                 else if(name.equals("malenia_wings")) for(String suffix:List.of("","_idle","_folded")) cases.add(new Case(name+suffix,name,0,0));
                 else if(name.equals("great_rune_energy")) for(String suffix:List.of("","_side")) cases.add(new Case(name+suffix,name,0,0));
                 else cases.add(new Case(name,name,0,0));

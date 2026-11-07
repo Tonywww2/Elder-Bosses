@@ -42,7 +42,8 @@ public final class MaleniaAeoniaModel {
         var rgb = json.getAsJsonArray("colors");
         for (int i = 0; i < quads.size(); i++) {
             for (int c = 0; c < 4; c++) indices[i * 4 + c] = quads.get(i).getAsJsonArray().get(c).getAsInt();
-            for (int c = 0; c < 3; c++) colors[i * 3 + c] = rgb.get(i).getAsJsonArray().get(c).getAsInt();
+            // Quantized plane lighting may exceed 255; never let byte packing wrap it to black.
+            for (int c = 0; c < 3; c++) colors[i * 3 + c] = Math.max(0, Math.min(255, rgb.get(i).getAsJsonArray().get(c).getAsInt()));
         }
         validate();
     }

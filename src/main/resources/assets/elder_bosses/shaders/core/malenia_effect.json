@@ -11,7 +11,7 @@
     "UV0",
     "Color"
   ],
-  "samplers": [{ "name": "Sampler0" }],
+  "samplers": [],
   "uniforms": [
     {
       "name": "ModelViewMat",
@@ -68,14 +68,6 @@
         1,
         1,
         1
-      ]
-    },
-    {
-      "name": "EffectMode",
-      "type": "int",
-      "count": 1,
-      "values": [
-        0
       ]
     }
   ]

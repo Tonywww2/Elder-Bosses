@@ -4,11 +4,6 @@
 # 装备需重启；Boss基础属性按实体规则应用；其他战斗设置在服务端配置重载后生效。
 # Restart for equipment; boss base attributes follow entity rules; other combat settings apply after server config reload.
 
-# Boss属性应用 / Boss attribute application
-[bosses]
-# 应用配置基础属性 / Apply configured base attributes — 默认开启，应用配置中的生命、攻击力、移动速度、索敌距离和击退抗性。关闭后，两个Boss在开战、读档和重置时保留实体已有的属性基础值。 / Enabled by default. Applies configured health, attack damage, movement speed, follow range and knockback resistance. Disable to retain both bosses' existing attribute bases when starting combat, loading or resetting.
-apply_configured_base_attributes = true
-
 # 玛莲妮亚的义手刀 / Hand of Malenia
 [equipment.weapons.consecrated_prosthetic_blade]
 # 攻击伤害 / Attack damage
@@ -101,6 +96,11 @@ tame_health = 1.0
 # 启用致命伤驯服 / Enable lethal-hit taming — 米凯拉的大卢恩将可驯服目标的致命伤改为驯服，尊重驯服事件限制。 / Miquella's great rune replaces a tameable target's lethal hit with taming and respects tame-event vetoes.
 taming_enabled = true
 
+# Boss属性应用 / Boss attribute application
+[bosses]
+# 应用配置基础属性 / Apply configured base attributes — 默认开启，应用配置中的生命、攻击力、移动速度、索敌距离、击退抗性、护甲和盔甲韧性。 / Enabled by default
+apply_configured_base_attributes = true
+
 # 竞技场与位置 / Arena and positioning
 [arena]
 # 场地内自然刷怪 / Natural spawning in boss arenas — 允许女武神和拉塔恩场地内自然生成生物；默认关闭，配置重载后立即生效，未召唤Boss时也生效，不影响召唤与刷怪笼。 / Allows natural mob spawning inside Malenia and Radahn arenas; disabled by default, applies on config reload even before summoning, and leaves summons and spawners unaffected.
@@ -163,6 +163,10 @@ movement_speed = 0.34
 follow_range = 56.0
 # 击退抗性 / Knockback resistance
 knockback_resistance = 0.75
+# 护甲 / Armor
+armor = 10.0
+# 盔甲韧性 / Armor toughness
+armor_toughness = 4.0
 # 参战人数上限 / Max active players
 max_active_players = 4
 
@@ -495,7 +499,7 @@ max_queued_lines = 1
 subtitle_duration_ticks = 70
 # 击败玩家后的台词延迟 · tick / Player defeat delay ticks · ticks
 player_defeat_delay_ticks = 12
-# 开场台词时刻 · tick / Intro dialogue tick · ticks
+# 开场警告台词时刻 · tick / Intro warning tick · ticks
 intro_warning_tick = 20
 # 转阶段释放台词时刻 · tick / Transition release tick · ticks
 transition_release_tick = 42
@@ -539,7 +543,7 @@ recovery_ticks = 14
 # 伤害 / Damage
 [malenia.skills.single_slash.damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.45
+attack_ratio = 0.65
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 1.0
 
@@ -567,14 +571,14 @@ recovery_ticks = [6, 18]
 # 第1段 / Stage 1
 [malenia.skills.double_slash.damage.stage1]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.42
+attack_ratio = 0.55
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 1.0
 
 # 第2段 / Stage 2
 [malenia.skills.double_slash.damage.stage2]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.42
+attack_ratio = 0.55
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 1.0
 
@@ -605,14 +609,14 @@ recovery_ticks = [1, 1, 0, 22]
 # 开场伤害 / Opening damage
 [malenia.skills.rapid_slashes.opening_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.34
+attack_ratio = 0.45
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 
 # 终结攻击伤害 / Finisher damage
 [malenia.skills.rapid_slashes.finisher_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.5
+attack_ratio = 0.7
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 2.0
 
@@ -640,7 +644,7 @@ recovery_ticks = 18
 # 伤害 / Damage
 [malenia.skills.running_slash.damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.55
+attack_ratio = 0.75
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 2.0
 
@@ -668,14 +672,14 @@ recovery_ticks = [8, 24]
 # 第1段 / Stage 1
 [malenia.skills.upward_combo.damage.stage1]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.5
+attack_ratio = 0.7
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 2.0
 
 # 第2段 / Stage 2
 [malenia.skills.upward_combo.damage.stage2]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.65
+attack_ratio = 0.9
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 3.0
 
@@ -707,7 +711,7 @@ hyper_armor = true
 # 伤害 / Damage
 [malenia.skills.kick.damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.42
+attack_ratio = 0.55
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 2.0
 
@@ -737,7 +741,7 @@ recovery_ticks = 24
 # 伤害 / Damage
 [malenia.skills.thrust.damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.7
+attack_ratio = 1.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 3.0
 
@@ -812,7 +816,7 @@ recovery_ticks = 20
 # 伤害 / Damage
 [malenia.skills.retreat_slash.damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.45
+attack_ratio = 0.6
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 1.0
 
@@ -853,7 +857,7 @@ recovery_ticks = [0, 0, 0, 42]
 # 斩击伤害 / Slash damage
 [malenia.skills.waterfowl_dance.slash_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.22
+attack_ratio = 0.3
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 
@@ -894,21 +898,21 @@ recovery_ticks = [0, 0, 0, 0, 54]
 # 下砸伤害 / Dive damage
 [malenia.skills.scarlet_aeonia.dive_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.6
+attack_ratio = 0.85
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 3.0
 
 # 爆炸伤害 / Explosion damage
 [malenia.skills.scarlet_aeonia.explosion_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.9
+attack_ratio = 1.25
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 5.0
 
 # 区域伤害 / Zone damage
 [malenia.skills.scarlet_aeonia.zone_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.15
+attack_ratio = 0.2
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 
@@ -943,14 +947,14 @@ recovery_ticks = [0, 30]
 # 刀刃伤害 / Blade damage
 [malenia.skills.scarlet_plunge.blade_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.65
+attack_ratio = 0.9
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 3.0
 
 # 突进伤害 / Burst damage
 [malenia.skills.scarlet_plunge.burst_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.45
+attack_ratio = 0.6
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 2.0
 
@@ -980,14 +984,14 @@ rot_buildup = [6.0, 9.0]
 # 第1段 / Stage 1
 [malenia.skills.flying_slash.damage.stage1]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.5
+attack_ratio = 0.7
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 2.0
 
 # 第2段 / Stage 2
 [malenia.skills.flying_slash.damage.stage2]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.65
+attack_ratio = 0.9
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 3.0
 
@@ -1024,14 +1028,14 @@ recovery_ticks = [0, 0, 0, 0, 38]
 # 分身伤害 / Phantom damage
 [malenia.skills.scarlet_phantoms.phantom_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.28
+attack_ratio = 0.4
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 1.0
 
 # 下砸伤害 / Dive damage
 [malenia.skills.scarlet_phantoms.dive_damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.75
+attack_ratio = 1.05
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 4.0
 
@@ -1061,7 +1065,7 @@ rot_buildup = 10.0
 # 伤害 / Damage
 [malenia.skills.winged_sweep.damage]
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 0.55
+attack_ratio = 0.75
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 2.0
 
@@ -1077,6 +1081,10 @@ movement_speed = 0.3
 follow_range = 96.0
 # 击退抗性 / Knockback resistance
 knockback_resistance = 1.0
+# 护甲 / Armor
+armor = 16.0
+# 盔甲韧性 / Armor toughness
+armor_toughness = 8.0
 # 二阶段触发生命比例 / Phase two health ratio
 phase_two_health_ratio = 0.65
 # 首次星陨剩余生命比例 / First meteor remaining health ratio — 按总体剩余生命比例触发，默认85%；与二阶段门槛分别计算。 / Remaining total health for the first meteor, default 85%, independent of the phase-two threshold.
@@ -2258,9 +2266,9 @@ recovery_ticks = 59.49999
 # a5220100 / a5220100
 [promised_consort.skills.attacks.a5220100]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 280.0
 # 魔法权重 / Magic weight
@@ -2277,9 +2285,9 @@ knockbackDist = 2.0
 # a5220110 / a5220110
 [promised_consort.skills.attacks.a5220110]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 280.0
 # 魔法权重 / Magic weight
@@ -2298,7 +2306,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2317,7 +2325,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2336,7 +2344,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2355,7 +2363,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2374,7 +2382,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2391,9 +2399,9 @@ knockbackDist = 1.8
 # a5220131 / a5220131
 [promised_consort.skills.attacks.a5220131]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 230.0
 # 魔法权重 / Magic weight
@@ -2410,9 +2418,9 @@ knockbackDist = 1.8
 # a5220140 / a5220140
 [promised_consort.skills.attacks.a5220140]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 260.0
 # 魔法权重 / Magic weight
@@ -2429,9 +2437,9 @@ knockbackDist = 2.0
 # a5220150 / a5220150
 [promised_consort.skills.attacks.a5220150]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 210.0
 # 魔法权重 / Magic weight
@@ -2448,9 +2456,9 @@ knockbackDist = 2.0
 # a5220151 / a5220151
 [promised_consort.skills.attacks.a5220151]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 210.0
 # 魔法权重 / Magic weight
@@ -2467,9 +2475,9 @@ knockbackDist = 2.0
 # a5220160 / a5220160
 [promised_consort.skills.attacks.a5220160]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 340.0
 # 魔法权重 / Magic weight
@@ -2486,9 +2494,9 @@ knockbackDist = 2.0
 # a5220161 / a5220161
 [promised_consort.skills.attacks.a5220161]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 340.0
 # 魔法权重 / Magic weight
@@ -2507,7 +2515,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 170.0
 # 魔法权重 / Magic weight
@@ -2526,7 +2534,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 170.0
 # 魔法权重 / Magic weight
@@ -2543,9 +2551,9 @@ knockbackDist = 2.0
 # a5220170 / a5220170
 [promised_consort.skills.attacks.a5220170]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 250.0
 # 魔法权重 / Magic weight
@@ -2562,9 +2570,9 @@ knockbackDist = 2.3
 # a5220171 / a5220171
 [promised_consort.skills.attacks.a5220171]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 250.0
 # 魔法权重 / Magic weight
@@ -2581,9 +2589,9 @@ knockbackDist = 2.3
 # a5220180 / a5220180
 [promised_consort.skills.attacks.a5220180]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 340.0
 # 魔法权重 / Magic weight
@@ -2600,9 +2608,9 @@ knockbackDist = 1.8
 # a5220181 / a5220181
 [promised_consort.skills.attacks.a5220181]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 220.0
 # 魔法权重 / Magic weight
@@ -2621,7 +2629,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2638,9 +2646,9 @@ knockbackDist = 0.85
 # a5220191 / a5220191
 [promised_consort.skills.attacks.a5220191]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2657,9 +2665,9 @@ knockbackDist = 0.85
 # a5220200 / a5220200
 [promised_consort.skills.attacks.a5220200]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 320.0
 # 魔法权重 / Magic weight
@@ -2676,9 +2684,9 @@ knockbackDist = 1.8
 # a5220201 / a5220201
 [promised_consort.skills.attacks.a5220201]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 320.0
 # 魔法权重 / Magic weight
@@ -2697,7 +2705,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2714,9 +2722,9 @@ knockbackDist = 1.8
 # a5220210 / a5220210
 [promised_consort.skills.attacks.a5220210]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 320.0
 # 魔法权重 / Magic weight
@@ -2735,7 +2743,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -2754,7 +2762,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -2773,7 +2781,7 @@ knockbackDist = -3.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -2792,7 +2800,7 @@ knockbackDist = -8.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -2811,7 +2819,7 @@ knockbackDist = -13.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -2830,7 +2838,7 @@ knockbackDist = -18.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -2849,7 +2857,7 @@ knockbackDist = -23.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -2866,9 +2874,9 @@ knockbackDist = -28.0
 # a5220230 / a5220230
 [promised_consort.skills.attacks.a5220230]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 200.0
 # 魔法权重 / Magic weight
@@ -2885,9 +2893,9 @@ knockbackDist = 1.8
 # a5220231 / a5220231
 [promised_consort.skills.attacks.a5220231]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 300.0
 # 魔法权重 / Magic weight
@@ -2904,9 +2912,9 @@ knockbackDist = 1.8
 # a5220232 / a5220232
 [promised_consort.skills.attacks.a5220232]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 4.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 350.0
 # 魔法权重 / Magic weight
@@ -2923,9 +2931,9 @@ knockbackDist = 1.8
 # a5220240 / a5220240
 [promised_consort.skills.attacks.a5220240]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -2942,9 +2950,9 @@ knockbackDist = 1.8
 # a5220241 / a5220241
 [promised_consort.skills.attacks.a5220241]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 200.0
 # 魔法权重 / Magic weight
@@ -2961,9 +2969,9 @@ knockbackDist = 1.8
 # a5220242 / a5220242
 [promised_consort.skills.attacks.a5220242]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 200.0
 # 魔法权重 / Magic weight
@@ -2980,9 +2988,9 @@ knockbackDist = 3.3
 # a5220250 / a5220250
 [promised_consort.skills.attacks.a5220250]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 5.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 220.0
 # 魔法权重 / Magic weight
@@ -2999,9 +3007,9 @@ knockbackDist = 1.8
 # a5220251 / a5220251
 [promised_consort.skills.attacks.a5220251]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3018,9 +3026,9 @@ knockbackDist = 1.8
 # a5220252 / a5220252
 [promised_consort.skills.attacks.a5220252]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 5.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 220.0
 # 魔法权重 / Magic weight
@@ -3037,9 +3045,9 @@ knockbackDist = 1.8
 # a5220260 / a5220260
 [promised_consort.skills.attacks.a5220260]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 5.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 310.0
 # 魔法权重 / Magic weight
@@ -3058,7 +3066,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3077,7 +3085,7 @@ knockbackDist = 0.25
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3094,9 +3102,9 @@ knockbackDist = 1.8
 # a5220265 / a5220265
 [promised_consort.skills.attacks.a5220265]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 140.0
 # 魔法权重 / Magic weight
@@ -3115,7 +3123,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 100.0
 # 魔法权重 / Magic weight
@@ -3132,9 +3140,9 @@ knockbackDist = 1.8
 # a5220271 / a5220271
 [promised_consort.skills.attacks.a5220271]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 260.0
 # 魔法权重 / Magic weight
@@ -3208,9 +3216,9 @@ knockbackDist = 2.0
 # a5220290 / a5220290
 [promised_consort.skills.attacks.a5220290]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3227,9 +3235,9 @@ knockbackDist = 1.8
 # a5220310 / a5220310
 [promised_consort.skills.attacks.a5220310]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 4.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3246,9 +3254,9 @@ knockbackDist = 1.8
 # a5220320 / a5220320
 [promised_consort.skills.attacks.a5220320]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 320.0
 # 魔法权重 / Magic weight
@@ -3265,9 +3273,9 @@ knockbackDist = 1.8
 # a5220321 / a5220321
 [promised_consort.skills.attacks.a5220321]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3284,9 +3292,9 @@ knockbackDist = 1.8
 # a5220330 / a5220330
 [promised_consort.skills.attacks.a5220330]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 320.0
 # 魔法权重 / Magic weight
@@ -3305,7 +3313,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3324,7 +3332,7 @@ knockbackDist = 0.25
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 140.0
 # 魔法权重 / Magic weight
@@ -3343,7 +3351,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 140.0
 # 魔法权重 / Magic weight
@@ -3362,7 +3370,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 140.0
 # 魔法权重 / Magic weight
@@ -3381,7 +3389,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 140.0
 # 魔法权重 / Magic weight
@@ -3398,9 +3406,9 @@ knockbackDist = 1.8
 # a5220350 / a5220350
 [promised_consort.skills.attacks.a5220350]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 220.0
 # 魔法权重 / Magic weight
@@ -3417,9 +3425,9 @@ knockbackDist = 1.8
 # a5220360 / a5220360
 [promised_consort.skills.attacks.a5220360]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 220.0
 # 魔法权重 / Magic weight
@@ -3436,9 +3444,9 @@ knockbackDist = 1.8
 # a5220370 / a5220370
 [promised_consort.skills.attacks.a5220370]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 200.0
 # 魔法权重 / Magic weight
@@ -3455,9 +3463,9 @@ knockbackDist = 2.3
 # a5220371 / a5220371
 [promised_consort.skills.attacks.a5220371]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 200.0
 # 魔法权重 / Magic weight
@@ -3476,7 +3484,7 @@ knockbackDist = 2.3
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 170.0
 # 魔法权重 / Magic weight
@@ -3495,7 +3503,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -3514,7 +3522,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 180.0
 # 魔法权重 / Magic weight
@@ -3531,9 +3539,9 @@ knockbackDist = 1.8
 # a5220400 / a5220400
 [promised_consort.skills.attacks.a5220400]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3550,9 +3558,9 @@ knockbackDist = 1.8
 # a5220410 / a5220410
 [promised_consort.skills.attacks.a5220410]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3569,9 +3577,9 @@ knockbackDist = 1.8
 # a5220420 / a5220420
 [promised_consort.skills.attacks.a5220420]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 1.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 200.0
 # 魔法权重 / Magic weight
@@ -3590,7 +3598,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 170.0
 # 魔法权重 / Magic weight
@@ -3609,7 +3617,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 170.0
 # 魔法权重 / Magic weight
@@ -3628,7 +3636,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 170.0
 # 魔法权重 / Magic weight
@@ -3647,7 +3655,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 170.0
 # 魔法权重 / Magic weight
@@ -3666,7 +3674,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 170.0
 # 魔法权重 / Magic weight
@@ -3683,9 +3691,9 @@ knockbackDist = 1.8
 # a5220435 / a5220435
 [promised_consort.skills.attacks.a5220435]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 6.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 350.0
 # 魔法权重 / Magic weight
@@ -3702,9 +3710,9 @@ knockbackDist = 1.8
 # a5220436 / a5220436
 [promised_consort.skills.attacks.a5220436]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 3.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3780,7 +3788,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3799,7 +3807,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3818,7 +3826,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3837,7 +3845,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3856,7 +3864,7 @@ knockbackDist = 2.0
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3911,9 +3919,9 @@ knockbackDist = 2.0
 # a5220900 / a5220900
 [promised_consort.skills.attacks.a5220900]
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
-flat = 0.0
+flat = 2.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3932,7 +3940,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight
@@ -3951,7 +3959,7 @@ knockbackDist = 1.8
 # 固定伤害加值 / Flat — 固定加值。 / Flat addition.
 flat = 0.0
 # 攻击力系数 / Attack ratio — 攻击力系数。 / Attack damage coefficient.
-attack_ratio = 1.0
+attack_ratio = 0.227272
 # 物理权重 / Physical weight
 atkPhys = 0.0
 # 魔法权重 / Magic weight

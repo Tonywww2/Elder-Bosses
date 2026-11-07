@@ -42,6 +42,10 @@ public final class ClientIndicatorRenderer {
     private ClientIndicatorRenderer() {
     }
 
+    public static void clear() {
+        GEOMETRY.clear();FRAME_GEOMETRY.clear();USED_GEOMETRY.clear();
+    }
+
     public static void render(
             PoseStack poseStack,
             Camera camera,

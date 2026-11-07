@@ -51,13 +51,15 @@ public record PromisedConsortCombatConfigSnapshot(
             double movementSpeed,
             double followRange,
             double knockbackResistance,
+            double armor,
+            double armorToughness,
             double phaseTwoHealthRatio,
             double meteorHealthRatio,
             int maxActivePlayers,
             double healthPerExtraPlayer
     ) {
         public static General defaults() {
-            return new General(1600.0, 24.0, 0.30, 96.0, 1.0, 0.65, 0.85, 4, 0.55);
+            return new General(1600.0, 24.0, 0.30, 96.0, 1.0, 16.0, 8.0, 0.65, 0.85, 4, 0.55);
         }
     }
 

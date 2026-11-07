@@ -21,6 +21,7 @@ public final class ClientShaderWorldPass {
     private static Method packActive,shadowPass;
     private static boolean discovered;
     private static boolean worldRendering;
+    private static final int[] VIEWPORT = new int[4];
     private ClientShaderWorldPass() {}
 
     public static boolean shaderPackActive() {return irisFlag(false);}
@@ -55,6 +56,8 @@ public final class ClientShaderWorldPass {
 
     public static void submit(PoseStack poses,Camera camera,float partial,Matrix4f projection) {
         if(renderingShadow()) return;
+        // Keep particle lifetime/expiry updates running even when there is no world draw.
+        ClientBossVfxController.tick(Minecraft.getInstance());
         if(!shaderPackActive()) {
             pending=null;
             ClientIndicatorEvents.renderWorld(poses,camera,partial);return;
@@ -68,11 +71,13 @@ public final class ClientShaderWorldPass {
     public static void finishWorld() {
         Frame frame=pending;pending=null;worldRendering=false;
         var minecraft=Minecraft.getInstance();
-        if(frame==null || frame.level()!=minecraft.level || minecraft.level==null || renderingShadow()) {
+        if(frame==null || frame.level()!=minecraft.level || minecraft.level==null
+                || !ClientIndicatorEvents.hasWorldEffects(frame.camera()) || renderingShadow()) {
             com.tonywww.elder_bosses.platforms.client.GreatRuneHaloRenderer.clear();return;
         }
         int read=GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING),draw=GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
-        int[] viewport=new int[4];GL11.glGetIntegerv(GL11.GL_VIEWPORT,viewport);
+        // Reuse storage, never state values: a shader pack can change these between frames.
+        GL11.glGetIntegerv(GL11.GL_VIEWPORT,VIEWPORT);
         boolean depth=GL11.glIsEnabled(GL11.GL_DEPTH_TEST),blend=GL11.glIsEnabled(GL11.GL_BLEND),cull=GL11.glIsEnabled(GL11.GL_CULL_FACE);
         boolean depthMask=GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         int depthFunc=GL11.glGetInteger(GL11.GL_DEPTH_FUNC),program=GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
@@ -108,7 +113,7 @@ public final class ClientShaderWorldPass {
             if(cull) RenderSystem.enableCull();else RenderSystem.disableCull();
             GlStateManager._glUseProgram(program);
             GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER,read);GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER,draw);
-            RenderSystem.viewport(viewport[0],viewport[1],viewport[2],viewport[3]);
+            RenderSystem.viewport(VIEWPORT[0],VIEWPORT[1],VIEWPORT[2],VIEWPORT[3]);
         }
     }
 }

@@ -36,6 +36,7 @@ public final class ClientConsortHolyColumns {
         long tick=Long.MIN_VALUE;int spawned;
     }
     private ClientConsortHolyColumns() {}
+    public static void remove(int entityId) { BOSSES.keySet().removeIf(boss -> boss.getId()==entityId); }
     public static void clear() {
         BOSSES.clear();
         effectLevel=null;
@@ -46,7 +47,7 @@ public final class ClientConsortHolyColumns {
         if(mc.level==null || !config.enabled()) return;
         BOSSES.keySet().removeIf(b->b.isRemoved() || !b.isAlive() || b.level()!=mc.level || b.combatState()==PromisedConsortCombatState.DORMANT);
         Vec3 view=camera.getPosition();double now=tick+partial;
-        var visible=mc.level.getEntitiesOfClass(PromisedConsortEntity.class,new AABB(view,view).inflate(config.renderDistance()));
+        var visible=ClientBossRenderIndex.nearbyConsorts(new AABB(view,view).inflate(config.renderDistance()));
         for(var boss:visible) {
             if(!boss.isAlive() || boss.combatState()==PromisedConsortCombatState.DORMANT) continue;
             Effects effects=BOSSES.computeIfAbsent(boss,b->new Effects());
@@ -72,7 +73,7 @@ public final class ClientConsortHolyColumns {
             }
             transition(boss,effects,now,partial,config.particleBudgetPerBossPerTick());
         }
-        for(var entity:mc.level.entitiesForRendering()) {
+        for(var entity:ClientBossRenderIndex.sources()) {
             if(!(entity instanceof PromisedConsortCloneEntity clone) || clone.cinematicMiquella() || clone.isRemoved()
                     || clone.distanceToSqr(view)>config.renderDistance()*config.renderDistance()) continue;
             var owner=clone.cinematicOwner();var effects=BOSSES.get(owner);

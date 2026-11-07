@@ -195,7 +195,7 @@ def timing(path):
         return ("生效：重启游戏／服务器；装备值由服务端同步。", "Applies after game/server restart; equipment values are synchronized by the server.")
     if path.split(".")[0] in ["boss_music", "indicators", "skill_vfx"]:
         return ("生效：本地客户端配置重载后。", "Applies locally after client config reload.")
-    if re.fullmatch(r"(malenia|promised_consort)\.general\.(base_health|phase_one_health|attack_damage|movement_speed|follow_range|knockback_resistance)", path):
+    if re.fullmatch(r"(malenia|promised_consort)\.general\.(base_health|phase_one_health|attack_damage|movement_speed|follow_range|knockback_resistance|armor|armor_toughness)", path):
         return ("生效：重启游戏／服务器后，作为新生成实体的基础属性。", "Applies after game/server restart as the base attribute for newly spawned entities.")
     if path.startswith("malenia.arena."):
         return ("此玛莲妮亚竞技场参数当前为预留项。", "This Malenia arena parameter is currently reserved.")

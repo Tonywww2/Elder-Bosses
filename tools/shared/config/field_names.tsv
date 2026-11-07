@@ -38,6 +38,8 @@ phase_two_start_ratio|二阶段开始生命比例
 movement_speed|移动速度
 follow_range|追踪距离
 knockback_resistance|击退抗性
+armor|护甲|Armor
+armor_toughness|盔甲韧性|Armor toughness
 max_active_players|参战人数上限
 state_output|输出状态日志
 action_broadcast|播报技能|Announce skills

@@ -65,6 +65,8 @@ public final class ElderBossesCommonConfig {
     private final Supplier<Double> movementSpeed;
     private final Supplier<Double> followRange;
     private final Supplier<Double> knockbackResistance;
+    private final Supplier<Double> maleniaArmor;
+    private final Supplier<Double> maleniaArmorToughness;
     private final Supplier<Integer> maxActivePlayers;
     private final Supplier<Boolean> debugStateOutput;
     private final Supplier<Boolean> debugActionBroadcast;
@@ -266,6 +268,8 @@ public final class ElderBossesCommonConfig {
         movementSpeed = builder.defineInRange("movement_speed", defaults.movementSpeed(), 0.0, 4.0);
         followRange = builder.defineInRange("follow_range", defaults.followRange(), 1.0, 2048.0);
         knockbackResistance = builder.defineInRange("knockback_resistance", defaults.knockbackResistance(), 0.0, 1.0);
+        maleniaArmor = builder.defineInRange("armor", defaults.armor(), 0.0, 30.0);
+        maleniaArmorToughness = builder.defineInRange("armor_toughness", defaults.armorToughness(), 0.0, 20.0);
         maxActivePlayers = builder.defineInRange("max_active_players", defaults.maxActivePlayers(), 1, 4);
         builder.pop();
 
@@ -584,6 +588,8 @@ public final class ElderBossesCommonConfig {
                 movementSpeed.get(),
                 followRange.get(),
                 knockbackResistance.get(),
+                maleniaArmor.get(),
+                maleniaArmorToughness.get(),
                 maxActivePlayers.get()
         );
     }
@@ -803,6 +809,8 @@ public final class ElderBossesCommonConfig {
                     general.movementSpeed(),
                     general.followRange(),
                     general.knockbackResistance(),
+                    general.armor(),
+                    general.armorToughness(),
                     general.maxActivePlayers()
                 ),
                     new MaleniaCombatConfigSnapshot.PhaseResistances(
@@ -1144,7 +1152,7 @@ public final class ElderBossesCommonConfig {
                 singleSlashRecoveryTicks = builder.defineInRange(
                     "recovery_ticks", 14, 1, NetworkLimits.MAX_TICKS);
                 singleSlashDamage = builder.define(
-                    "damage", damageFormulaConfig(1.0, 0.45), ElderBossesCommonConfig::isDamageFormula);
+                    "damage", damageFormulaConfig(1.0, 0.65), ElderBossesCommonConfig::isDamageFormula);
                 builder.pop();
 
                 builder.push("double_slash");
@@ -1158,7 +1166,7 @@ public final class ElderBossesCommonConfig {
                     "recovery_ticks", List.of(6, 18), ElderBossesCommonConfig::isPositiveTick);
                 doubleSlashDamage = builder.defineList(
                     "damage",
-                    List.of(damageFormulaConfig(1.0, 0.42), damageFormulaConfig(1.0, 0.42)),
+                    List.of(damageFormulaConfig(1.0, 0.55), damageFormulaConfig(1.0, 0.55)),
                     ElderBossesCommonConfig::isDamageFormula
                 );
                 builder.pop();
@@ -1171,9 +1179,9 @@ public final class ElderBossesCommonConfig {
                 rapidSlashesActiveTicks = () -> 18;
                 rapidSlashesRecoveryTicks = () -> 22;
                 rapidSlashesOpeningDamage = builder.define(
-                    "opening_damage", damageFormulaConfig(0.0, 0.34), ElderBossesCommonConfig::isDamageFormula);
+                    "opening_damage", damageFormulaConfig(0.0, 0.45), ElderBossesCommonConfig::isDamageFormula);
                 rapidSlashesFinisherDamage = builder.define(
-                    "finisher_damage", damageFormulaConfig(2.0, 0.50), ElderBossesCommonConfig::isDamageFormula);
+                    "finisher_damage", damageFormulaConfig(2.0, 0.7), ElderBossesCommonConfig::isDamageFormula);
                 rapidSlashesOpeningHits = () -> 3;
                 rapidSlashesFinisherDelayTicks = () -> 8;
                 builder.pop();
@@ -1188,7 +1196,7 @@ public final class ElderBossesCommonConfig {
                 runningSlashRecoveryTicks = builder.defineInRange(
                     "recovery_ticks", 18, 1, NetworkLimits.MAX_TICKS);
                 runningSlashDamage = builder.define(
-                    "damage", damageFormulaConfig(2.0, 0.55), ElderBossesCommonConfig::isDamageFormula);
+                    "damage", damageFormulaConfig(2.0, 0.75), ElderBossesCommonConfig::isDamageFormula);
                 builder.pop();
 
                 builder.push("upward_combo");
@@ -1202,7 +1210,7 @@ public final class ElderBossesCommonConfig {
                     "recovery_ticks", List.of(8, 24), ElderBossesCommonConfig::isPositiveTick);
                 upwardComboDamage = builder.defineList(
                     "damage",
-                    List.of(damageFormulaConfig(2.0, 0.50), damageFormulaConfig(3.0, 0.65)),
+                    List.of(damageFormulaConfig(2.0, 0.7), damageFormulaConfig(3.0, 0.9)),
                     ElderBossesCommonConfig::isDamageFormula
                 );
                 builder.pop();
@@ -1218,7 +1226,7 @@ public final class ElderBossesCommonConfig {
                 kickRecoveryTicks = builder.defineInRange(
                     "recovery_ticks", 18, 1, NetworkLimits.MAX_TICKS);
                 kickDamage = builder.define(
-                    "damage", damageFormulaConfig(2.0, 0.42), ElderBossesCommonConfig::isDamageFormula);
+                    "damage", damageFormulaConfig(2.0, 0.55), ElderBossesCommonConfig::isDamageFormula);
                 kickShieldStaminaMultiplier = builder.defineInRange(
                     "shield_stamina_multiplier", 1.8, 0.0, 100.0);
                 kickHyperArmor = builder.define("hyper_armor", true);
@@ -1235,7 +1243,7 @@ public final class ElderBossesCommonConfig {
                 thrustRecoveryTicks = builder.defineInRange(
                     "recovery_ticks", 24, 1, NetworkLimits.MAX_TICKS);
                 thrustDamage = builder.define(
-                    "damage", damageFormulaConfig(3.0, 0.70), ElderBossesCommonConfig::isDamageFormula);
+                    "damage", damageFormulaConfig(3.0, 1.0), ElderBossesCommonConfig::isDamageFormula);
                 builder.pop();
 
                 builder.push("grab_impale");
@@ -1265,7 +1273,7 @@ public final class ElderBossesCommonConfig {
                 retreatSlashRecoveryTicks = builder.defineInRange(
                     "recovery_ticks", 20, 1, NetworkLimits.MAX_TICKS);
                 retreatSlashDamage = builder.define(
-                    "damage", damageFormulaConfig(1.0, 0.45), ElderBossesCommonConfig::isDamageFormula);
+                    "damage", damageFormulaConfig(1.0, 0.6), ElderBossesCommonConfig::isDamageFormula);
                 builder.pop();
 
                 builder.push("waterfowl_dance");
@@ -1288,7 +1296,7 @@ public final class ElderBossesCommonConfig {
                 waterfowlBurstMaxHitsPerTarget = () -> List.of(2, 2, 2, 1);
                 waterfowlBurstMaxTravel = () -> List.of(11.0, 9.0, 8.0, 4.0);
                 waterfowlSlashDamage = builder.define(
-                    "slash_damage", damageFormulaConfig(0.0, 0.22), ElderBossesCommonConfig::isDamageFormula);
+                    "slash_damage", damageFormulaConfig(0.0, 0.3), ElderBossesCommonConfig::isDamageFormula);
                 waterfowlActionHealCap = builder.defineInRange("action_heal_cap", 16.0, 0.0, 1_000_000.0);
                 builder.pop();
 
@@ -1302,11 +1310,11 @@ public final class ElderBossesCommonConfig {
                 scarletAeoniaTargetLockTick = () -> 26;
                 scarletAeoniaTelegraphStartTick = () -> 27;
                 scarletAeoniaDiveDamage = builder.define(
-                    "dive_damage", damageFormulaConfig(3.0, 0.60), ElderBossesCommonConfig::isDamageFormula);
+                    "dive_damage", damageFormulaConfig(3.0, 0.85), ElderBossesCommonConfig::isDamageFormula);
                 scarletAeoniaExplosionDamage = builder.define(
-                    "explosion_damage", damageFormulaConfig(5.0, 0.90), ElderBossesCommonConfig::isDamageFormula);
+                    "explosion_damage", damageFormulaConfig(5.0, 1.25), ElderBossesCommonConfig::isDamageFormula);
                 scarletAeoniaZoneDamage = builder.define(
-                    "zone_damage", damageFormulaConfig(0.0, 0.15), ElderBossesCommonConfig::isDamageFormula);
+                    "zone_damage", damageFormulaConfig(0.0, 0.2), ElderBossesCommonConfig::isDamageFormula);
                 scarletAeoniaDiveRotBuildup = builder.defineInRange(
                     "dive_rot_buildup", 15.0, 0.0, 1_000_000.0);
                 scarletAeoniaExplosionRotBuildup = builder.defineInRange(
@@ -1327,9 +1335,9 @@ public final class ElderBossesCommonConfig {
                 scarletPlungeActiveTicks = () -> 12;
                 scarletPlungeRecoveryTicks = () -> 30;
                 scarletPlungeBladeDamage = builder.define(
-                    "blade_damage", damageFormulaConfig(3.0, 0.65), ElderBossesCommonConfig::isDamageFormula);
+                    "blade_damage", damageFormulaConfig(3.0, 0.9), ElderBossesCommonConfig::isDamageFormula);
                 scarletPlungeBurstDamage = builder.define(
-                    "burst_damage", damageFormulaConfig(2.0, 0.45), ElderBossesCommonConfig::isDamageFormula);
+                    "burst_damage", damageFormulaConfig(2.0, 0.6), ElderBossesCommonConfig::isDamageFormula);
                 scarletPlungeBladeRotBuildup = builder.defineInRange(
                     "blade_rot_buildup", 8.0, 0.0, 1_000_000.0);
                 scarletPlungeBurstRotBuildup = builder.defineInRange(
@@ -1347,7 +1355,7 @@ public final class ElderBossesCommonConfig {
                     "recovery_ticks", List.of(8, 24), ElderBossesCommonConfig::isPositiveTick);
                 flyingSlashDamage = builder.defineList(
                     "damage",
-                    List.of(damageFormulaConfig(2.0, 0.50), damageFormulaConfig(3.0, 0.65)),
+                    List.of(damageFormulaConfig(2.0, 0.7), damageFormulaConfig(3.0, 0.9)),
                     ElderBossesCommonConfig::isDamageFormula
                 );
                 flyingSlashRotBuildup = builder.defineList(
@@ -1366,9 +1374,9 @@ public final class ElderBossesCommonConfig {
                 scarletPhantomsMaxEarlyHitsPerTarget = () -> 2;
                 scarletPhantomsMaxLateHitsPerTarget = () -> 2;
                 scarletPhantomsDamage = builder.define(
-                    "phantom_damage", damageFormulaConfig(1.0, 0.28), ElderBossesCommonConfig::isDamageFormula);
+                    "phantom_damage", damageFormulaConfig(1.0, 0.4), ElderBossesCommonConfig::isDamageFormula);
                 scarletPhantomsDiveDamage = builder.define(
-                    "dive_damage", damageFormulaConfig(4.0, 0.75), ElderBossesCommonConfig::isDamageFormula);
+                    "dive_damage", damageFormulaConfig(4.0, 1.05), ElderBossesCommonConfig::isDamageFormula);
                 scarletPhantomsRotBuildup = builder.defineInRange(
                     "phantom_rot_buildup", 8.0, 0.0, 1_000_000.0);
                 scarletPhantomsDiveRotBuildup = builder.defineInRange(
@@ -1386,7 +1394,7 @@ public final class ElderBossesCommonConfig {
                 wingedSweepRecoveryTicks = builder.defineInRange(
                     "recovery_ticks", 22, 1, NetworkLimits.MAX_TICKS);
                 wingedSweepDamage = builder.define(
-                    "damage", damageFormulaConfig(2.0, 0.55), ElderBossesCommonConfig::isDamageFormula);
+                    "damage", damageFormulaConfig(2.0, 0.75), ElderBossesCommonConfig::isDamageFormula);
                 wingedSweepRotBuildup = builder.defineInRange("rot_buildup", 10.0, 0.0, 1_000_000.0);
                 builder.pop();
 
@@ -1985,10 +1993,12 @@ public final class ElderBossesCommonConfig {
             double movementSpeed,
             double followRange,
             double knockbackResistance,
+            double armor,
+            double armorToughness,
             int maxActivePlayers
     ) {
         public static MaleniaGeneralValues defaults() {
-            return new MaleniaGeneralValues(900.0, 900.0, 0.80, 20.0, 0.34, 56.0, 0.75, 4);
+            return new MaleniaGeneralValues(900.0, 900.0, 0.80, 20.0, 0.34, 56.0, 0.75, 10.0, 4.0, 4);
         }
     }
 

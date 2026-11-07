@@ -38,13 +38,16 @@ public final class PlatformBossAttributes {
     /** Apply encounter bases when enabled, preserving all modifiers.
      * False reports no write, so callers also skip health rescaling. */
     public static boolean setBaseValues(AttributeMap attributes, boolean enabled, double health, double attack,
-                                        double speed, double followRange, double knockbackResistance) {
+                                        double speed, double followRange, double knockbackResistance,
+                                        double armor, double armorToughness) {
         if (!enabled) return false;
         Objects.requireNonNull(attributes.getInstance(Attributes.MAX_HEALTH)).setBaseValue(health);
         Objects.requireNonNull(attributes.getInstance(Attributes.ATTACK_DAMAGE)).setBaseValue(attack);
         Objects.requireNonNull(attributes.getInstance(Attributes.MOVEMENT_SPEED)).setBaseValue(speed);
         Objects.requireNonNull(attributes.getInstance(Attributes.FOLLOW_RANGE)).setBaseValue(followRange);
         Objects.requireNonNull(attributes.getInstance(Attributes.KNOCKBACK_RESISTANCE)).setBaseValue(knockbackResistance);
+        Objects.requireNonNull(attributes.getInstance(Attributes.ARMOR)).setBaseValue(armor);
+        Objects.requireNonNull(attributes.getInstance(Attributes.ARMOR_TOUGHNESS)).setBaseValue(armorToughness);
         return true;
     }
 

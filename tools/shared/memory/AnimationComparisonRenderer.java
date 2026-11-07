@@ -1,4 +1,5 @@
 import com.google.gson.*;
+import com.tonywww.elder_bosses.animation.CompactAnimation;
 import org.joml.*;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.glfw.GLFW;
@@ -30,6 +31,11 @@ public final class AnimationComparisonRenderer {
             times=new double[entries.size()];values=new Vector3d[entries.size()];
             for(int i=0;i<times.length;i++){times[i]=Double.parseDouble(entries.get(i).getKey());values[i]=vec(entries.get(i).getValue(),neutral);}
         }
+        Track(CompactAnimation.Track source,Vector3d neutral) {
+            if(source==null){times=new double[]{0};values=new Vector3d[]{new Vector3d(neutral)};return;}
+            times=new double[source.size()];values=new Vector3d[source.size()];
+            for(int i=0;i<times.length;i++){times[i]=source.time(i);values[i]=new Vector3d(source.value(i,0),source.value(i,1),source.value(i,2));}
+        }
         Vector3d at(double t) {
             if(t<=times[0])return new Vector3d(values[0]);
             int hi=times.length-1;if(t>=times[hi])return new Vector3d(values[hi]);int lo=0;
@@ -41,6 +47,12 @@ public final class AnimationComparisonRenderer {
     static final class Clip {
         final Map<String,Channels> channels=new HashMap<>();final double duration;
         Clip(Path path)throws Exception {
+            if(path.toString().endsWith(".ebanim")) {
+                CompactAnimation.Bank bank;try(var input=Files.newInputStream(path)){bank=CompactAnimation.read(input,b->true);}
+                var animation=bank.clips().values().iterator().next();duration=animation.duration();
+                animation.bones().forEach((name,b)->channels.put(name,new Channels(new Track(b.rotation(),ZERO),new Track(b.position(),ZERO),new Track(b.scale(),ONE))));
+                return;
+            }
             var a=json(path).getAsJsonObject("animations").entrySet().iterator().next().getValue().getAsJsonObject();
             duration=a.get("animation_length").getAsDouble();
             for(var e:a.getAsJsonObject("bones").entrySet()){
@@ -60,8 +72,11 @@ public final class AnimationComparisonRenderer {
     static Matrix4d rotation(Vector3d e) {return new Matrix4d().rotateZ(java.lang.Math.toRadians(e.z)).rotateY(java.lang.Math.toRadians(-e.y)).rotateX(java.lang.Math.toRadians(-e.x));}
     static final class Model {
         final List<Bone> bones=new ArrayList<>();final Map<String,Bone> names=new HashMap<>();final int texture;final boolean malenia;
+        double restMasterY;
         Model(String geometry,String texturePath,boolean malenia)throws Exception {
             this.malenia=malenia;
+            Path rest=BASE.resolve(malenia?"animations/malenia/source/source_0000020.animation.json":"animations/entity/promised_consort/source_000020.animation.json");
+            if(Files.isRegularFile(rest)){var channel=new Clip(rest).channels.get("frame_000");if(channel!=null)restMasterY=channel.position.at(0).y;}
             var g=json(BASE.resolve(geometry)).getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
             var desc=g.getAsJsonObject("description");double tw=desc.get("texture_width").getAsDouble(),th=desc.get("texture_height").getAsDouble();
             for(var e:g.getAsJsonArray("bones")){var b=new Bone(e.getAsJsonObject());bones.add(b);names.put(b.name,b);}
@@ -94,7 +109,7 @@ public final class AnimationComparisonRenderer {
         }
         void pose(Clip clip,double t){for(var b:bones){
             var c=clip.channels.get(b.name);var r=new Vector3d(b.rotation).add(c==null?ZERO:c.rotation.at(t));var p=c==null?new Vector3d():c.position.at(t);var s=c==null?new Vector3d(ONE):c.scale.at(t);
-            if(b.name.equals("frame_000")){p.set(0,0,0);if(malenia)p.set(-b.pivot.x,-b.pivot.y,-b.pivot.z);}
+            if(b.name.equals("frame_000")){double lift=p.y-restMasterY;p.set(0,0,0);if(malenia)p.set(-b.pivot.x,-b.pivot.y,-b.pivot.z);p.y+=lift;}
             p.mul(-1,1,1);var local=new Matrix4d().translate(p).translate(b.pivot).mul(rotation(r)).scale(s).translate(new Vector3d(b.pivot).negate());
             if(b.parent==null)b.world.set(local);else b.parent.world.mul(local,b.world);
         }}
@@ -131,12 +146,18 @@ public final class AnimationComparisonRenderer {
         for(var e:config.getAsJsonArray("clips")){
             var row=e.getAsJsonObject();boolean malenia=config.get("boss").getAsString().equals("malenia");
             var model=new Model(row.get("geometry").getAsString(),row.get("texture").getAsString(),malenia);var before=new Clip(Path.of(row.get("before").getAsString()));var after=new Clip(Path.of(row.get("after").getAsString()));
-            if(before.duration!=after.duration)throw new IllegalStateException("Clip durations differ");var cam=camera(model,before,fps);int count=(int)java.lang.Math.ceil(before.duration*fps);
+            if(before.duration!=after.duration)throw new IllegalStateException("Clip durations differ");var cam=camera(model,before,fps);int count=(int)java.lang.Math.ceil(before.duration*fps)+1;
+            double maxVertexError=0;
             for(int i=0;i<count;i++){
-                double t=i/(double)fps;glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);render(model,before,t,0,cam);render(model,after,t,1,cam);glFinish();
-                String file=String.format(Locale.ROOT,"%04d.png",global++);ImageIO.write(screenshot(),"png",output.resolve(file).toFile());var f=new JsonObject();f.addProperty("file",file);f.addProperty("clip",row.get("id").getAsInt());f.addProperty("time",t);manifest.add(f);
+                double t=java.lang.Math.min(i/(double)fps,before.duration);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);render(model,before,t,0,cam);render(model,after,t,1,cam);glFinish();
+                var original=new ArrayList<Vector3d>();model.pose(before,t);
+                for(var bone:model.bones)if(!bone.hidden)for(var corner:bone.corners)original.add(bone.world.transformPosition(new Vector3d(corner)));
+                model.pose(after,t);int vertex=0;
+                for(var bone:model.bones)if(!bone.hidden)for(var corner:bone.corners)maxVertexError=java.lang.Math.max(maxVertexError,original.get(vertex++).distance(bone.world.transformPosition(new Vector3d(corner))));
+                if(maxVertexError/16>1e-4)throw new AssertionError("Visible mesh drift exceeds0.0001 block");
+                String file=String.format(Locale.ROOT,"%04d.png",global++);ImageIO.write(screenshot(),"png",output.resolve(file).toFile());var f=new JsonObject();f.addProperty("file",file);f.addProperty("clip",row.get("id").getAsInt());f.addProperty("time",t);f.addProperty("max_vertex_error_blocks",maxVertexError/16);manifest.add(f);
                 if(i%40==0)System.out.println(row.get("id")+" "+i+"/"+count);
-            }model.dispose();
+            }System.out.println("Maximum mesh error: "+maxVertexError/16+" blocks");model.dispose();
         }
         Files.writeString(output.resolve("frames.json"),new Gson().toJson(manifest));GLFW.glfwDestroyWindow(window);GLFW.glfwTerminate();System.out.println("Rendered "+global+" synchronized frames");
     }

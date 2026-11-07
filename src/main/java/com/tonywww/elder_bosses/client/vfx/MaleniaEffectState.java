@@ -39,6 +39,7 @@ public final class MaleniaEffectState {
 
     public void prune(long now) { segments.values().removeIf(segment -> now >= segment.expires()); }
     public List<Segment> segments() { return List.copyOf(segments.values()); }
+    public boolean isEmpty() { return segments.isEmpty(); }
     public void remove(int bossId) { segments.keySet().removeIf(key -> key.bossId() == bossId); sequences.remove(bossId); }
     public void clear() { segments.clear(); sequences.clear(); }
 

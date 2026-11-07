@@ -109,6 +109,8 @@ public final class PromisedConsortConfigValues {
                         number("general.movement_speed"),
                         number("general.follow_range"),
                         number("general.knockback_resistance"),
+                        number("general.armor"),
+                        number("general.armor_toughness"),
                         number("general.phase_two_health_ratio"),
                         number("general.meteor_health_ratio"),
                         integer("general.max_active_players"),
@@ -304,6 +306,8 @@ public final class PromisedConsortConfigValues {
         putNumber("general.movement_speed", builder.number("movement_speed", defaults.movementSpeed(), 0.0, 4.0));
         putNumber("general.follow_range", builder.number("follow_range", defaults.followRange(), 1.0, 2048.0));
         putNumber("general.knockback_resistance", builder.number("knockback_resistance", defaults.knockbackResistance(), 0.0, 1.0));
+        putNumber("general.armor", builder.number("armor", defaults.armor(), 0.0, 30.0));
+        putNumber("general.armor_toughness", builder.number("armor_toughness", defaults.armorToughness(), 0.0, 20.0));
         putNumber("general.phase_two_health_ratio", builder.number("phase_two_health_ratio", defaults.phaseTwoHealthRatio(), 0.01, 1.0));
         putNumber("general.meteor_health_ratio", builder.number("meteor_health_ratio", defaults.meteorHealthRatio(), 0.01, 1.0));
         putInteger("general.max_active_players", builder.integer("max_active_players", defaults.maxActivePlayers(), 1, 16));

@@ -61,6 +61,8 @@ public final class GreatRuneHaloRenderer {
 
     public static void clear() { FRAMES.clear();GUI_FRAMES.clear(); }
 
+    public static boolean hasCaptured() { return !FRAMES.isEmpty(); }
+
     public static void beginGui() { GUI_FRAMES.push(new ArrayList<>()); }
     public static void endGui() { if(!GUI_FRAMES.isEmpty()) GUI_FRAMES.pop(); }
 

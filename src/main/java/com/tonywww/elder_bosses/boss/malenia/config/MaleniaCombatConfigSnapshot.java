@@ -157,6 +157,8 @@ public record MaleniaCombatConfigSnapshot(
             double movementSpeed,
             double followRange,
             double knockbackResistance,
+            double armor,
+            double armorToughness,
             int maxActivePlayers
     ) {
         public General {
@@ -167,6 +169,8 @@ public record MaleniaCombatConfigSnapshot(
             requireNonNegativeFinite(movementSpeed, "general.movementSpeed");
             requirePositiveFinite(followRange, "general.followRange");
             requireFraction(knockbackResistance, "general.knockbackResistance");
+            requireNonNegativeFinite(armor, "general.armor");
+            requireNonNegativeFinite(armorToughness, "general.armorToughness");
             requirePositive(maxActivePlayers, "general.maxActivePlayers");
         }
     }

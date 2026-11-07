@@ -1,5 +1,5 @@
 # Leaf key | Chinese explanation | English explanation
-apply_configured_base_attributes|默认开启，应用配置中的生命、攻击力、移动速度、索敌距离和击退抗性。关闭后，两个Boss在开战、读档和重置时保留实体已有的属性基础值。|Enabled by default. Applies configured health, attack damage, movement speed, follow range and knockback resistance. Disable to retain both bosses' existing attribute bases when starting combat, loading or resetting.
+apply_configured_base_attributes|默认开启，应用配置中的生命、攻击力、移动速度、索敌距离、击退抗性、护甲和盔甲韧性。关闭后，两个Boss在开战、读档和重置时保留实体已有的属性基础值。|Enabled by default. Applies configured health, attack damage, movement speed, follow range, knockback resistance, armor and armor toughness. Disable to retain both bosses' existing attribute bases when starting combat, loading or resetting.
 allow_natural_spawns|允许女武神和拉塔恩场地内自然生成生物；默认关闭，配置重载后立即生效，未召唤Boss时也生效，不影响召唤与刷怪笼。|Allows natural mob spawning inside Malenia and Radahn arenas; disabled by default, applies on config reload even before summoning, and leaves summons and spawners unaffected.
 default_active_limit|每枚弯弧默认最多激活的大卢恩数量；弯弧的MaxActiveRunes数据可覆盖此值。|Maximum active great runes per arc by default; the arc's MaxActiveRunes data overrides this value.
 radahn_health_bonus|最大生命总倍率加成，0.15表示增加15%。|Total maximum health multiplier bonus; 0.15 adds 15%.

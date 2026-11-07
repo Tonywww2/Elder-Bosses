@@ -39,6 +39,9 @@ public final class ClientConsortBladeTrails {
     private ClientConsortBladeTrails() {
     }
 
+    public static void clear() { TRAILS.clear(); }
+    public static void remove(int entityId) { TRAILS.keySet().removeIf(boss -> boss.getId()==entityId); }
+
     public static void capture(PromisedConsortEntity entity, GeoModel<PromisedConsortEntity> model, float partialTick) {
         if (ClientShaderWorldPass.renderingShadow()) return;
         boolean intro = entity.combatState() == PromisedConsortCombatState.INTRO;

@@ -5,7 +5,7 @@ import java.util.*;
 import java.util.function.Predicate;
 import com.google.gson.JsonParser;
 
-/** Immutable authored curves. The binary preserves the JSON's parsed double bits, timestamps and interpolation. */
+/** Immutable curves: exact float64 clocks and float32 TRS values, widened for the existing interpolator. */
 public final class CompactAnimation {
     public record Vector(double x,double y,double z) {}
     public static final class Track {
@@ -47,7 +47,7 @@ public final class CompactAnimation {
     }
     public static Bank read(InputStream input,Predicate<String> include)throws IOException{
         var in=new DataInputStream(new BufferedInputStream(input,65536));
-        if(in.readInt()!=0x45424131)throw new IOException("Invalid compact animation header");
+        if(in.readInt()!=0x45424132)throw new IOException("Invalid compact animation header");
         in.skipNBytes(32);int count=bounded(in.readInt(),1,128,"clip count");var pending=new ArrayList<Pending>();var wanted=new BitSet();long bytes=1024;
         for(int i=0;i<count;i++){
             String name=in.readUTF();double duration=in.readDouble();int loop=in.readUnsignedByte();
@@ -62,10 +62,10 @@ public final class CompactAnimation {
         Track[] values=new Track[tracks];
         for(int i=0;i<tracks;i++){
             int keys=bounded(in.readInt(),1,1_000_000,"key count");
-            if(!wanted.get(i)){in.skipNBytes(keys*32L);continue;}
+            if(!wanted.get(i)){in.skipNBytes(keys*20L);continue;}
             double[] data=new double[keys*4];double previous=-1;
             for(int k=0;k<keys;k++){
-                for(int axis=0;axis<4;axis++){double n=in.readDouble();if(!Double.isFinite(n))throw new IOException("Nonfinite key");data[k*4+axis]=n;}
+                for(int axis=0;axis<4;axis++){double n=axis==0?in.readDouble():in.readFloat();if(!Double.isFinite(n))throw new IOException("Nonfinite key");data[k*4+axis]=n;}
                 if(data[k*4]<0||data[k*4]<=previous)throw new IOException("Invalid key order");previous=data[k*4];
             }values[i]=new Track(data);bytes+=48+data.length*8L;
         }

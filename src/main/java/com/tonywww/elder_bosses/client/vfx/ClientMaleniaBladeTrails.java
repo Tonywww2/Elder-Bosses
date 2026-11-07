@@ -62,7 +62,6 @@ public final class ClientMaleniaBladeTrails {
         poses.pushPose();
         poses.translate(-view.x, -view.y, -view.z);
         try {
-            MaleniaEffectShader.mode(0);
             var out = buffers.getBuffer(MaleniaEffectShader.EFFECT);
             for (var entry : TRAILS.entrySet()) {
                 MaleniaEntity entity = entry.getKey(); Trail trail = entry.getValue();

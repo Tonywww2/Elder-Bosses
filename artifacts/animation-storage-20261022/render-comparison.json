@@ -1,0 +1,50 @@
+{
+  "seed": 14168314389948616894,
+  "clips": [
+    {
+      "boss": "radahn",
+      "clip": 3016,
+      "gif": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\artifacts\\animation-storage-20261022\\radahn-3016-before-after.gif",
+      "frames_rendered": 77,
+      "gif_frames": 77,
+      "duration_ms": 3850,
+      "size_bytes": 3151731,
+      "changed_pixel_percent": 0.0010576544667453757,
+      "max_vertex_error_blocks": 1.1128986362280088e-07
+    },
+    {
+      "boss": "radahn",
+      "clip": 20010,
+      "gif": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\artifacts\\animation-storage-20261022\\radahn-20010-before-after.gif",
+      "frames_rendered": 138,
+      "gif_frames": 138,
+      "duration_ms": 6900,
+      "size_bytes": 6351301,
+      "changed_pixel_percent": 0.0015590689503732981,
+      "max_vertex_error_blocks": 4.313333962024365e-07
+    },
+    {
+      "boss": "malenia",
+      "clip": 3002,
+      "gif": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\artifacts\\animation-storage-20261022\\malenia-3002-before-after.gif",
+      "frames_rendered": 57,
+      "gif_frames": 57,
+      "duration_ms": 2850,
+      "size_bytes": 1701038,
+      "changed_pixel_percent": 0.0006180223285486443,
+      "max_vertex_error_blocks": 4.564165487708684e-08
+    },
+    {
+      "boss": "malenia",
+      "clip": 3038,
+      "gif": "C:\\Users\\Tony\\Documents\\EX\\ForgeDev\\Elder-Bosses\\artifacts\\animation-storage-20261022\\malenia-3038-before-after.gif",
+      "frames_rendered": 178,
+      "gif_frames": 178,
+      "duration_ms": 8900,
+      "size_bytes": 4273900,
+      "changed_pixel_percent": 0.0009852740892066735,
+      "max_vertex_error_blocks": 2.684134074022968e-07
+    }
+  ],
+  "scope": "Production geometry/UV and full TRS through Gecko axis conventions. Original float64 authoring data versus production EBA2 decoder. Fixed shared camera, body altitude restored; horizontal actor path and combat VFX omitted."
+}

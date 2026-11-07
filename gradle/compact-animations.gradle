@@ -1,4 +1,4 @@
-// Authored JSON stays in the repository/sources jar. Runtime only receives exact numeric curves.
+// Authoring JSON stays in sources. Runtime EBA2 retains float64 clocks and every key, with float32 TRS.
 def curveAssets=rootProject.file('src/main/resources/assets/elder_bosses')
 def authoredCurves=fileTree(new File(curveAssets,'animations')) {
     include 'entity/promised_consort/source_*.animation.json'
@@ -13,7 +13,7 @@ def verifyCurves=tasks.register('verifyCompactAnimations') {
             def binary=new File(curveAssets,'animation_curves/'+relative.replace('.animation.json','.ebanim'))
             if(!binary.isFile())throw new GradleException('Missing compact animation; run python tools/shared/compile_animation_curves.py')
             binary.withDataInputStream { input ->
-                if(input.readInt()!=0x45424131)throw new GradleException('Invalid animation format: '+binary)
+                if(input.readInt()!=0x45424132)throw new GradleException('Invalid animation format: '+binary)
                 byte[] expected=new byte[32];input.readFully(expected)
                 def digest=java.security.MessageDigest.getInstance('SHA-256')
                 source.withInputStream { stream ->byte[] buffer=new byte[65536];int n;while((n=stream.read(buffer))!=-1)digest.update(buffer,0,n)}
@@ -22,6 +22,19 @@ def verifyCurves=tasks.register('verifyCompactAnimations') {
         }
     }
 }
+
+// Enforce the requested decimal100MB limit on the ordinary runtime artifact, not the sources JAR.
+def runtimeArchive=tasks.findByName('remapJar')!=null?tasks.named('remapJar'):tasks.named('jar')
+def verifyJarSize=tasks.register('verifyRuntimeJarSize') {
+    dependsOn runtimeArchive
+    inputs.file(runtimeArchive.flatMap { it.archiveFile })
+    doLast {
+        def archive=runtimeArchive.get().archiveFile.get().asFile
+        if(archive.length()>=100_000_000L)throw new GradleException('Runtime JAR must be below100MB: '+archive.length()+' bytes: '+archive)
+        logger.lifecycle('Runtime JAR size: '+archive.length()+' bytes (<100000000): '+archive.name)
+    }
+}
+tasks.named('build') { dependsOn verifyJarSize }
 tasks.named('processResources') {
     dependsOn verifyCurves
     exclude 'assets/elder_bosses/animations/entity/promised_consort/source_*.animation.json'

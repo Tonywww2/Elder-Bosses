@@ -42,7 +42,7 @@ public final class ClientConsortSourceEffects {
         if(mc.level==null || mc.player==null || mc.isPaused()) return;
         long tick=mc.level.getGameTime();if(tick==lastTick) return;lastTick=tick;BURSTS.values().removeIf(end->end<tick);
         var config=ElderBossesCommonConfig.VALUES.skillVfx();if(!config.enabled()) return;
-        for(var boss:mc.level.getEntitiesOfClass(PromisedConsortEntity.class,mc.player.getBoundingBox().inflate(config.renderDistance()))) {
+        for(var boss:ClientBossRenderIndex.nearbyConsorts(mc.player.getBoundingBox().inflate(config.renderDistance()))) {
             int budget=Math.min(64,config.particleBudgetPerBossPerTick());var list=boss.sourceVisuals().getList("Instances",Tag.TAG_COMPOUND);
             for(int index=0;index<list.size() && budget>0;index++) {
                 var tag=list.getCompound(index);int id=tag.getInt("FXR");if(!replaced(id)) continue;
@@ -75,7 +75,7 @@ public final class ClientConsortSourceEffects {
         Vec3 view=camera.getPosition();double time=tick+partial;var buffers=mc.renderBuffers().bufferSource();
         poses.pushPose();poses.translate(-view.x,-view.y,-view.z);
         try {
-            for(var boss:mc.level.getEntitiesOfClass(PromisedConsortEntity.class,new AABB(view,view).inflate(config.renderDistance()))) {
+            for(var boss:ClientBossRenderIndex.nearbyConsorts(new AABB(view,view).inflate(config.renderDistance()))) {
                 var list=boss.sourceVisuals().getList("Instances",Tag.TAG_COMPOUND);int count=0;
                 for(int i=0;i<list.size() && count<12;i++) {
                     var tag=list.getCompound(i);int id=tag.getInt("FXR");if(!gravityVisual(id)) continue;

@@ -38,10 +38,13 @@ public final class ClientMaleniaWings {
         });
     }
 
+    public static boolean hasCaptured() { return !FRAMES.isEmpty(); }
+
     public static void render(PoseStack poses, Camera camera, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) { clear(); return; }
         FRAMES.keySet().removeIf(boss -> boss.isRemoved() || boss.level() != mc.level || !visible(boss));
+        if (FRAMES.isEmpty()) return;
         if (!MaleniaWingShader.ready()) return;
         var view = camera.getPosition();
         var buffers = mc.renderBuffers().bufferSource();

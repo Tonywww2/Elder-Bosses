@@ -16,6 +16,7 @@ import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -30,6 +31,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 *///?}
 
@@ -91,13 +93,27 @@ public final class ClientGameEvents {
     }
 
     @SubscribeEvent
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) {
+            com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex.onEntityChanged(event.getEntity());
+        }
+    }
+
+    @SubscribeEvent
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         if (!event.getLevel().isClientSide()) {
             return;
         }
 
         com.tonywww.elder_bosses.client.vfx.ClientShaderWorldPass.clear();
+        com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex.onEntityChanged(event.getEntity());
         int entityId = event.getEntity().getId();
+        if (event.getEntity() instanceof com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortEntity) {
+            com.tonywww.elder_bosses.client.vfx.ClientConsortEnergyRenderer.remove(entityId);
+            com.tonywww.elder_bosses.client.vfx.ClientConsortHolyColumns.remove(entityId);
+            com.tonywww.elder_bosses.client.vfx.ClientConsortGreatLight.remove(entityId);
+            com.tonywww.elder_bosses.client.vfx.ClientConsortBladeTrails.remove(entityId);
+        }
         ClientBossMusic.onTrackingEnd(entityId);
         ClientBossStateStore.onTrackingEnd(entityId);
         ClientIndicatorStateStore.onTrackingEnd(entityId);
@@ -143,6 +159,9 @@ public final class ClientGameEvents {
     }
 
     private static void clearConsortTransientEffects() {
+        com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex.clear();
+        com.tonywww.elder_bosses.client.indicator.ClientIndicatorRenderer.clear();
+        com.tonywww.elder_bosses.client.vfx.ClientConsortBladeTrails.clear();
         PlatformAnimationQueryCleanup.clear();
         com.tonywww.elder_bosses.client.render.CompactModelPoses.clear();
         com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceFfx.clearCache();

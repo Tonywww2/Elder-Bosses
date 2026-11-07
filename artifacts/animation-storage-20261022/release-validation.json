@@ -1,0 +1,29 @@
+{
+  "baseline_bytes": 132193864,
+  "source_files_unchanged": 137,
+  "jars": [
+    {
+      "platform": "1.20.1-forge",
+      "path": "versions\\1.20.1-forge\\build\\libs\\elder_bosses-forge-0.1.0+1.20.1.jar",
+      "bytes": 92470960,
+      "decimal_MB": 92.47096,
+      "sha256": "75a98e50229b3d0597db0da0bcefb14faa7f25315ed41f9bea235d1e952052fa",
+      "eba2_files": 137,
+      "added_entries": [],
+      "removed_entries": [],
+      "changed_nonanimation_entries": [
+        "com/tonywww/elder_bosses/animation/CompactAnimation.class"
+      ],
+      "unexpected_changed_entries": [],
+      "reduction_percent": 30.048977159787082
+    },
+    {
+      "platform": "1.21.1-neoforge",
+      "path": "versions\\1.21.1-neoforge\\build\\libs\\elder_bosses-neoforge-0.1.0+1.21.1.jar",
+      "bytes": 92437022,
+      "decimal_MB": 92.437022,
+      "sha256": "57203d7156bdf7de1804c0e8d7978e9d1d1abf181966467ec9720b9e854b8155",
+      "eba2_files": 137
+    }
+  ]
+}

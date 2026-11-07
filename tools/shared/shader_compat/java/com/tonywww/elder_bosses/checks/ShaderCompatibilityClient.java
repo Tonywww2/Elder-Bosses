@@ -110,7 +110,7 @@ public final class ShaderCompatibilityClient {
             ShaderPerformanceClient.finish();
             require(linked && frames>0 && columnsDrawn && distortionDrawn,"Missing verified shader/column/distortion frames");
             if(!ShaderPerformanceClient.enabled()) require(haloCaptures>20 && haloDraws>=haloCaptures && haloRestores>20 && guiHaloDraws>0,"Missing actual Curios halo replay/matrix/GUI checks");
-            System.out.println("SHADER_CHECK PASS: all 9 custom programs linked"+(ShaderPerformanceClient.enabled()?"; performance scene timed":"/drawn")+"; production holy columns, scene distortion and through-wall indicator rendered; frames="+frames+"; halo captures/draws/restores/gui="+haloCaptures+"/"+haloDraws+"/"+haloRestores+"/"+guiHaloDraws);
+            System.out.println("SHADER_CHECK PASS: all "+programs.size()+" custom programs linked"+(ShaderPerformanceClient.enabled()?"; performance scene timed":"/drawn")+"; production holy columns, scene distortion and through-wall indicator rendered; frames="+frames+"; halo captures/draws/restores/gui="+haloCaptures+"/"+haloDraws+"/"+haloRestores+"/"+guiHaloDraws);
             mc.stop();
         }
     }
@@ -167,7 +167,7 @@ public final class ShaderCompatibilityClient {
         } catch(Exception exception) {throw new IllegalStateException(exception);}
         if(!linked) {
             try {
-                for(String spec:List.of("MaleniaParryCueShader:shader","MaleniaWingShader:shader","MaleniaEffectShader:shader","ConsortEnergyShader:shader",
+                for(String spec:List.of("MaleniaParryCueShader:shader","MaleniaWingShader:shader","MaleniaEffectShader:shader","MaleniaEffectShader:petalsShader","ConsortEnergyShader:shader",
                         "ConsortSourceShader:normal","ConsortSourceShader:add","ConsortSourceShader:mask","ClientConsortGravityDistortion:shader","platforms.client.GreatRuneHaloRenderType:energyShader")) {
                     String[] parts=spec.split(":");var field=Class.forName("com.tonywww.elder_bosses."+(parts[0].startsWith("platforms.")?"":"client.vfx.")+parts[0]).getDeclaredField(parts[1]);field.setAccessible(true);
                     var shader=(ShaderInstance)field.get(null);require(shader!=null,"Uninstalled "+spec);

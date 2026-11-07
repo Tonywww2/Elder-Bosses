@@ -15,6 +15,7 @@ import java.util.Map;
 public final class ClientMaleniaParryCue {
     private static final Map<String, IndicatorSnapshotPacket> WINDOWS = new LinkedHashMap<>();
     private ClientMaleniaParryCue() {}
+    public static boolean hasPendingEffects() { return !WINDOWS.isEmpty(); }
     public static void observe(IndicatorSnapshotPacket packet) {
         String key = packet.bossEntityId() + "/" + packet.indicatorId();
         if (!packet.instantGuardCue() || packet.state() == IndicatorSnapshotPacket.IndicatorState.EXPIRED) WINDOWS.remove(key);
@@ -26,6 +27,7 @@ public final class ClientMaleniaParryCue {
         if (mc.level == null) { clear(); return; }
         double now = mc.level.getGameTime() + partialTick;
         WINDOWS.values().removeIf(packet -> now >= packet.endTick());
+        if (WINDOWS.isEmpty()) return;
         if (!MaleniaParryCueShader.ready()) return;
         var drawn = new HashSet<Integer>();
         var buffers = mc.renderBuffers().bufferSource();

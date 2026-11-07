@@ -47,6 +47,8 @@ public final class ClientIndicatorStateStore {
                 .map(IndicatorHistory::current);
     }
 
+    public static boolean hasSnapshots() { return !SNAPSHOTS.isEmpty(); }
+
     public static List<IndicatorSnapshotPacket> snapshots() {
         return SNAPSHOTS.values().stream()
                 .map(IndicatorHistory::current)

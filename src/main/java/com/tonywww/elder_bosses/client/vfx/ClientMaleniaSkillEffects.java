@@ -29,6 +29,8 @@ public final class ClientMaleniaSkillEffects {
     private static long lastTick = Long.MIN_VALUE;
     private ClientMaleniaSkillEffects() {}
 
+    public static boolean hasPendingEffects() { return !STATE.isEmpty() || !CONTACTS.isEmpty(); }
+
     public static void observe(IndicatorSnapshotPacket packet, long now) {
         STATE.observe(packet, now); ClientMaleniaParryCue.observe(packet);
     }
@@ -148,18 +150,18 @@ public final class ClientMaleniaSkillEffects {
         poses.pushPose(); poses.translate(-view.x, -view.y, -view.z);
         try {
             ClientMaleniaPhantoms.render(poses, buffers, segments, view, now, distance);
-            // Flush the translucent model pass before changing the effect shader's mode.
+            // Finish the phantom model pass before submitting the flower's textured pass.
             buffers.endBatch();
-            if (MaleniaEffectShader.ready()) {
-                MaleniaEffectShader.mode(1);
+            if (MaleniaEffectShader.petalsReady()) {
                 var out = buffers.getBuffer(MaleniaEffectShader.PETALS);
                 for (var segment : segments) {
                     if (point(segment.packet().anchor()).distanceToSqr(view) <= distance * distance)
                         ClientMaleniaAeonia.render(out, poses.last(), segment, now);
                 }
                 buffers.endBatch(MaleniaEffectShader.PETALS);
-                MaleniaEffectShader.mode(0);
-                out = buffers.getBuffer(MaleniaEffectShader.EFFECT);
+            }
+            if (MaleniaEffectShader.ready()) {
+                var out = buffers.getBuffer(MaleniaEffectShader.EFFECT);
                 for (var segment : segments) {
                     if (point(segment.packet().anchor()).distanceToSqr(view) <= distance * distance)
                         ClientMaleniaAeonia.ground(out, poses.last(), segment, now);
@@ -186,7 +188,7 @@ public final class ClientMaleniaSkillEffects {
     private static Vec3 point(IndicatorSnapshotPacket.Point p) { return new Vec3(p.x(), p.y(), p.z()); }
     public static boolean hasWorldBloom(int id) {
         var level = Minecraft.getInstance().level;
-        if (level == null || !ElderBossesCommonConfig.VALUES.skillVfx().enabled() || !MaleniaEffectShader.ready()) return false;
+        if (level == null || !ElderBossesCommonConfig.VALUES.skillVfx().enabled() || !MaleniaEffectShader.petalsReady()) return false;
         return STATE.segments().stream().anyMatch(segment -> segment.packet().bossEntityId() == id
                 && ClientMaleniaAeonia.isFlower(segment) && level.getGameTime() >= segment.packet().activeTick()
                 && level.getGameTime() < segment.packet().endTick());

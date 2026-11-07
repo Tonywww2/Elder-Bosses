@@ -2469,8 +2469,8 @@
     "bosses.apply_configured_base_attributes": {
       "zh_name": "应用配置基础属性",
       "en_name": "Apply configured base attributes",
-      "zh_help": "默认开启，应用配置中的生命、攻击力、移动速度、索敌距离和击退抗性。关闭后，两个Boss在开战、读档和重置时保留实体已有的属性基础值。",
-      "en_help": "Enabled by default. Applies configured health, attack damage, movement speed, follow range and knockback resistance. Disable to retain both bosses' existing attribute bases when starting combat, loading or resetting.",
+      "zh_help": "默认开启，应用配置中的生命、攻击力、移动速度、索敌距离、击退抗性、护甲和盔甲韧性。",
+      "en_help": "Enabled by default",
       "default": true
     },
     "arena.allow_natural_spawns": {
@@ -2640,6 +2640,20 @@
       "zh_help": "",
       "en_help": "",
       "default": 0.75
+    },
+    "malenia.general.armor": {
+      "zh_name": "护甲",
+      "en_name": "Armor",
+      "zh_help": "",
+      "en_help": "",
+      "default": 10.0
+    },
+    "malenia.general.armor_toughness": {
+      "zh_name": "盔甲韧性",
+      "en_name": "Armor toughness",
+      "zh_help": "",
+      "en_help": "",
+      "default": 4.0
     },
     "malenia.general.max_active_players": {
       "zh_name": "参战人数上限",
@@ -3654,7 +3668,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.45
+      "default": 0.65
     },
     "malenia.skills.single_slash.damage.flat": {
       "zh_name": "固定伤害加值",
@@ -3740,7 +3754,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.42
+      "default": 0.55
     },
     "malenia.skills.double_slash.damage.stage1.flat": {
       "zh_name": "固定伤害加值",
@@ -3754,7 +3768,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.42
+      "default": 0.55
     },
     "malenia.skills.double_slash.damage.stage2.flat": {
       "zh_name": "固定伤害加值",
@@ -3846,7 +3860,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.34
+      "default": 0.45
     },
     "malenia.skills.rapid_slashes.opening_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -3860,7 +3874,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.5
+      "default": 0.7
     },
     "malenia.skills.rapid_slashes.finisher_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -3937,7 +3951,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.55
+      "default": 0.75
     },
     "malenia.skills.running_slash.damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4023,7 +4037,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.5
+      "default": 0.7
     },
     "malenia.skills.upward_combo.damage.stage1.flat": {
       "zh_name": "固定伤害加值",
@@ -4037,7 +4051,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.65
+      "default": 0.9
     },
     "malenia.skills.upward_combo.damage.stage2.flat": {
       "zh_name": "固定伤害加值",
@@ -4114,7 +4128,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.42
+      "default": 0.55
     },
     "malenia.skills.kick.damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4212,7 +4226,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.7
+      "default": 1.0
     },
     "malenia.skills.thrust.damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4413,7 +4427,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.45
+      "default": 0.6
     },
     "malenia.skills.retreat_slash.damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4533,7 +4547,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.22
+      "default": 0.3
     },
     "malenia.skills.waterfowl_dance.slash_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4635,7 +4649,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.6
+      "default": 0.85
     },
     "malenia.skills.scarlet_aeonia.dive_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4649,7 +4663,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.9
+      "default": 1.25
     },
     "malenia.skills.scarlet_aeonia.explosion_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4663,7 +4677,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.15
+      "default": 0.2
     },
     "malenia.skills.scarlet_aeonia.zone_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4784,7 +4798,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.65
+      "default": 0.9
     },
     "malenia.skills.scarlet_plunge.blade_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4798,7 +4812,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.45
+      "default": 0.6
     },
     "malenia.skills.scarlet_plunge.burst_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -4898,7 +4912,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.5
+      "default": 0.7
     },
     "malenia.skills.flying_slash.damage.stage1.flat": {
       "zh_name": "固定伤害加值",
@@ -4912,7 +4926,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.65
+      "default": 0.9
     },
     "malenia.skills.flying_slash.damage.stage2.flat": {
       "zh_name": "固定伤害加值",
@@ -5017,7 +5031,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.28
+      "default": 0.4
     },
     "malenia.skills.scarlet_phantoms.phantom_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -5031,7 +5045,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.75
+      "default": 1.05
     },
     "malenia.skills.scarlet_phantoms.dive_damage.flat": {
       "zh_name": "固定伤害加值",
@@ -5129,7 +5143,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 0.55
+      "default": 0.75
     },
     "malenia.skills.winged_sweep.damage.flat": {
       "zh_name": "固定伤害加值",
@@ -5179,6 +5193,20 @@
       "zh_help": "",
       "en_help": "",
       "default": 1.0
+    },
+    "promised_consort.general.armor": {
+      "zh_name": "护甲",
+      "en_name": "Armor",
+      "zh_help": "",
+      "en_help": "",
+      "default": 16.0
+    },
+    "promised_consort.general.armor_toughness": {
+      "zh_name": "盔甲韧性",
+      "en_name": "Armor toughness",
+      "zh_help": "",
+      "en_help": "",
+      "default": 8.0
     },
     "promised_consort.general.phase_two_health_ratio": {
       "zh_name": "二阶段触发生命比例",
@@ -8252,14 +8280,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220100.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220100.atkPhys": {
       "zh_name": "物理权重",
@@ -8308,14 +8336,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220110.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220110.atkPhys": {
       "zh_name": "物理权重",
@@ -8371,7 +8399,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220120.atkPhys": {
       "zh_name": "物理权重",
@@ -8427,7 +8455,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220121.atkPhys": {
       "zh_name": "物理权重",
@@ -8483,7 +8511,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220122.atkPhys": {
       "zh_name": "物理权重",
@@ -8539,7 +8567,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220123.atkPhys": {
       "zh_name": "物理权重",
@@ -8595,7 +8623,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220130.atkPhys": {
       "zh_name": "物理权重",
@@ -8644,14 +8672,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220131.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220131.atkPhys": {
       "zh_name": "物理权重",
@@ -8700,14 +8728,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220140.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220140.atkPhys": {
       "zh_name": "物理权重",
@@ -8756,14 +8784,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220150.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220150.atkPhys": {
       "zh_name": "物理权重",
@@ -8812,14 +8840,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220151.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220151.atkPhys": {
       "zh_name": "物理权重",
@@ -8868,14 +8896,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220160.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220160.atkPhys": {
       "zh_name": "物理权重",
@@ -8924,14 +8952,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220161.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220161.atkPhys": {
       "zh_name": "物理权重",
@@ -8987,7 +9015,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220162.atkPhys": {
       "zh_name": "物理权重",
@@ -9043,7 +9071,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220163.atkPhys": {
       "zh_name": "物理权重",
@@ -9092,14 +9120,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220170.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220170.atkPhys": {
       "zh_name": "物理权重",
@@ -9148,14 +9176,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220171.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220171.atkPhys": {
       "zh_name": "物理权重",
@@ -9204,14 +9232,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220180.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220180.atkPhys": {
       "zh_name": "物理权重",
@@ -9260,14 +9288,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220181.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220181.atkPhys": {
       "zh_name": "物理权重",
@@ -9323,7 +9351,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220190.atkPhys": {
       "zh_name": "物理权重",
@@ -9372,14 +9400,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220191.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220191.atkPhys": {
       "zh_name": "物理权重",
@@ -9428,14 +9456,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220200.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220200.atkPhys": {
       "zh_name": "物理权重",
@@ -9484,14 +9512,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220201.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220201.atkPhys": {
       "zh_name": "物理权重",
@@ -9547,7 +9575,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220202.atkPhys": {
       "zh_name": "物理权重",
@@ -9596,14 +9624,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220210.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220210.atkPhys": {
       "zh_name": "物理权重",
@@ -9659,7 +9687,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220211.atkPhys": {
       "zh_name": "物理权重",
@@ -9715,7 +9743,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220220.atkPhys": {
       "zh_name": "物理权重",
@@ -9771,7 +9799,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220221.atkPhys": {
       "zh_name": "物理权重",
@@ -9827,7 +9855,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220222.atkPhys": {
       "zh_name": "物理权重",
@@ -9883,7 +9911,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220223.atkPhys": {
       "zh_name": "物理权重",
@@ -9939,7 +9967,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220224.atkPhys": {
       "zh_name": "物理权重",
@@ -9995,7 +10023,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220225.atkPhys": {
       "zh_name": "物理权重",
@@ -10044,14 +10072,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220230.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220230.atkPhys": {
       "zh_name": "物理权重",
@@ -10100,14 +10128,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220231.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220231.atkPhys": {
       "zh_name": "物理权重",
@@ -10156,14 +10184,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 4.0
     },
     "promised_consort.skills.attacks.a5220232.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220232.atkPhys": {
       "zh_name": "物理权重",
@@ -10212,14 +10240,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220240.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220240.atkPhys": {
       "zh_name": "物理权重",
@@ -10268,14 +10296,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220241.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220241.atkPhys": {
       "zh_name": "物理权重",
@@ -10324,14 +10352,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220242.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220242.atkPhys": {
       "zh_name": "物理权重",
@@ -10380,14 +10408,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 5.0
     },
     "promised_consort.skills.attacks.a5220250.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220250.atkPhys": {
       "zh_name": "物理权重",
@@ -10436,14 +10464,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220251.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220251.atkPhys": {
       "zh_name": "物理权重",
@@ -10492,14 +10520,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 5.0
     },
     "promised_consort.skills.attacks.a5220252.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220252.atkPhys": {
       "zh_name": "物理权重",
@@ -10548,14 +10576,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 5.0
     },
     "promised_consort.skills.attacks.a5220260.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220260.atkPhys": {
       "zh_name": "物理权重",
@@ -10611,7 +10639,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220261.atkPhys": {
       "zh_name": "物理权重",
@@ -10667,7 +10695,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220262.atkPhys": {
       "zh_name": "物理权重",
@@ -10716,14 +10744,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220265.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220265.atkPhys": {
       "zh_name": "物理权重",
@@ -10779,7 +10807,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220270.atkPhys": {
       "zh_name": "物理权重",
@@ -10828,14 +10856,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220271.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220271.atkPhys": {
       "zh_name": "物理权重",
@@ -11052,14 +11080,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220290.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220290.atkPhys": {
       "zh_name": "物理权重",
@@ -11108,14 +11136,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 4.0
     },
     "promised_consort.skills.attacks.a5220310.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220310.atkPhys": {
       "zh_name": "物理权重",
@@ -11164,14 +11192,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220320.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220320.atkPhys": {
       "zh_name": "物理权重",
@@ -11220,14 +11248,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220321.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220321.atkPhys": {
       "zh_name": "物理权重",
@@ -11276,14 +11304,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220330.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220330.atkPhys": {
       "zh_name": "物理权重",
@@ -11339,7 +11367,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220331.atkPhys": {
       "zh_name": "物理权重",
@@ -11395,7 +11423,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220340.atkPhys": {
       "zh_name": "物理权重",
@@ -11451,7 +11479,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220341.atkPhys": {
       "zh_name": "物理权重",
@@ -11507,7 +11535,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220342.atkPhys": {
       "zh_name": "物理权重",
@@ -11563,7 +11591,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220343.atkPhys": {
       "zh_name": "物理权重",
@@ -11612,14 +11640,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220350.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220350.atkPhys": {
       "zh_name": "物理权重",
@@ -11668,14 +11696,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220360.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220360.atkPhys": {
       "zh_name": "物理权重",
@@ -11724,14 +11752,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220370.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220370.atkPhys": {
       "zh_name": "物理权重",
@@ -11780,14 +11808,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220371.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220371.atkPhys": {
       "zh_name": "物理权重",
@@ -11843,7 +11871,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220380.atkPhys": {
       "zh_name": "物理权重",
@@ -11899,7 +11927,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220390.atkPhys": {
       "zh_name": "物理权重",
@@ -11955,7 +11983,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220391.atkPhys": {
       "zh_name": "物理权重",
@@ -12004,14 +12032,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220400.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220400.atkPhys": {
       "zh_name": "物理权重",
@@ -12060,14 +12088,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220410.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220410.atkPhys": {
       "zh_name": "物理权重",
@@ -12116,14 +12144,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 1.0
     },
     "promised_consort.skills.attacks.a5220420.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220420.atkPhys": {
       "zh_name": "物理权重",
@@ -12179,7 +12207,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220430.atkPhys": {
       "zh_name": "物理权重",
@@ -12235,7 +12263,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220431.atkPhys": {
       "zh_name": "物理权重",
@@ -12291,7 +12319,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220432.atkPhys": {
       "zh_name": "物理权重",
@@ -12347,7 +12375,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220433.atkPhys": {
       "zh_name": "物理权重",
@@ -12403,7 +12431,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220434.atkPhys": {
       "zh_name": "物理权重",
@@ -12452,14 +12480,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 6.0
     },
     "promised_consort.skills.attacks.a5220435.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220435.atkPhys": {
       "zh_name": "物理权重",
@@ -12508,14 +12536,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 3.0
     },
     "promised_consort.skills.attacks.a5220436.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220436.atkPhys": {
       "zh_name": "物理权重",
@@ -12739,7 +12767,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220800.atkPhys": {
       "zh_name": "物理权重",
@@ -12795,7 +12823,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220810.atkPhys": {
       "zh_name": "物理权重",
@@ -12851,7 +12879,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220820.atkPhys": {
       "zh_name": "物理权重",
@@ -12907,7 +12935,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220830.atkPhys": {
       "zh_name": "物理权重",
@@ -12963,7 +12991,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220840.atkPhys": {
       "zh_name": "物理权重",
@@ -13124,14 +13152,14 @@
       "en_name": "Flat",
       "zh_help": "固定加值。",
       "en_help": "Flat addition.",
-      "default": 0.0
+      "default": 2.0
     },
     "promised_consort.skills.attacks.a5220900.attack_ratio": {
       "zh_name": "攻击力系数",
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220900.atkPhys": {
       "zh_name": "物理权重",
@@ -13187,7 +13215,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220910.atkPhys": {
       "zh_name": "物理权重",
@@ -13243,7 +13271,7 @@
       "en_name": "Attack ratio",
       "zh_help": "攻击力系数。",
       "en_help": "Attack damage coefficient.",
-      "default": 1.0
+      "default": 0.227272
     },
     "promised_consort.skills.attacks.a5220920.atkPhys": {
       "zh_name": "物理权重",

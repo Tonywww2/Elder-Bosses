@@ -1,0 +1,1235 @@
+[
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_000020.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_000020.ebanim",
+    "sha256": "de8fbff8cea0745215c253ea9722cad96b93706a25d2e16eec78c7e56bc676c3",
+    "keys": 8171,
+    "unique_tracks": 1081,
+    "bytes": 175742,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_002000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_002000.ebanim",
+    "sha256": "42ccd84b2e3684f4c90290fa5aa4d5287a84d1a929304b5bc9aa647cef73e9aa",
+    "keys": 12717,
+    "unique_tracks": 1084,
+    "bytes": 257514,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_002002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_002002.ebanim",
+    "sha256": "b89901adc602fd229a711ed5f625225fca4a0d269f766ab95fcf14da429c4e6e",
+    "keys": 11931,
+    "unique_tracks": 1085,
+    "bytes": 242978,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_002003.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_002003.ebanim",
+    "sha256": "c762e77cbc2347906fbdf4d61ce26fd8cc543afa0d7a4b1b7e012fd8f5a9de97",
+    "keys": 12065,
+    "unique_tracks": 1084,
+    "bytes": 244714,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_002100.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_002100.ebanim",
+    "sha256": "618288905bb86364bf1afdc6c7c37c9f4c573fe01cb76ad8d889b3cd9c279678",
+    "keys": 9902,
+    "unique_tracks": 1084,
+    "bytes": 201014,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003000.ebanim",
+    "sha256": "d1291b14a1caf4a91e7cad5b7b433d7b91a52a210e83512665d05afa45ba08bb",
+    "keys": 34098,
+    "unique_tracks": 1083,
+    "bytes": 638090,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003001.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003001.ebanim",
+    "sha256": "eafd12ec63470d604e675b2727af22949466e94cb4f743ebae70ad29d4751e86",
+    "keys": 33903,
+    "unique_tracks": 1083,
+    "bytes": 635450,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003002.ebanim",
+    "sha256": "bc5d07a600772d0262a13b179b99e2a0befed95df60b8563ff225a30edf2c64a",
+    "keys": 57512,
+    "unique_tracks": 1084,
+    "bytes": 1045834,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003003.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003003.ebanim",
+    "sha256": "0662998aba64eba3674de88ba43b6e64d0e0a2d98af6c610f6a7565111e3e62f",
+    "keys": 41735,
+    "unique_tracks": 1087,
+    "bytes": 776306,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003004.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003004.ebanim",
+    "sha256": "d6557416fac8359cb1f0cda8c1878896a8c960f18054a8b43a4213e70b9d623e",
+    "keys": 41493,
+    "unique_tracks": 1084,
+    "bytes": 758634,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003005.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003005.ebanim",
+    "sha256": "fb02a5892428cd63c00dfe09b8e822fdd324c602eea490b530a0b9763169b5aa",
+    "keys": 46193,
+    "unique_tracks": 1084,
+    "bytes": 852794,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003006.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003006.ebanim",
+    "sha256": "22480ff80829d3344d63131f1da3bfad25e1e58bac2f98c85ffb38ed2d181376",
+    "keys": 58700,
+    "unique_tracks": 1089,
+    "bytes": 1072134,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003007.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003007.ebanim",
+    "sha256": "d435bcfefaf0af99f108ed8e2c446505dc174e5d5e9dfee651a06e9ef867f067",
+    "keys": 43563,
+    "unique_tracks": 1085,
+    "bytes": 809938,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003008.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003008.ebanim",
+    "sha256": "623b6e2c53cea05ed713efd3a9a6c09b1bef1d0bd075f6e0a9c16a270f8ebdb2",
+    "keys": 35890,
+    "unique_tracks": 1084,
+    "bytes": 682774,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003009.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003009.ebanim",
+    "sha256": "fc70298c1bb2f093b72e3c3009b1be3e3e3f99ece0b585168983270681932341",
+    "keys": 31632,
+    "unique_tracks": 1087,
+    "bytes": 596186,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003010.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003010.ebanim",
+    "sha256": "47099cef8feda86ef53cbc2e731f854e9a01f357f00867a99a69da045414fc5e",
+    "keys": 62890,
+    "unique_tracks": 1084,
+    "bytes": 1136374,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003011.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003011.ebanim",
+    "sha256": "94cb62f77c8c177c893d407eac8e80d37b25e7f815bbf7470fe0f3901c09e0c7",
+    "keys": 59815,
+    "unique_tracks": 1085,
+    "bytes": 1090218,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003012.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003012.ebanim",
+    "sha256": "33dd173325666149d87d3c82952992a2ee7bc26fe7d215fe4db1033563176ae8",
+    "keys": 31261,
+    "unique_tracks": 1085,
+    "bytes": 592278,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003013.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003013.ebanim",
+    "sha256": "ea37480297aa08f4c46f5e82c4489f53fe6ae4c8af6a769876664799c82655d9",
+    "keys": 61372,
+    "unique_tracks": 1085,
+    "bytes": 1131638,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003014.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003014.ebanim",
+    "sha256": "aef700a9e0fac5176eb92d3854fb876e310312ed6c95c7d735db1a036c98b53e",
+    "keys": 42079,
+    "unique_tracks": 1085,
+    "bytes": 779618,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003015.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003015.ebanim",
+    "sha256": "3f83970fddf16eda6542df1bcc6a9529b69f2ac2de9d125aad117c5558615a74",
+    "keys": 49788,
+    "unique_tracks": 1085,
+    "bytes": 933258,
+    "max_xyz_error": 4.9609375309955794e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003016.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003016.ebanim",
+    "sha256": "66de2586c7cdccd3fd286e5cc47330f032a5932aab05609264821826990b0e41",
+    "keys": 30845,
+    "unique_tracks": 1085,
+    "bytes": 595998,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003017.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003017.ebanim",
+    "sha256": "b32a45bdc20306b6edfee0e4f44661b1a6e8bd143f88aeb33fd15ee383a446ae",
+    "keys": 81658,
+    "unique_tracks": 1094,
+    "bytes": 1518574,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003018.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003018.ebanim",
+    "sha256": "60fa96be63130357cb33ff924c1000babb18f06d46a0145a3539c52412a49445",
+    "keys": 27967,
+    "unique_tracks": 1085,
+    "bytes": 537138,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003019.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003019.ebanim",
+    "sha256": "48b36a1c4fb1dea65b935e788f41e70edf75c17c265f7d464537a7acc0c65d0a",
+    "keys": 37816,
+    "unique_tracks": 1085,
+    "bytes": 699058,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003020.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003020.ebanim",
+    "sha256": "d0fa20ce1c3025902010111074bda32991b6170d0ee1a4561d22efc837e82659",
+    "keys": 39751,
+    "unique_tracks": 1091,
+    "bytes": 758942,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003021.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003021.ebanim",
+    "sha256": "381dfd8077c336bc34faab8da3cfd6bd68e77c13f3c6c8d12edcc6e20e2f3434",
+    "keys": 30289,
+    "unique_tracks": 1083,
+    "bytes": 589050,
+    "max_xyz_error": 4.999999873689376e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003022.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003022.ebanim",
+    "sha256": "f762e1037075581d92757caf71978eeb9e6e2e92d49c1c5c0d57ade35ed48d3c",
+    "keys": 41417,
+    "unique_tracks": 1085,
+    "bytes": 772418,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003023.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003023.ebanim",
+    "sha256": "9274e15a606e8d659f736e8da044c4c8694ba9dc631cb34c0a0789c56aa927d4",
+    "keys": 35862,
+    "unique_tracks": 1084,
+    "bytes": 684294,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003024.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003024.ebanim",
+    "sha256": "3dc303f54094d6ca3c97bae7fa9f726495bbf0c27cd41704207d7dd4bdc312c1",
+    "keys": 41470,
+    "unique_tracks": 1084,
+    "bytes": 784834,
+    "max_xyz_error": 4.999999873689376e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003025.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003025.ebanim",
+    "sha256": "cbb79bfc1f9f0dc54ea885000ecf2980c97c160e5e1ff666282f9daed3dbf331",
+    "keys": 51942,
+    "unique_tracks": 1089,
+    "bytes": 979074,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003026.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003026.ebanim",
+    "sha256": "216d3d440ea5f0df807da01a45a395c57de601928e10411b59123164a227487a",
+    "keys": 29115,
+    "unique_tracks": 1089,
+    "bytes": 577094,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003028.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003028.ebanim",
+    "sha256": "425ad21a9ae42dd2b9ee4319949b0301049e40a65d2877c699330d4b3f6c42c7",
+    "keys": 67172,
+    "unique_tracks": 1084,
+    "bytes": 1235114,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003030.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003030.ebanim",
+    "sha256": "314c38f02f977be5f6853599cddcd55fde21e8a73310c16606fe5e2f55cdad6e",
+    "keys": 51081,
+    "unique_tracks": 1085,
+    "bytes": 972518,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003031.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003031.ebanim",
+    "sha256": "27ceb9d6cae103860336403ee065a835784523f6ce2766a1687513146173a38a",
+    "keys": 57770,
+    "unique_tracks": 1084,
+    "bytes": 1045194,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003032.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003032.ebanim",
+    "sha256": "c36095ea22f4a8f71e996b075f5628a1a7c34710660d68449e494f3e6f713a65",
+    "keys": 46602,
+    "unique_tracks": 1086,
+    "bytes": 860402,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003033.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003033.ebanim",
+    "sha256": "e426d6c41e886ecbc95b0710035cf7b28f9de6daff943cae26e79b5ff27353c9",
+    "keys": 23325,
+    "unique_tracks": 1085,
+    "bytes": 449278,
+    "max_xyz_error": 4.99511713769607e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003034.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003034.ebanim",
+    "sha256": "b401c534a2e15138b13a33dfb7500af3043943beaf256121170b98c969d6b094",
+    "keys": 23027,
+    "unique_tracks": 1085,
+    "bytes": 444658,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003035.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003035.ebanim",
+    "sha256": "7f6aaa799175a529f101cff23d5d6de44a9aeaba52ae092a98ac0284177ca001",
+    "keys": 39625,
+    "unique_tracks": 1083,
+    "bytes": 720670,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003036.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_003036.ebanim",
+    "sha256": "7cb6f658f1e9fc4d804cb8ca01d33a92622e6d12c21f0d5c2708149c0eb83ca9",
+    "keys": 50153,
+    "unique_tracks": 1083,
+    "bytes": 926230,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_004100.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_004100.ebanim",
+    "sha256": "d0cb3eced82c2ab8674f80d62991b00366da4e832efc9097de48b85c4597767c",
+    "keys": 37401,
+    "unique_tracks": 1084,
+    "bytes": 735894,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_004101.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_004101.ebanim",
+    "sha256": "4943a668994e6a2d84c923ef0caccad8034f3da701b0621de5fce10c6c641ee0",
+    "keys": 19712,
+    "unique_tracks": 1083,
+    "bytes": 399090,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_005000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_005000.ebanim",
+    "sha256": "10fe4d5b24c127958863b1545c0a398d926401b08d1621004ff80ca8e9fced8f",
+    "keys": 6280,
+    "unique_tracks": 1087,
+    "bytes": 137006,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_005001.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_005001.ebanim",
+    "sha256": "70e4d573a9ca7a58f6eba9d883d346ce2dfeca68af59d7ccf2576cdd374be503",
+    "keys": 5822,
+    "unique_tracks": 1085,
+    "bytes": 129838,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_005002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_005002.ebanim",
+    "sha256": "385e3264aa621d7b7ed4674bd2b9987fcfd8071dad8576e37cb45ea2ad076566",
+    "keys": 8293,
+    "unique_tracks": 1084,
+    "bytes": 173394,
+    "max_xyz_error": 4.98046858865564e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_005003.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_005003.ebanim",
+    "sha256": "78fddfa5007f4f4b2d40da16d355b836219cc3a4ee97922f2237bc862e0c909f",
+    "keys": 8623,
+    "unique_tracks": 1084,
+    "bytes": 179134,
+    "max_xyz_error": 4.98046858865564e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_006000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_006000.ebanim",
+    "sha256": "605fc4f009c26d0dd90aa0b3463739d7cb3af949dd466b823d14fa087807c742",
+    "keys": 12629,
+    "unique_tracks": 1085,
+    "bytes": 255178,
+    "max_xyz_error": 4.980468730764187e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_006002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_006002.ebanim",
+    "sha256": "9e99b41bd945fdb52ec38d0eed24c9617b5793c83d8779ceee497c545b9c9148",
+    "keys": 18386,
+    "unique_tracks": 1084,
+    "bytes": 354454,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_006003.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_006003.ebanim",
+    "sha256": "0ec72aba429afadca5f26c576e81913aeeb09d19d8b50c8e9e1f3137289cc2cd",
+    "keys": 18693,
+    "unique_tracks": 1085,
+    "bytes": 360238,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_007000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_007000.ebanim",
+    "sha256": "9f7d627b38f86ba4068d33c5f2d3dedd3bf740c83a51fcbe5a79661213af2ea1",
+    "keys": 10797,
+    "unique_tracks": 1085,
+    "bytes": 225158,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_007400.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_007400.ebanim",
+    "sha256": "2af1e8e182b1cb442de7325095e741f84809179375a0b6de433c3837a079ca11",
+    "keys": 26233,
+    "unique_tracks": 1084,
+    "bytes": 483534,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_007600.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_007600.ebanim",
+    "sha256": "b5e3704875669c4b23d47a759320513886902159682737ebe84310560a50dd06",
+    "keys": 25847,
+    "unique_tracks": 1086,
+    "bytes": 494662,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_008500.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_008500.ebanim",
+    "sha256": "f5b0757841bfdbd5cbf7df0ab5d3ec0d9e08839ecfad310937f70d9c9863de03",
+    "keys": 35876,
+    "unique_tracks": 1084,
+    "bytes": 649594,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_008501.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_008501.ebanim",
+    "sha256": "616df72bfc28323067e60aabe3789db7f042941b5fcff070e3df61eb28fdbbfe",
+    "keys": 36672,
+    "unique_tracks": 1083,
+    "bytes": 661070,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_008700.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_008700.ebanim",
+    "sha256": "96387bb921da3a3f9ba71e689a61a8a23a270eadb4e21d1bd097100860e83b09",
+    "keys": 43061,
+    "unique_tracks": 1085,
+    "bytes": 778398,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_009000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_009000.ebanim",
+    "sha256": "a9b1b38b185ef39699e1a2974c639b0652c68a5d291e2843ad82190ebed512d7",
+    "keys": 7950,
+    "unique_tracks": 916,
+    "bytes": 165502,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_009500.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_009500.ebanim",
+    "sha256": "ffff48d1ea5681ea3b1fe8f1091b95a58869b19fa45eeefbcc657460632568ee",
+    "keys": 2690,
+    "unique_tracks": 804,
+    "bytes": 59614,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_010000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_010000.ebanim",
+    "sha256": "9fa0127a31aa137d3f1e8df40139de1be93aa61a5ae9944308b9ea35c142366b",
+    "keys": 43004,
+    "unique_tracks": 1083,
+    "bytes": 809230,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_010001.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_010001.ebanim",
+    "sha256": "0bfb5830e2b6e2b1fbda9555cc3fd623683b9b20c3b091d909cdaadcd7d6a492",
+    "keys": 2696,
+    "unique_tracks": 1083,
+    "bytes": 71890,
+    "max_xyz_error": 4.980468872872734e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_011060.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_011060.ebanim",
+    "sha256": "cd8c08042db4962e97fe67b12de8b4fd725dfb164d951ad34164edfcdefc4572",
+    "keys": 50022,
+    "unique_tracks": 1084,
+    "bytes": 902454,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_011061.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_011061.ebanim",
+    "sha256": "7c23215912a4131c4bd485a60dda5b489b46e2cf518464ec02e2dfb2dd67b4b6",
+    "keys": 25916,
+    "unique_tracks": 1084,
+    "bytes": 500434,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020000.ebanim",
+    "sha256": "5614ac05beb68c061673aa671e72db62492c32dda22c1ee97ff7f0e0314dee99",
+    "keys": 20191,
+    "unique_tracks": 1084,
+    "bytes": 391394,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020001.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020001.ebanim",
+    "sha256": "bf4fe6caed594add37f11ca75f6db8866c09b473df5367fc09ce125620dcfac5",
+    "keys": 20936,
+    "unique_tracks": 1084,
+    "bytes": 406354,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020002.ebanim",
+    "sha256": "c52112e8729a87a97a6ce28e2d1b90d784efbbf18c32ea5698c0042a8fbf7af7",
+    "keys": 37091,
+    "unique_tracks": 1084,
+    "bytes": 673414,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020003.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020003.ebanim",
+    "sha256": "4c396e2ef4491bd19499f0bff77d533c83f545b9575cd96339301bd3fbe7d13d",
+    "keys": 22017,
+    "unique_tracks": 1084,
+    "bytes": 413414,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020004.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020004.ebanim",
+    "sha256": "c93dff2e20a00955643b892994bd1efbcfaea352dea67662819541e99ef20245",
+    "keys": 49611,
+    "unique_tracks": 1084,
+    "bytes": 911394,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020005.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020005.ebanim",
+    "sha256": "4af93b40cc1376adbcddebf39755aa8601655a0a0d7c96518ef89f5497b17d62",
+    "keys": 25410,
+    "unique_tracks": 1085,
+    "bytes": 493638,
+    "max_xyz_error": 4.98535158044433e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020006.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020006.ebanim",
+    "sha256": "b80b33252cfcf61d81b46b9f5bbb41a3aa4ffbefab0301a429de2eed8efe3cdf",
+    "keys": 31602,
+    "unique_tracks": 1084,
+    "bytes": 607654,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020007.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020007.ebanim",
+    "sha256": "e97d4d32c9a6db3cc449140555231f2903d27742c2911a902cc062d62b18a85b",
+    "keys": 37034,
+    "unique_tracks": 1083,
+    "bytes": 704510,
+    "max_xyz_error": 4.9609375309955794e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020008.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020008.ebanim",
+    "sha256": "ea98a93fb1177ba5df85e1cee78e5f574ac607f59b277a08f5c3f9fbffe88758",
+    "keys": 37757,
+    "unique_tracks": 1084,
+    "bytes": 717654,
+    "max_xyz_error": 4.999999873689376e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020009.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020009.ebanim",
+    "sha256": "d61d1315f92c740b8fec9e77920548592e4b77b442e9d5d9ffe687f8ff82bf53",
+    "keys": 35653,
+    "unique_tracks": 1082,
+    "bytes": 677686,
+    "max_xyz_error": 5.000000101063051e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020010.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020010.ebanim",
+    "sha256": "126149287a1f960dc90f12d8c794650dd26a8d0e8c4b62e4e614ea122efddc5e",
+    "keys": 45230,
+    "unique_tracks": 1085,
+    "bytes": 841118,
+    "max_xyz_error": 4.9609375309955794e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020011.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020011.ebanim",
+    "sha256": "0fae811fae8e73827b6a2e43e171e6c0480296ec23e69ad8bda0881156e05e1f",
+    "keys": 35220,
+    "unique_tracks": 1085,
+    "bytes": 673658,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_020013.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_020013.ebanim",
+    "sha256": "9e6c008390b54e1ed933147680908a461a808a0aa702f0bab8653e9db9480160",
+    "keys": 35917,
+    "unique_tracks": 1082,
+    "bytes": 682126,
+    "max_xyz_error": 5.000000101063051e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_030010.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_030010.ebanim",
+    "sha256": "2a268d7f0e481d8557a36a9f4fc044dda76eb29d06839f1bf034ba87c40eeaa5",
+    "keys": 6713,
+    "unique_tracks": 910,
+    "bytes": 143658,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_040000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_040000.ebanim",
+    "sha256": "ec171c620f9695b9f842eec40fdcbc4540d0a450749ae0cbafae5bb13feb83a7",
+    "keys": 2710,
+    "unique_tracks": 815,
+    "bytes": 60098,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_041000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_041000.ebanim",
+    "sha256": "67d9f6a278aca3b8c1ace647a3cfed9420e1ca17fb41451c11cb84476407ea43",
+    "keys": 2107,
+    "unique_tracks": 63,
+    "bytes": 34157,
+    "max_xyz_error": 4.932861408235567e-08
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_041001.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_041001.ebanim",
+    "sha256": "29ac8bdca5968b5878a3f54380cdf93c308a384758335a662f0a02431129d103",
+    "keys": 1966,
+    "unique_tracks": 63,
+    "bytes": 31337,
+    "max_xyz_error": 4.932861408235567e-08
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_041002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_041002.ebanim",
+    "sha256": "9a18bf27c411b0de65634392a7ef9841e2e27cfc88bdc76146448a7a04ddfc5b",
+    "keys": 1864,
+    "unique_tracks": 63,
+    "bytes": 29297,
+    "max_xyz_error": 4.994812119463177e-09
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_042000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_042000.ebanim",
+    "sha256": "3b7c101edd553b02cc30b528eb1968426a23f256f2e0c40e0498ab27afc9ca03",
+    "keys": 1242,
+    "unique_tracks": 13,
+    "bytes": 16208,
+    "max_xyz_error": 3.121948255468965e-10
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_920011.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_920011.ebanim",
+    "sha256": "f609e75d24d2fabca5039ff7a5f2720579c959f8dfe09c9ce0416d68133c60b6",
+    "keys": 37926,
+    "unique_tracks": 1084,
+    "bytes": 675954,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_930013.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_930013.ebanim",
+    "sha256": "a1512bace4ebb5edb20a7bea4d11cb15f2e7ce718986831faad9e252cd562b4e",
+    "keys": 56987,
+    "unique_tracks": 1085,
+    "bytes": 1048638,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_934100.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_934100.ebanim",
+    "sha256": "7b0e0c02a12d2d20ddbc8f7b9e1a89f7fb37fe8fad62ad8de0736da37a6b496c",
+    "keys": 31948,
+    "unique_tracks": 1085,
+    "bytes": 629898,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_934101.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\entity\\promised_consort\\source_934101.ebanim",
+    "sha256": "4de800b117ce32f29bce579ac0c1ed972da215b9ac7381e67e6caf04cbcb545f",
+    "keys": 21674,
+    "unique_tracks": 1083,
+    "bytes": 435950,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\locomotion.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\locomotion.ebanim",
+    "sha256": "57cbaf6ce3d4fdfee011ee46d0216073d3e6e96e26d9f632f92a8ac3c7e8c1ed",
+    "keys": 126278,
+    "unique_tracks": 3977,
+    "bytes": 1500045,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0000020.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0000020.ebanim",
+    "sha256": "7e038d97fbefcb4565d7b8f679422a5100b64c936b1535a33fcca9f9e704130c",
+    "keys": 11675,
+    "unique_tracks": 706,
+    "bytes": 205500,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0002000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0002000.ebanim",
+    "sha256": "d512130f8c540617b1b37f181257187bf1a1d92eefb15f1904498fbda833f9cc",
+    "keys": 14334,
+    "unique_tracks": 706,
+    "bytes": 245880,
+    "max_xyz_error": 4.98046858865564e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0002001.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0002001.ebanim",
+    "sha256": "ac65082b52c2dbb5b6d028e46f18868f59bb22f64be3525bf60182724e8711f5",
+    "keys": 15486,
+    "unique_tracks": 707,
+    "bytes": 259004,
+    "max_xyz_error": 4.98046858865564e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0002002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0002002.ebanim",
+    "sha256": "cdd2947966de58d97624701f2504da4622b3f4ec2b176093d79acb8b9ca2686d",
+    "keys": 13519,
+    "unique_tracks": 710,
+    "bytes": 231596,
+    "max_xyz_error": 4.98046858865564e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0002003.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0002003.ebanim",
+    "sha256": "9473b099cae54371a012cb2f87cea4eb62e38dd275b197d5adf61727657b14ff",
+    "keys": 13430,
+    "unique_tracks": 710,
+    "bytes": 229136,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0002100.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0002100.ebanim",
+    "sha256": "b69f307c1a9dd0f6e30e41013aea66f5a0ad3dd9d981a67f2633044527f158c5",
+    "keys": 11109,
+    "unique_tracks": 709,
+    "bytes": 183012,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003000.ebanim",
+    "sha256": "91fea24bbd6903e41fd4491f5b762f04f62c96ce2b6ad340f5e46089402a9166",
+    "keys": 53252,
+    "unique_tracks": 713,
+    "bytes": 709068,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003001.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003001.ebanim",
+    "sha256": "3262e0f234d985f9dc1229eaf536f312faac4e7c7185544ba099b24811f34ea6",
+    "keys": 29705,
+    "unique_tracks": 711,
+    "bytes": 424920,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003002.ebanim",
+    "sha256": "329fc431c8dabc6f1d140c6dedcb6389c15810df98c6e362825c3ea0b7195aaf",
+    "keys": 43929,
+    "unique_tracks": 713,
+    "bytes": 583228,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003003.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003003.ebanim",
+    "sha256": "35bdac5151ebeb3c1c342a3f9f9909ed5e9c46ec4900f4f4c87d5538297b4191",
+    "keys": 37080,
+    "unique_tracks": 713,
+    "bytes": 508088,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003004.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003004.ebanim",
+    "sha256": "9d07b4f3e148c28d807a8efbf4f61e732f3af084d842310bedbfda7beaf24205",
+    "keys": 55951,
+    "unique_tracks": 712,
+    "bytes": 734584,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003005.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003005.ebanim",
+    "sha256": "aba3b6e207cc73cb57a850d421acb96e3bd3bf2d6e366ec9c6a289569b01fa25",
+    "keys": 41449,
+    "unique_tracks": 710,
+    "bytes": 584396,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003006.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003006.ebanim",
+    "sha256": "9585c5669e592e37c3588fcf5103af499719d71b07958abbc5b9a6013ef66f42",
+    "keys": 92091,
+    "unique_tracks": 712,
+    "bytes": 1180584,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003007.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003007.ebanim",
+    "sha256": "9188af422444163f63884c42b61ba263d7897aeb2a2971450b165b33a8a845aa",
+    "keys": 47001,
+    "unique_tracks": 711,
+    "bytes": 639340,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003008.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003008.ebanim",
+    "sha256": "6ff306a9838dc7cecbefcec3c965b30f058ed87cccd4b22acda4421e7b34c1f1",
+    "keys": 57318,
+    "unique_tracks": 711,
+    "bytes": 734400,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003009.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003009.ebanim",
+    "sha256": "face3b01f6af7ccfdfd71f96b191c53e8d0a88430c7d4792ed7d2ea448856859",
+    "keys": 52131,
+    "unique_tracks": 713,
+    "bytes": 702748,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003010.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003010.ebanim",
+    "sha256": "6fa76583e38bad9e2a4c3a18cc446bb21914a422eac3136a14697d30dd6e8559",
+    "keys": 120972,
+    "unique_tracks": 711,
+    "bytes": 1557820,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003011.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003011.ebanim",
+    "sha256": "64cea1a4507c88c5f560273d19141c21c126e4b40c5f02e70bf1388de3a32ae9",
+    "keys": 63842,
+    "unique_tracks": 710,
+    "bytes": 857816,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003012.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003012.ebanim",
+    "sha256": "dbe7d987a9b3a8ceb8015082a54bcb8b1ce35b94cd934c533245610cccf1d149",
+    "keys": 44536,
+    "unique_tracks": 713,
+    "bytes": 593248,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003013.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003013.ebanim",
+    "sha256": "bdd682617e5e93f3b2e2eedb55d193af3909654aa2ad776dd3787f11964886e6",
+    "keys": 47176,
+    "unique_tracks": 711,
+    "bytes": 647620,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003014.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003014.ebanim",
+    "sha256": "ef4af344ebf5c5ceefc664f7f3c418869432003941232a695560104a41e950a1",
+    "keys": 46404,
+    "unique_tracks": 713,
+    "bytes": 631728,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003015.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003015.ebanim",
+    "sha256": "79dd5409f2804275979ad94b7a4e435fe1fa6b0bb9cfc2893c28ce1cc48448d3",
+    "keys": 51010,
+    "unique_tracks": 711,
+    "bytes": 664800,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003016.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003016.ebanim",
+    "sha256": "37f212ea07dcdf5a312f780e21dadbaddb4fe756f19a322da469e7503f4b24a0",
+    "keys": 54490,
+    "unique_tracks": 711,
+    "bytes": 735200,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003017.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003017.ebanim",
+    "sha256": "4c22a7784388c2c5b1499ac72ad4c382626c96db04955333c7a6bb4d6d64edba",
+    "keys": 71523,
+    "unique_tracks": 710,
+    "bytes": 961336,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003019.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003019.ebanim",
+    "sha256": "9652bacccadd32b4a9d2df7167aa7334db55ef597e45e951e67664eaa1dfdc2f",
+    "keys": 178475,
+    "unique_tracks": 1170,
+    "bytes": 2894116,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003020.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003020.ebanim",
+    "sha256": "0115dfce05fabc9fa28f7e7b303e13d75d6f37979c1dda60d0e8a9309272cf03",
+    "keys": 53698,
+    "unique_tracks": 711,
+    "bytes": 697340,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003021.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003021.ebanim",
+    "sha256": "fc282c71cdd74fb0db17c4a450906262bc7dcc9a5e2636846cee319c974272a9",
+    "keys": 48810,
+    "unique_tracks": 712,
+    "bytes": 646864,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003022.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003022.ebanim",
+    "sha256": "05a1905a1c3c03022f5fd8d0298af949fc1f62ef52840728323378064e44a6fc",
+    "keys": 40228,
+    "unique_tracks": 712,
+    "bytes": 569104,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003024.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003024.ebanim",
+    "sha256": "d4b90ddd84d012aedcaee2231d1b9d6cc0796933b12f22a9c98a23cc08cde9e2",
+    "keys": 41432,
+    "unique_tracks": 712,
+    "bytes": 561804,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003025.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003025.ebanim",
+    "sha256": "39602b5c753e9687ef6b36718d396addb22b21deef33eac2f995bc88a4deccfd",
+    "keys": 42166,
+    "unique_tracks": 711,
+    "bytes": 547260,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003026.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003026.ebanim",
+    "sha256": "bf8f99cbf20264fc05f573a8c1e1b545f4ee07a66039194d9a2bfde3d30ce0df",
+    "keys": 22976,
+    "unique_tracks": 711,
+    "bytes": 333500,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003027.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003027.ebanim",
+    "sha256": "a8bfb5f5fc4e60d1b9051d7a632794c9995ccb5778de10613e57c12b971bda20",
+    "keys": 39712,
+    "unique_tracks": 713,
+    "bytes": 540148,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003028.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003028.ebanim",
+    "sha256": "65f4159df691ca9087243baaa156eaeef3e862cebde39e252a68ee29ae2234ef",
+    "keys": 33101,
+    "unique_tracks": 712,
+    "bytes": 449764,
+    "max_xyz_error": 4.990234288015927e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003029.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003029.ebanim",
+    "sha256": "a6cf78c25e1a74611f9bc1412de90bce98417600919898200559d1b71d38e730",
+    "keys": 48219,
+    "unique_tracks": 713,
+    "bytes": 667748,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003030.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003030.ebanim",
+    "sha256": "5aa2ecb7bfa90572949ea3e3571dc71ba7afd4da6bc1d6b6302db3b1c8dda89c",
+    "keys": 59669,
+    "unique_tracks": 711,
+    "bytes": 796280,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003031.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003031.ebanim",
+    "sha256": "b99409266a3d41468d13bf2625f7e835cc77451af1a78e115de2c5504a888603",
+    "keys": 31234,
+    "unique_tracks": 713,
+    "bytes": 434028,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003032.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003032.ebanim",
+    "sha256": "8df4257fe659d0ecf67686c265af37718b9060a85795a94f1c20790e964ac80d",
+    "keys": 29679,
+    "unique_tracks": 712,
+    "bytes": 416324,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003033.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003033.ebanim",
+    "sha256": "c6cfb3ffcdba7d4555153ca03825bdee9db5ca35f02643a7d7af128c6c5b4060",
+    "keys": 79729,
+    "unique_tracks": 712,
+    "bytes": 1046324,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003034.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003034.ebanim",
+    "sha256": "3230a3409fbaff67f63ed36228128b038835dd77d82ec1b1a9dbe96fe3ca59fe",
+    "keys": 53562,
+    "unique_tracks": 714,
+    "bytes": 720232,
+    "max_xyz_error": 4.990234288015927e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003035.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003035.ebanim",
+    "sha256": "9f620c09b1b6afb4cfc5bd1fa044d3eebe2e7860ed95182ebce2e3a822ccd7a6",
+    "keys": 63169,
+    "unique_tracks": 714,
+    "bytes": 796292,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003036.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003036.ebanim",
+    "sha256": "386ae17ddc599d069ddc65c1e05cf6f071d97981402fcefeca95133865b79d15",
+    "keys": 55992,
+    "unique_tracks": 713,
+    "bytes": 722588,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003037.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003037.ebanim",
+    "sha256": "44ea1032f67b4355430e43722d7a6d6c64ef1e9d1e241a9a2c987b15fdeaf636",
+    "keys": 66236,
+    "unique_tracks": 712,
+    "bytes": 953404,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0003038.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0003038.ebanim",
+    "sha256": "a36d4b5caeef870b001cc5c7715778aecf11b3972bfbf38b2547f765d61dc386",
+    "keys": 238957,
+    "unique_tracks": 712,
+    "bytes": 2805564,
+    "max_xyz_error": 4.921874960928108e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0004100.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0004100.ebanim",
+    "sha256": "15217c99e4d4f3f85e5760d0f8ad0be0fb69dd363afeef04764e51907b62b05d",
+    "keys": 77048,
+    "unique_tracks": 714,
+    "bytes": 1023792,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0008100.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0008100.ebanim",
+    "sha256": "15f57504ba29146780fbe8f9918a7f152fa6895ba5190c0642b77f4eafe5cc30",
+    "keys": 47402,
+    "unique_tracks": 711,
+    "bytes": 654280,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0009000.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0009000.ebanim",
+    "sha256": "8b7ea08656efca6e85bb008a9d52e359cfcd4332136e11b248b6e221623003a7",
+    "keys": 63925,
+    "unique_tracks": 711,
+    "bytes": 891000,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0020001.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0020001.ebanim",
+    "sha256": "f25c9d161e37e19fad60da2a11ce837d72024b4daf619a30c063c9d02c056c4d",
+    "keys": 95916,
+    "unique_tracks": 711,
+    "bytes": 1312380,
+    "max_xyz_error": 5.000000555810402e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_0020002.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_0020002.ebanim",
+    "sha256": "1e6ab114d9d5ceb89b679e14d3e0944620c844172346a3c4ef66cbee6fcb55ee",
+    "keys": 180425,
+    "unique_tracks": 1167,
+    "bytes": 2913884,
+    "max_xyz_error": 4.921874960928108e-06
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_1003030.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_1003030.ebanim",
+    "sha256": "402b55a27c61bc85dff255b9c7c4845cb5de309a99b2d28d27403aabccbb6a13",
+    "keys": 59781,
+    "unique_tracks": 714,
+    "bytes": 812112,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_1003031.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_1003031.ebanim",
+    "sha256": "cb424054c4cd6ef760a89dc6d0d9f20242fa70791c2b8820c95a4402b852b812",
+    "keys": 47247,
+    "unique_tracks": 713,
+    "bytes": 633348,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_1003032.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_1003032.ebanim",
+    "sha256": "db8c1e70db398cb2efc86a0d17c3538efcd041327bfe943e7be1398dfe311194",
+    "keys": 55587,
+    "unique_tracks": 713,
+    "bytes": 733108,
+    "max_xyz_error": 4.999999987376214e-07
+  },
+  {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\malenia\\source\\source_1003033.animation.json",
+    "binary": "src\\main\\resources\\assets\\elder_bosses\\animation_curves\\malenia\\source\\source_1003033.ebanim",
+    "sha256": "4e13ff3897c63a85229fde24ee4fc3c3d9bbde6231190ed2c66f85ab55630975",
+    "keys": 60265,
+    "unique_tracks": 713,
+    "bytes": 805848,
+    "max_xyz_error": 4.999999987376214e-07
+  }
+]

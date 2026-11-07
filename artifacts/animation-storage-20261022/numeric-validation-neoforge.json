@@ -1,0 +1,35 @@
+{
+  "files": 137,
+  "retained_keys": 5769337,
+  "channels": 230779,
+  "render_samples": 14539077,
+  "max_xyz_key_error": 5.000000101063051E-6,
+  "max_rotation_error_radians": 9.5367431640625E-7,
+  "max_position_error_model_units": 2.44140625E-4,
+  "max_scale_error": 1.1920928955078125E-7,
+  "max_fk_joint_error_blocks": 7.277313385491109E-7,
+  "max_fk_attachment_error_blocks": 1.7214487737364136E-6,
+  "baseline_gecko_error_by_channel": [
+    5.169878828456423E-26,
+    2.842170943040401E-14,
+    0.0
+  ],
+  "optimization_interpolation_delta_by_channel": [
+    8.453938704633401E-8,
+    4.999999873689376E-6,
+    4.998779390419372E-9
+  ],
+  "max_position_error_witness": {
+    "source": "src\\main\\resources\\assets\\elder_bosses\\animations\\entity\\promised_consort\\source_003021.animation.json",
+    "clip": "animation.promised_consort.source_003021",
+    "bone": "frame_001",
+    "axis": 1,
+    "seconds": 4.3750001175,
+    "gecko": 2330.2972444163693,
+    "before": 2330.2972444163693,
+    "after": 2330.297240627307,
+    "baseline_gecko_float_error": 0.0,
+    "candidate_gecko_float_error": 2.44140625E-4,
+    "optimization_delta": 3.7890622479608282E-6
+  }
+}

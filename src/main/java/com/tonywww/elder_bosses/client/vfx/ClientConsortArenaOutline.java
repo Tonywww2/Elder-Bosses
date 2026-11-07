@@ -71,13 +71,14 @@ public final class ClientConsortArenaOutline {
         }
     }
     private ClientConsortArenaOutline() {}
+    public static boolean hasEffects() { return !ARENAS.isEmpty(); }
     public static void clear() {ARENAS.clear();level=null;lastTick=Long.MIN_VALUE;}
     public static void tick() {
         var mc=Minecraft.getInstance();
         if(level!=mc.level) {clear();level=mc.level;}
         if(mc.level==null || !ElderBossesCommonConfig.VALUES.indicators().enabled()) {ARENAS.clear();return;}
         long now=mc.level.getGameTime();if(lastTick==now) return;lastTick=now;
-        for(var entity:mc.level.entitiesForRendering()) {
+        for(var entity:ClientBossRenderIndex.sources()) {
             if(entity instanceof PromisedConsortEntity boss && !boss.arenaBoundary().isEmpty() && boss.isAlive()
                     && PromisedConsortArenaBoundary.active(boss.combatState()) && ARENAS.size()<MAX_ARENAS && !ARENAS.containsKey(boss.getId()))
                 ARENAS.put(boss.getId(),new State(boss));

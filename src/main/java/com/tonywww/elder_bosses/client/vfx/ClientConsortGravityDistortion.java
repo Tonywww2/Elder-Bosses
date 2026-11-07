@@ -59,7 +59,7 @@ public final class ClientConsortGravityDistortion {
         Vec3 view = camera.getPosition();
         var lenses = new ArrayList<Lens>();
         double time=gameTick+partialTick;
-        for (var entity : minecraft.level.entitiesForRendering()) {
+        for (var entity : ClientBossRenderIndex.sources()) {
             if (entity.isRemoved() || entity.distanceToSqr(view) > config.renderDistance() * config.renderDistance()) continue;
             double radius;
             double height;

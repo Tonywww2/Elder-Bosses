@@ -35,7 +35,7 @@ public final class ClientConsortSourceFfxRenderer {
         double now=(tick+partial)/20;Vec3 cameraPoint=camera.getPosition();
         var buffers=mc.renderBuffers().bufferSource();
         var usedTypes=new LinkedHashSet<RenderType>();
-        for(var boss:mc.level.getEntitiesOfClass(PromisedConsortEntity.class,new AABB(cameraPoint,cameraPoint).inflate(config.renderDistance()))) {
+        for(var boss:ClientBossRenderIndex.nearbyConsorts(new AABB(cameraPoint,cameraPoint).inflate(config.renderDistance()))) {
             int budget=config.particleBudgetPerBossPerTick();
             var instances=boss.sourceVisuals().getList("Instances",Tag.TAG_COMPOUND);
             var list=new ArrayList<CompoundTag>(instances.size());

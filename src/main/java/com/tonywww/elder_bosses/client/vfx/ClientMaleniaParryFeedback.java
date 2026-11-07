@@ -17,6 +17,7 @@ import java.util.Deque;
 public final class ClientMaleniaParryFeedback {
     private static final Deque<Flash> FLASHES = new ArrayDeque<>();
     private ClientMaleniaParryFeedback() {}
+    public static boolean hasPendingEffects() { return !FLASHES.isEmpty(); }
 
     public static void observe(MaleniaHitFeedbackPacket packet) {
         if (packet.result() != MaleniaHitFeedbackPacket.Result.INSTANT_GUARD) return;
@@ -45,6 +46,7 @@ public final class ClientMaleniaParryFeedback {
         if (mc.level == null) { clear(); return; }
         double now = mc.level.getGameTime() + partialTick;
         FLASHES.removeIf(flash -> now - flash.tick() >= 10 || now < flash.tick());
+        if (FLASHES.isEmpty()) return;
         if (!MaleniaParryCueShader.ready() || !ElderBossesCommonConfig.VALUES.skillVfx().enabled()) return;
         var buffers = mc.renderBuffers().bufferSource();
         Vec3 view = camera.getPosition();
