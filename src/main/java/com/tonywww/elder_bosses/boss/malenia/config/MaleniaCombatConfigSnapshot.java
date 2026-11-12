@@ -120,7 +120,7 @@ public record MaleniaCombatConfigSnapshot(
     }
 
     private static Targeting defaultTargeting() {
-        return new Targeting(0.45, 0.35, 0.10, 0.10, 160, 18.0);
+        return new Targeting(0.45, 0.35, 0.10, 0.10, 160, 18.0, 0.10);
     }
 
     static Selector defaultSelector() {
@@ -299,7 +299,8 @@ public record MaleniaCombatConfigSnapshot(
             double itemUseWeight,
             double interruptWeight,
             int recentDamageWindowTicks,
-            double rangedDeflectDistance
+            double rangedDeflectDistance,
+            double creatureTargetWeight
         ) {
         public Targeting {
             requireNonNegativeFinite(distanceWeight, "targeting.distanceWeight");
@@ -311,6 +312,7 @@ public record MaleniaCombatConfigSnapshot(
             }
             requirePositive(recentDamageWindowTicks, "targeting.recentDamageWindowTicks");
             requirePositiveFinite(rangedDeflectDistance, "targeting.rangedDeflectDistance");
+            requireFraction(creatureTargetWeight, "targeting.creatureTargetWeight");
         }
         }
 

@@ -331,10 +331,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         if(restoring!=null) {restoreNow(restoring);restoring=null;}
         long now=worldMicros();activated.clear();effectExpiry.entrySet().removeIf(e->e.getValue()!=Long.MAX_VALUE && e.getValue()<=now);
         resetContacts(segmentHits.expire(now));
-        LivingEntity target=owner.getTarget();
-        if(target==null || !target.isAlive() || owner.isAttackImmune(target) || target.level()!=owner.level())
-            owner.setTarget(owner.visibleEligibleTargets().stream().filter(e->!owner.isAttackImmune(e))
-                    .min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null));
+        owner.maintainSourceTarget(idle());
         if(!initialized) {
             // Map20012810 replaces the looping cutscene wait30010 with20010
             // when the arena is entered. Minecraft encounter wake is that gate.
@@ -861,7 +858,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             for(int step=0;step<=samples;step++) {
             long world=samples==0?first:first+(last-first)*step/samples;
             var area=liveContact(key.actor().taeId())?PromisedConsortSourceGroundAreas.forEvent(owner,frame,key.event(),world):warnings.area(key.actor(),key.event());
-            if(area!=null) for(var target:owner.level().getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,area.bounds(),e->e.isAlive() && !owner.isAttackImmune(e) && canDamageSegment(key.actor(),e.getUUID())
+            if(area!=null) for(var target:owner.level().getEntitiesOfClass(LivingEntity.class,area.bounds(),e->e!=owner && e.isAlive() && !owner.isAttackImmune(e) && canDamageSegment(key.actor(),e.getUUID())
                     && window.hit.getOrDefault(e.getUUID(),0)<maximumHits && window.lastHit.getOrDefault(e.getUUID(),-1L)!=throughWorld/GAME_TICK_MICROS)) {
                 if(!area.contains(target.getX(),target.getY(),target.getZ())) continue;
                 boolean hit=damage(target,key.actor(),key.event(),attack.id());

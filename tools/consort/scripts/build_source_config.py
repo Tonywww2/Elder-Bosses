@@ -33,6 +33,7 @@ def main():
         for name,value in zip(['width','height','slow_ticks','fast_ticks','halo_radius','halo_ticks'],values):
             number(f'visuals.holy_columns.{profile}.{name}',value,.1 if name in ['width','height','halo_radius'] else 0 if name=='halo_ticks' else 1,128 if name in ['width','height','halo_radius'] else 1200)
     flag('grab.instant_kill_enabled',True)
+    flag('grab.grab_creatures',True)
     number('grab.damage.flat',20)
     number('grab.damage.attack_ratio',2,0,4096)
     for area in read('source_ground_areas')['areas']:

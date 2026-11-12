@@ -124,7 +124,7 @@ public record MaleniaSourceProgram(MaleniaActionId id, ActionTimeline timeline, 
         }
         if(id==MaleniaActionId.GRAB_IMPALE) {
             var s=c.grabImpale();var grab=new Grab(range*s.range(),range*s.width(),hit(c,id,0,"grab",phase),
-                    hit(c,id,1,"impale",phase),hit(c,id,2,"throw",phase),Math.max(1,(int)Math.ceil(65.0/30*rate)),Math.max(2,(int)Math.ceil(151.0/30*rate)));
+                    hit(c,id,1,"impale",phase),hit(c,id,2,"throw",phase),Math.max(1,(int)Math.ceil(65.0/30*rate)),Math.max(2,(int)Math.ceil(151.0/30*rate)),s.grabCreatures());
             for(int tick=(int)Math.floor(first*rate);tick<(int)Math.ceil(last*rate);tick++)intents.add(new MaleniaActionPlan.ScheduledIntent(tick,grab));
         }
         if(id==MaleniaActionId.SCARLET_AEONIA) {

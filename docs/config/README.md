@@ -332,7 +332,7 @@ fade_ticks = 40
 
 ### 拉塔恩地面范围与命中模式（2026-09-30）
 
-`[promised_consort.skills.hit_detection].simple_ranges` 默认为 `true`，使用简单地面范围；设为 `false` 使用当前原姿态轨迹判定。两版均显示逐段匹配的地面预警。全部招式的地面范围、轨迹、弹体和投技捕获范围统一由 `promised_consort.skills.range_percent` 控制，100为当前基准；逐段角度、尺寸和技能速度为内部基准。接近与短暂退让距离继续配置。完整说明见[原作技能配置](promised-consort-source-skills.md)。当前拉塔恩技能子树为1557项，主配置合计2069项。
+`[promised_consort.skills.hit_detection].simple_ranges` 默认为 `true`，使用简单地面范围；设为 `false` 使用当前原姿态轨迹判定。两版均显示逐段匹配的地面预警。全部招式的地面范围、轨迹、弹体和投技捕获范围统一由 `promised_consort.skills.range_percent` 控制，100为当前基准；逐段角度、尺寸和技能速度为内部基准。接近与短暂退让距离继续配置。完整说明见[原作技能配置](promised-consort-source-skills.md)。当前拉塔恩技能子树为1559项，主配置合计2082项。
 
 每次成功投技都会在原配对判定时刻结算一次圣属性技能伤害，首次同时施加魅惑。关闭`[promised_consort.skills.grab].instant_kill_enabled`后，再次抓住抓取前已被魅惑的玩家会造成基础投技伤害的2倍，固定伤害与攻击力项一起翻倍；开启时重复魅惑投技仍执行秒杀。普通伤害使用原版护甲、抗性和模组钩子。伤害读取当前配置，重载后生效：
 
@@ -343,6 +343,12 @@ attack_ratio = 2.0
 ```
 
 首次伤害为`flat + Boss当前攻击力 × attack_ratio`，非秒杀重复投技为上述总伤害的2倍，继续应用多人伤害缩放。默认攻击力24时，首次基础伤害68点、重复投技136点；首次投技中途获得魅惑不算重复投技。Boss存档不保存这套伤害字段。
+
+### 非玩家生物的锁定与抓取（2026-11-12）
+
+两个Boss的全部技能伤害对场内所有生物生效。`malenia.targeting.creature_target_weight`与`promised_consort.targeting.creature_target_weight`默认0.1，范围0–1：在`recent_damage_window_ticks`窗口内伤害过Boss的非玩家生物，在玩家在场时也参与目标竞争，评分乘此倍率，玩家为1；设为0关闭受击转仇恨。其他模组或指令为Boss设定的生物目标不受此值影响，Boss立即锁定并攻击，直到目标死亡、离场或失去资格；这种锁定与受击记录都不写入存档。拉塔恩仍受`attack_target_policy`与`incoming_damage.source_policy`约束，默认只有场内玩家及其所属实体能伤害他。
+
+`malenia.skills.grab_impale.grab_creatures`与`promised_consort.skills.grab.grab_creatures`默认开启，允许投技抓住非玩家生物并结算后续伤害；拉塔恩同样对其施加魅惑和重复抓取秒杀。玩家始终可被抓取，Boss本体、盔甲架和正被另一Boss抓住的实体不会被抓。
 
 米凯拉之光使用升空预警、主光柱扩张和最大范围维持流程，扩张与维持期间随机降下可造成伤害的小光柱。阶段时长复用`skills.projectiles.a205220310/311/312/316/317.life`，默认分别为1.0、3.36、1.1、0.4、0.2动作秒；主光柱最大半径33.25格，小光柱半径1.75格。`skills.entries.light_of_miquella.rain_tracking_chance`控制在范围内玩家周围随机落下的概率，默认0.1。初始落点默认距玩家2.5–5格，预警期间保留这次随机偏移并缓慢跟随，水平修正上限为每动作秒1格，默认0.4秒预警期间最多修正0.4格，落地后固定。字段及判定详见[连续扩张规范](promised-consort-source-skills.md#2026-10-10米凯拉之光连续扩张)。
 

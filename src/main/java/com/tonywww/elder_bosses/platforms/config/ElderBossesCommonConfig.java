@@ -106,6 +106,7 @@ public final class ElderBossesCommonConfig {
     private final Supplier<Double> targetingInterruptWeight;
     private final Supplier<Integer> targetingRecentDamageWindowTicks;
     private final Supplier<Double> targetingRangedDeflectDistance;
+    private final Supplier<Double> targetingCreatureTargetWeight;
 
     private final Supplier<Double> arenaLogicalRadius;
     private final Supplier<Integer> arenaLeashGraceTicks;
@@ -296,6 +297,7 @@ public final class ElderBossesCommonConfig {
         targetingRecentDamageWindowTicks = builder.defineInRange(
             "recent_damage_window_ticks", 160, 1, Integer.MAX_VALUE);
         targetingRangedDeflectDistance = builder.defineInRange("ranged_deflect_distance", 18.0, 0.1, 1024.0);
+        targetingCreatureTargetWeight = builder.defineInRange("creature_target_weight", 0.10, 0.0, 1.0);
         builder.pop();
 
         builder.push("arena");
@@ -695,7 +697,8 @@ public final class ElderBossesCommonConfig {
                 targetingItemUseWeight.get(),
                 targetingInterruptWeight.get(),
                 targetingRecentDamageWindowTicks.get(),
-                targetingRangedDeflectDistance.get()
+                targetingRangedDeflectDistance.get(),
+                targetingCreatureTargetWeight.get()
         );
     }
 
@@ -834,7 +837,8 @@ public final class ElderBossesCommonConfig {
                     targeting.itemUseWeight(),
                     targeting.interruptWeight(),
                     targeting.recentDamageWindowTicks(),
-                    targeting.rangedDeflectDistance()
+                    targeting.rangedDeflectDistance(),
+                    targeting.creatureTargetWeight()
                 ),
                 new MaleniaCombatConfigSnapshot.Selector(
                     selector.phaseOneIdleMinTicks(),
@@ -1048,6 +1052,7 @@ public final class ElderBossesCommonConfig {
             private final SkillHeader grabImpale;
             private final Supplier<Double> grabImpaleRange;
             private final Supplier<Double> grabImpaleWidth;
+            private final Supplier<Boolean> grabImpaleGrabCreatures;
             private final Supplier<Integer> grabImpaleWindupTicks;
             private final Supplier<Integer> grabImpaleActiveTicks;
             private final Supplier<Integer> grabImpaleRecoveryTicks;
@@ -1251,6 +1256,7 @@ public final class ElderBossesCommonConfig {
                 grabImpale.components(builder, com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId.GRAB_IMPALE);
                 grabImpaleRange = builder.defineInRange("range", 5.0, 0.01, 2048.0);
                 grabImpaleWidth = builder.defineInRange("width", 1.2, 0.01, 2048.0);
+                grabImpaleGrabCreatures = builder.define("grab_creatures", true);
                 grabImpaleWindupTicks = () -> 24;
                 grabImpaleActiveTicks = () -> 5;
                 grabImpaleRecoveryTicks = () -> 38;
@@ -1509,7 +1515,8 @@ public final class ElderBossesCommonConfig {
                         readDamageFormula(grabImpaleGrabDamage.get()).toDamageFormula(),
                         readDamageFormula(grabImpaleImpaleDamage.get()).toDamageFormula(),
                         readDamageFormula(grabImpaleThrowDamage.get()).toDamageFormula(),
-                        grabImpale.healProfile()
+                        grabImpale.healProfile(),
+                        grabImpaleGrabCreatures.get()
                     ),
                     new MaleniaSkillConfigSnapshot.RetreatSlash(
                         retreatSlash.enabled(),
@@ -2047,7 +2054,8 @@ public final class ElderBossesCommonConfig {
             double itemUseWeight,
             double interruptWeight,
             int recentDamageWindowTicks,
-            double rangedDeflectDistance
+            double rangedDeflectDistance,
+            double creatureTargetWeight
         ) {
         }
 

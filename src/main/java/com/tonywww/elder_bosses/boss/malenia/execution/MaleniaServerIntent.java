@@ -228,7 +228,8 @@ public sealed interface MaleniaServerIntent permits
             HitSpec impaleHit,
             HitSpec throwHit,
             int impaleDelayTicks,
-            int throwDelayTicks
+            int throwDelayTicks,
+            boolean grabCreatures
     ) implements MaleniaServerIntent {
         public Grab {
             requirePositiveFinite(length, "length");

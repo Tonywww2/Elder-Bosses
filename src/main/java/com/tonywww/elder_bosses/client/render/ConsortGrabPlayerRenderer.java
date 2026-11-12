@@ -79,9 +79,9 @@ public final class ConsortGrabPlayerRenderer {
         model.leftPants.copyFrom(model.leftLeg);model.rightPants.copyFrom(model.rightLeg);
     }
     /** Charm stays on the stable vanilla head instead of the detached source skeleton. */
-    public static Vec3 charmPoint(Player player,long now,float partial) {
-        var boss=owner(player);
-        Vec3 base=boss==null?new Vec3(Mth.lerp(partial,player.xOld,player.getX()),Mth.lerp(partial,player.yOld,player.getY()),Mth.lerp(partial,player.zOld,player.getZ())):position(boss,now);
-        return base.add(0,player.getEyeHeight(Pose.STANDING),0).add(player.getLookAngle().scale(.185));
+    public static Vec3 charmPoint(net.minecraft.world.entity.LivingEntity entity,long now,float partial) {
+        var boss=entity instanceof Player player?owner(player):null;
+        Vec3 base=boss==null?new Vec3(Mth.lerp(partial,entity.xOld,entity.getX()),Mth.lerp(partial,entity.yOld,entity.getY()),Mth.lerp(partial,entity.zOld,entity.getZ())):position(boss,now);
+        return base.add(0,entity.getEyeHeight(Pose.STANDING),0).add(entity.getLookAngle().scale(.185));
     }
 }

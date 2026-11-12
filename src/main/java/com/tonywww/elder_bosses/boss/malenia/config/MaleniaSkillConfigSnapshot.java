@@ -287,7 +287,8 @@ public record MaleniaSkillConfigSnapshot(
             DamageFormula grabDamage,
             DamageFormula impaleDamage,
             DamageFormula throwDamage,
-            HealProfile healProfile
+            HealProfile healProfile,
+            boolean grabCreatures
     ) {
         public GrabImpale {
             validateCommon(weight, cooldownTicks, healProfile, "grabImpale");

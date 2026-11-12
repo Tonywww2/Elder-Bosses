@@ -220,7 +220,10 @@ public final class MaleniaEntity extends PlatformMonster implements
     private final Map<UUID, GuardState> guardStates = new HashMap<>();
     private final Set<String> instantGuardContacts = new HashSet<>();
     private final Map<HealingHitGroup, Double> highestHealingCandidateByGroup = new HashMap<>();
-    private final Map<UUID, Deque<DamageEvent>> recentDamageByPlayer = new HashMap<>();
+    private final Map<UUID, Deque<DamageEvent>> recentDamageByAttacker = new HashMap<>();
+    private final com.tonywww.elder_bosses.combat.targeting.BossAggro aggro =
+            new com.tonywww.elder_bosses.combat.targeting.BossAggro();
+    private boolean writingCombatTarget;
     private final Deque<InterruptEvent> interruptEvents = new ArrayDeque<>();
     private int stateTicks;
     private MaleniaOpeningSweep openingSweep;
@@ -507,7 +510,7 @@ public final class MaleniaEntity extends PlatformMonster implements
 
     private void holdArenaSpawn() {
         getNavigation().stop();
-        setTarget(null);
+        setCombatTarget(null);
         setNoGravity(false);
         setDeltaMovement(Vec3.ZERO);
         setPos(arenaBinding.standingAnchor("boss_spawn"));
@@ -1042,6 +1045,13 @@ public final class MaleniaEntity extends PlatformMonster implements
     }
 
     @Override
+    public double targetWeight(LivingEntity target) {
+        double creatureWeight = currentConfig().targeting().creatureTargetWeight();
+        // Without retaliation no creature competes with a player, so creatures keep their own ordering.
+        return target instanceof Player || creatureWeight <= 0.0 ? 1.0 : creatureWeight;
+    }
+
+    @Override
     public boolean isUsingItem(LivingEntity target) {
         return target instanceof Player player && player.isUsingItem();
     }
@@ -1077,7 +1087,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (windowTicks <= 0) {
             throw new IllegalArgumentException("windowTicks must be positive");
         }
-        Deque<DamageEvent> events = recentDamageByPlayer.get(target.getUUID());
+        Deque<DamageEvent> events = recentDamageByAttacker.get(target.getUUID());
         if (events == null) {
             return 0.0;
         }
@@ -1163,7 +1173,8 @@ public final class MaleniaEntity extends PlatformMonster implements
         activeHealingActionSequence = -1L;
         currentActionSnapshot = null;
         guardStates.clear();
-        recentDamageByPlayer.clear();
+        recentDamageByAttacker.clear();
+        aggro.clear();
         interruptEvents.clear();
         lastStaggerAttacker = null;
         activeDialogueParticipants = dialogueController.activeLine().isPresent()
@@ -1466,20 +1477,39 @@ public final class MaleniaEntity extends PlatformMonster implements
         }
     }
 
+    /** Targets written by other code lock the boss onto that creature; the AI's own writes go through setCombatTarget. */
+    @Override
+    public void setTarget(LivingEntity target) {
+        if (!writingCombatTarget && !level().isClientSide && combatState() != MaleniaCombatState.DORMANT) {
+            aggro.assign(this, target);
+            if (combatController != null) combatController.requestRetarget();
+        }
+        super.setTarget(target);
+    }
+
+    private void setCombatTarget(LivingEntity target) {
+        writingCombatTarget = true;
+        try {
+            setTarget(target);
+        } finally {
+            writingCombatTarget = false;
+        }
+    }
+
     private void applyControllerTarget(Optional<UUID> targetId) {
         if (!(level() instanceof ServerLevel serverLevel) || targetId.isEmpty()) {
-            setTarget(null);
+            setCombatTarget(null);
             entityData.set(TARGET_ENTITY_ID, -1);
             return;
         }
         Entity resolvedTarget = serverLevel.getEntity(targetId.get());
         if (!(resolvedTarget instanceof LivingEntity target)
-            || !eligibleCombatTarget(serverLevel, target, followRange())) {
-            setTarget(null);
+            || !engageableTarget(serverLevel, target, followRange())) {
+            setCombatTarget(null);
             entityData.set(TARGET_ENTITY_ID, -1);
             return;
         }
-        setTarget(target);
+        setCombatTarget(target);
         entityData.set(TARGET_ENTITY_ID, target.getId());
     }
 
@@ -1849,7 +1879,7 @@ public final class MaleniaEntity extends PlatformMonster implements
                 intentExecutor.releaseGrabbedPlayer();
             }
         }
-        setTarget(null);
+        setCombatTarget(null);
         currentActionSnapshot = null;
         updateHyperArmorKnockbackResistance(Optional.empty());
         entityData.set(TARGET_ENTITY_ID, -1);
@@ -2352,17 +2382,35 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (!(level() instanceof ServerLevel serverLevel)) {
             return List.of();
         }
+        // An externally assigned creature is the only candidate until it becomes ineligible.
+        Optional<LivingEntity> assigned = assignedCombatTarget(serverLevel, range);
+        if (assigned.isPresent()) {
+            return List.of(assigned.get());
+        }
         List<LivingEntity> candidates = serverLevel.getEntitiesOfClass(
                 LivingEntity.class,
                 targetSearchBox(range),
                 target -> eligibleCombatTarget(serverLevel, target, range)
+                        || retaliationTarget(serverLevel, target, range)
         );
         // Ambient creatures must never steal focus from a valid player on a different floor height.
-        if (candidates.stream().anyMatch(Player.class::isInstance)) candidates.removeIf(target -> !(target instanceof Player));
+        // Creatures that recently damaged the boss stay and compete at the configured lower weight.
+        if (candidates.stream().anyMatch(Player.class::isInstance)) {
+            candidates.removeIf(target -> !(target instanceof Player) && !retaliationTarget(serverLevel, target, range));
+        }
         return candidates;
     }
 
     private boolean eligibleCombatTarget(
+            ServerLevel serverLevel,
+            LivingEntity target,
+            double range
+    ) {
+        return engageableTarget(serverLevel, target, range) && !(target instanceof Enemy);
+    }
+
+    /** Rules shared by autonomous, retaliation and externally assigned targets. */
+    private boolean engageableTarget(
             ServerLevel serverLevel,
             LivingEntity target,
             double range
@@ -2373,12 +2421,31 @@ public final class MaleniaEntity extends PlatformMonster implements
                 && !target.isRemoved()
                 && !(target instanceof ArmorStand)
                 && insideTargetArena(target.position())
-                && !(target instanceof Enemy)
                 && !isAlliedTo(target)
                 && !target.isAlliedTo(this)
                 && (!(target instanceof Player player)
                     || (!player.isCreative() && !player.isSpectator()))
                 && MaleniaSpatial.horizontalDistanceSquared(position(), target.position()) <= range * range;
+    }
+
+    private boolean retaliationTarget(ServerLevel serverLevel, LivingEntity target, double range) {
+        MaleniaCombatConfigSnapshot.Targeting targeting = currentConfig().targeting();
+        return !(target instanceof Player)
+                && targeting.creatureTargetWeight() > 0.0
+                && aggro.aggressive(target, level().getGameTime(), targeting.recentDamageWindowTicks())
+                && engageableTarget(serverLevel, target, range);
+    }
+
+    private Optional<LivingEntity> assignedCombatTarget(ServerLevel serverLevel, double range) {
+        Optional<LivingEntity> assigned = aggro.assigned()
+                .map(serverLevel::getEntity)
+                .filter(LivingEntity.class::isInstance)
+                .map(LivingEntity.class::cast)
+                .filter(target -> engageableTarget(serverLevel, target, range));
+        if (assigned.isEmpty()) {
+            aggro.releaseAssigned();
+        }
+        return assigned;
     }
 
     private net.minecraft.world.phys.AABB targetSearchBox(double range) {
@@ -2389,13 +2456,15 @@ public final class MaleniaEntity extends PlatformMonster implements
     private void pruneCombatHistory(long gameTime) {
         int targetingWindow = currentConfig().targeting().recentDamageWindowTicks();
         long oldestDamageTick = oldestIncludedTick(gameTime, targetingWindow);
-        recentDamageByPlayer.entrySet().removeIf(entry -> {
+        recentDamageByAttacker.entrySet().removeIf(entry -> {
             Deque<DamageEvent> events = entry.getValue();
             while (!events.isEmpty() && events.peekFirst().gameTick() < oldestDamageTick) {
                 events.removeFirst();
             }
             return events.isEmpty();
         });
+
+        aggro.prune(gameTime, targetingWindow);
 
         int interruptRetentionTicks = Math.max(
                 targetingWindow,
@@ -2475,11 +2544,16 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (actualHealthLoss > 0.0) {
             playHurtSound();
         }
-        if (actualHealthLoss > 0.0 && source.getEntity() instanceof Player player) {
-            recentDamageByPlayer.computeIfAbsent(
-                    player.getUUID(),
+        if (actualHealthLoss > 0.0 && source.getEntity() instanceof LivingEntity attacker && attacker != this) {
+            recentDamageByAttacker.computeIfAbsent(
+                    attacker.getUUID(),
                     ignored -> new ArrayDeque<>()
             ).addLast(new DamageEvent(level().getGameTime(), actualHealthLoss));
+        }
+        if (actualHealthLoss > 0.0) {
+            com.tonywww.elder_bosses.combat.targeting.BossAggro.creatureAttacker(source)
+                    .filter(attacker -> attacker != this)
+                    .ifPresent(attacker -> aggro.recordAggression(attacker, level().getGameTime()));
         }
         applyStaggerFromDamage(source, actualHealthLoss);
     }
@@ -2949,7 +3023,8 @@ public final class MaleniaEntity extends PlatformMonster implements
         lastStaggerSyncGameTime = -1L;
         highestHealingCandidateByGroup.clear();
         guardStates.clear();
-        recentDamageByPlayer.clear();
+        recentDamageByAttacker.clear();
+        aggro.clear();
         interruptEvents.clear();
         lastStaggerAttacker = null;
         previousIndicatorPackets = Map.of();

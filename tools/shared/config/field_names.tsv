@@ -38,6 +38,8 @@ phase_two_start_ratio|二阶段开始生命比例
 movement_speed|移动速度
 follow_range|追踪距离
 knockback_resistance|击退抗性
+creature_target_weight|其他生物锁定权重|Creature target weight
+grab_creatures|抓取非玩家生物|Grab creatures
 armor|护甲|Armor
 armor_toughness|盔甲韧性|Armor toughness
 max_active_players|参战人数上限

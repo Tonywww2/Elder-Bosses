@@ -188,6 +188,13 @@ public final class MaleniaCombatController {
         );
     }
 
+    /** Re-evaluates the target on the next tick, e.g. after other code assigned one. */
+    public void requestRetarget() {
+        if (nextRetargetGameTime != Long.MAX_VALUE) {
+            nextRetargetGameTime = Long.MIN_VALUE;
+        }
+    }
+
     public TickResult cancel() {
         burst.reset();
         long gameTime = host.gameTime();
@@ -418,7 +425,8 @@ public final class MaleniaCombatController {
                 >= combatConfig.multiplayer().sameTargetPenaltyAfterTicks()) {
             score *= combatConfig.multiplayer().sameTargetScoreMultiplier();
         }
-        return score;
+        // Players keep a far higher weight than creatures that compete through retaliation.
+        return score * host.targetWeight(target);
     }
 
     private Set<MaleniaActionId> eligibleActions(
@@ -688,6 +696,11 @@ public final class MaleniaCombatController {
         boolean recentlyInterruptedBy(LivingEntity target, int windowTicks);
 
         double phaseTwoAerialWeightMultiplier();
+
+        /** Score multiplier for a candidate; players use 1. */
+        default double targetWeight(LivingEntity target) {
+            return 1.0;
+        }
     }
 
     private record TargetCandidate(LivingEntity target, double distance, double recentDamage) {

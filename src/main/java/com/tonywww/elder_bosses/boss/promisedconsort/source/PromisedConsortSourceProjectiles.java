@@ -172,7 +172,7 @@ public final class PromisedConsortSourceProjectiles {
         for(var targetEntity:owner.level().getEntitiesOfClass(LivingEntity.class,area,e->e!=owner && e.isAlive() && !owner.isAttackImmune(e) && combat.canDamageSegment(b.actor,e.getUUID()) && b.hits.getOrDefault(e.getUUID(),0)<maximumHits && b.lastHit.getOrDefault(e.getUUID(),-1L)!=combat.worldMicros()/50_000)) {
             AABB box=PromisedConsortSourceCollision.verticalTarget(targetEntity.getBoundingBox());
             if(simple) {
-                if(!(targetEntity instanceof net.minecraft.world.entity.player.Player) || targetEntity.getY()<simpleAnchor.y-1-PromisedConsortSourceCollision.VERTICAL_PADDING || targetEntity.getY()>simpleAnchor.y+simpleHeight+PromisedConsortSourceCollision.VERTICAL_PADDING
+                if(targetEntity.getY()<simpleAnchor.y-1-PromisedConsortSourceCollision.VERTICAL_PADDING || targetEntity.getY()>simpleAnchor.y+simpleHeight+PromisedConsortSourceCollision.VERTICAL_PADDING
                         || Math.pow(targetEntity.getX()-to.x,2)+Math.pow(targetEntity.getZ()-to.z,2)>radius*radius) continue;
             } else if(PromisedConsortSourceCollision.distanceSquared(new Point(from.x,from.y,from.z),new Point(to.x,to.y,to.z),new Point(box.minX,box.minY,box.minZ),new Point(box.maxX,box.maxY,box.maxZ))>radius*radius) continue;
             int attack=integer(row,"atkId_Bullet");
@@ -227,12 +227,13 @@ public final class PromisedConsortSourceProjectiles {
         long active=java.util.stream.Stream.concat(running.stream(),pending.stream()).filter(b->!b.dead && b.lightClock!=null && b.id==205220316).count();
         int count=Math.min(8,Math.min((int)Math.max(0,64-active),(int)config.number("projectiles.a205220314.numShoot")));
         if(count<=0) return;
-        var players=owner.level().players().stream().filter(p->p.isAlive() && !p.isSpectator() && !owner.isAttackImmune(p)
-                && PromisedConsortGreatLight.withinMaximum(config,parent.point,p.position())).toList();
+        // Rain tracks the boss's combat candidates, players and creatures alike.
+        var tracked=owner.sourceTrackingTargets().stream()
+                .filter(t->PromisedConsortGreatLight.withinMaximum(config,parent.point,t.position())).toList();
         double maximum=PromisedConsortGreatLight.maximumRadius(config),radius=PromisedConsortGreatLight.smallRadius(config);
         for(int i=0;i<count;i++) {
-            var target=!players.isEmpty() && owner.getRandom().nextDouble()<config.number("entries.act14.rain_tracking_chance")
-                    ?players.get(owner.getRandom().nextInt(players.size())):null;
+            var target=!tracked.isEmpty() && owner.getRandom().nextDouble()<config.number("entries.act14.rain_tracking_chance")
+                    ?tracked.get(owner.getRandom().nextInt(tracked.size())):null;
             Vec3 point=target==null?PromisedConsortGreatLight.randomLanding(parent.point,maximum,radius,owner.getRandom().nextDouble(),owner.getRandom().nextDouble())
                     :PromisedConsortGreatLight.nearbyRainLanding(parent.point,target.position(),maximum,radius,owner.getRandom().nextDouble(),owner.getRandom().nextDouble());
             point=PromisedConsortSourceGroundAreas.ground(owner,point);
@@ -246,7 +247,7 @@ public final class PromisedConsortSourceProjectiles {
     private void advanceLightRain(Bullet b,long next) {
         var config=owner.sourceConfig();long elapsed=b.lightClock.sourceMicros(next)-b.lightClock.sourceMicros(b.born);
         if(b.lightTarget!=null) {
-            var player=owner.level().getPlayerByUUID(b.lightTarget);
+            var player=owner.livingEntity(b.lightTarget).orElse(null);
             if(player!=null && player.isAlive() && !player.isSpectator() && !owner.isAttackImmune(player)
                     && PromisedConsortGreatLight.withinMaximum(config,b.direction,player.position())) {
                 long previousElapsed=b.lightClock.sourceMicros(b.through)-b.lightClock.sourceMicros(b.born);

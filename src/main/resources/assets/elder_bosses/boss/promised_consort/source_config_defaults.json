@@ -884,6 +884,11 @@
       "default": false
     },
     {
+      "path": "grab.grab_creatures",
+      "type": "boolean",
+      "default": true
+    },
+    {
       "path": "grab.damage.flat",
       "type": "number",
       "default": 20.0,

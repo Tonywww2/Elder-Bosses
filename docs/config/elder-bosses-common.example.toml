@@ -204,6 +204,8 @@ interrupt_weight = 0.1
 recent_damage_window_ticks = 160
 # 远程格挡距离 · 格 / Ranged deflection distance · blocks — 非技能期间，攻击者到碰撞箱的三维距离达到此值时格挡伤害；弹射物格挡不受此值限制。 / Between skills, deflect damage when the attacker is at least this 3D distance from the hitbox; projectile deflection is independent of this distance.
 ranged_deflect_distance = 18.0
+# 其他生物锁定权重 / Creature target weight — 非玩家生物的锁定评分倍率，玩家为1；伤害过Boss的生物在玩家在场时也参与竞争，0关闭受击转仇恨，外部设定的目标仍会锁定。 / Lock-on score multiplier for non-player creatures, with players at 1; creatures that damaged the boss compete even with players present, 0 disables retaliation, and externally assigned targets are still locked
+creature_target_weight = 0.1
 
 # 架势与失衡 / Stagger
 [malenia.stagger]
@@ -761,6 +763,8 @@ range_multiplier = 1.35
 range = 5.0
 # 宽度 · 格 / Width · blocks
 width = 1.2
+# 抓取非玩家生物 / Grab creatures — 开启后投技也能抓住非玩家生物并结算后续伤害与效果；玩家始终可被抓取。 / When enabled, grabs can also seize non-player creatures with the same follow-up damage and effects; players can always be grabbed
+grab_creatures = true
 
 # 动作节奏参考 / Cadence reference
 [malenia.skills.grab_impale.components]
@@ -1208,6 +1212,8 @@ creative_players_can_join = false
 primary_target_policy = "players_only"
 # 攻击可命中目标规则 / Attack target policy — players_only: 仅玩家；players_and_owned: 玩家及其所属实体；all_living: 全部生物。 / players_only; players_and_owned; all_living
 attack_target_policy = "all_living"
+# 其他生物锁定权重 / Creature target weight — 非玩家生物的锁定评分倍率，玩家为1；伤害过Boss的生物在玩家在场时也参与竞争，0关闭受击转仇恨，外部设定的目标仍会锁定。 / Lock-on score multiplier for non-player creatures, with players at 1; creatures that damaged the boss compete even with players present, 0 disables retaliation, and externally assigned targets are still locked
+creature_target_weight = 0.1
 
 # 血条与架势显示对象 / Boss bar and stagger audience
 [promised_consort.presentation]
@@ -1826,6 +1832,8 @@ bleed_burst_particles = 20
 [promised_consort.skills.grab]
 # 启用重复魅惑秒杀投技 / Instant kill enabled — 再次抓住已魅惑玩家时执行秒杀；关闭后造成首次投技的2倍伤害，首次投技始终造成普通伤害。 / Instantly kills an already charmed victim on a repeated grab; when disabled, deals twice the first grab's damage
 instant_kill_enabled = false
+# 抓取非玩家生物 / Grab creatures — 开启后投技也能抓住非玩家生物并结算后续伤害与效果；玩家始终可被抓取。 / When enabled, grabs can also seize non-player creatures with the same follow-up damage and effects; players can always be grabbed
+grab_creatures = true
 
 # 投技伤害 / Grab damage
 [promised_consort.skills.grab.damage]

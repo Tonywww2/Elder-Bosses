@@ -42,10 +42,12 @@ public final class ClientConsortSourceFfxRenderer {
             for(int index=0;index<instances.size();index++) list.add(instances.getCompound(index));
             var marks=boss.sourceVisuals().getList("Charmed",Tag.TAG_COMPOUND);
             for(int m=0;m<marks.size();m++) {
-                var mark=marks.getCompound(m);var player=mc.level.getPlayerByUUID(mark.getUUID("Player"));
-                if(player==null || !player.isAlive()) continue;
-                var point=com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.charmPoint(player,(long)(now*1_000_000),partial);
-                list.add(com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceVisuals.tag(652295,mark.getLong("Born"),Long.MAX_VALUE,point,player.getLookAngle(),Vec3.ZERO,(long)(now*1_000_000)));
+                var mark=marks.getCompound(m);
+                net.minecraft.world.entity.LivingEntity marked=mc.level.getPlayerByUUID(mark.getUUID("Player"));
+                if(marked==null && mark.contains("Entity") && mc.level.getEntity(mark.getInt("Entity")) instanceof net.minecraft.world.entity.LivingEntity living) marked=living;
+                if(marked==null || !marked.isAlive()) continue;
+                var point=com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.charmPoint(marked,(long)(now*1_000_000),partial);
+                list.add(com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceVisuals.tag(652295,mark.getLong("Born"),Long.MAX_VALUE,point,marked.getLookAngle(),Vec3.ZERO,(long)(now*1_000_000)));
             }
             list.sort(Comparator.comparingInt(t->t.contains("Trace")?0:1));
             for(int index=0;index<list.size() && budget>0;index++) {

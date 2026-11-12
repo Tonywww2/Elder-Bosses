@@ -227,7 +227,11 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         private final Set<UUID> exitedParticipants = new HashSet<>();
     private final Set<UUID> respawningParticipants = new HashSet<>();
         private final Map<UUID, Long> dimensionAwaySince = new HashMap<>();
-        private final Map<UUID, Deque<DamageEvent>> recentDamageByPlayer = new HashMap<>();
+        private final Map<UUID, Deque<DamageEvent>> recentDamageByAttacker = new HashMap<>();
+    private final com.tonywww.elder_bosses.combat.targeting.BossAggro aggro =
+            new com.tonywww.elder_bosses.combat.targeting.BossAggro();
+    private boolean writingCombatTarget;
+    private long nextSourceRetargetTick;
         private PromisedConsortRangedState rangedState;
         private com.tonywww.elder_bosses.boss.promisedconsort.ranged.PromisedConsortRangedDefense rangedDefense;
         private final Map<UUID, Integer> rightRearTicksByPlayer = new HashMap<>();
@@ -568,7 +572,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         skillConfig=PromisedConsortConfigProvider.skillSnapshot();
         combatCenter=position(); combatYaw=getYRot(); lastLegalPosition=position();
         initializeCombatComponents();
-        setTarget(observer); roster.add(observer.getUUID());
+        setCombatTarget(observer); roster.add(observer.getUUID());
         entityData.set(ACTIVE_PHASE,previewPhase.id());
         entityData.set(MIQUELLA_VISIBLE,previewPhase==PromisedConsortPhase.PHASE_TWO);
         setCombatState(previewPhase==PromisedConsortPhase.PHASE_TWO
@@ -594,7 +598,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             throw new IllegalStateException("Source acceptance requires a fresh boss");
         combatConfig=PromisedConsortConfigProvider.combatSnapshot();skillConfig=PromisedConsortConfigProvider.skillSnapshot();
         combatCenter=position();combatYaw=getYRot();lastLegalPosition=position();initializeCombatComponents();
-        setTarget(observer);roster.add(observer.getUUID());entityData.set(ACTIVE_PHASE,testPhase.id());
+        setCombatTarget(observer);roster.add(observer.getUUID());entityData.set(ACTIVE_PHASE,testPhase.id());
         entityData.set(MIQUELLA_VISIBLE,testPhase==PromisedConsortPhase.PHASE_TWO);
         setCombatState(testPhase==PromisedConsortPhase.PHASE_TWO?PromisedConsortCombatState.PHASE_2:PromisedConsortCombatState.PHASE_1);
         setSourceRigEnabled(true);sourceCombat=new PromisedConsortSourceCombat(this);sourceCombat.beginAcceptance(act);
@@ -706,7 +710,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         roster.add(observer.getUUID());
         highWaterParticipantCount = 1;
         setHealth(getMaxHealth());
-        setTarget(observer);
+        setCombatTarget(observer);
         entityData.set(ACTIVE_PHASE, testPhase.id());
         entityData.set(MIQUELLA_VISIBLE, testPhase == PromisedConsortPhase.PHASE_TWO);
         bossEvent.setVisible(true);
@@ -773,7 +777,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                         .map(player -> combatController.forceOpeningLion(player.getUUID())).orElse(null);
                 if (currentAction != null) {
                     actionExecutor.prepareOpeningLion(currentAction);
-                    setTarget(currentAction.targetId() == null ? null : livingEntity(currentAction.targetId()).orElse(null));
+                    setCombatTarget(currentAction.targetId() == null ? null : livingEntity(currentAction.targetId()).orElse(null));
                     processOutcomes(actionExecutor.tick(currentAction));
                     syncAction(currentAction);
                 }
@@ -980,7 +984,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
         PromisedConsortCombatController.TickResult result = combatController.tick();
         currentAction = result.action().orElse(null);
-        setTarget(result.targetId().flatMap(this::livingEntity).orElse(null));
+        setCombatTarget(result.targetId().flatMap(this::livingEntity).orElse(null));
         if (currentAction == null) {
             if (getTarget() != null) {
                 Vec3 offset = getTarget().position().subtract(position()).multiply(1, 0, 1);
@@ -1451,6 +1455,103 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 getMaxHealth(), combatConfig.general().meteorHealthRatio());
     }
 
+    /** Targets written by other code lock the boss onto that creature; the AI's own writes go through setCombatTarget. */
+    @Override
+    public void setTarget(LivingEntity target) {
+        if (!writingCombatTarget && !level().isClientSide && combatState() != PromisedConsortCombatState.DORMANT) {
+            aggro.assign(this, target);
+        }
+        super.setTarget(target);
+    }
+
+    public void setCombatTarget(LivingEntity target) {
+        writingCombatTarget = true;
+        try {
+            setTarget(target);
+        } finally {
+            writingCombatTarget = false;
+        }
+    }
+
+    /**
+     * Source-combat focus. An externally assigned creature is held until it becomes ineligible.
+     * Otherwise a valid target is kept; between actions it is re-scored at the retarget interval so a
+     * creature that keeps damaging the boss can take focus at its lower weight. A valid player target is
+     * never swapped for another player here, preserving the source AI's single-target focus.
+     */
+    public void maintainSourceTarget(boolean idle) {
+        if (combatConfig == null) return;
+        Optional<LivingEntity> assigned = assignedCombatTarget();
+        if (assigned.isPresent()) {
+            if (getTarget() != assigned.get()) setCombatTarget(assigned.get());
+            return;
+        }
+        LivingEntity current = getTarget();
+        boolean valid = sourceTargetValid(current);
+        long now = level().getGameTime();
+        if (valid && (!idle || now < nextSourceRetargetTick)) return;
+        nextSourceRetargetTick = now + combatConfig.multiplayer().retargetIntervalTicks();
+        LivingEntity chosen = chooseSourceTarget(valid ? current : null);
+        if (chosen != current && (chosen != null || !valid)) setCombatTarget(chosen);
+    }
+
+    /** Targets that tracking projectiles may follow: the assigned creature, else the current candidates. */
+    public List<LivingEntity> sourceTrackingTargets() {
+        if (combatConfig == null) return List.of();
+        Optional<LivingEntity> assigned = assignedCombatTarget();
+        return assigned.isPresent() ? List.of(assigned.get()) : sourceTargetPool();
+    }
+
+    private boolean sourceTargetValid(LivingEntity target) {
+        return target != null && target != this && target.isAlive() && !target.isRemoved()
+                && target.level() == level() && !isAttackImmune(target)
+                && (target instanceof Player || insideArena(target));
+    }
+
+    private Optional<LivingEntity> assignedCombatTarget() {
+        Optional<LivingEntity> assigned = aggro.assigned().flatMap(this::livingEntity).filter(this::sourceTargetValid);
+        if (assigned.isEmpty()) aggro.releaseAssigned();
+        return assigned;
+    }
+
+    private List<LivingEntity> sourceTargetPool() {
+        List<LivingEntity> pool = new ArrayList<>();
+        for (LivingEntity target : visibleEligibleTargets()) {
+            if (!isAttackImmune(target)) pool.add(target);
+        }
+        if (combatConfig.targeting().creatureTargetWeight() > 0.0) {
+            for (UUID id : aggro.aggressors(level().getGameTime(), combatConfig.targeting().recentDamageWindowTicks())) {
+                livingEntity(id).filter(creature -> !pool.contains(creature) && sourceTargetValid(creature)).ifPresent(pool::add);
+            }
+        }
+        return pool;
+    }
+
+    private LivingEntity chooseSourceTarget(LivingEntity current) {
+        List<LivingEntity> pool = sourceTargetPool();
+        LivingEntity player = current instanceof Player && pool.contains(current) ? current
+                : pool.stream().filter(Player.class::isInstance).min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        int window = combatConfig.targeting().recentDamageWindowTicks();
+        double maximumDamage = pool.stream().mapToDouble(target -> recentDamage(target, window)).max().orElse(0.0);
+        LivingEntity creature = pool.stream().filter(target -> !(target instanceof Player))
+                .max(Comparator.comparingDouble(target -> sourceTargetScore(target, maximumDamage))).orElse(null);
+        if (creature == null) return player;
+        if (player == null) return creature;
+        // Players keep a far higher weight than creatures; a creature wins only by a wide score margin.
+        double weight = combatConfig.targeting().creatureTargetWeight();
+        return weight > 0.0 && sourceTargetScore(creature, maximumDamage) * weight > sourceTargetScore(player, maximumDamage)
+                ? creature : player;
+    }
+
+    private double sourceTargetScore(LivingEntity target, double maximumDamage) {
+        PromisedConsortCombatConfigSnapshot.Targeting targeting = combatConfig.targeting();
+        double range = Math.max(1.0, getAttributeValue(Attributes.FOLLOW_RANGE));
+        double distanceScore = 1.0 - Math.min(distanceTo(target) / range, 1.0);
+        double damageScore = maximumDamage > 0.0 ? recentDamage(target, targeting.recentDamageWindowTicks()) / maximumDamage : 0.0;
+        return distanceScore * targeting.distanceWeight() + damageScore * targeting.recentDamageWeight()
+                + (isUsingItem(target) ? targeting.itemUseWeight() : 0.0);
+    }
+
     private void tryAcquireDamageAttacker(DamageSource source) {
         if (getTarget() != null || combatConfig == null || !isAlive() || finalizingDefeat
                 || skillTestAction != null || sourceRehearsal != null
@@ -1479,14 +1580,15 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             }
         } else {
             String policy = combatConfig.targeting().primaryTargetPolicy();
-            if ("players_only".equals(policy)
-                    || "living_when_no_players".equals(policy)
-                    && visibleEligibleTargets().stream().anyMatch(Player.class::isInstance)) {
+            boolean retaliates = combatConfig.targeting().creatureTargetWeight() > 0.0;
+            // With players present, retaliation is weighed by the source target selection instead.
+            if (visibleEligibleTargets().stream().anyMatch(Player.class::isInstance)
+                    || !retaliates && "players_only".equals(policy)) {
                 return;
             }
         }
         // Damage provides the target directly; passive discovery distance is unnecessary.
-        setTarget(living);
+        setCombatTarget(living);
     }
 
     private void recordIncomingDamage(DamageSource source, double actualLoss,
@@ -1505,9 +1607,18 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                     rangedState.damage(player.getUUID(), level().getGameTime(), rangedHitboxDistance(player), actualLoss,
                             PromisedConsortRangedDamage.excluded(source, combatConfig.targeting().rangedCounter())));
         }
-        owner.ifPresent(player -> recentDamageByPlayer
+        owner.ifPresent(player -> recentDamageByAttacker
                 .computeIfAbsent(player.getUUID(), ignored -> new ArrayDeque<>())
                 .addLast(new DamageEvent(level().getGameTime(), actualLoss)));
+        if (actualLoss > 0.0) {
+            com.tonywww.elder_bosses.combat.targeting.BossAggro.creatureAttacker(source)
+                    .filter(creature -> creature != this)
+                    .ifPresent(creature -> {
+                        aggro.recordAggression(creature, level().getGameTime());
+                        recentDamageByAttacker.computeIfAbsent(creature.getUUID(), ignored -> new ArrayDeque<>())
+                                .addLast(new DamageEvent(level().getGameTime(), actualLoss));
+                    });
+        }
         if (actualLoss > 0.0) {
             owner.ifPresent(player -> lastDamagePlayerId = player.getUUID());
         }
@@ -1795,14 +1906,16 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         roster.clear();
         exitedParticipants.clear();
         respawningParticipants.clear();
-        setTarget(null);setPursuing(false);setDeltaMovement(Vec3.ZERO);
+        setCombatTarget(null);setPursuing(false);setDeltaMovement(Vec3.ZERO);
         dimensionAwaySince.clear();
         actionResults.clear();
         guardChainByTarget.clear();
         encounterGuardChainCount = 0;
         forcedRecoveryTicks = 0;
         highWaterParticipantCount = 0;
-        recentDamageByPlayer.clear();
+        recentDamageByAttacker.clear();
+        aggro.clear();
+        nextSourceRetargetTick = 0L;
         if (rangedState != null) rangedState.clear();
         rightRearTicksByPlayer.clear();
         recentPositionsByPlayer.clear();
@@ -1946,7 +2059,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         long minimumTick = Math.max(0L,
                 level().getGameTime() - combatConfig.targeting().recentDamageWindowTicks() + 1L);
-        recentDamageByPlayer.entrySet().removeIf(entry -> {
+        aggro.prune(level().getGameTime(), combatConfig.targeting().recentDamageWindowTicks());
+        recentDamageByAttacker.entrySet().removeIf(entry -> {
             entry.getValue().removeIf(event -> event.gameTick() < minimumTick);
             return entry.getValue().isEmpty();
         });
@@ -2732,7 +2846,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     @Override
     public double recentDamage(LivingEntity target, int windowTicks) {
-        Deque<DamageEvent> events = recentDamageByPlayer.get(target.getUUID());
+        Deque<DamageEvent> events = recentDamageByAttacker.get(target.getUUID());
         if (events == null) {
             return 0.0;
         }
@@ -3462,7 +3576,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         };
         }
 
-    private Optional<LivingEntity> livingEntity(UUID id) {
+    public Optional<LivingEntity> livingEntity(UUID id) {
         if (!(level() instanceof ServerLevel serverLevel)) {
             return Optional.empty();
         }

@@ -176,7 +176,8 @@ public final class PromisedConsortConfigValues {
                         string("targeting.attack_target_policy"),
                         number("targeting.max_segment_pursuit_distance"),
                         number("targeting.ranged_damage_distance"),
-                        rangedCounterSnapshot()
+                        rangedCounterSnapshot(),
+                        number("targeting.creature_target_weight")
                 ),
                 new PromisedConsortCombatConfigSnapshot.Presentation(
                         string("presentation.boss_bar_audience"),
@@ -385,6 +386,7 @@ public final class PromisedConsortConfigValues {
         putBoolean("targeting.creative_players_can_join", builder.bool("creative_players_can_join", false));
         putString("targeting.primary_target_policy", builder.choice("primary_target_policy", "players_only", "players_only", "living_when_no_players", "all_living"));
         putString("targeting.attack_target_policy", builder.choice("attack_target_policy", "all_living", "players_only", "players_and_owned", "all_living"));
+        putNumber("targeting.creature_target_weight", builder.number("creature_target_weight", 0.10, 0.0, 1.0));
         builder.pop();
 
         builder.push("presentation");

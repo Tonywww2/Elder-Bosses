@@ -48,7 +48,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class MaleniaIntentExecutor {
-    private static final Set<UUID> HELD_PLAYERS=new HashSet<>();
+    private static final Set<UUID> HELD_ENTITIES=new HashSet<>();
     public void configure(com.tonywww.elder_bosses.boss.malenia.config.MaleniaSkillConfigSnapshot skills,
                           com.tonywww.elder_bosses.boss.malenia.config.MaleniaCombatConfigSnapshot combat) {
         configure(new GeometryDefaults(skills.singleSlash().arcDegrees(),skills.thrust().width()),combat.performance().maxRotZones());
@@ -74,7 +74,7 @@ public final class MaleniaIntentExecutor {
         geometryDefaults = Objects.requireNonNull(geometry); maxRotZones = maximumRotZones;
     }
 
-    public static boolean held(LivingEntity player) {return HELD_PLAYERS.contains(player.getUUID());}
+    public static boolean held(LivingEntity entity) {return HELD_ENTITIES.contains(entity.getUUID());}
     public int grabbedEntityId() {return grabbedPlayer==null?-1:grabbedPlayer.getId();}
     private static final double POSITION_EPSILON_SQUARED = 1.0E-6;
     private static final double GRAB_ANCHOR_MARGIN = 1.0 / 16.0;
@@ -111,7 +111,7 @@ public final class MaleniaIntentExecutor {
     private double horizontalTravelThisTick;
     private boolean verticalControlActive;
     private UUID grabbedPlayerId;
-    private ServerPlayer grabbedPlayer;
+    private LivingEntity grabbedPlayer;
     private boolean grabbedHadNoGravity;
     private long grabbedAt;
     private double grabLeashDistance;
@@ -982,9 +982,9 @@ public final class MaleniaIntentExecutor {
         Capsule capsule = new Capsule(start.x(),start.z(),boss.getX()+direction.x()*intent.length(),
                 boss.getZ()+direction.z()*intent.length(),intent.width()*.5);
         StrikeVolume volume = StrikeVolume.atBoss(capsule, boss);
-        List<ServerPlayer> candidates = matchingPlayers(level, boss, volume);
-        for (ServerPlayer candidate : candidates) {
-            if(HELD_PLAYERS.contains(candidate.getUUID()))continue;
+        List<LivingEntity> candidates = matchingGrabTargets(level, boss, volume, intent.grabCreatures());
+        for (LivingEntity candidate : candidates) {
+            if(HELD_ENTITIES.contains(candidate.getUUID()))continue;
             Optional<HitOutcome> outcome = applyHit(
                     boss,
                     candidate,
@@ -1003,8 +1003,9 @@ public final class MaleniaIntentExecutor {
                 candidate.stopUsingItem();
                 candidate.stopRiding();
                 candidate.setNoGravity(true);
+                if (candidate instanceof net.minecraft.world.entity.Mob mob) mob.getNavigation().stop();
                 grabbedPlayerId = candidate.getUUID();
-                HELD_PLAYERS.add(grabbedPlayerId);
+                HELD_ENTITIES.add(grabbedPlayerId);
                 capturedYaw=candidate.getYRot();capturedPitch=candidate.getXRot();
                 grabLeashDistance = intent.length() + boss.getBbWidth() + candidate.getBbWidth();
                 grabImpaleHit = intent.impaleHit();
@@ -1049,7 +1050,7 @@ public final class MaleniaIntentExecutor {
             MaleniaActionSnapshot snapshot,
             HitSpec hit
     ) {
-        ServerPlayer player = resolveGrabbed(level, boss);
+        LivingEntity player = resolveGrabbed(level, boss);
         if (player == null) {
             releaseGrab();
             return Optional.empty();
@@ -1065,7 +1066,7 @@ public final class MaleniaIntentExecutor {
     }
 
     private void maintainGrab(ServerLevel level, LivingEntity boss) {
-        ServerPlayer player = resolveGrabbed(level, boss);
+        LivingEntity player = resolveGrabbed(level, boss);
         if (player == null) {
             releaseGrab();
             return;
@@ -1102,8 +1103,15 @@ public final class MaleniaIntentExecutor {
         }
         Vec3 before = player.position();
         player.move(MoverType.SELF, step);
-        // Server-authoritative player positioning: a bare move is overwritten by the next client movement packet.
-        player.connection.teleport(player.getX(), player.getY(), player.getZ(), capturedYaw,capturedPitch);
+        if (player instanceof ServerPlayer serverPlayer) {
+            // Server-authoritative player positioning: a bare move is overwritten by the next client movement packet.
+            serverPlayer.connection.teleport(player.getX(), player.getY(), player.getZ(), capturedYaw,capturedPitch);
+        } else {
+            // Creatures are server-authoritative; hold their facing and stop their own pathing.
+            player.setYRot(capturedYaw);player.setXRot(capturedPitch);
+            player.setYBodyRot(capturedYaw);player.setYHeadRot(capturedYaw);
+            if (player instanceof net.minecraft.world.entity.Mob mob) mob.getNavigation().stop();
+        }
         Vec3 actual = player.position().subtract(before);
         if (actual.distanceToSqr(step) > POSITION_EPSILON_SQUARED) {
             releaseGrab();
@@ -1275,21 +1283,34 @@ public final class MaleniaIntentExecutor {
         return targets;
     }
 
-    private List<ServerPlayer> matchingPlayers(
+    private List<LivingEntity> matchingGrabTargets(
             ServerLevel level,
             LivingEntity boss,
-            StrikeVolume volume
+            StrikeVolume volume,
+            boolean includeCreatures
     ) {
         Vec3 from=sourceTickStart==null?boss.position():sourceTickStart,to=boss.position();
-        List<ServerPlayer> players = level.getEntitiesOfClass(
-                ServerPlayer.class,
+        List<LivingEntity> targets = level.getEntitiesOfClass(
+                LivingEntity.class,
                 volume.bounds().minmax(MaleniaSourceCollision.bodyBounds(from,to,boss.getBbHeight(),sourceRangeMultiplier)),
-                player -> validTarget(level, player)
-                        && (volume.bounds().intersects(player.getBoundingBox()) && containsTarget(volume.shape(), player)
-                        || MaleniaSourceCollision.bodyTouches(from,to,boss.getBbHeight(),sourceRangeMultiplier,player.getBoundingBox()))
+                target -> grabbable(level, boss, target, includeCreatures)
+                        && (volume.bounds().intersects(target.getBoundingBox()) && containsTarget(volume.shape(), target)
+                        || MaleniaSourceCollision.bodyTouches(from,to,boss.getBbHeight(),sourceRangeMultiplier,target.getBoundingBox()))
         );
-        players.sort(Comparator.comparingDouble(boss::distanceToSqr));
-        return players;
+        targets.sort(Comparator.comparingDouble(boss::distanceToSqr));
+        return targets;
+    }
+
+    /** Players are always grabbable; other creatures only when enabled. Bosses and held entities are excluded. */
+    private static boolean grabbable(ServerLevel level, LivingEntity boss, LivingEntity target, boolean includeCreatures) {
+        if (target == boss || !validTarget(level, target)) return false;
+        if (target instanceof Player) return target instanceof ServerPlayer;
+        return includeCreatures
+                && !(target instanceof net.minecraft.world.entity.decoration.ArmorStand)
+                && !(target instanceof com.tonywww.elder_bosses.boss.malenia.MaleniaEntity)
+                && !(target instanceof com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortEntity)
+                && !(target instanceof com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortCloneEntity)
+                && !com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceGrab.held(target);
     }
 
     private Optional<HitOutcome> applyHit(
@@ -1665,21 +1686,20 @@ public final class MaleniaIntentExecutor {
         return validHitTarget(level, boss, target) ? target : null;
     }
 
-    private ServerPlayer resolveGrabbed(ServerLevel level, LivingEntity boss) {
+    private LivingEntity resolveGrabbed(ServerLevel level, LivingEntity boss) {
         if (grabbedPlayerId == null) {
             return null;
         }
-        ServerPlayer player = grabbedPlayer;
-        return validTarget(level, player) && validHitTarget(level,boss,player) ? player : null;
+        LivingEntity held = grabbedPlayer;
+        return validTarget(level, held) && validHitTarget(level,boss,held) ? held : null;
     }
 
-    private static boolean validTarget(ServerLevel level, ServerPlayer player) {
-        return player != null
-                && player.level() == level
-                && player.isAlive()
-                && !player.isRemoved()
-            && !player.isCreative()
-                && !player.isSpectator();
+    private static boolean validTarget(ServerLevel level, LivingEntity target) {
+        return target != null
+                && target.level() == level
+                && target.isAlive()
+                && !target.isRemoved()
+                && (!(target instanceof Player player) || !player.isCreative() && !player.isSpectator());
     }
 
     private static boolean validHitTarget(
@@ -1706,7 +1726,7 @@ public final class MaleniaIntentExecutor {
     }
 
     private void releaseGrab() {
-        if(grabbedPlayerId!=null)HELD_PLAYERS.remove(grabbedPlayerId);
+        if(grabbedPlayerId!=null)HELD_ENTITIES.remove(grabbedPlayerId);
         if (grabbedPlayer != null) {
             grabbedPlayer.setNoGravity(grabbedHadNoGravity);
             grabbedPlayer.fallDistance = 0;
