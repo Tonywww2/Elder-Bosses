@@ -1,11 +1,9 @@
-# 0.1.5
+# 0.1.6
 
-- All Malenia and Radahn skills now hit non-player creatures, including Radahn's simple range checks and simple-mode projectiles. Light of Miquella's falling light can track any current combat target.
-- When another mod or a command sets a boss's target to a creature, the boss locks on and attacks it until it dies, leaves the arena or becomes ineligible.
-- Creatures that damage a boss now draw aggro even while players are present, at a much lower weight than players (`targeting.creature_target_weight`, default 0.1; 0 disables retaliation). By default Radahn still only takes damage from arena players and the entities they own.
-- Malenia's grab and Radahn's Miquella grab can now seize non-player creatures, including charm and the repeated-grab instant kill (`grab_creatures`, enabled by default). Camera and input locks still apply only to players.
+- Added `promised_consort.encounter.roster_enabled` (enabled by default) to turn Radahn's participant roster on or off. When enabled, the roster keeps deciding which players join the fight and may damage him, as before.
+- With the roster disabled, every player in the arena takes part, and any creature inside or outside the arena can damage Radahn without roster, slot or damage-source limits. The waking hit deals its damage instead of only registering.
+- With the roster disabled, any creature's attack wakes a dormant Radahn, and continued attacks keep him from disengaging or resetting even when no player is in the arena. Combat-state invulnerability, ranged defense and fire immunity still apply. Malenia has no roster and is unchanged.
 
-- 玛莲妮亚与拉塔恩的全部技能现在都能命中非玩家生物，包括拉塔恩的简单范围判定与简单弹体；米凯拉之光的落光可追踪当前任一战斗目标。
-- 其他模组或指令把 Boss 的目标设为某个生物时，Boss 会锁定并攻击它，直到其死亡、离场或失去资格。
-- 伤害过 Boss 的生物在玩家在场时也会获得仇恨，但权重远低于玩家（`targeting.creature_target_weight`，默认 0.1，设为 0 关闭受击转仇恨）。拉塔恩默认仍只接受场内玩家及其所属实体的伤害。
-- 玛莲妮亚的抓取刺击与拉塔恩的米凯拉投技现在也能抓住非玩家生物，并同样施加魅惑与重复抓取秒杀（`grab_creatures`，默认开启）；视角与输入锁定仍只作用于玩家。
+- 新增 `promised_consort.encounter.roster_enabled`（默认开启），控制拉塔恩是否使用参战名单。开启时仍由名单决定哪些玩家参战、能否对他造成伤害，与之前一致。
+- 关闭名单后，场内玩家全部参战，场地内外任何生物都能不受名单、名额与伤害来源规则限制地伤害拉塔恩；唤醒他的首次命中直接造成伤害，不再只登记。
+- 关闭名单后，任何生物的攻击都能唤醒休眠的拉塔恩；只要持续受到攻击，即使场内没有玩家也不会脱战或重置。战斗状态无敌、远程防御与火焰免疫仍然生效。玛莲妮亚没有参战名单，行为不变。

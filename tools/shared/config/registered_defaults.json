@@ -2863,6 +2863,12 @@
     "range": "0.0 ~ 10.0"
   },
   {
+    "path": "promised_consort.encounter.roster_enabled",
+    "default": true,
+    "comment": "中文：启用战斗列表。开启时按参战名单决定哪些玩家参战、能否伤害Boss；关闭后场内玩家全部参战，场地内外任何生物都能不受名单与伤害来源规则限制地伤害并唤醒Boss。\nEnglish: Roster enabled. When enabled, the participant roster decides which players join the fight and may damage the boss; when disabled, every arena player takes part and any creature inside or outside the arena can damage and wake the boss without roster or incoming-damage restrictions",
+    "translation_key": "config.elder_bosses.promised_consort.encounter.roster_enabled"
+  },
+  {
     "path": "promised_consort.encounter.wake_source_policy",
     "default": "arena_player_and_owned",
     "comment": "中文：唤醒来源规则。arena_player_and_owned: 场内玩家及其所属实体；player_only: 仅玩家。\nEnglish: Wake policy. arena_player_and_owned; player_only",

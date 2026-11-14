@@ -232,6 +232,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             new com.tonywww.elder_bosses.combat.targeting.BossAggro();
     private boolean writingCombatTarget;
     private long nextSourceRetargetTick;
+    private long lastEngagementTick = Long.MIN_VALUE / 4;
         private PromisedConsortRangedState rangedState;
         private com.tonywww.elder_bosses.boss.promisedconsort.ranged.PromisedConsortRangedDefense rangedDefense;
         private final Map<UUID, Integer> rightRearTicksByPlayer = new HashMap<>();
@@ -1048,7 +1049,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             return;
         }
         initializeCombatComponents();
-        registerParticipant(initiator);
+        // Without a roster any creature may start the fight, so there may be no player to register.
+        if (initiator != null) registerParticipant(initiator);
         setHealth(getMaxHealth());
         getNavigation().stop();setDeltaMovement(Vec3.ZERO);
         setCombatState(PromisedConsortCombatState.INTRO);
@@ -1163,8 +1165,49 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         );
     }
 
+    /**
+     * The battle roster decides which players take part and may damage the boss. When disabled, every
+     * eligible arena player takes part and any source may damage the boss.
+     */
+    private boolean rosterEnabled() {
+        return (combatConfig != null ? combatConfig : currentConfig()).encounter().rosterEnabled();
+    }
+
+    /** Roster membership, or arena eligibility while the roster is disabled. */
+    private boolean rosterMember(ServerPlayer player) {
+        return rosterEnabled() ? roster.contains(player.getUUID()) : isEligibleArenaPlayer(player);
+    }
+
+    private boolean participantId(UUID playerId) {
+        return rosterEnabled() ? roster.contains(playerId)
+                : level().getServer() != null && level().getServer().getPlayerList().getPlayer(playerId) != null;
+    }
+
+    /** The living attacker behind a damage source: the entity, else a projectile's owner. */
+    private LivingEntity engagingAttacker(DamageSource source) {
+        Entity attacker = source.getEntity();
+        if (attacker == null && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile) {
+            attacker = projectile.getOwner();
+        }
+        return attacker instanceof LivingEntity living && living != this && living.isAlive()
+                && !living.getType().is(PromisedConsortEntityTypeTags.ATTACK_IMMUNE) ? living : null;
+    }
+
+    /** Without a roster, ongoing attacks from anywhere keep the fight engaged even with no player in range. */
+    private boolean recentlyEngaged() {
+        return !rosterEnabled()
+                && level().getGameTime() - lastEngagementTick <= combatConfig.encounter().disengageGraceTicks();
+    }
+
     private int scalingParticipantCount() {
         PromisedConsortCombatConfigSnapshot snapshotConfig = currentConfig();
+        if (!snapshotConfig.encounter().rosterEnabled()) {
+            // Without a roster everyone in the arena counts; cumulative modes use the most players present at once.
+            int present = "current_active".equals(snapshotConfig.encounter().scalingCountMode())
+                    ? activeParticipants().size()
+                    : highWaterParticipantCount;
+            return Math.max(1, Math.min(present, snapshotConfig.general().maxActivePlayers()));
+        }
         return Math.max(1, switch (snapshotConfig.encounter().scalingCountMode()) {
             case "current_active" -> activeParticipants().size();
             case "high_water_mark" -> highWaterParticipantCount;
@@ -1261,12 +1304,28 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 finalizingDefeat = true;
                 return super.hurt(source, amount);
             }
+            if (!current.encounter().rosterEnabled()) {
+                // No roster: any creature's hit wakes the boss wherever it stands and deals its damage.
+                LivingEntity attacker = engagingAttacker(source);
+                if (attacker == null) return false;
+                beginEncounter(attacker instanceof ServerPlayer player ? player : null);
+                lastEngagementTick = level().getGameTime();
+                applyingEncounterOpeningDamage = true;
+                try {
+                    return super.hurt(source, amount);
+                } finally {
+                    applyingEncounterOpeningDamage = false;
+                }
+            }
             Optional<ServerPlayer> eligibleOwner = owner.filter(this::isEligibleArenaPlayer);
             boolean playerOnly = "player_only".equals(current.encounter().wakeSourcePolicy());
             boolean directPlayer = source.getDirectEntity() instanceof ServerPlayer;
             if (eligibleOwner.isPresent() && (!playerOnly || directPlayer)) {
                 ServerPlayer player = eligibleOwner.orElseThrow();
-                String mode = current.encounter().playerFirstHitMode();
+                // Without a roster the waking hit is ordinary damage, never a registration-only hit.
+                String mode = current.encounter().rosterEnabled()
+                        ? current.encounter().playerFirstHitMode()
+                        : "register_then_damage";
                 beginEncounter(player);
                 if ("register_only".equals(mode)) {
                     return false;
@@ -1292,6 +1351,11 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 return super.hurt(source, amount);
             }
             return false;
+        }
+        if (!rosterEnabled()) {
+            // No roster: every source may damage the boss; combat-state protections still apply.
+            if (engagingAttacker(source) != null) lastEngagementTick = level().getGameTime();
+            return super.hurt(source, amount);
         }
         if (!sourceAllowed(owner)) {
             return false;
@@ -1573,9 +1637,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             return;
         }
         if (living instanceof Player player) {
-            if (exitedParticipants.contains(player.getUUID())
+            if (rosterEnabled() && (exitedParticipants.contains(player.getUUID())
                     || !combatConfig.targeting().targetUnregisteredPlayers()
-                    && !roster.contains(player.getUUID())) {
+                    && !roster.contains(player.getUUID()))) {
                 return;
             }
         } else {
@@ -1595,7 +1659,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                                       Optional<ServerPlayer> owner, boolean rangedHit) {
         if (actualLoss > 0.0) tryAcquireDamageAttacker(source);
         if (actualLoss > 0 && rangedHit) {
-            owner.filter(player -> roster.contains(player.getUUID()) && isEligibleArenaPlayer(player))
+            owner.filter(player -> rosterMember(player) && isEligibleArenaPlayer(player))
                     .ifPresent(player -> {
                         if (rangedState != null && combatConfig.targeting().rangedCounter().enabled())
                             rangedState.threat(player.getUUID(), level().getGameTime(), actualLoss, false);
@@ -1603,7 +1667,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                     });
         }
         if (rangedState != null && combatConfig.targeting().rangedCounter().enabled()) {
-            owner.filter(player -> roster.contains(player.getUUID()) && isEligibleArenaPlayer(player)).ifPresent(player ->
+            owner.filter(player -> rosterMember(player) && isEligibleArenaPlayer(player)).ifPresent(player ->
                     rangedState.damage(player.getUUID(), level().getGameTime(), rangedHitboxDistance(player), actualLoss,
                             PromisedConsortRangedDamage.excluded(source, combatConfig.targeting().rangedCounter())));
         }
@@ -1836,7 +1900,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 || combatState() == PromisedConsortCombatState.DORMANT) {
             return false;
         }
-        if (activeParticipants().isEmpty()) {
+        if (activeParticipants().isEmpty() && !recentlyEngaged()) {
             disengageTicks++;
             disengaging = true;
             if ("continue".equals(combatConfig.encounter().disengageBehavior())) {
@@ -1916,6 +1980,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         recentDamageByAttacker.clear();
         aggro.clear();
         nextSourceRetargetTick = 0L;
+        lastEngagementTick = Long.MIN_VALUE / 4;
         if (rangedState != null) rangedState.clear();
         rightRearTicksByPlayer.clear();
         recentPositionsByPlayer.clear();
@@ -1940,6 +2005,10 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     private void updateParticipants() {
         if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (!rosterEnabled()) {
+            refreshParticipantScaling();
             return;
         }
         long gameTime = level().getGameTime();
@@ -1997,6 +2066,13 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     private List<ServerPlayer> activeParticipants() {
         if (!(level() instanceof ServerLevel serverLevel)) {
             return List.of();
+        }
+        if (!rosterEnabled()) {
+            boolean creativeJoins = currentConfig().targeting().creativePlayersCanJoin();
+            return serverLevel.players().stream()
+                    .filter(player -> player.isAlive() && !player.isSpectator()
+                            && (!player.isCreative() || creativeJoins) && insideDisengageRange(player))
+                    .toList();
         }
         List<ServerPlayer> active = new ArrayList<>();
         for (UUID playerId : roster) {
@@ -2165,7 +2241,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             }
             if (outcome.killedTarget()
                     && phase() == PromisedConsortPhase.PHASE_TWO
-                    && roster.contains(outcome.targetId())
+                    && participantId(outcome.targetId())
                     && !playerDefeatDialogueUsed) {
                 playerDefeatDialogueUsed = true;
                 scheduledPlayerDefeatDialogueTick = level().getGameTime()
@@ -2730,7 +2806,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             return List.of();
         }
         List<LivingEntity> players = arenaPlayers().stream()
-            .filter(player -> combatConfig.targeting().targetUnregisteredPlayers()
+            .filter(player -> !rosterEnabled() || combatConfig.targeting().targetUnregisteredPlayers()
                 || roster.contains(player.getUUID()))
             .filter(player -> combatConfig.targeting().targetCreativePlayers()
                 || !player.isCreative())
@@ -2774,7 +2850,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         Set<UUID> eligible = new java.util.HashSet<>();
         for (LivingEntity target : visibleEligibleTargets()) {
-            if (!(target instanceof ServerPlayer player) || !roster.contains(player.getUUID())) continue;
+            if (!(target instanceof ServerPlayer player) || !rosterMember(player)) continue;
             eligible.add(player.getUUID());
             rangedState.observe(player.getUUID(), level().getGameTime(), rangedHitboxDistance(player));
         }
@@ -2787,7 +2863,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     public boolean rangedParticipant(Entity target) {
-        return target instanceof ServerPlayer player && roster.contains(player.getUUID()) && isEligibleArenaPlayer(player);
+        return target instanceof ServerPlayer player && rosterMember(player) && isEligibleArenaPlayer(player);
     }
 
     @Override
@@ -2963,7 +3039,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                     || !insideArena(player)) {
                 return true;
             }
-            return occupiedRosterSlots() >= combatConfig.general().maxActivePlayers()
+            return rosterEnabled()
+                    && occupiedRosterSlots() >= combatConfig.general().maxActivePlayers()
                     && !roster.contains(player.getUUID())
                     && "ignore".equals(combatConfig.encounter().bossHitAtFullRoster());
         }
@@ -2994,6 +3071,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             PromisedConsortHitSpec hit
     ) {
         ServerPlayer joiningPlayer = target instanceof ServerPlayer player
+                && rosterEnabled()
                 && !roster.contains(player.getUUID())
                 && canJoinFromBossHit(player)
                 ? player
@@ -3498,7 +3576,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     public void recordParticipantExit(UUID playerId, ParticipantExit reason) {
-        if (level().isClientSide || !roster.contains(playerId) || exitedParticipants.contains(playerId)) {
+        if (level().isClientSide || !rosterEnabled() || !roster.contains(playerId) || exitedParticipants.contains(playerId)) {
             return;
         }
         boolean mayRejoin = switch (reason) {
@@ -3561,8 +3639,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         private boolean audienceContains(ServerPlayer player, String policy) {
         PromisedConsortCombatConfigSnapshot snapshotConfig = currentConfig();
         return switch (policy) {
-            case "participants" -> roster.contains(player.getUUID())
-                && !exitedParticipants.contains(player.getUUID());
+            case "participants" -> rosterEnabled()
+                ? roster.contains(player.getUUID()) && !exitedParticipants.contains(player.getUUID())
+                : isEligibleArenaPlayer(player);
             case "arena" -> insideArena(player);
             case "boss_bar" -> audienceContains(
                 player,

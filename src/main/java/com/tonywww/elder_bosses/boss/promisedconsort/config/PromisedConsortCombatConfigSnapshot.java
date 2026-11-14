@@ -87,7 +87,8 @@ public record PromisedConsortCombatConfigSnapshot(
             String unloadPolicy,
             String peacefulPolicy,
             String overlapPolicy,
-            boolean persistDormant
+            boolean persistDormant,
+            boolean rosterEnabled
     ) {
     }
 

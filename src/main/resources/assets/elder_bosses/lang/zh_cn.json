@@ -1793,6 +1793,8 @@
   "config.elder_bosses.promised_consort.general.max_active_players.tooltip": "",
   "config.elder_bosses.promised_consort.general.health_per_extra_player": "每增加一名玩家的生命加成",
   "config.elder_bosses.promised_consort.general.health_per_extra_player.tooltip": "",
+  "config.elder_bosses.promised_consort.encounter.roster_enabled": "启用战斗列表",
+  "config.elder_bosses.promised_consort.encounter.roster_enabled.tooltip": "开启时按参战名单决定哪些玩家参战、能否伤害Boss；关闭后场内玩家全部参战，场地内外任何生物都能不受名单与伤害来源规则限制地伤害并唤醒Boss。",
   "config.elder_bosses.promised_consort.encounter.wake_source_policy": "唤醒来源规则",
   "config.elder_bosses.promised_consort.encounter.wake_source_policy.tooltip": "arena_player_and_owned: 场内玩家及其所属实体；player_only: 仅玩家。",
   "config.elder_bosses.promised_consort.encounter.dormant_damage_policy": "待战时受伤规则",

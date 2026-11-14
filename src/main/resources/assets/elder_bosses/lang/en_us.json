@@ -1793,6 +1793,8 @@
   "config.elder_bosses.promised_consort.general.max_active_players.tooltip": "",
   "config.elder_bosses.promised_consort.general.health_per_extra_player": "Health per extra player",
   "config.elder_bosses.promised_consort.general.health_per_extra_player.tooltip": "",
+  "config.elder_bosses.promised_consort.encounter.roster_enabled": "Roster enabled",
+  "config.elder_bosses.promised_consort.encounter.roster_enabled.tooltip": "When enabled, the participant roster decides which players join the fight and may damage the boss; when disabled, every arena player takes part and any creature inside or outside the arena can damage and wake the boss without roster or incoming-damage restrictions",
   "config.elder_bosses.promised_consort.encounter.wake_source_policy": "Wake policy",
   "config.elder_bosses.promised_consort.encounter.wake_source_policy.tooltip": "arena_player_and_owned; player_only",
   "config.elder_bosses.promised_consort.encounter.dormant_damage_policy": "Dormant damage policy",

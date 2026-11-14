@@ -5250,6 +5250,13 @@
       "en_help": "",
       "default": 0.55
     },
+    "promised_consort.encounter.roster_enabled": {
+      "zh_name": "启用战斗列表",
+      "en_name": "Roster enabled",
+      "zh_help": "开启时按参战名单决定哪些玩家参战、能否伤害Boss；关闭后场内玩家全部参战，场地内外任何生物都能不受名单与伤害来源规则限制地伤害并唤醒Boss。",
+      "en_help": "When enabled, the participant roster decides which players join the fight and may damage the boss; when disabled, every arena player takes part and any creature inside or outside the arena can damage and wake the boss without roster or incoming-damage restrictions",
+      "default": true
+    },
     "promised_consort.encounter.wake_source_policy": {
       "zh_name": "唤醒来源规则",
       "en_name": "Wake policy",

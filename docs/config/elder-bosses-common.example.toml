@@ -1100,6 +1100,8 @@ health_per_extra_player = 0.55
 
 # 参战、脱战与恢复 / Joining, disengagement and recovery
 [promised_consort.encounter]
+# 启用战斗列表 / Roster enabled — 开启时按参战名单决定哪些玩家参战、能否伤害Boss；关闭后场内玩家全部参战，场地内外任何生物都能不受名单与伤害来源规则限制地伤害并唤醒Boss。 / When enabled, the participant roster decides which players join the fight and may damage the boss; when disabled, every arena player takes part and any creature inside or outside the arena can damage and wake the boss without roster or incoming-damage restrictions
+roster_enabled = true
 # 唤醒来源规则 / Wake policy — arena_player_and_owned: 场内玩家及其所属实体；player_only: 仅玩家。 / arena_player_and_owned; player_only
 wake_source_policy = "arena_player_and_owned"
 # 待战时受伤规则 / Dormant damage policy — immune: 免疫；normal: 正常处理。 / immune; normal

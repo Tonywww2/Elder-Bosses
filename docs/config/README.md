@@ -332,7 +332,7 @@ fade_ticks = 40
 
 ### 拉塔恩地面范围与命中模式（2026-09-30）
 
-`[promised_consort.skills.hit_detection].simple_ranges` 默认为 `true`，使用简单地面范围；设为 `false` 使用当前原姿态轨迹判定。两版均显示逐段匹配的地面预警。全部招式的地面范围、轨迹、弹体和投技捕获范围统一由 `promised_consort.skills.range_percent` 控制，100为当前基准；逐段角度、尺寸和技能速度为内部基准。接近与短暂退让距离继续配置。完整说明见[原作技能配置](promised-consort-source-skills.md)。当前拉塔恩技能子树为1559项，主配置合计2082项。
+`[promised_consort.skills.hit_detection].simple_ranges` 默认为 `true`，使用简单地面范围；设为 `false` 使用当前原姿态轨迹判定。两版均显示逐段匹配的地面预警。全部招式的地面范围、轨迹、弹体和投技捕获范围统一由 `promised_consort.skills.range_percent` 控制，100为当前基准；逐段角度、尺寸和技能速度为内部基准。接近与短暂退让距离继续配置。完整说明见[原作技能配置](promised-consort-source-skills.md)。当前拉塔恩技能子树为1559项，主配置合计2083项。
 
 每次成功投技都会在原配对判定时刻结算一次圣属性技能伤害，首次同时施加魅惑。关闭`[promised_consort.skills.grab].instant_kill_enabled`后，再次抓住抓取前已被魅惑的玩家会造成基础投技伤害的2倍，固定伤害与攻击力项一起翻倍；开启时重复魅惑投技仍执行秒杀。普通伤害使用原版护甲、抗性和模组钩子。伤害读取当前配置，重载后生效：
 
@@ -343,6 +343,10 @@ attack_ratio = 2.0
 ```
 
 首次伤害为`flat + Boss当前攻击力 × attack_ratio`，非秒杀重复投技为上述总伤害的2倍，继续应用多人伤害缩放。默认攻击力24时，首次基础伤害68点、重复投技136点；首次投技中途获得魅惑不算重复投技。Boss存档不保存这套伤害字段。
+
+### 拉塔恩战斗列表开关（2026-11-13）
+
+`[promised_consort.encounter].roster_enabled`默认`true`，沿用参战名单：名单决定哪些玩家参战，并与`player_first_hit_mode`、`overflow_player_policy`、`incoming_damage.source_policy`等规则一起限制谁能伤害Boss。设为`false`后不再使用名单：脱战半径内的玩家全部视为参战，场地内外任何生物的伤害都不受名单、名额和伤害来源规则限制。任何生物的攻击都能唤醒休眠的拉塔恩并开战，这一击直接结算伤害；只要在`disengage_grace_ticks`内持续受到攻击，即使场内没有玩家也不会脱战或重置。远程防御的投射物反弹与远距离减伤仍对所有攻击者生效。休眠、开场、转阶段和星陨无敌等战斗状态保护以及火焰免疫仍然生效。多人缩放按场内同时在场的玩家数计算：`scaling_count_mode = "current_active"`取当前人数，其余模式取本场最高同时人数，上限为`max_active_players`；场内没有玩家时照常脱战。玛莲妮亚没有参战名单，本身就接受任何来源的伤害。
 
 ### 非玩家生物的锁定与抓取（2026-11-12）
 

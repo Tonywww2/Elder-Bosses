@@ -140,7 +140,8 @@ public final class PromisedConsortConfigValues {
                         string("encounter.unload_policy"),
                         string("encounter.peaceful_policy"),
                         string("encounter.overlap_policy"),
-                        bool("encounter.persist_dormant")
+                        bool("encounter.persist_dormant"),
+                        bool("encounter.roster_enabled")
                 ),
                 new PromisedConsortCombatConfigSnapshot.IncomingDamage(
                         string("incoming_damage.source_policy"),
@@ -318,6 +319,7 @@ public final class PromisedConsortConfigValues {
 
     private void defineEncounter(Builder builder) {
         builder.push("encounter");
+        putBoolean("encounter.roster_enabled", builder.bool("roster_enabled", true));
         putString("encounter.wake_source_policy", builder.choice("wake_source_policy", "arena_player_and_owned", "arena_player_and_owned", "player_only"));
         putString("encounter.dormant_damage_policy", builder.choice("dormant_damage_policy", "immune", "immune", "normal"));
         putBoolean("encounter.join_on_player_hit", builder.bool("join_on_player_hit", true));
