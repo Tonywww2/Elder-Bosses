@@ -1,6 +1,7 @@
 package com.tonywww.elder_bosses.client.render;
 
 import com.tonywww.elder_bosses.boss.malenia.MaleniaEntity;
+import com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.HumanoidModel;
@@ -11,8 +12,15 @@ import java.util.List;
 public final class MaleniaGrabInput {
     private MaleniaGrabInput() {}
     public static boolean held(Player player) {
-        return !player.level().getEntitiesOfClass(MaleniaEntity.class,player.getBoundingBox().inflate(48),
-                boss->boss.isAlive() && boss.grabbedEntityId()==player.getId()).isEmpty();
+        // Same rule as the former 48-block query, read from the shared per-tick boss index.
+        var sources=ClientBossRenderIndex.sources();
+        if(sources.isEmpty()) return false;
+        var bounds=player.getBoundingBox().inflate(48);
+        for(var entity:sources) {
+            if(entity instanceof MaleniaEntity boss && boss.isAlive() && boss.grabbedEntityId()==player.getId()
+                    && bounds.intersects(boss.getBoundingBox())) return true;
+        }
+        return false;
     }
     public static boolean heldLocal() {var p=Minecraft.getInstance().player;return p!=null && held(p);}
     public static void lock() {

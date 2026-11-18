@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceGrabMotion;
 import com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceTimeWarp;
+import com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -18,7 +19,13 @@ public final class ConsortGrabPlayerRenderer {
     private ConsortGrabPlayerRenderer() {}
     public static PromisedConsortEntity owner(Player player) {
         if(player.level()==null) return null;
-        for(var boss:player.level().getEntitiesOfClass(PromisedConsortEntity.class,player.getBoundingBox().inflate(192))) {
+        // Read the shared per-tick boss index instead of scanning every entity section within 192 blocks;
+        // with no boss nearby this returns at once. The grab state is synced data and is read live.
+        var sources=ClientBossRenderIndex.sources();
+        if(sources.isEmpty()) return null;
+        var bounds=player.getBoundingBox().inflate(192);
+        for(var entity:sources) {
+            if(!(entity instanceof PromisedConsortEntity boss) || boss.isRemoved() || !bounds.intersects(boss.getBoundingBox())) continue;
             var state=boss.sourceGrab();
             if(state.hasUUID("Victim") && state.getUUID("Victim").equals(player.getUUID())) return boss;
         }
