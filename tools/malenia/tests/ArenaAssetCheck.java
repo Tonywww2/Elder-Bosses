@@ -35,6 +35,7 @@ public final class ArenaAssetCheck {
         var layout=MaleniaArenaLayout.read(manifest,parts);
         check(layout.parts().size()==(natural?19:18),"Wrong part count");
         Map<BlockPos,String> blocks=new HashMap<>();
+        Map<BlockPos,String> stairs=new HashMap<>();
         for(var part:layout.parts()){
             var data=parts.get(part.name());var palette=data.getList("palette",10);
             for(var entry:data.getList("blocks",10)){
@@ -42,16 +43,19 @@ public final class ArenaAssetCheck {
                 BlockPos p=part.offset().offset(pos.getInt(0),pos.getInt(1),pos.getInt(2));
                 var state=palette.getCompound(b.getInt("state"));
                 check(blocks.put(p,state.getString("Name"))==null,"Part seam overlaps");
+                if(state.getString("Name").equals("minecraft:stone_brick_stairs"))
+                    stairs.put(p,state.getCompound("Properties").getString("facing"));
                 if(state.getString("Name").endsWith("haligtree_silt_slab")) {
                     check(state.getCompound("Properties").getString("waterlogged").equals("true"),"Dry slab in pool");
                     check(state.getCompound("Properties").getString("type").equals("bottom"),"Wrong pool slab half");
                 }
             }
         }
-        check(blocks.size()==73*42*83+(natural?15*27*17:0),"Incomplete explicit-air volume");
+        int upper=15*27*17 + 8*15*13 + 8*4*13;
+        check(blocks.size()==73*42*83+(natural?upper:0),"Incomplete explicit-air volume");
         if(natural){
             check(layout.anchors().get("surface_entry").equals(new BlockPos(3,58,46)),"Surface entry moved");
-            check(blocks.values().stream().filter(s->s.equals("minecraft:stone_brick_stairs")).count()>=156,"Stair flights lost");
+            verifyDescent(blocks,stairs);
         }
         check(blocks.values().stream().filter(s->s.endsWith("haligtree_white_petals")).count()>650,"Flower banks lost");
         check(blocks.values().stream().noneMatch(s->s.equals("minecraft:water")||s.equals("minecraft:lava")||s.endsWith("haligtree_shallow_water")),"Uncontained fluid or legacy film in arena");
@@ -147,15 +151,34 @@ public final class ArenaAssetCheck {
             check(!clear(blocks.get(p.below())),"Unsupported standing anchor: "+name);
             for(int y=0;y<4;y++)check(clear(blocks.get(p.above(y))),"Obstructed standing anchor: "+name);
         });
-        if(natural)for(int x=-4;x<=-2;x++) {
-            check(blocks.get(new BlockPos(x,4,34)).equals("minecraft:stone_brick_stairs"),"Missing lower stair approach");
-            check(blocks.get(new BlockPos(x,5,35)).equals("minecraft:stone_brick_stairs"),"Missing upper stair approach");
-            for(int z=36;z<=43;z++) {
-                check(blocks.get(new BlockPos(x,5,z)).equals("minecraft:stone_bricks"),"Unsupported stair landing");
-                if(z>=40)continue; // The return flight descends here; its normal steps take over.
-                for(int y=6;y<=8;y++)check(clear(blocks.get(new BlockPos(x,y,z))),"Low approach headroom");
-            }
+    }
+    static void verifyDescent(Map<BlockPos,String> blocks,Map<BlockPos,String> stairs) {
+        // First column, upper standing height, first step Z, downhill sign, step count.
+        int[][] flights={
+                {2,58,38,-1,3},{-4,55,35,1,7},{2,48,41,-1,7},{-4,41,35,1,7},
+                {2,34,41,-1,7},{-4,27,35,1,7},{2,20,41,-1,7},{-21,13,35,1,7},{-1,6,35,-1,2},
+                {-8,48,41,-1,7},{7,34,41,-1,7},{-25,27,35,1,7},{21,20,41,-1,7}};
+        for(int[] f:flights)for(int x=f[0];x<f[0]+3;x++)for(int i=0;i<f[4];i++) {
+            BlockPos step=new BlockPos(x,f[1]-1-i,f[2]+i*f[3]);
+            check((f[3]==1?"north":"south").equals(stairs.get(step)),"Missing or reversed step at "+step);
+            checkWalkable(blocks,step.above());
         }
+        // Both ends of each side route must connect to the central staircase.
+        int[][] landings={{55,34,-4,4},{48,42,-8,4},{41,34,-13,4},{34,42,-4,13},
+                {27,34,-25,11},{20,42,-25,23},{13,34,-21,23},{6,42,-21,1}};
+        for(int[] l:landings)for(int x=l[2];x<=l[3];x++)
+            checkWalkable(blocks,new BlockPos(x,l[0],l[1]));
+        for(int z=39;z<=48;z++)for(int x=2;x<=4;x++)checkWalkable(blocks,new BlockPos(x,58,z));
+        for(int x=2;x<=4;x++)checkWalkable(blocks,new BlockPos(x,55,35));
+        for(int z=36;z<=41;z++)checkWalkable(blocks,new BlockPos(0,6,z));
+        for(int z=23;z<=33;z++)checkWalkable(blocks,new BlockPos(0,4,z));
+        for(int z=34;z<=41;z++)checkWalkable(blocks,new BlockPos(-11,41,z));
+        for(int x=11;x<=23;x++)checkWalkable(blocks,new BlockPos(x,27,35));
+        for(int x=23;x<=27;x++)checkWalkable(blocks,new BlockPos(x,13,34));
+    }
+    static void checkWalkable(Map<BlockPos,String> blocks,BlockPos feet) {
+        check(blocks.containsKey(feet.below()) && !clear(blocks.get(feet.below())),"Missing floor at "+feet);
+        for(int i=0;i<3;i++)check(clear(blocks.get(feet.above(i))),"Blocked passage at "+feet);
     }
     static void verifyMaterials()throws Exception {
         Path assets=Path.of("src/main/resources/assets/elder_bosses");

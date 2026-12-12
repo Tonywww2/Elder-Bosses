@@ -1,33 +1,33 @@
 {
   "status": "refined_old_mesh_on_fresh_source_rig",
-  "user_direction": "2026-09-30: \u5141\u8bb8\u4fee\u6539\u65e7\u6a21\u578b\uff0c\u4fee\u590d\u8170\u90e8\u65ad\u88c2\u4e0e\u53cc\u5200\u8131\u624b",
+  "user_direction": "2026-09-30: 允许修改旧模型，修复腰部断裂与双刀脱手",
   "input_geometry": "tools/consort/mesh/base.geo.json",
   "input_sha256": "2ba7aa4f976936ed2584052de8f15b89b4b3339f1c8e52c29d05ba1f994601e2",
   "geometry": "src/main/resources/assets/elder_bosses/geo/entity/promised_consort.geo.json",
-  "geometry_sha256": "c1057291f7e11e3d36d6e6c9ba2df9ad9849e6fc5b2ac45abcc79774e55f57b7",
+  "geometry_sha256": "a4f06a94745f4515c4c22ff07ecd0f263995ca40355530a7fb8421a5b66c993e",
   "source_bones": 379,
   "source_basis_bones": 758,
-  "geometry_only_bones": 933,
-  "geometry_bones": 1691,
+  "geometry_only_bones": 657,
+  "geometry_bones": 1415,
   "old_cubes": 620,
-  "new_cubes": 979,
+  "new_cubes": 670,
   "uv_faces_unchanged": false,
   "texture_atlas_preserved": true,
   "waist_UVs_cropped_to_segments": true,
   "textures": [
     {
       "path": "src/main/resources/assets/elder_bosses/textures/entity/promised_consort/promised_consort.png",
-      "sha256": "8cfc003ff9d797774e90594c16f8575a82f0c3fb5da2443287613f15d4b75698"
+      "sha256": "497d8eefd18a5e68eaa04bc5c205da9c2c552ea8c08fc1ab37f57ad3a8b96273"
     },
     {
       "path": "src/main/resources/assets/elder_bosses/textures/entity/promised_consort/promised_consort_clone.png",
-      "sha256": "e53721ca9d50be6619e473a718e5a01d5496c34ad2805707b9b4f001eb7c2edd"
+      "sha256": "0eb3a4b8ff8c1fa34c67b1e2189b13d987de5d84a79e36314df24f91a9decb35"
     }
   ],
   "old_animation_migration": false,
   "animated_source_rig_unchanged": true,
   "frozen_source_bones": [],
-  "max_rest_limb_endpoint_error_model_units": 7.255052636610586e-15,
+  "max_rest_limb_endpoint_error_model_units": 3.972054645195637e-15,
   "policy": "Continuous torso rest-space fitting and geometry-only affine waist skin controls; full source Master/Root TRS and extractedMotion remain unchanged.",
   "refinement": "rig/mesh_refinement.json",
   "limitations": [
@@ -1096,21 +1096,21 @@
         61.22420691,
         -2.16584864
       ],
-      "fixed_mesh_scale": 0.684450706662314,
+      "fixed_mesh_scale": 0.6844507066623139,
       "fixed_source_rotation_matrix": [
         [
           0.7374460681510115,
-          0.6739241162324451,
-          0.04471668736536343
+          0.673924116232445,
+          0.044716687365363425
         ],
         [
-          -0.6753974272264615,
-          0.7361527076949305,
-          0.04378933944807794
+          -0.6753974272264613,
+          0.7361527076949306,
+          0.04378933944807793
         ],
         [
           -0.003407618595211513,
-          -0.06249381180357153,
+          -0.062493811803571525,
           0.9980395340976075
         ]
       ],
@@ -1672,21 +1672,21 @@
         61.22419662,
         -2.16579239
       ],
-      "fixed_mesh_scale": 0.6844504866973413,
+      "fixed_mesh_scale": 0.6844504866973412,
       "fixed_source_rotation_matrix": [
         [
-          0.737445079088298,
-          -0.6739250859716156,
-          -0.04471838354194462
+          0.7374450790882981,
+          -0.6739250859716154,
+          -0.0447183835419446
         ],
         [
-          0.6753985087721114,
-          0.7361515850391773,
-          0.04379153106155424
+          0.6753985087721112,
+          0.7361515850391775,
+          0.043791531061554236
         ],
         [
-          0.0034072975893057814,
-          -0.06249657864601425,
+          0.003407297589305785,
+          -0.06249657864601423,
           0.9980393619395381
         ]
       ],
@@ -3688,22 +3688,22 @@
         66.63654182,
         4.40374793
       ],
-      "fixed_mesh_scale": 1.083566682450517,
+      "fixed_mesh_scale": 1.0835666824505168,
       "fixed_source_rotation_matrix": [
         [
-          0.9320688001693834,
-          -0.11384106638702694,
-          -0.3439301722074854
+          0.9320688001693833,
+          -0.11384106638702696,
+          -0.34393017220748545
         ],
         [
-          0.27035040383456854,
+          0.2703504038345686,
           0.850518574426057,
-          0.45114167808212235
+          0.4511416780821224
         ],
         [
-          0.24116055004351716,
+          0.2411605500435172,
           -0.5134767435435924,
-          0.8235188054577601
+          0.82351880545776
         ]
       ],
       "animation_curves_migrated": false
@@ -3727,19 +3727,19 @@
       "fixed_mesh_scale": 0.8,
       "fixed_source_rotation_matrix": [
         [
-          0.9320688001693834,
-          -0.11384106638702694,
-          -0.3439301722074854
+          0.9320688001693833,
+          -0.11384106638702696,
+          -0.34393017220748545
         ],
         [
-          0.27035040383456854,
+          0.2703504038345686,
           0.850518574426057,
-          0.45114167808212235
+          0.4511416780821224
         ],
         [
-          0.24116055004351716,
+          0.2411605500435172,
           -0.5134767435435924,
-          0.8235188054577601
+          0.82351880545776
         ]
       ],
       "animation_curves_migrated": false
@@ -3763,19 +3763,19 @@
       "fixed_mesh_scale": 0.8,
       "fixed_source_rotation_matrix": [
         [
-          0.9320688001693834,
-          -0.11384106638702694,
-          -0.3439301722074854
+          0.9320688001693833,
+          -0.11384106638702696,
+          -0.34393017220748545
         ],
         [
-          0.27035040383456854,
+          0.2703504038345686,
           0.850518574426057,
-          0.45114167808212235
+          0.4511416780821224
         ],
         [
-          0.24116055004351716,
+          0.2411605500435172,
           -0.5134767435435924,
-          0.8235188054577601
+          0.82351880545776
         ]
       ],
       "animation_curves_migrated": false
@@ -4377,7 +4377,7 @@
         [
           0.9979810453265221,
           0.06349795976477321,
-          0.001357304200753653
+          0.0013573042007536526
         ],
         [
           -0.06350774247495092,
@@ -4385,7 +4385,7 @@
           0.03351725286635249
         ],
         [
-          0.0007744770606387181,
+          0.0007744770606387179,
           -0.03353578237767746,
           0.9994372173806615
         ]
@@ -4413,7 +4413,7 @@
         [
           0.9994719523928823,
           0.03234370834894022,
-          -0.003114628420636584
+          -0.0031146284206365845
         ],
         [
           -0.03177835817423488,
@@ -4538,7 +4538,7 @@
     }
   ],
   "miquella_refinement": {
-    "version": 3,
+    "version": 4,
     "torso_sections": [
       {
         "lower": 85,
@@ -4557,10 +4557,10 @@
       }
     ],
     "torso_overlap": 1.0,
-    "flowing_locks": 34,
-    "flowing_pieces": 274,
-    "face_locks": 6,
-    "nape_locks": 7,
+    "flowing_locks": 16,
+    "flowing_pieces": 62,
+    "face_locks": 4,
+    "nape_locks": 3,
     "head_parent": "src_231_Miquella_Head",
     "hands": [
       {
@@ -4585,6 +4585,6 @@
       }
     ],
     "policy": "Continuous articulated abdomen, tapered hair veil, shaped jaw and palms; original rig, animations and atlas preserved",
-    "geometry_sha256": "c1057291f7e11e3d36d6e6c9ba2df9ad9849e6fc5b2ac45abcc79774e55f57b7"
+    "geometry_sha256": "a4f06a94745f4515c4c22ff07ecd0f263995ca40355530a7fb8421a5b66c993e"
   }
 }

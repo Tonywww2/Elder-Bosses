@@ -50,7 +50,7 @@ def tapered_plate(start,end,width,depth,material,name):
 
 def helmet_wing(side):
     """Three joined bends give the temple wing volume even near edge-on views."""
-    start=[side*3.10,54.8,-.15];delta=[side*1.45,7.4,2.8]
+    start=[side*3.10,54.8,-.15];delta=[side*2.15,7.8,3.45]
     yaw=math.radians(side*30)
     turn=[[math.cos(yaw),0,math.sin(yaw)],[0,1,0],[-math.sin(yaw),0,math.cos(yaw)]]
     orientation=mul(align([0,1,0],delta),turn);length=norm(delta)
@@ -199,7 +199,10 @@ def pieces(second):
         centered(0,50.25,-.15,5.4,1.6,4.9,'skin','jaw'),
         centered(0,53.0,-3.05,.72,1.6,.70,'skin','nose'))
     if second:
-        put('head',centered(-1.4,54.8,-3.01,3.05,2.1,.28,'rot','sealed_eye_rot',rotation=(0,0,-8),pivot=(-1.4,55.6,-2.8)))
+        # The sealed eyes and branching scars share the face's pixel grid.
+        out['head'][0]['_material']='skin_rot'
+        out['head'][1]=centered(0,50.5,-.23,5.15,1.25,4.9,'skin_rot','jaw')
+        out['head'][2]=centered(0,53.35,-2.86,.75,1.15,.36,'skin','nose')
     else:
         # The skull hidden under the fitted shell no longer forces a square crown.
         out['head'][0]['size'][1]=3.4
@@ -219,15 +222,16 @@ def pieces(second):
     else:
         put('hair_root',centered(0,55.4,2.45,6.25,2.3,4.0,'hair','hair_cap'),
             centered(0,53.1,2.8,6.65,4.0,1.75,'hair_dark','hair_underlayer'))
-    count=13 if second else 9
+    count=9 if second else 7
     for j in range(count):
-        x=(j-(count-1)/2)*(.68 if second else .82);side=-1 if x<0 else 1
-        lengths=(7.8,8.2,5.0+(j%3)*1.1) if second else (7.2,7.4,4.4+(j%3)*1.1)
+        x=(j-(count-1)/2)*(1.02 if second else 1.08);side=-1 if x<0 else 1
+        lengths=(7.8,8.2,(4.2,7.4,5.5,8.8)[j%4]) if second else (7.2,7.4,(4.1,6.8,5.5)[j%3])
         y=(58.5 if second else 57.2)-abs(x)*.24;z=(3.4 if second else 3.15)+(.4 if j%2 else 0)
         start=[x,y,z];offset=0
         for k,length in enumerate(lengths):
-            w=((1.85,1.62,.95) if second else (1.70,1.45,.82))[k]
-            end=[start[0]+side*(.35+k*.12),start[1]-length,start[2]+(.85,1.18,.85)[k]]
+            w=(1.90,1.68,1.12)[k]
+            sweep=(.18,.58,1.05)[k]*abs(x)/3
+            end=[start[0]+side*sweep,start[1]-length,start[2]+(.85,1.18,.85)[k]]
             put('hair_root',connected_lock(start,end,w,1.70 if k<2 else 1.10,
                 'hair' if j%3 else 'hair_dark',f'back_lock_{j}_{k}',offset))
             offset+=norm(sub(end,start));start=end
@@ -241,10 +245,10 @@ def pieces(second):
                     'hair',f'face_lock_{side}_{j}_{k}',offset))
                 offset+=norm(sub(end,start));start=end
     if second:
-        for j in range(5):
-            x=-2.75+j*1.18;length=4.8+(j%3)*.65
-            put('hair_root',centered(x,59.1-length,-3.13,1.65,length,.88,'hair',f'fringe_{j}',
-                rotation=(8,0,-12+j*5),pivot=(x,58.5,-2.9)))
+        for j,(x,length,angle) in enumerate(((-2.65,5.6,8),(-1.55,3.7,14),
+                                             (-.35,2.8,22),(1.05,3.6,-17),(2.38,5.3,-12))):
+            put('hair_root',centered(x,59.1-length,-3.20,1.72,length,.88,'hair',f'fringe_{j}',
+                rotation=(5,0,angle),pivot=(x,58.5,-2.9)))
 
     for name in ['phase_two_hair']+[f'hair_{i:02d}' for i in range(1,7)]+[f'hair_end_{i:02d}' for i in range(1,7)]:out[name]=[]
     # Right prosthesis: compact overlapping ferrules, clean plates and dark joints.
@@ -264,7 +268,7 @@ def pieces(second):
     put('prosthetic_thumb_r',centered(-6.96,28.25,-.68,.6,1.8,1.0,'gold','prosthetic_thumb',rotation=(15,0,-18),pivot=(-7.15,29.7,0)))
     out['armor_shoulder_r']=[];out['armor_shoulder_l']=[]
     # Natural arm retains a sleeve and mail glove in phase one, rot in phase two.
-    upper='skin' if second else 'cloth';lower='skin_rot' if second else 'mail'
+    upper='skin_rot' if second else 'cloth';lower='skin_rot' if second else 'mail'
     put('upper_arm_l',centered(7.3,42.0,0,3.35,3.6,3.7,upper,'left_shoulder'),
         centered(7.95,37.0,0,2.8,5.5,3.1,upper,'left_upper_arm'))
     if not second:
@@ -319,12 +323,34 @@ def pieces(second):
             cube=centered(x,y,z,w,h,d,'burgundy',f'shoulder_mantle_{j}',rotation=(0,0,angle),pivot=[x,y+h,z])
             if j<3:cube['_profile']='mantle'
             put('cape_01',cube)
-        for j in range(5):
-            x=-2.9+j*2.85;bottom=7+(0,2,-.5,1.4,3.5)[j]
-            put('cape_02',centered(x,bottom,5.8,3.1,44-bottom,.34,'cape_hem',f'cape_panel_{j}',rotation=(-8,0,4-j*1.6),pivot=(x,44,5.8)))
+        # Carry the mantle over the shoulder blades. The folded cape hangs from
+        # this yoke, with a slight outward flare and an uneven trailing edge.
+        put('cape_01',centered(1.6,41.3,3.75,12.3,6.1,1.65,'burgundy','mantle_back',
+                               rotation=(12,0,0),pivot=(1.6,47,3.75)),
+            centered(2.65,44.25,-4.57,2.35,2.35,.52,'engraved_gold','mantle_brooch',
+                     rotation=(0,0,45),pivot=(2.65,45.425,-4.57)))
+        for j,(bottom,yaw) in enumerate(((10,16),(6,-16),(4,16),(6.5,-16),(9,16))):
+            x=-4.35+j*3.0
+            # Compensate for the sideways component of the panel pitch.
+            roll=math.degrees(math.atan(math.tan(math.radians(10))*math.sin(math.radians(yaw))))
+            put('cape_02',centered(x,bottom,4.9,3.84,45.5-bottom,.62,'cape_hem',f'cape_panel_{j}',
+                                    rotation=(10,yaw,roll-(j-2)*.65),pivot=(x,45.5,4.9)))
         put('skirt_front',centered(0,28.5,-3.30,9.6,2.0,.42,'cloth','waist_fold'),
             centered(0,27.9,-3.62,3.0,2.7,.24,'engraved_gold','chain_anchor'))
         put('skirt_back',centered(0,20.0,3.35,9.9,10.3,.34,'pleated_cloth','back_drape'))
+    else:
+        # Broad overlapping bracts grow from the back and hip joints, leaving
+        # the moving wing anchors and leg articulation independent.
+        for side in (-1,1):
+            for j,(width,height,angle) in enumerate(((4.2,6.1,32),(3.3,5.1,66))):
+                base=(side*2.6,44.8,3.1+j*.46)
+                put('cape_01',centered(*base,width,height,.72,'bract',f'wing_bud_{side}_{j}',
+                                        rotation=(-19,0,side*angle),pivot=base))
+        for name,side in (('prosthetic_leg_l',1),('thigh_r',-1)):
+            for j,(angle,length) in enumerate(((14,5.9),(-25,4.3))):
+                base=(side*(3.65+j*.78),30.4,-2.25+j*.55)
+                put(name,centered(base[0],base[1]-length,base[2],3.9-j*.42,length,.64,
+                                  'bract',f'hip_bud_{j}',rotation=(-9,0,side*angle),pivot=base))
     return out
 
 def refine_model(phase,document,old,source,records):
@@ -367,8 +393,8 @@ def refine_model(phase,document,old,source,records):
     # The waist closure follows the pelvis, overlapping the articulated skirt.
     hip=source[8]['geometry_pivot']
     if not second:
-        bones['armor_waist']['cubes']=[centered(0,hip[1]+.57,hip[2],7.45,.56,5.75,'leather','waist_belt'),
-              centered(.1,hip[1]+.44,hip[2]-3.02,1.2,.95,.3,'engraved_gold','belt_clasp')]
+        bones['armor_waist']['cubes']=[centered(0,hip[1]+.12,hip[2],7.65,1.02,5.83,'leather','waist_belt'),
+              centered(0,hip[1]-.10,hip[2]-3.08,1.85,1.52,.42,'engraved_gold','belt_clasp')]
         joined_skirt_waist(bones,hip)
     for b in geo['bones']:
         if b['name']=='aeonia_core' or b['name'].startswith('petal_'):b.pop('cubes',None)
@@ -469,10 +495,9 @@ def joined_skirt_waist(bones,hip):
     the hips, with their exterior faces offset to avoid coplanar flicker.
     """
     front=bones['skirt_front']['cubes']
-    front[:]=[c for c in front if c['_label']!='waist_fold']
-    for i,(bottom,height,width,depth) in enumerate(((.20,.75,7.15,5.55),
-                                                   (-.40,.70,8.55,5.90),
-                                                   (-1.30,1.00,10.10,6.20))):
+    front.clear()
+    for i,(bottom,height,width,depth) in enumerate(((-.48,.75,8.10,5.90),
+                                                   (-1.30,.93,9.00,6.20))):
         front.append(centered(0,hip[1]+bottom,hip[2],width,height,depth,
                               'pleated_cloth',f'waist_yoke_{i}'))
     # The moving skirt starts under the broad lower tier, not beside the belt.
@@ -523,7 +548,7 @@ def inner_skirt_chains(geo,bones,second):
         for j in range(4):
             offset=(j-1.5)*4/3
             x=lo+(hi-lo)*j/3 if side>0 else hi-(hi-lo)*j/3
-            bottom=4.9+(.9,0,.5,1.7)[j]
+            bottom=6.5+(.9,0,.5,1.7)[j]
             slope=math.tan(math.radians(side*offset*.8125))
             for part,(a,b) in enumerate(zip(rows,rows[1:]+[bottom])):
                 start=[x+slope*(top-a),a,z];end=[x+slope*(top-b),b,z]
@@ -560,7 +585,8 @@ def pack_uv(geo):
         for i,c in enumerate(b.get('cubes',[])):
             material=c.pop('_material');label=c.pop('_label');offset=c.pop('_strand_offset',None);profile=c.pop('_profile',None);outline=c.pop('_outline',None);surface=c.pop('_surface_matrix',None)
             wing_span=c.pop('_wing_span',None);helmet_frame=c.pop('_helmet_frame',None);w,h,d=c['size'];c['uv']={}
-            density=6 if material=='chain' or profile else 3 if any(v in label for v in ('face','visor','feather','clasp')) else 2
+            if material=='bract':profile='bract'
+            density=6 if material=='chain' or profile else 3 if any(v in label for v in ('visor','feather','clasp')) else 2
             for face,(width,height) in zip(faces,((w,h),(d,h),(w,h),(d,h),(w,d),(w,d))):
                 if width<.01 or height<.01:continue
                 pw=max(6 if material=='chain' else 2,math.ceil(width*density));ph=max(2,math.ceil(height*density))

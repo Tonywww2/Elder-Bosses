@@ -19,6 +19,27 @@ def rounded(v):
     return [round(x, 7) for x in v]
 
 
+def lock_uv(slot, part, size):
+    """Longitudinal islands in the bottom four rows of the 512 atlas."""
+    # Each of the sixteen locks has up to five spans, with a texel of
+    # padding on each edge. Keep the UVs stable when another lock changes.
+    length, width, depth = (max(1, round(v)) for v in size)
+    assert 0 <= slot < 16 and 0 <= part < 5
+    assert length <= 22 and width <= 5 and depth <= 2
+    u = 4 + slot % 4 * 126 + part * 24
+    v = 388 + slot // 4 * 31  # 24 + 5 texels plus two independent bleed rows
+    # The beam's local X points down the hair. Reverse the opposite face
+    # so the same highlight meets the bend on both sides.
+    return {
+        'north': dict(uv=[u, v], uv_size=[length, width]),
+        'south': dict(uv=[u+length, v+8], uv_size=[-length, width]),
+        'up': dict(uv=[u, v+16], uv_size=[length, depth]),
+        'down': dict(uv=[u, v+20], uv_size=[length, depth]),
+        'east': dict(uv=[u, v+24], uv_size=[depth, width]),
+        'west': dict(uv=[u+5, v+24], uv_size=[depth, width]),
+    }
+
+
 def refine(geo):
     original = json.loads((WORK/'mesh/base.geo.json').read_text(encoding='utf-8'))['minecraft:geometry'][0]
     old = {b['name']: b for b in original['bones']}
@@ -99,19 +120,37 @@ def refine(geo):
         cap['cubes'].append(box([h[0]-width/2, h[1]+y, h[2]-.35-depth/2], [width, height, depth], hair_uv))
     cap['cubes'].append(box([h[0]-2.35, h[1]+.55, h[2]+1.02], [4.7, 3.9, 1.18], hair_uv))
     for side in (-1, 1):
-        for strand in range(3):
+        for strand in (0, 2):
             points = [[h[0]+side*(.25+strand*.28), h[1]+5.58-strand*.13, h[2]-1.85+strand*.43],
                       [h[0]+side*(2.03+strand*.18), h[1]+4.0, h[2]-2.15+strand*.56],
                       [h[0]+side*(2.42+strand*.23), h[1]+1.48-strand*.29, h[2]-1.8+strand*.72],
                       [h[0]+side*(2.72+strand*.22), h[1]-.48-strand*.49, h[2]-.25+strand*.94]]
             for part in range(3):
                 beam(f'mesh_miquella_face_lock_{side}_{strand}_{part}', cap['parent'], points[part], points[part+1],
-                     [.88, .73, .46][part], [.64, .55, .37][part], hair_uv)
+                     [1.18, .94, .62][part], [.95, .78, .51][part], hair_uv)
     # Nape bridges overlap the animated roots below the head, covering seams.
-    for lane in range(7):
-        x=(lane-3)*.76
+    for lane in range(3):
+        x=(lane-1)*1.88
         beam(f'mesh_miquella_nape_{lane}', cap['parent'],
-             [h[0]+x, h[1]+3.6, h[2]+1.45], [h[0]+x*1.55, h[1]-3.0, h[2]+4.2], 1.05, .8, hair_uv)
+             [h[0]+x, h[1]+3.6, h[2]+1.45], [h[0]+x*1.55, h[1]-3.0, h[2]+4.2], 2.48, 1.0, hair_uv)
+
+    # Lift the halo above the divided mane. Derive its frame from the head,
+    # so the standalone pass always reproduces the same silhouette.
+    halo = meshes['mesh_old_halo']['cubes']
+    ray_uv = next(c['uv'] for c in halo if c['size'][1] < 1.5)
+    radius, y, z = 8.3, h[1]+1.2, h[2]+.16
+    ring = []
+    for i in range(12):
+        t = math.radians(30*i)
+        px, py = h[0]-radius*math.cos(t), y+radius*math.sin(t)
+        segment = box([px-.28, py-.09, z-.24], [.56, 2*radius*math.sin(math.pi/12)+.18, .48], halo[0]['uv'])
+        segment.update(pivot=rounded([px, py, z]), rotation=[0, 0, (30*i+195)%360-180])
+        ring.append(segment)
+        if i % 3 == 0:
+            ray = box([px-.23, py, z-.2], [.46, 1.18, .40], ray_uv)
+            ray.update(pivot=segment['pivot'], rotation=[0, 0, 30*i-90])
+            ring.append(ray)
+    meshes['mesh_old_halo']['cubes'] = ring
 
     chains = [[294, 297, 301, 306, 309], [168, 175, 178, 181, 184], [211, 214, 219, 223, 227]]
     def chain_point(chain, t):
@@ -119,13 +158,15 @@ def refine(geo):
         return mix(joints[chain[index]]['geometry_pivot'], joints[chain[index+1]]['geometry_pivot'], t-index)
 
     strands = pieces = 0
-    for layer, count in enumerate((19, 15)):
+    for layer, count in enumerate((10, 6)):
         for lane in range(count):
             u = (lane/(count-1)*2-1)*(1.16 if layer==0 else 1.04)
             side = 0 if u<0 else 2
             driver = chains[side if abs(u)>.48 else 1]
             phase = lane*1.618+layer*.83
-            end = (3.65 if layer==0 else 3.1)+.7*(.5+.5*math.sin(phase*2.13))
+            end = (3.25 if layer==0 else 2.42)+.98*(.5+.5*math.sin(phase*2.13))
+            if end % 1 < .18:
+                end = math.floor(end)
             def path(t):
                 p = mix(chain_point(chains[1], t), chain_point(chains[side], t), abs(u))
                 fade = min(1, t*.9)
@@ -133,17 +174,21 @@ def refine(geo):
                 p[1] += math.sin(phase+t)*.55*fade
                 p[2] += (1.15 if layer==0 else -1.35)+math.sin(t*2.1+phase)*1.15*fade
                 return p
-            samples = [i*.5 for i in range(math.ceil(end*2))]+[end]
+            # One solid piece per animated span. Split only at a change of
+            # driver so the tips read as locks, even from across the arena.
+            samples = list(range(math.ceil(end)))+[end]
             for part, (a, b) in enumerate(zip(samples, samples[1:])):
-                taper = max(.12, 1-(a/end)**2.6)
-                width = (1.55 if layer==0 else 1.75)*(.9+.12*math.sin(phase))*taper
-                depth = (.78 if layer==0 else .92)*max(.23, taper)
-                uv = old[f'miquella_lock_{1+(lane+layer*3)%10:02d}']['cubes'][0]['uv']
+                taper = max(.42, 1-(a/end)**2.6)
+                width = (4.0 if layer==0 else 5.2)*(.96+.09*math.sin(phase))*taper
+                depth = (1.4 if layer==0 else 1.6)*max(.52, taper)
                 parent = joints[driver[min(4, int(a))]]['target_name']
                 # Rigid sections overlap through the bend: neighbouring source
                 # joints rotate about different pivots during the embrace.
                 overlap=.85 if part<len(samples)-2 else .13
-                beam(f'mesh_miquella_flow_{layer}_{lane:02d}_{part}', parent, path(a), path(b), width, depth, uv, overlap)
+                lock = beam(f'mesh_miquella_flow_{layer}_{lane:02d}_{part}', parent,
+                            path(a), path(b), width, depth, {}, overlap)
+                cube = lock['cubes'][0]
+                cube['uv'] = lock_uv(strands, part, cube['size'])
                 pieces += 1
             strands += 1
 
@@ -174,8 +219,8 @@ def refine(geo):
                     [joint[0]-.07,joint[1]-breadth/2,joint[2]-breadth*.44],
                     [norm(sub(tip,joint))+.13,breadth,breadth*.88],uv)])
         hands.append(dict(mesh=name,source_wrist=index,animated_phalanges=15))
-    return dict(version=3,torso_sections=torso_sections,torso_overlap=1.0,
-                flowing_locks=strands,flowing_pieces=pieces,face_locks=6,nape_locks=7,
+    return dict(version=4,torso_sections=torso_sections,torso_overlap=1.0,
+                flowing_locks=strands,flowing_pieces=pieces,face_locks=4,nape_locks=3,
                 head_parent=head['parent'],hands=hands,
                 policy='Continuous articulated abdomen, tapered hair veil, shaped jaw and palms; original rig, animations and atlas preserved')
 

@@ -141,7 +141,7 @@
     {
       "part": "chest",
       "old_cube": 0,
-      "new_segments": 31
+      "new_segments": 14
     },
     {
       "part": "chest",
@@ -170,27 +170,7 @@
     },
     {
       "part": "chest",
-      "old_cube": 6,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 7,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 8,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
       "old_cube": 9,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 10,
       "new_segments": 1
     },
     {
@@ -220,27 +200,7 @@
     },
     {
       "part": "chest",
-      "old_cube": 16,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 17,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 18,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
       "old_cube": 19,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 20,
       "new_segments": 1
     },
     {
@@ -285,152 +245,7 @@
     },
     {
       "part": "chest",
-      "old_cube": 29,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 30,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 31,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 32,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 33,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 34,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 35,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
       "old_cube": 36,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 37,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 38,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 39,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 40,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 41,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 42,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 43,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 44,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 45,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 46,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 47,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 48,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 49,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 50,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 51,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 52,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 53,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 54,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 55,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 56,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 57,
-      "new_segments": 1
-    },
-    {
-      "part": "chest",
-      "old_cube": 58,
       "new_segments": 1
     }
   ],
@@ -1842,7 +1657,7 @@
     "Shoulder seams, cape physics and final fingertip silhouettes still require visual fitting."
   ],
   "miquella": {
-    "version": 3,
+    "version": 4,
     "torso_sections": [
       {
         "lower": 85,
@@ -1861,10 +1676,10 @@
       }
     ],
     "torso_overlap": 1.0,
-    "flowing_locks": 34,
-    "flowing_pieces": 274,
-    "face_locks": 6,
-    "nape_locks": 7,
+    "flowing_locks": 16,
+    "flowing_pieces": 62,
+    "face_locks": 4,
+    "nape_locks": 3,
     "head_parent": "src_231_Miquella_Head",
     "hands": [
       {
@@ -1889,6 +1704,6 @@
       }
     ],
     "policy": "Continuous articulated abdomen, tapered hair veil, shaped jaw and palms; original rig, animations and atlas preserved",
-    "geometry_sha256": "c1057291f7e11e3d36d6e6c9ba2df9ad9849e6fc5b2ac45abcc79774e55f57b7"
+    "geometry_sha256": "a4f06a94745f4515c4c22ff07ecd0f263995ca40355530a7fb8421a5b66c993e"
   }
 }

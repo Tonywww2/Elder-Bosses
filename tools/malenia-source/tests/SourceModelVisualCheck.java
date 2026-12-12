@@ -125,6 +125,7 @@ public final class SourceModelVisualCheck {
         } finally { GLFW.glfwDestroyWindow(window); GLFW.glfwTerminate(); }
     }
     private static void presentationPreview(Path output,int textured,Path shaders,int clip) throws Exception {
+        seedProjectionPose();
         String clipName=String.format("source_%07d",clip);
         var initialized=software.bernie.geckolib.GeckoLib.class.getDeclaredField("hasInitialized");initialized.setAccessible(true);initialized.setBoolean(null,true);
         var animationCache=software.bernie.geckolib.cache.GeckoLibCache.class.getDeclaredField("ANIMATIONS");animationCache.setAccessible(true);
@@ -181,7 +182,7 @@ public final class SourceModelVisualCheck {
         System.out.println("Actual presentation model rendered at nine times: "+output.resolve(file));
     }
 
-    private static void appearancePreview(Path output,int textured) throws Exception {
+    private static void seedProjectionPose() throws ReflectiveOperationException {
         // The production projection initializes its copied hierarchy with this
         // compact clip. Seed only that cache entry for an offscreen run without
         // Minecraft's ResourceManager; runtime code and resources stay untouched.
@@ -190,6 +191,10 @@ public final class SourceModelVisualCheck {
         @SuppressWarnings("unchecked") var compact=(Map<String,com.tonywww.elder_bosses.animation.CompactAnimation.Bank>)compactCache.get(null);
         String initial="animations/malenia/source/source_1003030.animation.json";
         compact.put(initial,com.tonywww.elder_bosses.animation.CompactAnimation.packaged(initial,b->true));
+    }
+
+    private static void appearancePreview(Path output,int textured) throws Exception {
+        seedProjectionPose();
         var initialized=software.bernie.geckolib.GeckoLib.class.getDeclaredField("hasInitialized");initialized.setAccessible(true);initialized.setBoolean(null,true);
         var animationCache=software.bernie.geckolib.cache.GeckoLibCache.class.getDeclaredField("ANIMATIONS");animationCache.setAccessible(true);
         var cache=new HashMap<net.minecraft.resources.ResourceLocation,software.bernie.geckolib.loading.object.BakedAnimations>();

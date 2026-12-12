@@ -1,5 +1,5 @@
 {
-  "revision": 5,
+  "revision": 7,
   "bounds": [
     [
       -36,
@@ -17,6 +17,61 @@
     58,
     46
   ],
+  "upper_volumes": [
+    [
+      -7,
+      38,
+      32,
+      7,
+      64,
+      48
+    ],
+    [
+      -15,
+      38,
+      32,
+      -8,
+      52,
+      44
+    ],
+    [
+      8,
+      38,
+      32,
+      15,
+      41,
+      44
+    ]
+  ],
+  "authored_cells": 263339,
+  "landings": [
+    55,
+    48,
+    41,
+    34,
+    27,
+    20,
+    13,
+    6
+  ],
+  "side_routes": {
+    "chapel": [
+      48,
+      41
+    ],
+    "archive": [
+      34,
+      27
+    ],
+    "inner_wall": [
+      27,
+      20
+    ],
+    "drain": [
+      20,
+      13
+    ]
+  },
   "stair_width": 3,
   "stair_rise": 54,
   "approach_steps": 2,
@@ -204,7 +259,7 @@
       ]
     },
     {
-      "name": "part_14",
+      "name": "worldgen_part_14",
       "offset": [
         28,
         -4,
@@ -258,29 +313,31 @@
     {
       "name": "worldgen_entry_top",
       "offset": [
-        -7,
+        -15,
         38,
         32
       ],
       "size": [
-        15,
+        31,
         27,
         17
       ]
     }
   ],
   "sha256": {
-    "structures/worldgen_part_02": "78ef3b083d4fcff618de1eaaf22f34a1306e0a26edec5f0812b01ff1da72d6e9",
-    "structures/worldgen_part_05": "8a6f5e423b84d57bae3d6c0ec2a4ca8d062e0b91989b8c8778514eb18bf2409d",
-    "structures/worldgen_part_08": "fa8fa300d3d6f6ec67d2c4d8198fa95a09f12a66cac678e4f6d1a37084b6bbdc",
-    "structures/worldgen_part_11": "063292ceb3185ec02e056e9f3efae0c0a0677f57efbd55122fbad06770eaf73e",
-    "structures/worldgen_entry_top": "32573226672de9fd85ce7120fe352610f3ef3b059121ae6fa75235465ec52770",
-    "structures/worldgen_root": "4eab4c99046759a10e0023935e4d13bf06e92eaa39380d29b3ddcbb222d6f4d5",
-    "structure/worldgen_part_02": "af3d5a72d8d08f44b689df48f5c00d6251b1008e653da31c7a20e2ac226bd5e0",
-    "structure/worldgen_part_05": "f7e0a700f5a54f01b35925373a56f11cdab5a0e1617c49259fd10f9ad4e4d367",
-    "structure/worldgen_part_08": "07ece52d84ba713f4e1eead057d7d1dbdc7e4283e0f9c9738ef680a8705b0802",
-    "structure/worldgen_part_11": "be7f61124f8ae71d77f0172387b7d8bb5a106c1749c5846e8941a34db281abbd",
-    "structure/worldgen_entry_top": "be3e7a4b62ecbb2052ac05f06c132020b5ad31bfab1f4597e8febd2e475fb8fa",
-    "structure/worldgen_root": "910800ec2edb8ee92b7fa79616e836ad4ec5d521691e11361c55746aafcda488"
+    "structures/worldgen_part_02": "0a9112edb56b685a82b95487e6f991159ad74ebd151a97a69a7599e213c13b03",
+    "structures/worldgen_part_05": "4721268edefd8b63f0cc3d412a51cf5b3bffaec85b227026847c5dc0d001bceb",
+    "structures/worldgen_part_08": "dbf0be81263bd87fa0badb1734b678f8e12336720235bdc2563622b2e5390131",
+    "structures/worldgen_part_11": "87dc79f95115d54a1e0e766162d1af3dbbcb91061a9ca85a8f60a03037ff9f56",
+    "structures/worldgen_part_14": "c896e01d1682c60f725bda27d7344d084d7e875c6aad4c23f4d2acedbc93beb2",
+    "structures/worldgen_entry_top": "e4b2e845ad1e41f2475e0d8ca6c253a9c8e027c44370b95c500b2ff8dc789a9a",
+    "structures/worldgen_root": "cbe0e438bd5dc7005c38a017776fc74db8f303638bee4a5ea57e4ee253d2dc4d",
+    "structure/worldgen_part_02": "62e5ea47c9a2b8ab2019187541a4015375e8584b6d380b9c15cd51f5ad4c1610",
+    "structure/worldgen_part_05": "f781cea2471b24b33d423c4200d25a27fff31e9f45e89b3a89fc0eaf93b5977b",
+    "structure/worldgen_part_08": "df539f9f51a0b31a9cf105a2775960d4dba6d0ca3fdacdce8bd8cfb6b17082be",
+    "structure/worldgen_part_11": "5c7edd2c4f39159d0a95c983dd48e1dfc62978787c36fec3a4607b7721707256",
+    "structure/worldgen_part_14": "4eaab363813f1ab4cd93222f393b95755b13c8aa90cd87f7776f7e933c9398d4",
+    "structure/worldgen_entry_top": "7af01f9d1338c66fe5d85833147c964f6b1a1c780e282ea6fc345d653e82563e",
+    "structure/worldgen_root": "334c9fa2265dadd6a7ffa9051534fd2ed226028d438157350f497a1a928881d1"
   }
 }

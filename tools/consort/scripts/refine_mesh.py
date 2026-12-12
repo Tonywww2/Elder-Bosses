@@ -54,6 +54,10 @@ def refine(geo, old, source, records):
         mesh = meshes['mesh_old_'+name]
         mesh.pop('cubes', None)
         for ci, original in enumerate(old_bones[name]['cubes']):
+            # Hairline embossing, ribs and rivets are painted into the new
+            # breastplate. The larger border, flanges and boss stay in relief.
+            if name == 'chest' and (ci in (6, 7, 8, 10, 16, 17, 18, 20) or 29 <= ci <= 58 and ci != 36):
+                continue
             # The three large body boxes cross multiple original spine joints.
             # Crop their texture once per band, preserving the authored UV area.
             parts = [original]
@@ -63,12 +67,23 @@ def refine(geo, old, source, records):
                 parts=[]
                 for a,b in zip(boundaries,boundaries[1:]):
                     count=max(1,math.ceil((fit([0,b,0])[1]-fit([0,a,0])[1])/0.45))
+                    # Above Spine2 the whole breastplate has one driver.
+                    # Keep three overlapping steps along its backward slope.
+                    if name == 'chest' and a >= levels[3][0]:
+                        count = 3
                     for j in range(count):
                         parts.append(crop_y(original,a+(b-a)*j/count,a+(b-a)*(j+1)/count))
             for pi, part in enumerate(parts):
                 cube=copy.deepcopy(part)
                 origin=fit(cube['origin'])
                 end=fit([cube['origin'][k]+cube['size'][k] for k in range(3)])
+                if name == 'chest' and ci not in (0, 26, 28, 36):
+                    # The body's Z shift between the two Y levels is a shear,
+                    # not a reduction in armour thickness. Fit the midplane
+                    # and preserve the local depth, including on narrow trims.
+                    mid_z = (origin[2]+end[2])*.5
+                    half = part['size'][2]*.4
+                    origin[2], end[2] = mid_z-half, mid_z+half
                 cube['origin']=origin
                 cube['size']=[round(end[k]-origin[k],8) for k in range(3)]
                 # A small internal overlap covers the rigid-strip approximation
@@ -83,6 +98,9 @@ def refine(geo, old, source, records):
                 # Upper chest relief remains rigid with Spine2.
                 if len(influences)==1:
                     source_index=next(iter(influences))
+                    if name == 'chest' and ci == 0 and pi % 2:
+                        cube['origin'][0] += .04
+                        cube['size'][0] -= .08
                     key=f'mesh_fit_{name}_{ci:02d}_{pi:02d}'
                     geo['bones'].append({'name':key,'parent':by_index[source_index]['target_name'],
                                          'pivot':center,'cubes':[cube]})

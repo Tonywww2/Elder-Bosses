@@ -72,10 +72,15 @@ python tools/consort/scripts/validate_assets.py
 
 米凯拉的腰腹、头发、头部及四手由`refine_miquella.py`生成。需要单独调整这些网格时运行
 `python tools/consort/scripts/refine_miquella.py`，无需重烘焙动画或腰部蒙皮。
-当前为34束错落、收尖的长发，配脸侧与后颈短发；头部使用统一五官坐标和收窄下颌，
-四手保留60个原指节挂点并采用分层掌心和渐细指尖。原骨架、动画与贴图文件保持不变。
+当前长发分内外两层，共16束、62段，沿三条动作链分段，另有4束侧发和3束后颈短发。头部使用统一五官坐标和收窄下颌，
+四手保留60个原指节挂点并采用分层掌心和渐细指尖。长发各段在两张图集的 V=388 起独立展开，
+局部 X 轴顺着发束，约每模型单位一个纹素。两面反向排布以对齐转折处的高光，排布见 `refine_miquella.py` 的 `lock_uv`。
 骨盆至胸部之间补齐三段随脊柱弯曲的腰腹及髋部接片，各段重叠1模型单位，连接上衣和下袍。
 `rig/hair_volume.json`记录当前米凯拉网格生成结果。
+
+拉塔恩本体占450个方块，米凯拉及光环占220个。胸甲和披风由`bind_model.py`调用`refine_mesh.py`与`consort_armour.py`生成。新增的狮纹、甲片及红鬃使用本体和幻影两张512×512图集内从第328行（V=328）开始的区域。修改贴图时两张图要保持相同的UV布局。
+
+运行`python tools/consort/scripts/export_blockbench.py`可用正式几何和本体图集重新生成[可编辑工程](blockbench/promised_consort.bbmodel)。导出会覆盖该工程，手工改动应先另存。动作库单独存放，在 Blockbench 中导入对应的`source_*.animation.json`即可查看。
 
 ## 预览和报告
 

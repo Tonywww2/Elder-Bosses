@@ -144,33 +144,42 @@ def main():
                         'animation_curves_migrated':False})
     from refine_mesh import refine
     refinement = refine(geo, old, source, records)
+    bound_meshes = {b['name']: b for b in geo['bones']}
+    assert all(a['uv']==c['uv'] for b in old['bones'] if not b['name'].startswith('miquella_')
+               for a,c in zip(b.get('cubes',[]), bound_meshes.get('mesh_old_'+b['name'],{}).get('cubes',[])))
     from refine_miquella import refine as refine_miquella
     refinement['miquella']=refine_miquella(geo)
-    write(WORK/'rig/mesh_refinement.json', refinement)
     geo['description'].update({'identifier':'geometry.elder_bosses.promised_consort',
         'texture_width':512, 'texture_height':512, 'visible_bounds_width':24,
         'visible_bounds_height':24, 'visible_bounds_offset':[0,6,0]})
     output = GEOMETRY
-    write(output, new)
     textures = []
     for name in ('promised_consort.png','promised_consort_clone.png'):
         target_path = TEXTURES/name
         textures.append({'path':str(target_path.relative_to(ROOT)).replace('\\','/'),
-                         'source':str(target_path.relative_to(ROOT)).replace('\\','/'),
                          'sha256':hashlib.sha256(target_path.read_bytes()).hexdigest()})
     old_count = sum(len(b.get('cubes',[])) for b in old['bones'])
+    assert max_endpoint_error < 1e-6
+    # Fit the new panels and their face UVs after verifying the original binding.
+    from consort_armour import finish_armour
+    finish_armour(bound_meshes)
+    assert all(min(c['size']) > 0 for b in geo['bones'] for c in b.get('cubes', []))
     new_count = sum(len(b.get('cubes',[])) for b in geo['bones'])
     assert old_count == 620 and new_count >= old_count
-    assert max_endpoint_error < 1e-6
-    bound_meshes = {b['name']: b for b in geo['bones']}
-    assert all(a['uv']==c['uv'] for b in old['bones'] if not b['name'].startswith('miquella_')
-               for a,c in zip(b.get('cubes',[]), bound_meshes.get('mesh_old_'+b['name'],{}).get('cubes',[])))
+    write(output, new)
+    refinement.pop('hair', None)
+    hands = [h for h in refinement['hands'] if not h['mesh'].startswith('miquella_')]
+    refinement['hands'] = hands + refinement['miquella']['hands']
+    geometry_hash = hashlib.sha256(output.read_bytes()).hexdigest()
+    refinement['miquella']['geometry_sha256'] = geometry_hash
+    write(WORK/'rig/mesh_refinement.json', refinement)
+    write(WORK/'rig/hair_volume.json', refinement['miquella'])
     write(WORK/'rig/mesh_binding.json', {
         'status':'refined_old_mesh_on_fresh_source_rig', 'user_direction':'2026-09-30: 允许修改旧模型，修复腰部断裂与双刀脱手',
         'input_geometry':str((OLD/'base.geo.json').relative_to(ROOT)).replace('\\','/'),
         'input_sha256':hashlib.sha256((OLD/'base.geo.json').read_bytes()).hexdigest(),
         'geometry':str(output.relative_to(ROOT)).replace('\\','/'),
-        'geometry_sha256':hashlib.sha256(output.read_bytes()).hexdigest(),
+        'geometry_sha256':geometry_hash,
         'source_bones':379, 'source_basis_bones':758, 'geometry_only_bones':len(geo['bones'])-758,
         'geometry_bones':len(geo['bones']), 'old_cubes':old_count, 'new_cubes':new_count,
         'uv_faces_unchanged':False, 'texture_atlas_preserved':True,
@@ -179,11 +188,11 @@ def main():
         'max_rest_limb_endpoint_error_model_units':max_endpoint_error,
         'policy':'Continuous torso rest-space fitting and geometry-only affine waist skin controls; full source Master/Root TRS and extractedMotion remain unchanged.',
         'refinement':'rig/mesh_refinement.json',
-        'miquella_refinement':refinement['miquella'],
         'limitations':['Waist uses segmented affine skinning; rigid legacy relief and cloth remain project geometry.',
                         'Cape, halo and stylized mesh proportions are retained project art, not source FLVER reconstruction.',
                         'Binding-pose alignment does not establish live damage or movement integration.'],
-        'initial_rigid_binding_seeds':records})
+        'initial_rigid_binding_seeds':records,
+        'miquella_refinement':refinement['miquella']})
     print(json.dumps({'geometry_bones':len(geo['bones']), 'cubes':new_count,
                       'texture_atlas_preserved':True, 'waist_skin_controls':len(refinement['skin_controls']),
                       'max_rest_endpoint_error':max_endpoint_error}))

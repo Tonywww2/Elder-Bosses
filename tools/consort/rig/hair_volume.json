@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "torso_sections": [
     {
       "lower": 85,
@@ -18,10 +18,10 @@
     }
   ],
   "torso_overlap": 1.0,
-  "flowing_locks": 34,
-  "flowing_pieces": 274,
-  "face_locks": 6,
-  "nape_locks": 7,
+  "flowing_locks": 16,
+  "flowing_pieces": 62,
+  "face_locks": 4,
+  "nape_locks": 3,
   "head_parent": "src_231_Miquella_Head",
   "hands": [
     {
@@ -46,5 +46,5 @@
     }
   ],
   "policy": "Continuous articulated abdomen, tapered hair veil, shaped jaw and palms; original rig, animations and atlas preserved",
-  "geometry_sha256": "c1057291f7e11e3d36d6e6c9ba2df9ad9849e6fc5b2ac45abcc79774e55f57b7"
+  "geometry_sha256": "a4f06a94745f4515c4c22ff07ecd0f263995ca40355530a7fb8421a5b66c993e"
 }

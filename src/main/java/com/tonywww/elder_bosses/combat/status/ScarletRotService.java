@@ -124,8 +124,9 @@ public final class ScarletRotService {
     }
 
     public static float adjustHealing(LivingEntity entity, float amount, double capacity) {
-        if (!Float.isFinite(amount) || amount < 0.0F) {
-            throw new IllegalArgumentException("amount must be finite and non-negative");
+        if (!Float.isFinite(amount) || amount <= 0.0F) {
+            // Healing events can carry non-positive or invalid amounts from other mods.
+            return 0.0F;
         }
         return (float) (amount * healingMultiplier(entity, capacity));
     }

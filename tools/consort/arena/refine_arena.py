@@ -1,4 +1,4 @@
-"""Apply v11 detailing, or delegate current v12 templates to resize_arena.
+"""Apply v11 detailing, or delegate current enlarged templates to resize_arena.
 
 Requires Python 3.10+ and nbtlib. No terrain sampling, random geometry or runtime code.
 Both targets are staged and checked before publication. --write applies; default checks.
@@ -57,7 +57,7 @@ def markers(root):
 def main():
     writing='--write' in sys.argv
     base=json.loads(MANIFEST.read_text(encoding='utf-8'))
-    if base['revision']=='promised_consort_arena_v12_radius68':
+    if base['revision']==json.loads((HERE/'resize.json').read_text())['revision']:
         import resize_arena
         return resize_arena.main()
     source=json.loads(SOURCE.read_text(encoding='utf-8')); edits=changes(source)

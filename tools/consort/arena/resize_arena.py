@@ -13,11 +13,12 @@ import math
 import sys
 import zipfile
 import nbtlib as nbt
+from divine_court import court, eroded_ash
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RESOURCES = ROOT / 'src/main/resources'
-STAGE = ROOT / 'build/arena-v12'
+STAGE = ROOT / 'build/arena-v13'
 MOD = 'elder_bosses:'
 FULL = {MOD + name for name in ('weathered_divine_stone', 'divine_flagstone',
         'cracked_divine_flagstone', 'divine_masonry', 'divine_foundation', 'divine_pillar', 'root_relief_stone')}
@@ -64,6 +65,7 @@ def main():
 
     STAGE.mkdir(parents=True, exist_ok=True)
     staged, hashes, counts = {}, {}, Counter()
+    stonework = court()
     foundations, floor, anchor_space, altar_positions = {}, set(), {}, set()
     with zipfile.ZipFile(source) as archive:
         baseline = json.loads(archive.read('production_manifest.json'))
@@ -120,6 +122,19 @@ def main():
                 return names.index(block_name)
             air, masonry, paving = index(AIR), index(MOD + 'divine_masonry'), index(MOD + 'weathered_divine_stone')
             foundation = index(MOD + 'divine_foundation')
+            details = {}
+            def detail_index(material):
+                if material in details: return details[material]
+                base, _, attrs = material.partition('[')
+                tag = nbt.Compound({'Name': nbt.String(AIR if material == 'air' else MOD + base)})
+                if attrs:
+                    tag['Properties'] = nbt.Compound({k: nbt.String(v) for k, v in
+                        (pair.split('=') for pair in attrs[:-1].split(','))})
+                if tag not in palette:
+                    palette.append(tag)
+                    names.append(str(tag['Name']))
+                details[material] = palette.index(tag)
+                return details[material]
             blocks = nbt.List[nbt.Compound]()
             for block in part['blocks']:
                 x, y, z = (int(block['pos'][i]) + offset[i] for i in range(3))
@@ -130,10 +145,22 @@ def main():
                         # Keep a single functional altar at its transformed anchor.
                         if names[state] == MOD + 'consort_altar' and (nx, y, nz) != altar:
                             state = air
+                        if names[state] == MOD + 'pale_sediment' and eroded_ash(nx, nz):
+                            state = air
+                            counts['eroded_sediment'] += 1
                         # Round the battle radius up to 68 with a fully supported rim.
                         if nx * nx + nz * nz <= radius * radius and spec['foundation_bottom_y'] <= y <= 0 and names[state] not in FULL:
                             state = paving if y == 0 else masonry if y == -1 else foundation
                             counts['rim_support_cells'] += 1
+                        detail = stonework.pop((nx, y, nz), None) if y >= -8 else None
+                        if detail is not None and names[state] != VOID:
+                            replacement = detail_index(detail)
+                            if nx*nx + (nz+5)**2 <= 72**2 and y > 0:
+                                assert names[state] != AIR or names[replacement] == AIR, 'New combat obstruction'
+                            if replacement != state: counts['court_changes'] += 1
+                            state = replacement
+                        elif detail is not None:
+                            assert detail == 'air', 'Stonework outside the authored volume'
                         block_name = names[state]
                         # Omitted structure_void cells also leave the world untouched;
                         # avoid loading millions of no-op entries for the larger arena.
@@ -171,6 +198,7 @@ def main():
             staged[RESOURCES / target['resource_directory'] / 'root.nbt'] = path
             hashes[target['target']]['root'] = sha(raw)
 
+    assert not stonework, 'Stonework outside the template pieces'
     for i, (name, lo, hi) in enumerate(boxes):
         for other, low, high in boxes[i + 1:]:
             assert any(hi[k] < low[k] or high[k] < lo[k] for k in range(3)), 'Overlapping parts: ' + name + '/' + other
@@ -192,6 +220,7 @@ def main():
     manifest = {**baseline, 'revision': spec['revision'], 'refinement_date': spec['date'],
                 'combat_floor_radius': radius, 'horizontal_scale': scale,
                 'resize_source_sha256': sha((HERE / 'resize.json').read_bytes()),
+                'court_source_sha256': sha((HERE / 'divine_court.py').read_bytes()),
                 'authored_blocks': counts['authored_blocks'], 'explicit_air': counts['explicit_air'],
                 'foundation_columns': len(foundations), 'combat_floor_cells': len(circle),
                 'v9_foundation_and_metadata_unchanged': False, 'v9_foundation_unchanged': False,
@@ -202,7 +231,7 @@ def main():
     for obsolete in ('expanded_floor_columns', 'floor_expansion_source_sha256'):
         manifest.pop(obsolete, None)
     current = json.loads((HERE / 'production_manifest.json').read_text())
-    assert current['revision'] in (baseline['revision'], spec['revision'])
+    assert current['revision'] in ('promised_consort_arena_v12_radius68', spec['revision'])
     # Do not overwrite edits made outside the declared production manifest.
     for version in current['versions']:
         for name, digest in version['template_sha256'].items():

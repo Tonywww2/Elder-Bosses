@@ -1,4 +1,5 @@
 import com.tonywww.elder_bosses.combat.status.ScarletRotEntityData;
+import com.tonywww.elder_bosses.combat.status.ScarletRotService;
 import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
 
 public final class ScarletRotCadenceCheck {
@@ -9,6 +10,12 @@ public final class ScarletRotCadenceCheck {
         check(data.snapshot(tick, 1000).buildup() == expected, "Unexpected buildup at " + tick + ": " + data.snapshot(tick, 1000));
     }
     public static void main(String[] args) {
+        // Invalid heals must be ignored before accessing any entity or rot state.
+        for (float amount : new float[] {0.0F, -0.0F, -1.0F, -Float.MAX_VALUE,
+                Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY}) {
+            check(ScarletRotService.adjustHealing(null, amount, 100) == 0.0F,
+                    "Invalid healing must be safely ignored: " + amount);
+        }
         var config = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
         ElderBossesCommonConfig.SPEC.correct(config); ElderBossesCommonConfig.SPEC.setConfig(config);
         var combat = ElderBossesCommonConfig.VALUES.maleniaCombatSnapshot();
@@ -42,7 +49,7 @@ public final class ScarletRotCadenceCheck {
         buildup(configured, 17, 24); buildup(configured, 18, 16);
         rotPersistence(rot);
         observedStateChanges(rot);
-        System.out.println("ScarletRotCadenceCheck passed: " + checks + " checks (cadence, clone persistence, damage timing, cleanse, observation sync)");
+        System.out.println("ScarletRotCadenceCheck passed: " + checks + " checks (healing inputs, cadence, clone persistence, damage timing, cleanse, observation sync)");
     }
 
     static void rotPersistence(com.tonywww.elder_bosses.boss.malenia.config.MaleniaCombatConfigSnapshot.ScarletRot rot) {

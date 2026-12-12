@@ -75,8 +75,9 @@ public final class MaleniaWorldgenGameTest {
         var metadata=((PlatformArenaPiece)start.getPieces().get(0)).arenaMetadata();
         BlockPos origin=BlockPos.of(metadata.getLong("Origin"));Rotation rotation=Rotation.valueOf(metadata.getString("Rotation"));
         BlockPos entry=anchor(metadata,"surface_entry",origin,rotation),inside=anchor(metadata,"player_entry",origin,rotation);
-        check(com.tonywww.elder_bosses.arena.MaleniaArenaFloor.isPoolSlab(forest.getBlockState(origin)),"Natural waterlogged pool did not place");
-        check(forest.getBlockState(origin.above()).isAir(),"Natural legacy film remains");
+        BlockPos center=anchor(metadata,"arena_center",origin,rotation);
+        check(com.tonywww.elder_bosses.arena.MaleniaArenaFloor.isPoolSlab(forest.getBlockState(center.below())),"Natural waterlogged pool did not place");
+        check(forest.getBlockState(center).isAir(),"Natural legacy film remains");
         check(entry.getY()-origin.getY()==58,"Chamber buried at the wrong depth");
         for(int y=0;y<3;y++)check(forest.getBlockState(entry.above(y)).getCollisionShape(forest,entry.above(y)).isEmpty(),"Surface doorway buried or blocked");
         // Use a player-sized mob with a wider search budget for all eight return flights.
