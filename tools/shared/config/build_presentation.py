@@ -106,7 +106,7 @@ ENUM_ZH = {
     "allow_combat": "允许战斗", "dormant": "保持待战", "allow": "允许", "reject_new": "拒绝新战斗", "replace_old": "替换旧战斗",
     "participants_only": "仅参战玩家", "all_non_immune": "全部符合非免疫条件的来源",
     "nearest_legal_path_then_center": "优先最近合法路径，再返回场心", "center": "返回场心", "cancel": "取消",
-    "players_only": "仅玩家", "living_when_no_players": "无玩家时选择其他生物", "all_living": "全部生物",
+    "players_only": "仅玩家", "all_living": "全部生物",
     "players_and_owned": "玩家及其所属实体", "arena": "场内玩家", "participants": "参战玩家", "follow_range": "追踪范围内玩家",
     "boss_bar": "血条可见玩家", "tracking": "追踪此实体的玩家", "persist": "保留", "stomp": "踏地",
     "continue_combo": "继续连段", "weighted": "按权重选择", "current_action": "当前动作", "same_target": "同一目标", "encounter": "整场战斗",

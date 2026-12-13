@@ -77,7 +77,7 @@ apply_configured_base_attributes = true
 
 拉塔恩普通实战的完整原作连段结束后，在允许衔接的原作窗口提前交还选招；最后一次攻击或召唤事件结束至少6 tick，且本体已落地。尚未执行的连段、投技捕获、转场、星陨和强制硬直继续执行原流程。技能测试控制器的2–4招连发结束后，额外休息由24–36 tick降为6–9 tick。此节奏调整不新增配置项，也不改写运行配置。
 
-`malenia.opening_sweep.damage`配置开场清场伤害，`flat`默认20，`attack_ratio`默认4，即20＋攻击力400%。开场动画结束后，在固定20 tick内逐个闪现攻击场内非玩家生物，再返回清场前的位置；不会命中玩家，也不触发命中回血。公式在服务端配置重载后供尚未处理的目标使用，不写入实体存档。
+玛莲妮亚只在生物对战关闭时执行开场清场。`malenia.opening_sweep.damage`配置清场伤害，`flat`默认20，`attack_ratio`默认4，即20＋攻击力400%。开场动画结束后，在固定20 tick内逐个闪现攻击场内非玩家生物，再返回清场前的位置；不会命中玩家，也不触发命中回血。公式在服务端配置重载后供尚未处理的目标使用，不写入实体存档。
 
 女武神当前每轮连发4–6招，招间间隔1 tick；`malenia.selector`中的一阶段连发后待机默认20–40 tick（1–2秒），二阶段15–30 tick（0.75–1.5秒）。2026-10-21按用户要求同步这四项默认值与当前`run/config/elder_bosses-common.toml`。`melee_distance`默认6格，以水平距离计算；超过该距离时，全部突进类招式乘`gap_close_weight_multiplier`，默认3。它们取代仅针对跑斩的距离阈值与权重字段，不提供旧字段别名。
 
@@ -344,13 +344,36 @@ attack_ratio = 2.0
 
 首次伤害为`flat + Boss当前攻击力 × attack_ratio`，非秒杀重复投技为上述总伤害的2倍，继续应用多人伤害缩放。默认攻击力24时，首次基础伤害68点、重复投技136点；首次投技中途获得魅惑不算重复投技。Boss存档不保存这套伤害字段。
 
-### 拉塔恩战斗列表开关（2026-11-13）
+### 生物对战（BvB）
 
-`[promised_consort.encounter].roster_enabled`默认`true`，沿用参战名单：名单决定哪些玩家参战，并与`player_first_hit_mode`、`overflow_player_policy`、`incoming_damage.source_policy`等规则一起限制谁能伤害Boss。设为`false`后不再使用名单：脱战半径内的玩家全部视为参战，场地内外任何生物的伤害都不受名单、名额和伤害来源规则限制。任何生物的攻击都能唤醒休眠的拉塔恩并开战，这一击直接结算伤害；只要在`disengage_grace_ticks`内持续受到攻击，即使场内没有玩家也不会脱战或重置。远程防御的投射物反弹与远距离减伤仍对所有攻击者生效。休眠、开场、转阶段和星陨无敌等战斗状态保护以及火焰免疫仍然生效。多人缩放按场内同时在场的玩家数计算：`scaling_count_mode = "current_active"`取当前人数，其余模式取本场最高同时人数，上限为`max_active_players`；场内没有玩家时照常脱战。玛莲妮亚没有参战名单，本身就接受任何来源的伤害。
+在 `elder_bosses-common.toml` 的 `[malenia.targeting]` 和 `[promised_consort.targeting]` 中分别设置 `creature_combat_mode`。两个 Boss 都默认关闭，配置重载后各自生效。
 
-### 非玩家生物的锁定与抓取（2026-11-12）
+| 值 | 行为 |
+| --- | --- |
+| `"disabled"` | 不由生物唤醒，不锁定生物。保留原有技能范围伤害和入伤规则。 |
+| `"retaliate"` | 受到符合条件的生物攻击，或其他模组通过 `Mob#setTarget` 指派生物目标时开战。不会主动搜敌。 |
+| `"all_living"` | 包含反击和外部指派。没有对手时，每 10 tick 搜索跟随范围和逻辑场地内可见的最近生物，包括中立生物、动物和村民。 |
 
-两个Boss的全部技能伤害对场内所有生物生效。`malenia.targeting.creature_target_weight`与`promised_consort.targeting.creature_target_weight`默认0.1，范围0–1：在`recent_damage_window_ticks`窗口内伤害过Boss的非玩家生物，在玩家在场时也参与目标竞争，评分乘此倍率，玩家为1；设为0关闭受击转仇恨。其他模组或指令为Boss设定的生物目标不受此值影响，Boss立即锁定并攻击，直到目标死亡、离场或失去资格；这种锁定与受击记录都不写入存档。拉塔恩仍受`attack_target_policy`与`incoming_damage.source_policy`约束，默认只有场内玩家及其所属实体能伤害他。
+例如，让拉塔恩主动寻找对手，玛莲妮亚只在受击或被指派时迎战。在已有的两个分组下分别修改这一项即可。
+
+```toml
+[malenia.targeting]
+creature_combat_mode = "retaliate"
+
+[promised_consort.targeting]
+creature_combat_mode = "all_living"
+```
+
+- 安排指定对手时推荐双方使用 `retaliate` 并由对战模组指派目标。只把两个反击模式的 Boss 放在一起不会自动开战。可用创造或旁观模式观战，保持区块加载。
+- 生物选敌排除自身、盟友、盔甲架、无敌和不可攻击实体。拉塔恩还遵守免疫标签和 `attack_target_policy`，跨模组对战建议保留默认的 `all_living`。空闲且具备攻击属性的对手会收到一次常规目标指派，已有目标不会被替换。对方的 AI 仍决定能否还击。
+- 生物可以从场外发起攻击，Boss 保留原有移动边界、阶段保护与远程防御。玛莲妮亚保留开场演出和无敌，开启生物对战时跳过开场清场。拉塔恩按常规结算生物唤醒的首击，玩家宠物的伤害仍按主人权限判定。
+- 有有效对手时，即使没有玩家也能持续战斗，生物不占玩家名额，不增加多人缩放。对手死亡、卸载或超出有效范围后重新选敌，没有参战者时按各自脱战配置处理。生物锁定和受击记录不写入存档。
+- `creature_target_weight` 默认 0.1，范围 0–1，玩家权重为 1。设为 0 时，有可选玩家就优先选玩家，纯生物对战仍可进行。外部指定的有效目标始终优先。
+- `[promised_consort.encounter]` 中的 `roster_enabled` 默认开启，只管理玩家参战名单和权限。关闭后符合条件的场内玩家全部参战。生物对战无需关闭名单。
+
+定向检查使用 `ConfigPresentationCheck --check-creature-combat <build内输出路径>`，验证默认值、合法选项、重载和两个 Boss 的独立设置。
+
+### 非玩家生物的抓取
 
 `malenia.skills.grab_impale.grab_creatures`与`promised_consort.skills.grab.grab_creatures`默认开启，允许投技抓住非玩家生物并结算后续伤害；拉塔恩同样对其施加魅惑和重复抓取秒杀。玩家始终可被抓取，Boss本体、盔甲架和正被另一Boss抓住的实体不会被抓。
 

@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.boss.malenia.config;
 
+import com.tonywww.elder_bosses.combat.targeting.CreatureCombatMode;
 import com.tonywww.elder_bosses.combat.damage.DamageFormula;
 import com.tonywww.elder_bosses.combat.state.StaggerTracker.DistanceBand;
 import com.tonywww.elder_bosses.network.NetworkLimits;
@@ -120,7 +121,7 @@ public record MaleniaCombatConfigSnapshot(
     }
 
     private static Targeting defaultTargeting() {
-        return new Targeting(0.45, 0.35, 0.10, 0.10, 160, 18.0, 0.10);
+        return new Targeting(0.45, 0.35, 0.10, 0.10, 160, 18.0, CreatureCombatMode.DISABLED, 0.10);
     }
 
     static Selector defaultSelector() {
@@ -300,9 +301,11 @@ public record MaleniaCombatConfigSnapshot(
             double interruptWeight,
             int recentDamageWindowTicks,
             double rangedDeflectDistance,
+            CreatureCombatMode creatureCombatMode,
             double creatureTargetWeight
         ) {
         public Targeting {
+            java.util.Objects.requireNonNull(creatureCombatMode);
             requireNonNegativeFinite(distanceWeight, "targeting.distanceWeight");
             requireNonNegativeFinite(recentDamageWeight, "targeting.recentDamageWeight");
             requireNonNegativeFinite(itemUseWeight, "targeting.itemUseWeight");

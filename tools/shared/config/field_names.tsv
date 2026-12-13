@@ -38,9 +38,10 @@ phase_two_start_ratio|二阶段开始生命比例
 movement_speed|移动速度
 follow_range|追踪距离
 knockback_resistance|击退抗性
+creature_combat_mode|生物对战模式|Creature combat mode
 creature_target_weight|其他生物锁定权重|Creature target weight
 grab_creatures|抓取非玩家生物|Grab creatures
-roster_enabled|启用战斗列表|Roster enabled
+roster_enabled|启用玩家参战名单|Player roster
 armor|护甲|Armor
 armor_toughness|盔甲韧性|Armor toughness
 max_active_players|参战人数上限
@@ -255,7 +256,6 @@ phase_return_offset|转阶段返回位置偏移
 allow_wall_phasing|允许穿墙恢复位置
 wall_phase_max_ticks|穿墙恢复时间上限
 wall_phase_failure|穿墙失败后处理
-primary_target_policy|主要锁定目标规则
 attack_target_policy|攻击可命中目标规则
 max_segment_pursuit_distance|单段追击距离上限
 ranged_damage_distance|受伤判为远程的玩家距离

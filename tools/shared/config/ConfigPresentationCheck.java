@@ -86,6 +86,33 @@ public final class ConfigPresentationCheck {
             throw new AssertionError("Valid current timing edits were lost");
         System.out.println("Fixed component timing validation and encounter snapshot passed: "+timings.size()+" lists.");
     }
+    private static void checkCreatureCombat(Object spec,List<Map<String,Object>> rows) throws Exception {
+        String malenia="malenia.targeting.creature_combat_mode";
+        String consort="promised_consort.targeting.creature_combat_mode";
+        var modes=List.of("disabled","retaliate","all_living");
+        for(String key:List.of(malenia,consort)) {
+            var row=rows.stream().filter(r->key.equals(r.get("path"))).findFirst().orElseThrow();
+            if(!"disabled".equals(row.get("default"))) throw new AssertionError("Creature combat must be opt-in: "+key);
+            for(String mode:modes) expectValidation(spec,key,mode,true);
+            for(Object invalid:List.of(true,1,"unknown")) expectValidation(spec,key,invalid,false);
+        }
+        var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        loadMemoryConfig(spec,config);
+        var values=com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig.VALUES;
+        for(String first:modes) for(String second:modes) {
+            boolean roster=!first.equals("retaliate");
+            config.set(malenia,first);
+            config.set(consort,second);
+            config.set("promised_consort.encounter.roster_enabled",roster);
+            spec.getClass().getMethod("afterReload").invoke(spec);
+            var a=values.maleniaCombatSnapshot().targeting().creatureCombatMode();
+            var b=values.promisedConsortCombatSnapshot();
+            if(!a.name().equalsIgnoreCase(first) || !b.targeting().creatureCombatMode().name().equalsIgnoreCase(second)
+                    || b.encounter().rosterEnabled()!=roster) throw new AssertionError("Creature modes must reload independently");
+        }
+        System.out.println("Creature combat defaults, validation, independent modes and roster reload passed.");
+    }
     private static void checkMeteorInvulnerability(Object spec,List<Map<String,Object>> rows) throws Exception {
         String path="promised_consort.meteor.invulnerable";
         var row=rows.stream().filter(value->path.equals(value.get("path"))).findFirst().orElseThrow();
@@ -251,6 +278,10 @@ public final class ConfigPresentationCheck {
         Object spec=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("SPEC").get(null);
         var rows=new ArrayList<Map<String,Object>>();collect((UnmodifiableConfig)invoke(spec,"getSpec"),"",rows);
         Files.writeString(Path.of(args[1]),new GsonBuilder().setPrettyPrinting().create().toJson(rows)+"\n",StandardCharsets.UTF_8);
+        if(args[0].equals("--check-creature-combat")) {
+            checkCreatureCombat(spec,rows);
+            return;
+        }
         if(args[0].equals("--check-ordinary-damage-defaults")) {
             checkOrdinaryDamageDefaults(spec,rows);
             return;

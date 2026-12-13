@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.platforms.config;
 
+import com.tonywww.elder_bosses.combat.targeting.CreatureCombatMode;
 import com.electronwill.nightconfig.core.Config;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortCombatConfigSnapshot;
@@ -173,7 +174,7 @@ public final class PromisedConsortConfigValues {
                         bool("targeting.target_unregistered_players"),
                         bool("targeting.target_creative_players"),
                         bool("targeting.creative_players_can_join"),
-                        string("targeting.primary_target_policy"),
+                        CreatureCombatMode.parse(string("targeting.creature_combat_mode")),
                         string("targeting.attack_target_policy"),
                         number("targeting.max_segment_pursuit_distance"),
                         number("targeting.ranged_damage_distance"),
@@ -386,7 +387,7 @@ public final class PromisedConsortConfigValues {
         putBoolean("targeting.target_unregistered_players", builder.bool("target_unregistered_players", true));
         putBoolean("targeting.target_creative_players", builder.bool("target_creative_players", false));
         putBoolean("targeting.creative_players_can_join", builder.bool("creative_players_can_join", false));
-        putString("targeting.primary_target_policy", builder.choice("primary_target_policy", "players_only", "players_only", "living_when_no_players", "all_living"));
+        putString("targeting.creature_combat_mode", builder.delegate.define("creature_combat_mode", "disabled", CreatureCombatMode::valid));
         putString("targeting.attack_target_policy", builder.choice("attack_target_policy", "all_living", "players_only", "players_and_owned", "all_living"));
         putNumber("targeting.creature_target_weight", builder.number("creature_target_weight", 0.10, 0.0, 1.0));
         builder.pop();

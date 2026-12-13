@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.boss.promisedconsort;
 
+import com.tonywww.elder_bosses.combat.targeting.BossAggro;
 import com.tonywww.elder_bosses.arena.PromisedConsortArenaBinding;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaRecovery;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaSavedData;
@@ -228,11 +229,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     private final Set<UUID> respawningParticipants = new HashSet<>();
         private final Map<UUID, Long> dimensionAwaySince = new HashMap<>();
         private final Map<UUID, Deque<DamageEvent>> recentDamageByAttacker = new HashMap<>();
-    private final com.tonywww.elder_bosses.combat.targeting.BossAggro aggro =
-            new com.tonywww.elder_bosses.combat.targeting.BossAggro();
+    private final BossAggro aggro = new BossAggro();
     private boolean writingCombatTarget;
     private long nextSourceRetargetTick;
-    private long lastEngagementTick = Long.MIN_VALUE / 4;
         private PromisedConsortRangedState rangedState;
         private com.tonywww.elder_bosses.boss.promisedconsort.ranged.PromisedConsortRangedDefense rangedDefense;
         private final Map<UUID, Integer> rightRearTicksByPlayer = new HashMap<>();
@@ -467,6 +466,10 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                             .ifPresent(this::beginEncounter);
                 }
             }
+            if (combatState() == PromisedConsortCombatState.DORMANT
+                    && (aggro.hasAssignment() || tickCount % 5 == 0) && creatureOpponent() != null) {
+                beginEncounter(null);
+            }
             if(combatState()==PromisedConsortCombatState.DORMANT) {
                 bossEvent.setVisible(false);
                 syncNetworkState();
@@ -496,6 +499,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if(skillTestAction==null) {
             if(sourceCombat==null) sourceCombat=new PromisedConsortSourceCombat(this);
             sourceCombat.tick();
+            if (combatConfig != null && combatConfig.targeting().creatureCombatMode().enabled()
+                    && !isSourceDefeated()) aggro.engage(this);
             sourceCombat.playGuardCue();
             pauseStaggerDecayIfInvulnerable();
             triggerPendingStunIfReady();
@@ -1049,7 +1054,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             return;
         }
         initializeCombatComponents();
-        // Without a roster any creature may start the fight, so there may be no player to register.
+        // Creature-only encounters use base stats and never consume a player slot.
         if (initiator != null) registerParticipant(initiator);
         setHealth(getMaxHealth());
         getNavigation().stop();setDeltaMovement(Vec3.ZERO);
@@ -1183,20 +1188,19 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 : level().getServer() != null && level().getServer().getPlayerList().getPlayer(playerId) != null;
     }
 
-    /** The living attacker behind a damage source: the entity, else a projectile's owner. */
-    private LivingEntity engagingAttacker(DamageSource source) {
-        Entity attacker = source.getEntity();
-        if (attacker == null && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile) {
-            attacker = projectile.getOwner();
-        }
-        return attacker instanceof LivingEntity living && living != this && living.isAlive()
-                && !living.getType().is(PromisedConsortEntityTypeTags.ATTACK_IMMUNE) ? living : null;
+    private boolean creatureCanFight(LivingEntity creature) {
+        return currentConfig().targeting().creatureCombatMode().enabled()
+                && BossAggro.canFight(this, creature) && !isAttackImmune(creature);
     }
 
-    /** Without a roster, ongoing attacks from anywhere keep the fight engaged even with no player in range. */
-    private boolean recentlyEngaged() {
-        return !rosterEnabled()
-                && level().getGameTime() - lastEngagementTick <= combatConfig.encounter().disengageGraceTicks();
+    private boolean inCreatureRange(LivingEntity creature) {
+        double range = getAttributeValue(Attributes.FOLLOW_RANGE);
+        return creatureCanFight(creature) && (insideArena(creature) || distanceToSqr(creature) <= range * range);
+    }
+
+    private LivingEntity creatureOpponent() {
+        return aggro.opponent(this, currentConfig().targeting().creatureCombatMode(),
+                getAttributeValue(Attributes.FOLLOW_RANGE), this::inCreatureRange, this::insideArena);
     }
 
     private int scalingParticipantCount() {
@@ -1299,17 +1303,18 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         Optional<ServerPlayer> owner = DamageSourceOwnership.playerOwner(source);
         if(source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile
                 && reflectIncomingProjectile(projectile)) return false;
+        // Only independent creatures bypass the player policy. Pets still use their owner's permissions.
+        LivingEntity challenger = owner.isEmpty() && amount > 0 && current.targeting().creatureCombatMode().enabled()
+                ? BossAggro.creatureAttacker(source).filter(this::creatureCanFight).orElse(null) : null;
         if (combatState() == PromisedConsortCombatState.DORMANT) {
             if (source.is(ModDamageTypeTags.FORCED_DEATH)) {
                 finalizingDefeat = true;
                 return super.hurt(source, amount);
             }
-            if (!current.encounter().rosterEnabled()) {
-                // No roster: any creature's hit wakes the boss wherever it stands and deals its damage.
-                LivingEntity attacker = engagingAttacker(source);
-                if (attacker == null) return false;
-                beginEncounter(attacker instanceof ServerPlayer player ? player : null);
-                lastEngagementTick = level().getGameTime();
+            if (challenger != null) {
+                beginEncounter(null);
+                if (combatConfig == null) return false;
+                aggro.recordAggression(challenger, level().getGameTime());
                 applyingEncounterOpeningDamage = true;
                 try {
                     return super.hurt(source, amount);
@@ -1327,6 +1332,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                         ? current.encounter().playerFirstHitMode()
                         : "register_then_damage";
                 beginEncounter(player);
+                if (combatConfig == null) return false;
                 if ("register_only".equals(mode)) {
                     return false;
                 }
@@ -1352,15 +1358,17 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             }
             return false;
         }
-        if (!rosterEnabled()) {
-            // No roster: every source may damage the boss; combat-state protections still apply.
-            if (engagingAttacker(source) != null) lastEngagementTick = level().getGameTime();
+        if (challenger != null) {
+            if (!inCreatureRange(challenger)) aggro.recordAggression(challenger, level().getGameTime());
+            return super.hurt(source, amount);
+        }
+        if (!rosterEnabled() && owner.filter(this::isEligibleArenaPlayer).isPresent()) {
             return super.hurt(source, amount);
         }
         if (!sourceAllowed(owner)) {
             return false;
         }
-        if (owner.isEmpty()) {
+        if (owner.isEmpty() || !rosterEnabled()) {
             return super.hurt(source, amount);
         }
         ServerPlayer player = owner.orElseThrow();
@@ -1522,8 +1530,11 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     /** Targets written by other code lock the boss onto that creature; the AI's own writes go through setCombatTarget. */
     @Override
     public void setTarget(LivingEntity target) {
-        if (!writingCombatTarget && !level().isClientSide && combatState() != PromisedConsortCombatState.DORMANT) {
-            aggro.assign(this, target);
+        if (!writingCombatTarget && !level().isClientSide) {
+            if (target != null && !(target instanceof Player) && !creatureCanFight(target)) return;
+            super.setTarget(target);
+            aggro.assign(getTarget());
+            return;
         }
         super.setTarget(target);
     }
@@ -1545,10 +1556,12 @@ public final class PromisedConsortEntity extends PlatformMonster implements
      */
     public void maintainSourceTarget(boolean idle) {
         if (combatConfig == null) return;
-        Optional<LivingEntity> assigned = assignedCombatTarget();
-        if (assigned.isPresent()) {
-            if (getTarget() != assigned.get()) setCombatTarget(assigned.get());
-            return;
+        if (aggro.hasAssignment()) {
+            LivingEntity assigned = creatureOpponent();
+            if (aggro.hasAssignment() && assigned != null) {
+                if (getTarget() != assigned) setCombatTarget(assigned);
+                return;
+            }
         }
         LivingEntity current = getTarget();
         boolean valid = sourceTargetValid(current);
@@ -1561,38 +1574,17 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     /** Targets that tracking projectiles may follow: the assigned creature, else the current candidates. */
     public List<LivingEntity> sourceTrackingTargets() {
-        if (combatConfig == null) return List.of();
-        Optional<LivingEntity> assigned = assignedCombatTarget();
-        return assigned.isPresent() ? List.of(assigned.get()) : sourceTargetPool();
+        return visibleEligibleTargets();
     }
 
     private boolean sourceTargetValid(LivingEntity target) {
-        return target != null && target != this && target.isAlive() && !target.isRemoved()
-                && target.level() == level() && !isAttackImmune(target)
-                && (target instanceof Player || insideArena(target));
-    }
-
-    private Optional<LivingEntity> assignedCombatTarget() {
-        Optional<LivingEntity> assigned = aggro.assigned().flatMap(this::livingEntity).filter(this::sourceTargetValid);
-        if (assigned.isEmpty()) aggro.releaseAssigned();
-        return assigned;
-    }
-
-    private List<LivingEntity> sourceTargetPool() {
-        List<LivingEntity> pool = new ArrayList<>();
-        for (LivingEntity target : visibleEligibleTargets()) {
-            if (!isAttackImmune(target)) pool.add(target);
-        }
-        if (combatConfig.targeting().creatureTargetWeight() > 0.0) {
-            for (UUID id : aggro.aggressors(level().getGameTime(), combatConfig.targeting().recentDamageWindowTicks())) {
-                livingEntity(id).filter(creature -> !pool.contains(creature) && sourceTargetValid(creature)).ifPresent(pool::add);
-            }
-        }
-        return pool;
+        if (target == null) return false;
+        if (!(target instanceof Player)) return inCreatureRange(target);
+        return target.isAlive() && !target.isRemoved() && target.level() == level() && !isAttackImmune(target);
     }
 
     private LivingEntity chooseSourceTarget(LivingEntity current) {
-        List<LivingEntity> pool = sourceTargetPool();
+        List<LivingEntity> pool = visibleEligibleTargets();
         LivingEntity player = current instanceof Player && pool.contains(current) ? current
                 : pool.stream().filter(Player.class::isInstance).min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         int window = combatConfig.targeting().recentDamageWindowTicks();
@@ -1631,9 +1623,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if (attacker instanceof net.minecraft.world.entity.projectile.Projectile projectile) {
             attacker = projectile.getOwner();
         }
-        if (!(attacker instanceof LivingEntity living) || living == this
-                || !living.isAlive() || living.isRemoved() || living.level() != level()
-                || !insideArena(living) || isAttackImmune(living)) {
+        if (!(attacker instanceof LivingEntity living) || !sourceTargetValid(living)) {
             return;
         }
         if (living instanceof Player player) {
@@ -1642,14 +1632,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                     && !roster.contains(player.getUUID()))) {
                 return;
             }
-        } else {
-            String policy = combatConfig.targeting().primaryTargetPolicy();
-            boolean retaliates = combatConfig.targeting().creatureTargetWeight() > 0.0;
-            // With players present, retaliation is weighed by the source target selection instead.
-            if (visibleEligibleTargets().stream().anyMatch(Player.class::isInstance)
-                    || !retaliates && "players_only".equals(policy)) {
-                return;
-            }
+        } else if (visibleEligibleTargets().stream().anyMatch(Player.class::isInstance)) {
+            // With players present, let the weighted selection decide.
+            return;
         }
         // Damage provides the target directly; passive discovery distance is unnecessary.
         setCombatTarget(living);
@@ -1674,9 +1659,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         owner.ifPresent(player -> recentDamageByAttacker
                 .computeIfAbsent(player.getUUID(), ignored -> new ArrayDeque<>())
                 .addLast(new DamageEvent(level().getGameTime(), actualLoss)));
-        if (actualLoss > 0.0) {
-            com.tonywww.elder_bosses.combat.targeting.BossAggro.creatureAttacker(source)
-                    .filter(creature -> creature != this)
+        if (actualLoss > 0.0 && combatConfig.targeting().creatureCombatMode().enabled()) {
+            BossAggro.creatureAttacker(source).filter(this::creatureCanFight)
                     .ifPresent(creature -> {
                         aggro.recordAggression(creature, level().getGameTime());
                         recentDamageByAttacker.computeIfAbsent(creature.getUUID(), ignored -> new ArrayDeque<>())
@@ -1900,7 +1884,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 || combatState() == PromisedConsortCombatState.DORMANT) {
             return false;
         }
-        if (activeParticipants().isEmpty() && !recentlyEngaged()) {
+        if (activeParticipants().isEmpty() && creatureOpponent() == null
+                && !aggro.recentlyAttacked(serverLevel(), combatConfig.encounter().disengageGraceTicks(), this::creatureCanFight)) {
             disengageTicks++;
             disengaging = true;
             if ("continue".equals(combatConfig.encounter().disengageBehavior())) {
@@ -1980,7 +1965,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         recentDamageByAttacker.clear();
         aggro.clear();
         nextSourceRetargetTick = 0L;
-        lastEngagementTick = Long.MIN_VALUE / 4;
         if (rangedState != null) rangedState.clear();
         rightRearTicksByPlayer.clear();
         recentPositionsByPlayer.clear();
@@ -2796,41 +2780,21 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     @Override
     public Optional<LivingEntity> lockedActionTarget(UUID targetId) {
-        return livingEntity(targetId).filter(target -> target.isAlive() && !target.isRemoved() && insideArena(target))
+        return livingEntity(targetId).filter(this::sourceTargetValid)
                 .filter(target -> !(target instanceof ServerPlayer player) || isEligibleArenaPlayer(player));
     }
 
     @Override
-    public Collection<? extends LivingEntity> visibleEligibleTargets() {
-        if (combatConfig == null) {
-            return List.of();
-        }
-        List<LivingEntity> players = arenaPlayers().stream()
-            .filter(player -> !rosterEnabled() || combatConfig.targeting().targetUnregisteredPlayers()
-                || roster.contains(player.getUUID()))
-            .filter(player -> combatConfig.targeting().targetCreativePlayers()
-                || !player.isCreative())
-            .map(player -> (LivingEntity) player)
-            .toList();
-        String policy = combatConfig.targeting().primaryTargetPolicy();
-        if ("players_only".equals(policy)
-                || "living_when_no_players".equals(policy) && !players.isEmpty()) {
-            return players;
-        }
-        double radius = combatConfig.arena().logicalRadius();
-        List<LivingEntity> targets = new ArrayList<>(players);
-        level().getEntitiesOfClass(
-                LivingEntity.class,
-                new AABB(combatCenter().x-radius,level().getMinBuildHeight(),combatCenter().z-radius,
-                        combatCenter().x+radius,level().getMaxBuildHeight(),combatCenter().z+radius),
-                target -> !(target instanceof Player)
-                        && target != this
-                        && target.isAlive()
-                        && !target.isRemoved()
-                        && insideArena(target)
-                        && !isAttackImmune(target)
-        ).forEach(targets::add);
-        return List.copyOf(targets);
+    public List<LivingEntity> visibleEligibleTargets() {
+        if (combatConfig == null || !(level() instanceof ServerLevel server)) return List.of();
+        var targeting = combatConfig.targeting();
+        List<ServerPlayer> players = arenaPlayers().stream()
+                .filter(player -> !rosterEnabled() || targeting.targetUnregisteredPlayers()
+                        || roster.contains(player.getUUID()))
+                .filter(player -> !isAttackImmune(player))
+                .toList();
+        return aggro.candidates(server, players, creatureOpponent(), targeting.creatureTargetWeight(),
+                targeting.recentDamageWindowTicks(), this::inCreatureRange);
     }
 
     @Override
@@ -3044,7 +3008,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                     && !roster.contains(player.getUUID())
                     && "ignore".equals(combatConfig.encounter().bossHitAtFullRoster());
         }
-        String policy = combatConfig.targeting().attackTargetPolicy();
+        String policy = currentConfig().targeting().attackTargetPolicy();
         if ("players_only".equals(policy)) {
             return true;
         }
@@ -3772,6 +3736,10 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if (combatConfig == null || actionCatalog == null) return;
         var combat = PromisedConsortConfigProvider.combatSnapshot(); var skills = PromisedConsortConfigProvider.skillSnapshot();
         if (combat == combatConfig && skills == skillConfig) return;
+        if (combatConfig.targeting().creatureCombatMode() != combat.targeting().creatureCombatMode()) {
+            aggro.clear();
+            if (getTarget() != null && !(getTarget() instanceof Player)) setCombatTarget(null);
+        }
         combatConfig = combat; skillConfig = skills;
         actionCatalog.configure(skills); combatController.configure(combat); actionExecutor.configure(combat);
         indicatorGenerator.configure(combat); dialogueController.configure(combat.dialogue());

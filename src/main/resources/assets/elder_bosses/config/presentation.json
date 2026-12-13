@@ -2753,11 +2753,18 @@
       "en_help": "Between skills, deflect damage when the attacker is at least this 3D distance from the hitbox; projectile deflection is independent of this distance.",
       "default": 18.0
     },
+    "malenia.targeting.creature_combat_mode": {
+      "zh_name": "生物对战模式",
+      "en_name": "Creature combat mode",
+      "zh_help": "disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。",
+      "en_help": "disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs",
+      "default": "disabled"
+    },
     "malenia.targeting.creature_target_weight": {
       "zh_name": "其他生物锁定权重",
       "en_name": "Creature target weight",
-      "zh_help": "非玩家生物的锁定评分倍率，玩家为1；伤害过Boss的生物在玩家在场时也参与竞争，0关闭受击转仇恨，外部设定的目标仍会锁定。",
-      "en_help": "Lock-on score multiplier for non-player creatures, with players at 1; creatures that damaged the boss compete even with players present, 0 disables retaliation, and externally assigned targets are still locked",
+      "zh_help": "生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。",
+      "en_help": "Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority",
       "default": 0.1
     },
     "malenia.stagger.damage_conversion_ratio": {
@@ -5251,10 +5258,10 @@
       "default": 0.55
     },
     "promised_consort.encounter.roster_enabled": {
-      "zh_name": "启用战斗列表",
-      "en_name": "Roster enabled",
-      "zh_help": "开启时按参战名单决定哪些玩家参战、能否伤害Boss；关闭后场内玩家全部参战，场地内外任何生物都能不受名单与伤害来源规则限制地伤害并唤醒Boss。",
-      "en_help": "When enabled, the participant roster decides which players join the fight and may damage the boss; when disabled, every arena player takes part and any creature inside or outside the arena can damage and wake the boss without roster or incoming-damage restrictions",
+      "zh_name": "启用玩家参战名单",
+      "en_name": "Player roster",
+      "zh_help": "开启时按名单管理玩家参战与伤害权限，关闭后场内符合条件的玩家全部参战，生物对战由生物对战模式独立控制。",
+      "en_help": "Use the roster for player participation and damage permissions, or admit all eligible arena players when off, independently of creature combat",
       "default": true
     },
     "promised_consort.encounter.wake_source_policy": {
@@ -5601,12 +5608,12 @@
       "en_help": "",
       "default": false
     },
-    "promised_consort.targeting.primary_target_policy": {
-      "zh_name": "主要锁定目标规则",
-      "en_name": "Primary target policy",
-      "zh_help": "players_only: 仅玩家；living_when_no_players: 无玩家时选择其他生物；all_living: 全部生物。",
-      "en_help": "players_only; living_when_no_players; all_living",
-      "default": "players_only"
+    "promised_consort.targeting.creature_combat_mode": {
+      "zh_name": "生物对战模式",
+      "en_name": "Creature combat mode",
+      "zh_help": "disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。",
+      "en_help": "disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs",
+      "default": "disabled"
     },
     "promised_consort.targeting.attack_target_policy": {
       "zh_name": "攻击可命中目标规则",
@@ -5618,8 +5625,8 @@
     "promised_consort.targeting.creature_target_weight": {
       "zh_name": "其他生物锁定权重",
       "en_name": "Creature target weight",
-      "zh_help": "非玩家生物的锁定评分倍率，玩家为1；伤害过Boss的生物在玩家在场时也参与竞争，0关闭受击转仇恨，外部设定的目标仍会锁定。",
-      "en_help": "Lock-on score multiplier for non-player creatures, with players at 1; creatures that damaged the boss compete even with players present, 0 disables retaliation, and externally assigned targets are still locked",
+      "zh_help": "生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。",
+      "en_help": "Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority",
       "default": 0.1
     },
     "promised_consort.presentation.boss_bar_audience": {

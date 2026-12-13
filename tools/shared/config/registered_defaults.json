@@ -515,9 +515,15 @@
     "range": "0.1 ~ 1024.0"
   },
   {
+    "path": "malenia.targeting.creature_combat_mode",
+    "default": "disabled",
+    "comment": "中文：生物对战模式。disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。\nEnglish: Creature combat mode. disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs",
+    "translation_key": "config.elder_bosses.malenia.targeting.creature_combat_mode"
+  },
+  {
     "path": "malenia.targeting.creature_target_weight",
     "default": 0.1,
-    "comment": "中文：其他生物锁定权重。非玩家生物的锁定评分倍率，玩家为1；伤害过Boss的生物在玩家在场时也参与竞争，0关闭受击转仇恨，外部设定的目标仍会锁定。\nEnglish: Creature target weight. Lock-on score multiplier for non-player creatures, with players at 1; creatures that damaged the boss compete even with players present, 0 disables retaliation, and externally assigned targets are still locked.\nRange: 0.0 ~ 1.0",
+    "comment": "中文：其他生物锁定权重。生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。\nEnglish: Creature target weight. Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority\nRange: 0.0 ~ 1.0",
     "translation_key": "config.elder_bosses.malenia.targeting.creature_target_weight",
     "range": "0.0 ~ 1.0"
   },
@@ -2865,7 +2871,7 @@
   {
     "path": "promised_consort.encounter.roster_enabled",
     "default": true,
-    "comment": "中文：启用战斗列表。开启时按参战名单决定哪些玩家参战、能否伤害Boss；关闭后场内玩家全部参战，场地内外任何生物都能不受名单与伤害来源规则限制地伤害并唤醒Boss。\nEnglish: Roster enabled. When enabled, the participant roster decides which players join the fight and may damage the boss; when disabled, every arena player takes part and any creature inside or outside the arena can damage and wake the boss without roster or incoming-damage restrictions",
+    "comment": "中文：启用玩家参战名单。开启时按名单管理玩家参战与伤害权限，关闭后场内符合条件的玩家全部参战，生物对战由生物对战模式独立控制。\nEnglish: Player roster. Use the roster for player participation and damage permissions, or admit all eligible arena players when off, independently of creature combat",
     "translation_key": "config.elder_bosses.promised_consort.encounter.roster_enabled"
   },
   {
@@ -3181,10 +3187,10 @@
     "translation_key": "config.elder_bosses.promised_consort.targeting.creative_players_can_join"
   },
   {
-    "path": "promised_consort.targeting.primary_target_policy",
-    "default": "players_only",
-    "comment": "中文：主要锁定目标规则。players_only: 仅玩家；living_when_no_players: 无玩家时选择其他生物；all_living: 全部生物。\nEnglish: Primary target policy. players_only; living_when_no_players; all_living",
-    "translation_key": "config.elder_bosses.promised_consort.targeting.primary_target_policy"
+    "path": "promised_consort.targeting.creature_combat_mode",
+    "default": "disabled",
+    "comment": "中文：生物对战模式。disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。\nEnglish: Creature combat mode. disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs",
+    "translation_key": "config.elder_bosses.promised_consort.targeting.creature_combat_mode"
   },
   {
     "path": "promised_consort.targeting.attack_target_policy",
@@ -3195,7 +3201,7 @@
   {
     "path": "promised_consort.targeting.creature_target_weight",
     "default": 0.1,
-    "comment": "中文：其他生物锁定权重。非玩家生物的锁定评分倍率，玩家为1；伤害过Boss的生物在玩家在场时也参与竞争，0关闭受击转仇恨，外部设定的目标仍会锁定。\nEnglish: Creature target weight. Lock-on score multiplier for non-player creatures, with players at 1; creatures that damaged the boss compete even with players present, 0 disables retaliation, and externally assigned targets are still locked.\nRange: 0.0 ~ 1.0",
+    "comment": "中文：其他生物锁定权重。生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。\nEnglish: Creature target weight. Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority\nRange: 0.0 ~ 1.0",
     "translation_key": "config.elder_bosses.promised_consort.targeting.creature_target_weight",
     "range": "0.0 ~ 1.0"
   },

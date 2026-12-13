@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.boss.promisedconsort.config;
 
+import com.tonywww.elder_bosses.combat.targeting.CreatureCombatMode;
 import com.tonywww.elder_bosses.combat.damage.DamageFormula;
 import com.tonywww.elder_bosses.combat.state.StaggerTracker.DistanceBand;
 
@@ -131,7 +132,7 @@ public record PromisedConsortCombatConfigSnapshot(
             boolean targetUnregisteredPlayers,
             boolean targetCreativePlayers,
             boolean creativePlayersCanJoin,
-            String primaryTargetPolicy,
+            CreatureCombatMode creatureCombatMode,
                         String attackTargetPolicy,
                         double maxSegmentPursuitDistance,
                         double rangedDamageDistance,
@@ -139,6 +140,7 @@ public record PromisedConsortCombatConfigSnapshot(
                         double creatureTargetWeight
     ) {
                 public Targeting {
+                        java.util.Objects.requireNonNull(creatureCombatMode);
                         if (!Double.isFinite(creatureTargetWeight) || creatureTargetWeight < 0 || creatureTargetWeight > 1)
                                 throw new IllegalArgumentException("creatureTargetWeight must be between 0 and 1");
                         if (!Double.isFinite(rangedDamageDistance) || rangedDamageDistance <= 0 || rangedDamageDistance > 2048)
@@ -151,17 +153,17 @@ public record PromisedConsortCombatConfigSnapshot(
 
                 public Targeting(double distanceWeight, double recentDamageWeight, double itemUseWeight, int recentDamageWindowTicks,
                                  boolean targetUnregisteredPlayers, boolean targetCreativePlayers, boolean creativePlayersCanJoin,
-                                 String primaryTargetPolicy, String attackTargetPolicy, double maxSegmentPursuitDistance) {
+                                 CreatureCombatMode creatureCombatMode, String attackTargetPolicy, double maxSegmentPursuitDistance) {
                         this(distanceWeight, recentDamageWeight, itemUseWeight, recentDamageWindowTicks, targetUnregisteredPlayers,
-                                targetCreativePlayers, creativePlayersCanJoin, primaryTargetPolicy, attackTargetPolicy, maxSegmentPursuitDistance, 18.0,
+                                targetCreativePlayers, creativePlayersCanJoin, creatureCombatMode, attackTargetPolicy, maxSegmentPursuitDistance, 18.0,
                                 PromisedConsortRangedConfig.defaults(), 0.10);
                 }
 
                 public Targeting(double distanceWeight, double recentDamageWeight, double itemUseWeight, int recentDamageWindowTicks,
                                                  boolean targetUnregisteredPlayers, boolean targetCreativePlayers, boolean creativePlayersCanJoin,
-                                                 String primaryTargetPolicy, String attackTargetPolicy) {
+                                                 CreatureCombatMode creatureCombatMode, String attackTargetPolicy) {
                         this(distanceWeight, recentDamageWeight, itemUseWeight, recentDamageWindowTicks, targetUnregisteredPlayers,
-                                        targetCreativePlayers, creativePlayersCanJoin, primaryTargetPolicy, attackTargetPolicy, 3.0);
+                                        targetCreativePlayers, creativePlayersCanJoin, creatureCombatMode, attackTargetPolicy, 3.0);
                 }
     }
 

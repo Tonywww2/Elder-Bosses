@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.platforms.config;
 
+import com.tonywww.elder_bosses.combat.targeting.CreatureCombatMode;
 import com.electronwill.nightconfig.core.Config;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.tonywww.elder_bosses.boss.malenia.config.MaleniaCombatConfigSnapshot;
@@ -106,6 +107,7 @@ public final class ElderBossesCommonConfig {
     private final Supplier<Double> targetingInterruptWeight;
     private final Supplier<Integer> targetingRecentDamageWindowTicks;
     private final Supplier<Double> targetingRangedDeflectDistance;
+    private final Supplier<String> targetingCreatureCombatMode;
     private final Supplier<Double> targetingCreatureTargetWeight;
 
     private final Supplier<Double> arenaLogicalRadius;
@@ -297,6 +299,7 @@ public final class ElderBossesCommonConfig {
         targetingRecentDamageWindowTicks = builder.defineInRange(
             "recent_damage_window_ticks", 160, 1, Integer.MAX_VALUE);
         targetingRangedDeflectDistance = builder.defineInRange("ranged_deflect_distance", 18.0, 0.1, 1024.0);
+        targetingCreatureCombatMode = builder.define("creature_combat_mode", "disabled", CreatureCombatMode::valid);
         targetingCreatureTargetWeight = builder.defineInRange("creature_target_weight", 0.10, 0.0, 1.0);
         builder.pop();
 
@@ -698,6 +701,7 @@ public final class ElderBossesCommonConfig {
                 targetingInterruptWeight.get(),
                 targetingRecentDamageWindowTicks.get(),
                 targetingRangedDeflectDistance.get(),
+                CreatureCombatMode.parse(targetingCreatureCombatMode.get()),
                 targetingCreatureTargetWeight.get()
         );
     }
@@ -838,6 +842,7 @@ public final class ElderBossesCommonConfig {
                     targeting.interruptWeight(),
                     targeting.recentDamageWindowTicks(),
                     targeting.rangedDeflectDistance(),
+                    targeting.creatureCombatMode(),
                     targeting.creatureTargetWeight()
                 ),
                 new MaleniaCombatConfigSnapshot.Selector(
@@ -2055,6 +2060,7 @@ public final class ElderBossesCommonConfig {
             double interruptWeight,
             int recentDamageWindowTicks,
             double rangedDeflectDistance,
+            CreatureCombatMode creatureCombatMode,
             double creatureTargetWeight
         ) {
         }

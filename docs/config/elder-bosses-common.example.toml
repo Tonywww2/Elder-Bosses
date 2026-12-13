@@ -204,7 +204,9 @@ interrupt_weight = 0.1
 recent_damage_window_ticks = 160
 # 远程格挡距离 · 格 / Ranged deflection distance · blocks — 非技能期间，攻击者到碰撞箱的三维距离达到此值时格挡伤害；弹射物格挡不受此值限制。 / Between skills, deflect damage when the attacker is at least this 3D distance from the hitbox; projectile deflection is independent of this distance.
 ranged_deflect_distance = 18.0
-# 其他生物锁定权重 / Creature target weight — 非玩家生物的锁定评分倍率，玩家为1；伤害过Boss的生物在玩家在场时也参与竞争，0关闭受击转仇恨，外部设定的目标仍会锁定。 / Lock-on score multiplier for non-player creatures, with players at 1; creatures that damaged the boss compete even with players present, 0 disables retaliation, and externally assigned targets are still locked
+# 生物对战模式 / Creature combat mode — disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。 / disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs
+creature_combat_mode = "disabled"
+# 其他生物锁定权重 / Creature target weight — 生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。 / Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority
 creature_target_weight = 0.1
 
 # 架势与失衡 / Stagger
@@ -1100,7 +1102,7 @@ health_per_extra_player = 0.55
 
 # 参战、脱战与恢复 / Joining, disengagement and recovery
 [promised_consort.encounter]
-# 启用战斗列表 / Roster enabled — 开启时按参战名单决定哪些玩家参战、能否伤害Boss；关闭后场内玩家全部参战，场地内外任何生物都能不受名单与伤害来源规则限制地伤害并唤醒Boss。 / When enabled, the participant roster decides which players join the fight and may damage the boss; when disabled, every arena player takes part and any creature inside or outside the arena can damage and wake the boss without roster or incoming-damage restrictions
+# 启用玩家参战名单 / Player roster — 开启时按名单管理玩家参战与伤害权限，关闭后场内符合条件的玩家全部参战，生物对战由生物对战模式独立控制。 / Use the roster for player participation and damage permissions, or admit all eligible arena players when off, independently of creature combat
 roster_enabled = true
 # 唤醒来源规则 / Wake policy — arena_player_and_owned: 场内玩家及其所属实体；player_only: 仅玩家。 / arena_player_and_owned; player_only
 wake_source_policy = "arena_player_and_owned"
@@ -1210,11 +1212,11 @@ target_unregistered_players = true
 target_creative_players = false
 # 允许创造模式玩家参战 / Creative players can join
 creative_players_can_join = false
-# 主要锁定目标规则 / Primary target policy — players_only: 仅玩家；living_when_no_players: 无玩家时选择其他生物；all_living: 全部生物。 / players_only; living_when_no_players; all_living
-primary_target_policy = "players_only"
+# 生物对战模式 / Creature combat mode — disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。 / disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs
+creature_combat_mode = "disabled"
 # 攻击可命中目标规则 / Attack target policy — players_only: 仅玩家；players_and_owned: 玩家及其所属实体；all_living: 全部生物。 / players_only; players_and_owned; all_living
 attack_target_policy = "all_living"
-# 其他生物锁定权重 / Creature target weight — 非玩家生物的锁定评分倍率，玩家为1；伤害过Boss的生物在玩家在场时也参与竞争，0关闭受击转仇恨，外部设定的目标仍会锁定。 / Lock-on score multiplier for non-player creatures, with players at 1; creatures that damaged the boss compete even with players present, 0 disables retaliation, and externally assigned targets are still locked
+# 其他生物锁定权重 / Creature target weight — 生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。 / Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority
 creature_target_weight = 0.1
 
 # 血条与架势显示对象 / Boss bar and stagger audience

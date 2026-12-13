@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.boss.malenia;
 
+import com.tonywww.elder_bosses.combat.targeting.BossAggro;
 import com.tonywww.elder_bosses.boss.malenia.source.MaleniaGrounding;
 import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSpatial;
 import com.tonywww.elder_bosses.arena.MaleniaArenaBinding;
@@ -85,7 +86,6 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -162,7 +162,7 @@ public final class MaleniaEntity extends PlatformMonster implements
             "HighThreatGroupCooldownTicks"
         );
     private static final int SECOND_PHASE_INITIALIZATION_TICK = 71;
-    private static final int DORMANT_PLAYER_SCAN_INTERVAL_TICKS = 10;
+    private static final int DORMANT_SCAN_INTERVAL_TICKS = 10;
     private static final int COMBAT_HISTORY_PRUNE_INTERVAL_TICKS = 20;
     private static final int WATERFOWL_PATH_RETENTION_TICKS = 4;
     private static final int DYNAMIC_INDICATOR_SEND_INTERVAL_TICKS = 2;
@@ -221,8 +221,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     private final Set<String> instantGuardContacts = new HashSet<>();
     private final Map<HealingHitGroup, Double> highestHealingCandidateByGroup = new HashMap<>();
     private final Map<UUID, Deque<DamageEvent>> recentDamageByAttacker = new HashMap<>();
-    private final com.tonywww.elder_bosses.combat.targeting.BossAggro aggro =
-            new com.tonywww.elder_bosses.combat.targeting.BossAggro();
+    private final BossAggro aggro = new BossAggro();
     private boolean writingCombatTarget;
     private final Deque<InterruptEvent> interruptEvents = new ArrayDeque<>();
     private int stateTicks;
@@ -234,6 +233,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     private MaleniaArenaBinding arenaBinding;
     private boolean arenaOwnershipChecked;
     private int arenaEmptyTicks;
+    private boolean monitorCreatureEncounter;
     private PhaseHealthPool phaseHealthPool;
     private MaleniaActionCatalog actionCatalog;
     private MaleniaActionRuntime actionRuntime;
@@ -374,7 +374,7 @@ public final class MaleniaEntity extends PlatformMonster implements
 
         if (arenaBinding != null) {
             if (level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
-                resetBoundEncounter();
+                resetEncounter();
                 return;
             }
             if (combatState() != MaleniaCombatState.DEFEATED) {
@@ -383,26 +383,27 @@ public final class MaleniaEntity extends PlatformMonster implements
                     cancelActiveAction(true, false);
                     holdArenaSpawn();
                 }
-                if (combatState() != MaleniaCombatState.DORMANT) {
-                    arenaEmptyTicks = countEligiblePlayers(followRange()) == 0 ? arenaEmptyTicks + 1 : 0;
-                    if (arenaEmptyTicks > 0 && arenaEmptyTicks >= Math.max(1, arenaLeashGraceTicks())) {
-                        resetBoundEncounter();
-                        return;
-                    }
-                }
             }
         }
 
         if (combatState() == MaleniaCombatState.DORMANT) {
-            if (tickCount % DORMANT_PLAYER_SCAN_INTERVAL_TICKS == 0) {
-                int playerCount = countEligiblePlayers(followRange());
-                if (playerCount > 0) {
-                    beginEncounter(playerCount);
-                }
+            if (aggro.hasAssignment() || tickCount % DORMANT_SCAN_INTERVAL_TICKS == 0) {
+                beginEncounter();
             }
             syncNetworkState(Optional.empty(), List.of());
             outputDebugState();
             return;
+        }
+
+        // Unbound duels must also end if creature combat is switched off mid-fight.
+        if (currentConfig().targeting().creatureCombatMode().enabled()) monitorCreatureEncounter = true;
+        if (combatState() != MaleniaCombatState.DEFEATED && (arenaBinding != null || monitorCreatureEncounter)) {
+            boolean empty = countEligiblePlayers(followRange()) == 0 && creatureOpponent() == null;
+            arenaEmptyTicks = empty ? arenaEmptyTicks + 1 : 0;
+            if (arenaEmptyTicks >= Math.max(1, arenaLeashGraceTicks())) {
+                resetEncounter();
+                return;
+            }
         }
 
         setAggressive(false);
@@ -435,6 +436,8 @@ public final class MaleniaEntity extends PlatformMonster implements
         MaleniaCombatController.TickResult result = combatController.tick();
         currentActionSnapshot = result.action().orElse(null);
         applyControllerTarget(result.target());
+        if (currentConfig().targeting().creatureCombatMode().enabled()
+                && combatState() != MaleniaCombatState.DEFEATED) aggro.engage(this);
         updateHealingLifecycle(result);
         updateHyperArmorKnockbackResistance(result.action());
         boolean deferredStunTriggered = triggerDeferredStunIfReady(result.action());
@@ -454,7 +457,7 @@ public final class MaleniaEntity extends PlatformMonster implements
 
     public boolean beginEncounter() {
         int playerCount = countEligiblePlayers(followRange());
-        return playerCount > 0 && beginEncounter(playerCount);
+        return (playerCount > 0 || creatureOpponent() != null) && beginEncounter(playerCount);
     }
 
     private double arenaRadius() { return ElderBossesCommonConfig.VALUES.maleniaArenaRadius(); }
@@ -519,11 +522,17 @@ public final class MaleniaEntity extends PlatformMonster implements
         fallDistance = 0;
     }
 
-    private void resetBoundEncounter() {
+    private void resetEncounter() {
         cancelActiveAction(true,false);
         resetInvalidEncounterState();
         arenaEmptyTicks = 0;
-        holdArenaSpawn();
+        if (arenaBinding != null) holdArenaSpawn();
+        else {
+            getNavigation().stop();
+            setCombatTarget(null);
+            setNoGravity(false);
+            setDeltaMovement(Vec3.ZERO);
+        }
         // Keep tracking observers while the bar is hidden so re-entry receives updates.
         syncNetworkState(Optional.empty(),List.of());
     }
@@ -690,8 +699,11 @@ public final class MaleniaEntity extends PlatformMonster implements
         }
         if (next == MaleniaCombatState.ARENA_CLEARING) {
             haltCruise();
-            openingSweep = MaleniaOpeningSweep.begin(this, targetSearchBox(followRange()));
-            setNoGravity(true);
+            // A creature duel must not start with the scripted arena-wide execution.
+            if (!currentConfig().targeting().creatureCombatMode().enabled()) {
+                openingSweep = MaleniaOpeningSweep.begin(this, targetSearchBox(followRange()));
+                setNoGravity(true);
+            }
             setDeltaMovement(Vec3.ZERO);
         }
         // Aeonia takes off from the end of the transition. Its server intents own
@@ -861,6 +873,17 @@ public final class MaleniaEntity extends PlatformMonster implements
     @Override public boolean hurt(DamageSource source,float amount) {
         if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) return false;
         if (!level().isClientSide) refreshConfiguration();
+        if (!level().isClientSide && amount > 0 && combatState() == MaleniaCombatState.DORMANT
+                && currentConfig().targeting().creatureCombatMode().enabled()
+                && (arenaBinding == null || level().getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL)) {
+            LivingEntity attacker = BossAggro.creatureAttacker(source)
+                    .filter(creature -> BossAggro.canFight(this, creature)).orElse(null);
+            if (attacker != null && beginEncounter(countEligiblePlayers(followRange()))) {
+                // The opener triggers the intro, which retains its normal damage protection.
+                aggro.recordAggression(attacker, level().getGameTime());
+                return false;
+            }
+        }
         if(amount>0 && canDeflectIncoming()
                 && com.tonywww.elder_bosses.boss.malenia.server.MaleniaPassiveDefense.ranged(
                         this,source,currentConfig().targeting().rangedDeflectDistance())) {
@@ -1047,7 +1070,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     @Override
     public double targetWeight(LivingEntity target) {
         double creatureWeight = currentConfig().targeting().creatureTargetWeight();
-        // Without retaliation no creature competes with a player, so creatures keep their own ordering.
+        // At weight zero the candidate pool already gives players priority.
         return target instanceof Player || creatureWeight <= 0.0 ? 1.0 : creatureWeight;
     }
 
@@ -1174,7 +1197,9 @@ public final class MaleniaEntity extends PlatformMonster implements
         currentActionSnapshot = null;
         guardStates.clear();
         recentDamageByAttacker.clear();
-        aggro.clear();
+        // Preserve an assignment or discovered opponent across the dormant -> intro transition.
+        monitorCreatureEncounter = combatSnapshot.targeting().creatureCombatMode().enabled();
+        if (savedData != null) aggro.clear();
         interruptEvents.clear();
         lastStaggerAttacker = null;
         activeDialogueParticipants = dialogueController.activeLine().isPresent()
@@ -1480,9 +1505,12 @@ public final class MaleniaEntity extends PlatformMonster implements
     /** Targets written by other code lock the boss onto that creature; the AI's own writes go through setCombatTarget. */
     @Override
     public void setTarget(LivingEntity target) {
-        if (!writingCombatTarget && !level().isClientSide && combatState() != MaleniaCombatState.DORMANT) {
-            aggro.assign(this, target);
+        if (!writingCombatTarget && !level().isClientSide) {
+            if (target != null && !(target instanceof Player) && !creatureCanFight(target)) return;
+            super.setTarget(target);
+            aggro.assign(getTarget());
             if (combatController != null) combatController.requestRetarget();
+            return;
         }
         super.setTarget(target);
     }
@@ -2388,73 +2416,31 @@ public final class MaleniaEntity extends PlatformMonster implements
     }
 
     private List<LivingEntity> eligibleCombatTargets(double range) {
-        if (!(level() instanceof ServerLevel serverLevel)) {
-            return List.of();
-        }
-        // An externally assigned creature is the only candidate until it becomes ineligible.
-        Optional<LivingEntity> assigned = assignedCombatTarget(serverLevel, range);
-        if (assigned.isPresent()) {
-            return List.of(assigned.get());
-        }
-        List<LivingEntity> candidates = serverLevel.getEntitiesOfClass(
-                LivingEntity.class,
-                targetSearchBox(range),
-                target -> eligibleCombatTarget(serverLevel, target, range)
-                        || retaliationTarget(serverLevel, target, range)
-        );
-        // Ambient creatures must never steal focus from a valid player on a different floor height.
-        // Creatures that recently damaged the boss stay and compete at the configured lower weight.
-        if (candidates.stream().anyMatch(Player.class::isInstance)) {
-            candidates.removeIf(target -> !(target instanceof Player) && !retaliationTarget(serverLevel, target, range));
-        }
-        return candidates;
+        if (!(level() instanceof ServerLevel server)) return List.of();
+        var targeting = currentConfig().targeting();
+        List<ServerPlayer> players = eligiblePlayers(range).stream()
+                .filter(player -> !isAlliedTo(player) && !player.isAlliedTo(this)).toList();
+        return aggro.candidates(server, players, creatureOpponent(), targeting.creatureTargetWeight(),
+                targeting.recentDamageWindowTicks(), this::creatureCanFight);
     }
 
-    private boolean eligibleCombatTarget(
-            ServerLevel serverLevel,
-            LivingEntity target,
-            double range
-    ) {
-        return engageableTarget(serverLevel, target, range) && !(target instanceof Enemy);
+    private boolean creatureCanFight(LivingEntity target) {
+        double range = followRange();
+        return currentConfig().targeting().creatureCombatMode().enabled()
+                && BossAggro.canFight(this, target) && distanceToSqr(target) <= range * range;
     }
 
-    /** Rules shared by autonomous, retaliation and externally assigned targets. */
-    private boolean engageableTarget(
-            ServerLevel serverLevel,
-            LivingEntity target,
-            double range
-    ) {
-        return target != this
-                && target.level() == serverLevel
-                && target.isAlive()
-                && !target.isRemoved()
-                && !(target instanceof ArmorStand)
-                && insideTargetArena(target.position())
-                && !isAlliedTo(target)
-                && !target.isAlliedTo(this)
-                && (!(target instanceof Player player)
-                    || (!player.isCreative() && !player.isSpectator()))
-                && MaleniaSpatial.horizontalDistanceSquared(position(), target.position()) <= range * range;
+    private LivingEntity creatureOpponent() {
+        return aggro.opponent(this, currentConfig().targeting().creatureCombatMode(), followRange(),
+                this::creatureCanFight, target -> insideTargetArena(target.position()));
     }
 
-    private boolean retaliationTarget(ServerLevel serverLevel, LivingEntity target, double range) {
-        MaleniaCombatConfigSnapshot.Targeting targeting = currentConfig().targeting();
-        return !(target instanceof Player)
-                && targeting.creatureTargetWeight() > 0.0
-                && aggro.aggressive(target, level().getGameTime(), targeting.recentDamageWindowTicks())
-                && engageableTarget(serverLevel, target, range);
-    }
-
-    private Optional<LivingEntity> assignedCombatTarget(ServerLevel serverLevel, double range) {
-        Optional<LivingEntity> assigned = aggro.assigned()
-                .map(serverLevel::getEntity)
-                .filter(LivingEntity.class::isInstance)
-                .map(LivingEntity.class::cast)
-                .filter(target -> engageableTarget(serverLevel, target, range));
-        if (assigned.isEmpty()) {
-            aggro.releaseAssigned();
-        }
-        return assigned;
+    private boolean engageableTarget(ServerLevel serverLevel, LivingEntity target, double range) {
+        if (!(target instanceof Player player)) return creatureCanFight(target);
+        return player.level() == serverLevel && player.isAlive() && !player.isRemoved()
+                && !player.isCreative() && !player.isSpectator() && insideTargetArena(player.position())
+                && !isAlliedTo(player) && !player.isAlliedTo(this)
+                && MaleniaSpatial.horizontalDistanceSquared(position(), player.position()) <= range * range;
     }
 
     private net.minecraft.world.phys.AABB targetSearchBox(double range) {
@@ -2559,10 +2545,12 @@ public final class MaleniaEntity extends PlatformMonster implements
                     ignored -> new ArrayDeque<>()
             ).addLast(new DamageEvent(level().getGameTime(), actualHealthLoss));
         }
-        if (actualHealthLoss > 0.0) {
-            com.tonywww.elder_bosses.combat.targeting.BossAggro.creatureAttacker(source)
-                    .filter(attacker -> attacker != this)
-                    .ifPresent(attacker -> aggro.recordAggression(attacker, level().getGameTime()));
+        if (actualHealthLoss > 0.0 && currentConfig().targeting().creatureCombatMode().enabled()) {
+            BossAggro.creatureAttacker(source).filter(attacker -> BossAggro.canFight(this, attacker))
+                    .ifPresent(attacker -> {
+                        arenaEmptyTicks = 0;
+                        aggro.recordAggression(attacker, level().getGameTime());
+                    });
         }
         applyStaggerFromDamage(source, actualHealthLoss);
     }
@@ -2630,7 +2618,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (!level().isClientSide && arenaBinding != null) {
             if (reason == Entity.RemovalReason.UNLOADED_TO_CHUNK && arenaUnloadResetsFight()
                     && combatState() != MaleniaCombatState.DORMANT && combatState() != MaleniaCombatState.DEFEATED) {
-                resetBoundEncounter();
+                resetEncounter();
             }
             if (reason.shouldDestroy() && level() instanceof ServerLevel server) {
                 PlatformMaleniaArenaSavedData.get(server).release(arenaBinding.origin(),getUUID());
@@ -2770,7 +2758,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         entityData.set(STATE_STARTED_GAME_TIME, Math.max(0L, level().getGameTime() - stateTicks));
         if (arenaBinding != null && arenaUnloadResetsFight() && combatState() != MaleniaCombatState.DEFEATED) {
             // Chunk serialization happens before removal; reset again on load to honor the policy.
-            resetBoundEncounter();
+            resetEncounter();
         }
         if (combatState() == MaleniaCombatState.DORMANT) applyBaseAttributes(MaleniaConfigProvider.snapshot().general());
     }
@@ -2962,6 +2950,11 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (combatSnapshot == null || actionCatalog == null) return;
         var combat = MaleniaConfigProvider.snapshot(); var skills = MaleniaConfigProvider.skillSnapshot();
         if (combat == combatSnapshot && skills == skillSnapshot) return;
+        if (combatSnapshot.targeting().creatureCombatMode() != combat.targeting().creatureCombatMode()) {
+            aggro.clear();
+            combatController.requestRetarget();
+            if (getTarget() != null && !(getTarget() instanceof Player)) setCombatTarget(null);
+        }
         combatSnapshot = combat; skillSnapshot = skills;
         instantGuardCueRgb = MaleniaIndicatorPacketMapper.parseHexColor(combat.instantGuard().redCueColor());
         actionCatalog.configure(skills); cooldowns.configure(combat.selector());
@@ -3002,6 +2995,7 @@ public final class MaleniaEntity extends PlatformMonster implements
     }
 
     private void resetInvalidEncounterState() {
+        monitorCreatureEncounter = false;
         if (openingSweep != null) openingSweep.cancel(this);
         openingSweep = null;
         deflectionStartedGameTick=Long.MIN_VALUE;
