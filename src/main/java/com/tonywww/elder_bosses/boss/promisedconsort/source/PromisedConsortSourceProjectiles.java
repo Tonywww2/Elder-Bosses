@@ -345,7 +345,8 @@ public final class PromisedConsortSourceProjectiles {
         var attack=attackId>=0?combat.attackRow(attackId):null;
         boolean holy=tae==3026 || attack!=null && number(attack,"atkDark")>0,fire=tae==3014 || attack!=null && number(attack,"atkFire")>0,magic=tae==3012 || attack!=null && number(attack,"atkMag")>0;
         var state=tick*50_000>=active?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.IndicatorState.PERSISTENT:com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.IndicatorState.IMMINENT;
-        return new com.tonywww.elder_bosses.network.IndicatorSnapshotPacket(owner.getId(),id,com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.SegmentSlot.NEXT,
+        return new com.tonywww.elder_bosses.network.IndicatorSnapshotPacket(owner.getId(),id,
+                tick*50_000>=active?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.SegmentSlot.CURRENT:com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.SegmentSlot.NEXT,
                 holy?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.StyleRole.HOLY_IVORY:fire?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.StyleRole.BLOODFLAME_RED:magic?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.StyleRole.GRAVITY_PURPLE:com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.StyleRole.PHYSICAL_GOLD,
                 holy?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.Semantic.HOLY:fire?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.Semantic.BLOODFLAME:magic?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.Semantic.GRAVITY:com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.Semantic.PHYSICAL,state,
                 area?com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.ShapeType.CIRCLE:com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.ShapeType.CAPSULE,

@@ -91,6 +91,11 @@ public final class MaleniaSourceApproach {
             distance = length + TARGET_PASS_DISTANCE;
         }
 
+        /** Same stopping plane for the preview, without advancing the collision latch. */
+        public double remaining(Vec3 position) {
+            return reached ? 0 : Math.max(0, distance - position.subtract(origin).dot(direction));
+        }
+
         public Vec3 limit(Vec3 position, Vec3 movement) {
             if (reached) return new Vec3(0, movement.y, 0);
             double advance = movement.dot(direction);

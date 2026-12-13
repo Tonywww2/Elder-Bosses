@@ -88,7 +88,13 @@ public final class MaleniaSourceBank {
         } catch(java.io.IOException e) {throw new IllegalStateException("Cannot load c2120 pose "+id,e);}
     }
     public int bladeWindow(int id,double seconds) {
-        for(var event:clip(id).events()) if(event.type()==1 && event.attack()!=null && seconds>=event.start() && seconds<event.end()) return event.index();
+        // Kicks, landing shocks and Waterfowl's radial damage do not sweep the sword.
+        if (id==3022 || id==3019 || id==20002 || id==3015) return -1;
+        for(var event:clip(id).events()) {
+            if(event.type()!=1 || event.attack()==null || seconds<event.start() || seconds>=event.end()) continue;
+            if ((id==3010 || id==3038 || id==1003010) && event.attack().get("hit0_Radius").getAsDouble()>=2) continue;
+            return event.index();
+        }
         return -1;
     }
     public static String clipName(int id) { return "source_"+String.format(java.util.Locale.ROOT,"%07d",id); }

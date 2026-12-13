@@ -12,6 +12,7 @@
 - [玛莲妮亚原作台词核对与接入](dialogue/malenia-source-dialogue.md)
 - [约定之王与米凯拉原作台词核对](dialogue/promised-consort-source-dialogue.md)
 - [技能范围指示器](indicators/boss-skill-indicators.md)
+- [双 Boss 特效调查与优化设计](art/boss-vfx-audit.md) · [离线技能与事件看板](art/boss-vfx-board.html)
 - [着色器性能与优化验证](performance/shaders.md)
 - [自定义着色器与光影兼容](rendering/shader-compatibility.md)
 

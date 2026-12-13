@@ -64,6 +64,23 @@ public final class MaleniaIndicatorGenerator {
         List<MaleniaIndicatorSnapshot> current = new ArrayList<>();
         List<MaleniaIndicatorSnapshot> next = new ArrayList<>();
         List<InstantGuardCueSnapshot> guardCues = new ArrayList<>();
+        // Source contacts can overlap. Keep an earlier live contact and each launched
+        // actor, even when another actor now owns the nearest attack.
+        if (source) {
+            for (int i = 0; i < batches.size(); i++) {
+                var batch = batches.get(i);
+                if (i < currentIndex && action.actionTick() < batch.endTick()) {
+                    appendBatch(batch, SegmentSlot.CURRENT, action, skillConfig, context, mapping, current, guardCues);
+                } else if (i > currentIndex + 1 && action.actionId() == MaleniaActionId.SCARLET_PHANTOMS) {
+                    for (var s : batch.segments()) {
+                        if (s.intent() instanceof MaleniaServerIntent.PhantomStrike && action.actionTick() >= s.startTick()) {
+                            appendBatch(new SegmentBatch(s.activeTick(), s.endTick(), List.of(s)),
+                                    SegmentSlot.NEXT, action, skillConfig, context, mapping, next, guardCues);
+                        }
+                    }
+                }
+            }
+        }
         appendBatch(
                 batches.get(currentIndex),
                 SegmentSlot.CURRENT,
@@ -184,11 +201,27 @@ public final class MaleniaIndicatorGenerator {
         }
         IndicatorPoint origin = resolvedOrigin.get();
         if (intent instanceof MaleniaServerIntent.SourceHit hit) {
-            var event=com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.instance().clip(hit.clip()).events().stream()
-                    .filter(e -> e.index()==hit.eventIndex()).findFirst().orElseThrow();
-            double radius=event.attack().get("hit0_Radius").getAsDouble()*hit.rangeMultiplier();
-            return Optional.of(new ResolvedShape(origin,facing.yawDegrees(), event.attack().get("hit0_Radius").getAsDouble()>1
-                    ? new IndicatorGeometry.Circle(radius) : new IndicatorGeometry.Sector(3.4*hit.rangeMultiplier(),120)));
+            var footprint = MaleniaContactFootprint.of(hit);
+            double scale = hit.rangeMultiplier();
+            double radius = footprint.reach() * scale;
+            // 3016 is a narrow thrust. Its 3031 follow-up swings across the body.
+            if (action.actionId() == MaleniaActionId.THRUST && hit.clip() == 3016) {
+                var advance = context.serverPathsBySegmentId().get("thrust_" + hit.clip());
+                double travel = advance == null ? 0 : origin.horizontalDistanceTo(advance.get(1));
+                return Optional.of(new ResolvedShape(origin, facing.yawDegrees(),
+                        new IndicatorGeometry.Capsule(footprint.forward() * scale + travel, 2 * footprint.halfWidth() * scale)));
+            }
+            if (action.actionId() == MaleniaActionId.SCARLET_AEONIA || footprint.arc() >= 355
+                    || footprint.reach() <= 1.1) {
+                return Optional.of(new ResolvedShape(origin, 0, new IndicatorGeometry.Circle(radius)));
+            }
+            if (action.actionId() == MaleniaActionId.KICK) {
+                return Optional.of(new ResolvedShape(origin, facing.yawDegrees(),
+                        new IndicatorGeometry.Sector(radius, Math.max(60, Math.min(100, footprint.arc())))));
+            }
+            var destination = approachDestination(segment, action, context, hit).orElse(origin);
+            return Optional.of(new ResolvedShape(destination, facing.yawDegrees() + footprint.yaw(),
+                    new IndicatorGeometry.Sector(radius, footprint.arc())));
         }
         if (intent instanceof MaleniaServerIntent.HitSector sector) {
             double arcDegrees = sector.arcDegrees().orElse(
@@ -297,6 +330,28 @@ public final class MaleniaIndicatorGenerator {
         return Optional.empty();
     }
 
+    private static Optional<IndicatorPoint> approachDestination(Segment segment, MaleniaActionSnapshot action,
+            Context context, MaleniaServerIntent.SourceHit hit) {
+        if (action.actionTick() >= segment.activeTick()) return Optional.empty();
+        if (action.actionId() == MaleniaActionId.THRUST && hit.clip() == 3031) {
+            var path = context.serverPathsBySegmentId().get("thrust_3031");
+            return path == null ? Optional.empty() : Optional.of(path.get(1));
+        }
+        if (action.actionId() != MaleniaActionId.RUNNING_SLASH
+                && action.actionId() != MaleniaActionId.FLYING_SLASH) return Optional.empty();
+        // Only the first contact belongs to the approach. A follow-up has its own turn and origin.
+        var clip = com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceBank.instance().clip(hit.clip());
+        for (var event : clip.events()) {
+            if (event.index() == hit.eventIndex()) break;
+            if (event.type() == 1 && event.attack() != null) return Optional.empty();
+        }
+        var end = context.lockedPoints().get("source_approach_" + hit.clip() + "_0");
+        if (end == null) end = context.lockedPoints().get("source_aerial_target_" + hit.clip());
+        if (end == null) return Optional.empty();
+        double y = context.trackingTarget().map(IndicatorPoint::y).orElse(end.y());
+        return Optional.of(new IndicatorPoint(end.x(), y, end.z()));
+    }
+
     private static Optional<ResolvedShape> movementShape(
             Segment segment,
             MaleniaActionSnapshot action,
@@ -304,6 +359,16 @@ public final class MaleniaIndicatorGenerator {
             Context context,
             ActionMapping mapping
     ) {
+        if (segment.intent() instanceof MaleniaServerIntent.SourceHit hit) {
+            return approachDestination(segment, action, context, hit)
+                    .filter(end -> context.bossPosition().horizontalDistanceTo(end) > 0.1)
+                    .map(end -> {
+                        var start = context.bossPosition();
+                        var ground = new IndicatorPoint(start.x(), end.y(), start.z());
+                        return new ResolvedShape(ground, facingAt(segment, action, context).yawDegrees(),
+                                new IndicatorGeometry.Path(0.0, List.of(ground, end)));
+                    });
+        }
         if (mapping == ActionMapping.RUNNING_PATH && segment.id().equals("slash")) {
             Optional<IndicatorPoint> target = Optional.ofNullable(
                     context.lockedPoints().get("running_target")
@@ -563,11 +628,33 @@ public final class MaleniaIndicatorGenerator {
             && point.pointId().equals("aeonia_impact")).mapToInt(ScheduledIntent::actionTick).findFirst().orElse(0) + 1;
         }
         int telegraphStart = startTick;
+        // In the two source versions, the bud and the next outline first appear at landing.
+        int landing = mapping == ActionMapping.AEONIA
+                ? segments.values().stream().filter(s -> s.intent instanceof MaleniaServerIntent.SourceHit)
+                        .mapToInt(s -> s.firstTick).min().orElse(telegraphStart)
+                : telegraphStart;
         return segments.values().stream()
-                .map(segment -> segment.freeze(
-                Math.min(telegraphStart, segment.firstTick),
-                        lockTick(plan, segment)
-                ))
+                .map(segment -> {
+                    int lock = lockTick(plan, segment);
+                    int start = Math.min(telegraphStart, segment.firstTick);
+                    if (mapping == ActionMapping.AEONIA && (segment.id.equals("explosion") || segment.id.equals("rot_zone"))) {
+                        start = Math.min(landing, segment.firstTick);
+                        lock = Math.max(lock, start);
+                    }
+                    if (segment.intent instanceof MaleniaServerIntent.PhantomStrike phantom
+                            && segment.id.startsWith("phantom_" + (phantom.strikeIndex() + 1) + "_")) {
+                        // The first path starts at launch. Later contacts inherit the arrived actor.
+                        start = lock;
+                        for (var previous : segments.values()) {
+                            if (previous.intent instanceof MaleniaServerIntent.PhantomStrike other
+                                    && other.strikeIndex() == phantom.strikeIndex() && previous.firstTick < segment.firstTick) {
+                                start = Math.max(start, previous.firstTick);
+                                lock = Math.max(start, segment.firstTick - IMMINENT_TICKS);
+                            }
+                        }
+                    }
+                    return segment.freeze(start, lock);
+                })
                 .sorted(Comparator.comparingInt(Segment::activeTick)
                         .thenComparingInt(Segment::index))
                 .toList();
@@ -644,9 +731,9 @@ public final class MaleniaIndicatorGenerator {
             return zone.zoneId();
         }
         if (intent instanceof MaleniaServerIntent.PhantomStrike phantom) {
-            return phantom.attackKind() == MaleniaServerIntent.PhantomAttackKind.BOSS_DIVE
-                    ? "boss_dive"
-                    : "phantom_" + (phantom.strikeIndex() + 1);
+            if (phantom.attackKind() == MaleniaServerIntent.PhantomAttackKind.BOSS_DIVE) return "boss_dive";
+            String actor = "phantom_" + (phantom.strikeIndex() + 1);
+            return hit.hitIdSuffix().startsWith(actor + "_") ? hit.hitIdSuffix() : actor;
         }
         return hit.hitIdSuffix();
     }

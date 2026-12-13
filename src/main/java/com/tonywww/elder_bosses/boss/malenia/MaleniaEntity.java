@@ -2199,6 +2199,15 @@ public final class MaleniaEntity extends PlatformMonster implements
             List<MaleniaServerIntent> intents
     ) {
         Optional<MaleniaIntentExecutor.MovementTrace> movement = intentExecutor.movementTrace();
+        if (action.isPresent() && action.get().actionId() == MaleniaActionId.THRUST) {
+            for (var intent : intents) {
+                if (intent instanceof MaleniaServerIntent.SourceFrame frame) {
+                    var tip = intentExecutor.thrustPreview(position(), frame);
+                    if (tip.isPresent()) return Map.of("thrust_" + frame.clip(),
+                            List.of(indicatorPoint(position()), indicatorPoint(tip.get())));
+                }
+            }
+        }
         if (action.isEmpty() || movement.isEmpty()) {
             return Map.of();
         }

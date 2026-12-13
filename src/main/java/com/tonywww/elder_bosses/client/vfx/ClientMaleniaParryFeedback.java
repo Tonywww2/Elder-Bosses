@@ -33,11 +33,10 @@ public final class ClientMaleniaParryFeedback {
                 SoundSource.PLAYERS, 1.25F, 1F, false);
         if (packet.targetId() == mc.player.getId()) ClientBossMusic.emphasizeParry();
         if (!ElderBossesCommonConfig.VALUES.skillVfx().enabled()) return;
-        for (int i = 0; i < 20; i++) {
-            double angle = i * Math.PI * 2 / 20;
-            mc.level.addParticle(i % 3 == 0 ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK,
-                    center.x, center.y, center.z, Math.cos(angle) * 0.24,
-                    0.08 + (i % 4) * 0.035, Math.sin(angle) * 0.24);
+        for (int i = 0; i < 12; i++) {
+            double angle = i * Math.PI * 2 / 12;
+            ClientMaleniaSkillEffects.particle(packet.bossId(), i % 3 == 0 ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK,
+                    center, new Vec3(Math.cos(angle) * 0.24, 0.08 + (i % 4) * 0.035, Math.sin(angle) * 0.24));
         }
     }
 

@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class ClientMaleniaPhantoms {
+    private record Actor(int boss, long sequence, int index) {}
     private static PlatformMaleniaPhantomRenderer renderer;
     private ClientMaleniaPhantoms() {}
 
@@ -20,18 +21,28 @@ public final class ClientMaleniaPhantoms {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         int detailedCount = 0;
+        var seen = new java.util.HashSet<Actor>();
         for (var segment : segments.stream().filter(ClientMaleniaPhantoms::isPhantom)
-                .sorted(Comparator.comparingDouble(s -> Math.abs(now - s.packet().activeTick()))).toList()) {
+                .sorted(Comparator.comparingDouble((MaleniaEffectState.Segment s) ->
+                        now >= s.packet().activeTick() && now < s.packet().endTick() ? 0 : Math.abs(now - s.packet().activeTick()))
+                        .thenComparingDouble(s -> point(s.packet().anchor()).distanceToSqr(view))).toList()) {
             var packet = segment.packet();
-            if (packet.pathPoints().size() != 2 || now < packet.lockTick() || now >= packet.endTick() + 6) continue;
+            if (packet.pathPoints().size() != 2 || now < packet.startTick() || now >= packet.endTick() + 6) continue;
             if (!(level.getEntity(packet.bossEntityId()) instanceof MaleniaEntity boss)) continue;
             Vec3 start = point(packet.pathPoints().get(0)), end = point(packet.pathPoints().get(1));
-            double progress = Math.max(0, Math.min(1, (now - packet.lockTick()) / Math.max(1, packet.activeTick() - packet.lockTick())));
+            boolean arrived = packet.startTick() < packet.lockTick() && segment.identity().segment().indexOf('_', 8) >= 0;
+            if (!arrived && now < packet.lockTick()) continue;
+            double progress = arrived ? 1 : Math.max(0, Math.min(1, (now - packet.lockTick()) / Math.max(1, packet.activeTick() - packet.lockTick())));
             Vec3 location = start.lerp(end, MaleniaEffectTimeline.smooth(progress));
             if (location.distanceToSqr(view) > distance * distance) continue;
-            float alpha = (float) (0.65 * Math.min(1, (now - packet.lockTick()) / 1.5)
-                    * (1 - MaleniaEffectTimeline.smooth((now - packet.endTick()) / 6.0)));
-            int index = Integer.parseInt(segment.identity().segment().substring("phantom_".length())) - 1;
+            int index = segment.identity().phantomIndex();
+            if (!seen.add(new Actor(boss.getId(), segment.identity().sequence(), index))) continue;
+            double light = MaleniaEffectTimeline.smooth((now - packet.activeTick() + 4) / 4);
+            double opacity = arrived ? 0.22 + 0.43 * light : (0.40 + 0.25 * light) * Math.min(1, (now - packet.lockTick()) / 1.5);
+            float alpha = (float) (opacity * (1 - MaleniaEffectTimeline.smooth((now - packet.endTick()) / 6.0)));
+            if (!arrived && now > packet.endTick() && segment.identity().segment().indexOf('_', 8) >= 0) {
+                alpha = Math.max(0.22F, alpha);
+            }
             if (renderer == null) renderer = new PlatformMaleniaPhantomRenderer();
             poses.pushPose();
             try {
@@ -57,8 +68,7 @@ public final class ClientMaleniaPhantoms {
     }
 
     public static boolean isPhantom(MaleniaEffectState.Segment segment) {
-        return segment.identity().action() == com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId.SCARLET_PHANTOMS
-                && segment.identity().segment().matches("phantom_[1-9][0-9]?");
+        return segment.identity().phantomIndex() >= 0;
     }
     private static Vec3 point(com.tonywww.elder_bosses.network.IndicatorSnapshotPacket.Point point) {
         return new Vec3(point.x(), point.y(), point.z());

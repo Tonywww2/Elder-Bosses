@@ -68,12 +68,25 @@ public final class ClientConsortGreatLight {
             long start=(cast.born()+49_999)/50_000;
             long active=(cast.clock().worldAtSource(cast.clock().sourceMicros(cast.born())+(cast.rain()?PromisedConsortGreatLight.rainWarning(cast.boss().sourceConfig()):timing.rise()))+49_999)/50_000;
             long end=(cast.stop()+49_999)/50_000;Vec3 point=cast.floor();
-            result.add(new IndicatorSnapshotPacket(cast.boss().getId(),"source_great_light:"+cast.id(),
-                    IndicatorSnapshotPacket.SegmentSlot.CURRENT,IndicatorSnapshotPacket.StyleRole.HOLY_IVORY,IndicatorSnapshotPacket.Semantic.HOLY,
-                    phase.stage()==PromisedConsortGreatLight.Stage.RISE || phase.stage()==PromisedConsortGreatLight.Stage.GROW
-                            ?IndicatorSnapshotPacket.IndicatorState.IMMINENT:IndicatorSnapshotPacket.IndicatorState.PERSISTENT,
-                    IndicatorSnapshotPacket.ShapeType.CIRCLE,new IndicatorSnapshotPacket.Point(point.x,point.y,point.z),0,
-                    List.of((float)Math.max(.001,phase.warningRadius())),List.of(),start,start,Math.max(start,active),Math.max(active,end),false));
+            active=Math.max(start,active);
+            end=Math.max(active+1,end);
+            String id="source_great_light:"+cast.id();
+            var center=new IndicatorSnapshotPacket.Point(point.x,point.y,point.z);
+            boolean growing=phase.stage()==PromisedConsortGreatLight.Stage.GROW;
+            if(phase.damaging()) {
+                result.add(new IndicatorSnapshotPacket(cast.boss().getId(),id,
+                        IndicatorSnapshotPacket.SegmentSlot.CURRENT,IndicatorSnapshotPacket.StyleRole.HOLY_IVORY,IndicatorSnapshotPacket.Semantic.HOLY,
+                        growing?IndicatorSnapshotPacket.IndicatorState.ACTIVE:IndicatorSnapshotPacket.IndicatorState.PERSISTENT,
+                        IndicatorSnapshotPacket.ShapeType.CIRCLE,center,0,List.of((float)phase.radius()),List.of(),start,start,active,end,false));
+            }
+            // Only the moving front predicts a larger radius. It never contributes a second fill.
+            if(!phase.damaging() || (growing && phase.warningRadius()-phase.radius()>.18)) {
+                result.add(new IndicatorSnapshotPacket(cast.boss().getId(),id+":front",
+                        growing?IndicatorSnapshotPacket.SegmentSlot.NEXT:IndicatorSnapshotPacket.SegmentSlot.CURRENT,
+                        IndicatorSnapshotPacket.StyleRole.HOLY_IVORY,IndicatorSnapshotPacket.Semantic.HOLY,
+                        IndicatorSnapshotPacket.IndicatorState.IMMINENT,IndicatorSnapshotPacket.ShapeType.CIRCLE,center,0,
+                        List.of((float)phase.warningRadius()),List.of(),start,start,growing?end:active,end,false));
+            }
         }
         return result;
     }

@@ -74,17 +74,17 @@ public final class ClientMaleniaBladeTrails {
                     if (age < 0 || age > lifetime) continue;
                     float alpha = (float) (0.78 * Math.pow(1 - age / lifetime, 1.5));
                     if (previous != null && sample.time() - previous.time() <= 1 && previous.window() == sample.window()) {
-                        MaleniaEffectGeometry.quad(out, poses.last(), previous.root(), previous.tip(), sample.tip(), sample.root(), rot?0xAC483D:0xDCEBF2, alpha * 0.55F);
-                        MaleniaEffectGeometry.quad(out, poses.last(), previous.root().lerp(previous.tip(), 0.83), previous.tip(),
-                                sample.tip(), sample.root().lerp(sample.tip(), 0.83), rot?0xE8AE78:0xFFF3D7, alpha);
-                        if(rot) MaleniaEffectGeometry.quad(out,poses.last(),previous.root().lerp(previous.tip(),.40),
-                                previous.root().lerp(previous.tip(),.80),sample.root().lerp(sample.tip(),.80),
-                                sample.root().lerp(sample.tip(),.40),0x7C303C,alpha*.38F);
+                        MaleniaEffectGeometry.quad(out, poses.last(), previous.root(), previous.tip(), sample.tip(), sample.root(), rot ? 0xB89785 : 0xB0C2CA, alpha * 0.39F);
+                        MaleniaEffectGeometry.quad(out, poses.last(), previous.root().lerp(previous.tip(), 0.89), previous.tip(),
+                                sample.tip(), sample.root().lerp(sample.tip(), 0.89), 0xEAF4F0, alpha);
+                        if(rot) MaleniaEffectGeometry.quad(out,poses.last(),previous.root().lerp(previous.tip(),.18),
+                                previous.root().lerp(previous.tip(),.34),sample.root().lerp(sample.tip(),.34),
+                                sample.root().lerp(sample.tip(),.18),0x92353C,alpha*.52F);
                     }
                     previous = sample;
                 }
                 if (previous != null && now - previous.time() < 0.5) {
-                    MaleniaEffectGeometry.band(out, poses.last(), previous.root(), previous.tip(), view, 0.025, rot?0xF1C49C:0xFFF7E3, 0.8F);
+                    MaleniaEffectGeometry.band(out, poses.last(), previous.root(), previous.tip(), view, 0.025, 0xEAF4F0, 0.8F);
                 }
             }
             buffers.endBatch(MaleniaEffectShader.EFFECT);

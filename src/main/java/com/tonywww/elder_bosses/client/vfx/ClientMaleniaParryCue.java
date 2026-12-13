@@ -26,7 +26,7 @@ public final class ClientMaleniaParryCue {
         var mc = Minecraft.getInstance();
         if (mc.level == null) { clear(); return; }
         double now = mc.level.getGameTime() + partialTick;
-        WINDOWS.values().removeIf(packet -> now >= packet.endTick());
+        WINDOWS.values().removeIf(packet -> now >= packet.activeTick());
         if (WINDOWS.isEmpty()) return;
         if (!MaleniaParryCueShader.ready()) return;
         var drawn = new HashSet<Integer>();
@@ -34,7 +34,8 @@ public final class ClientMaleniaParryCue {
         Vec3 view = camera.getPosition();
         poses.pushPose(); poses.translate(-view.x, -view.y, -view.z);
         try {
-            for (var packet : WINDOWS.values()) {
+            for (var packet : WINDOWS.values().stream()
+                    .sorted(java.util.Comparator.comparingLong(IndicatorSnapshotPacket::activeTick)).toList()) {
                 if (now < packet.lockTick() || !(mc.level.getEntity(packet.bossEntityId()) instanceof MaleniaEntity boss)
                         || boss.distanceToSqr(view) > 64 * 64 || !drawn.add(boss.getId())) continue;
                 Vec3 center = new Vec3(Mth.lerp(partialTick, boss.xo, boss.getX()),
@@ -45,7 +46,7 @@ public final class ClientMaleniaParryCue {
                 Vec3 up = new Vec3(camera.getUpVector()).scale(1.25);
                 center = center.add(facing.scale(0.15));
                 MaleniaParryCueShader.configure((float) (now / 20),
-                        (float) ((now - packet.lockTick()) / Math.max(1, packet.endTick() - packet.lockTick())),
+                        (float) ((now - packet.lockTick()) / Math.max(1, packet.activeTick() - packet.lockTick())),
                         packet.cuePulseCount(), packet.cueRgb());
                 MaleniaEffectGeometry.quad(buffers.getBuffer(MaleniaParryCueShader.CUE), poses.last(),
                         center.subtract(right).subtract(up), center.add(right).subtract(up),

@@ -88,6 +88,16 @@ public final class ClientIndicatorGeometry {
         );
         builder.addFan(ring);
         builder.addLoop(ring);
+        if (snapshot.indicatorId().endsWith(":rot_zone")
+                && snapshot.state() == IndicatorSnapshotPacket.IndicatorState.PERSISTENT) {
+            double radius = snapshot.ranges().get(0);
+            for (int i = 0; i < 12; i++) {
+                double degrees = i * 30;
+                var tip = directedPoint(snapshot, radius - Math.min(0.38, radius * 0.12), degrees);
+                builder.addLine(directedPoint(snapshot, radius, degrees - 1.6), tip);
+                builder.addLine(tip, directedPoint(snapshot, radius, degrees + 1.6));
+            }
+        }
     }
 
     private static void appendAnnulus(
@@ -148,10 +158,10 @@ public final class ClientIndicatorGeometry {
                     double angle = Math.PI * 2 * i / segmentLimit;
                     var center = Math.sin(angle) >= 0 ? to : from;
                     double forward = Math.sin(angle) * halfWidth, right = Math.cos(angle) * halfWidth;
-                    polygon.add(new Vertex(center.x() + (dx * forward - dz * right) / length, center.y(),
+                    polygon.add(new Vertex(center.x() + (dx * forward - dz * right) / length, to.y(),
                             center.z() + (dz * forward + dx * right) / length));
                 }
-                builder.addFan(polygon); builder.addLoop(polygon); builder.addAccent(vertex(from), vertex(to));
+                builder.addFan(polygon); builder.addLoop(polygon); builder.addAccent(flat(vertex(from), to.y()), vertex(to));
                 return;
             }
         }
@@ -239,7 +249,7 @@ public final class ClientIndicatorGeometry {
         );
     }
 
-    private static Vertex localPoint(
+    static Vertex localPoint(
             IndicatorSnapshotPacket snapshot,
             double rightDistance,
             double forwardDistance

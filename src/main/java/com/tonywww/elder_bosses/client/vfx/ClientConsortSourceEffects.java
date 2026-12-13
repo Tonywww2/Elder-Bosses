@@ -9,18 +9,16 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
-import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 
-/** MC sprite particles and the previous gravity material; original clocks/positions stay authoritative. */
+/** Block fragments, bloodflame and gravity share the source visual clock and anchors. */
 public final class ClientConsortSourceEffects {
     static final float GRAVITY_INTENSITY=.85F;
     private static final Set<Integer> BLOOD=Set.of(4080,652220,652222,652223);
     private static final Map<String,Long> BURSTS=new HashMap<>();
     private static Object levelIdentity;
     private static long lastTick=Long.MIN_VALUE;
-    private static final ItemStack OLD_ROCK=new ItemStack(Items.CRYING_OBSIDIAN);
     public static boolean replaced(int fxr) {return BLOOD.contains(fxr) || PromisedConsortSourceFfx.isGravity(fxr);}
     static boolean gravityVisual(int id) {return PromisedConsortSourceFfx.isGravity(id) && id!=652286;}
     static boolean gravityBlade(int id) {return id==652210 || id==652225;}
@@ -63,7 +61,8 @@ public final class ClientConsortSourceEffects {
                     Vec3 location=p.add(Math.cos(angle)*radius,random.nextDouble()*.5,Math.sin(angle)*radius);
                     ParticleOptions type=id==4080?new BlockParticleOption(ParticleTypes.BLOCK,Blocks.REDSTONE_BLOCK.defaultBlockState()):
                             id==652286?new BlockParticleOption(ParticleTypes.BLOCK,Blocks.CRYING_OBSIDIAN.defaultBlockState()):
-                            BLOOD.contains(id)?(n%3==0?ParticleTypes.SMOKE:ParticleTypes.FLAME):ParticleTypes.PORTAL;
+                            id==652220?(n%3==0?ParticleTypes.SMOKE:ParticleTypes.CRIMSON_SPORE):
+                            BLOOD.contains(id)?(n%3==0?ParticleTypes.SMOKE:ParticleTypes.SMALL_FLAME):ParticleTypes.PORTAL;
                     mc.level.addParticle(type,location.x,location.y,location.z,Math.cos(angle)*.06,.03+random.nextDouble()*.08,Math.sin(angle)*.06);
                 }
             }
@@ -77,16 +76,31 @@ public final class ClientConsortSourceEffects {
         try {
             for(var boss:ClientBossRenderIndex.nearbyConsorts(new AABB(view,view).inflate(config.renderDistance()))) {
                 var list=boss.sourceVisuals().getList("Instances",Tag.TAG_COMPOUND);int count=0;
-                for(int i=0;i<list.size() && count<12;i++) {
-                    var tag=list.getCompound(i);int id=tag.getInt("FXR");if(!gravityVisual(id)) continue;
+                int limit=Math.min(12,config.particleBudgetPerBossPerTick());
+                for(int i=0;i<list.size() && count<limit;i++) {
+                    var tag=list.getCompound(i);int id=tag.getInt("FXR");if(id==652220 || id==652223) {
+                        Vec3 origin=point(tag);
+                        if(origin.distanceToSqr(view)<=config.renderDistance()*config.renderDistance()
+                                && bloodSeam(poses,buffers,view,origin,tag,time,id==652223)) count++;
+                        continue;
+                    }
+                    if(!gravityVisual(id)) continue;
                     float strength=gravityFade(tag,time*50_000)*GRAVITY_INTENSITY*gravitySkillIntensity(boss,tag);if(strength<=0) continue;
                     Vec3 p=gravityPoint(tag,time*50_000);
                     if(p.distanceToSqr(view)>config.renderDistance()*config.renderDistance()) continue;count++;
                     boolean rock=id==652285;
                     if(rock && (tag.getLong("Stop")==Long.MAX_VALUE || time*50_000<tag.getLong("Stop"))) {
-                        // The old renderer was ThrownItemRenderer(CRYING_OBSIDIAN, SIZE_SCALE=1.35).
-                        float size=(float)boss.sourceConfig().number("visuals.meteor_size");poses.pushPose();poses.translate(p.x,p.y,p.z);poses.mulPose(camera.rotation());poses.mulPose(new org.joml.Quaternionf().rotationY((float)Math.PI));poses.scale(size,size,size);
-                        mc.getItemRenderer().renderStatic(OLD_ROCK,ItemDisplayContext.GROUND,15728880,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,poses,buffers,mc.level,boss.getId());poses.popPose();
+                        float size=(float)boss.sourceConfig().number("visuals.meteor_size")*.68F;
+                        float spin=(float)((time-tag.getLong("Born")/50_000.0)*.047 + tag.getLong("VisualId")%37*1.73);
+                        poses.pushPose();
+                        try {
+                            poses.translate(p.x,p.y,p.z);
+                            poses.mulPose(new org.joml.Quaternionf().rotationXYZ(spin*.72F,spin,.42F));
+                            poses.scale(size,size*.87F,size*.94F);
+                            poses.translate(-.5,-.5,-.5);
+                            mc.getBlockRenderer().renderSingleBlock(Blocks.CRYING_OBSIDIAN.defaultBlockState(),poses,buffers,
+                                    15728880,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+                        } finally { poses.popPose(); }
                     }
                     if(!ConsortEnergyShader.ready()) continue;
                     float clock=(float)(time/20%1200)+boss.getId()*.137F+i*.713F;
@@ -109,6 +123,36 @@ public final class ClientConsortSourceEffects {
             }
         } finally {poses.popPose();}
     }
+    private static boolean bloodSeam(PoseStack poses,net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,
+            Vec3 view,Vec3 origin,CompoundTag tag,double time,boolean ignite) {
+        if(!ConsortEnergyShader.ready()) return false;
+        double age=time-tag.getLong("Born")/50_000.0;
+        double life=ignite?8:19;
+        if(age<0 || age>=life) return false;
+        Vec3 facing=new Vec3(tag.getFloat("DX"),0,tag.getFloat("DZ")).normalize();
+        if(facing.lengthSqr()<.01) return false;
+        Vec3 across=new Vec3(facing.z,0,-facing.x);
+        float fade=(float)Math.min(1,(life-age)/(ignite?5:7));
+        double span=ignite?2.6:1.9;
+        ConsortEnergyShader.configure(18,0,0,0);
+        var out=buffers.getBuffer(ConsortEnergyShader.ENERGY);
+        for(int i=0;i<11;i++) {
+            if(i==3 || i==8 || (!ignite && i>age*4+1)) continue;
+            double x=(i-5)/5.5;
+            double lift=.23*(1-x*x)+((i*7)%5)*.035;
+            Vec3 a=origin.add(across.scale((x-.09)*span)).add(0,lift-x*.38,0);
+            Vec3 b=a.add(across.scale(span*.17)).add(0,i%2==0?.035:-.11,0);
+            MaleniaEffectGeometry.band(out,poses.last(),a,b,view,ignite?.115:.062,0x771D34,.85F*fade);
+            if(ignite) {
+                MaleniaEffectGeometry.band(out,poses.last(),a,b,view,.048,0xFF9A44,fade);
+                Vec3 tip=b.add(across.scale(.13)).add(0,(.35+(i%3)*.14)*fade,0);
+                MaleniaEffectGeometry.band(out,poses.last(),b,tip,view,.065,0xD44231,.78F*fade);
+            }
+        }
+        buffers.endBatch(ConsortEnergyShader.ENERGY);
+        return true;
+    }
+
     private static Vec3 point(CompoundTag tag) {return new Vec3(tag.getDouble("X"),tag.getDouble("Y"),tag.getDouble("Z"));}
     private ClientConsortSourceEffects() {}
 }

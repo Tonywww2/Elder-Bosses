@@ -58,7 +58,14 @@ public final class MaleniaEffectState {
     }
 
     private record Key(int bossId, String id) {}
-    public record Identity(long sequence, MaleniaActionId action, String segment) {}
+    public record Identity(long sequence, MaleniaActionId action, String segment) {
+        private static final java.util.regex.Pattern ACTOR = java.util.regex.Pattern.compile("phantom_([1-4])(?:_[0-9]+)?");
+        public int phantomIndex() {
+            if (action != MaleniaActionId.SCARLET_PHANTOMS) return -1;
+            var match = ACTOR.matcher(segment);
+            return match.matches() ? segment.charAt(8) - '1' : -1;
+        }
+    }
     public record Segment(IndicatorSnapshotPacket packet, Identity identity, long expires) {
         public boolean persistent() { return MaleniaEffectState.persistent(packet); }
     }

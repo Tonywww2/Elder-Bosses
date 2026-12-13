@@ -49,7 +49,7 @@ public final class ClientConsortSourceFfxRenderer {
                 var point=com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.charmPoint(marked,(long)(now*1_000_000),partial);
                 list.add(com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceVisuals.tag(652295,mark.getLong("Born"),Long.MAX_VALUE,point,marked.getLookAngle(),Vec3.ZERO,(long)(now*1_000_000)));
             }
-            list.sort(Comparator.comparingInt(t->t.contains("Trace")?0:1));
+            list.sort(Comparator.comparingInt(t->t.getInt("FXR")==652295?0:t.contains("Trace")?1:2));
             for(int index=0;index<list.size() && budget>0;index++) {
                 var instance=list.get(index);double born=instance.getLong("Born")/1_000_000.0,active=now-born;
                 if(ClientConsortSourceEffects.replaced(instance.getInt("FXR")) || PromisedConsortSourceFfx.isHoly(instance.getInt("FXR"))) continue;
@@ -192,7 +192,7 @@ public final class ClientConsortSourceFfxRenderer {
         var type=ordinary?ConsortSourceShader.SWORD_RIBBON:ConsortSourceShader.type(texture,(int)scalar(action,"blendMode",active,0,0,2));used.add(type);
         var consumer=buffers.getBuffer(type);double duration=Math.max(fadeIn+fadeOut,Math.max(.15,field(action,"segmentDuration",0,1)));
         var baseColor=tint(action,active,0,0);var uv=atlasCell(action,active,0,0,instance.getLong("Born"));
-        if(ordinary) baseColor=new double[]{.78,.80,.82,.9};
+        if(ordinary) baseColor=new double[]{.81,.86,.88,.78};
         int concurrent=(int)field(action,"concurrentSegments",0,60);
         for(int i=Math.max(1,rows.size()-concurrent);i<rows.size();i++) {
             var a=rows.getCompound(i-1);var b=rows.getCompound(i);double age=now-b.getLong("At")/1_000_000.0;
@@ -216,8 +216,20 @@ public final class ClientConsortSourceFfxRenderer {
                 color[3]*=PromisedConsortSourceFfx.opacity(now-stopped,fadeOut,0,fadeOut);
             float va=(float)(uv.v0()+(uv.v1()-uv.v0())*Math.max(0,1-(now-a.getLong("At")/1_000_000.0)/duration));
             float vb=(float)(uv.v0()+(uv.v1()-uv.v0())*Math.max(0,1-age/duration));
+            if(ordinary) {
+                // Keep full blade endpoints. Only weight the deposit by distance per source tick.
+                double elapsed=Math.max(.2,(b.getLong("At")-a.getLong("At"))/50_000.0);
+                double speed=points[1].distanceTo(points[2])/elapsed;
+                if(speed>12 || p.distanceToSqr(q)>64) continue;
+                color[3]*=.38+.62*Math.min(1,speed/1.8);
+            }
             for(int c=0;c<4;c++) {Vec3 pnt=points[c].subtract(camera);
-                if(ordinary) PlatformVertexConsumer.addPositionColor(consumer,stack.last(),(float)pnt.x,(float)pnt.y,(float)pnt.z,channel(color[0]),channel(color[1]),channel(color[2]),channel(color[3]));
+                if(ordinary) {
+                    boolean root=c==0 || c==3;
+                    double shade=root?.65:1;
+                    PlatformVertexConsumer.addPositionColor(consumer,stack.last(),(float)pnt.x,(float)pnt.y,(float)pnt.z,
+                            channel(color[0]*shade),channel(color[1]*shade),channel(color[2]*shade),channel(color[3]*(root?.28:1)));
+                }
                 else vertex(consumer,stack.last(),new Vertex((float)pnt.x,(float)pnt.y,(float)pnt.z,c==0||c==3?uv.u0():uv.u1(),c<2?va:vb,1),color,false);}
         }
         return true;

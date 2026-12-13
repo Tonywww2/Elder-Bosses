@@ -47,27 +47,31 @@ void main() {
     if (max(body * (0.64 - layer * 0.12), flecks * 0.75) * wingData.a < 0.015) discard;
     if (body > 0.0) {
         float holes = fbm(vec2(u * 13.0 - time * 0.5, angle * 38.0 + seed));
-        body *= smoothstep(0.19 + u * 0.14, 0.38 + u * 0.13, holes);
+        body *= smoothstep(0.27 + u * 0.12, 0.37 + u * 0.13, holes);
     }
     float alpha = max(body * (0.64 - layer * 0.12), flecks * 0.75) * wingData.a;
     if (alpha < 0.015) discard;
 
     float grain = noise(uv * vec2(87.0, 103.0) + seed);
     float filament = pow(0.5 + 0.5 * sin(angle * 76.0 + turbulence * 7.0 - u * 8.0), 4.0);
-    float heat = clamp(turbulence * 0.90 + filament * 0.20 + grain * 0.10 + 0.10, 0.0, 1.0);
-    vec3 soot = vec3(0.065, 0.027, 0.055);
-    vec3 violet = vec3(0.25, 0.075, 0.28);
-    vec3 scarlet = vec3(0.61, 0.095, 0.065);
-    vec3 orange = vec3(0.97, 0.32, 0.065);
-    vec3 yellow = vec3(1.0, 0.77, 0.28);
-    vec3 color = mix(soot, violet, smoothstep(0.18, 0.42, heat));
-    color = mix(color, scarlet, smoothstep(0.38, 0.61, heat));
-    color = mix(color, orange, smoothstep(0.58, 0.79, heat));
-    color = mix(color, yellow, smoothstep(0.79, 0.98, heat));
+    // Broken clusters of pigment on the existing texel grid. Keep the membrane dark at the shoulder.
+    float pigment = turbulence * 0.86 + filament * 0.17 + grain * 0.09 + u * 0.16;
+    float heat = floor(clamp(pigment, 0.0, 1.0) * 8.0 + 0.5) / 8.0;
+    vec3 soot = vec3(0.12, 0.054, 0.092);
+    vec3 violet = vec3(0.30, 0.088, 0.16);
+    vec3 scarlet = vec3(0.64, 0.17, 0.15);
+    vec3 orange = vec3(0.88, 0.36, 0.17);
+    vec3 yellow = vec3(1.0, 0.79, 0.44);
+    vec3 color = mix(soot, violet, smoothstep(0.14, 0.42, heat));
+    color = mix(color, scarlet, smoothstep(0.35, 0.65, heat));
+    color = mix(color, orange, smoothstep(0.59, 0.87, heat));
+    color = mix(color, yellow, smoothstep(0.84, 1.0, heat) * smoothstep(0.55, 0.88, u));
     float bruise = smoothstep(0.46, 0.72, fbm(vec2(u * 6.0 - time * 0.35, angle * 9.0 + seed + 30.0)));
     color = mix(color, mix(soot, violet, turbulence), bruise * 0.85);
     float emberRim = (1.0 - smoothstep(0.01, 0.12, abs(edge))) * filament;
-    color = mix(color, yellow, emberRim * 0.65);
+    color = mix(color, yellow, emberRim * 0.58);
+    color *= 0.68 + 0.32 * smoothstep(0.12, 0.75, u);
+    alpha *= mix(0.58, 1.0, smoothstep(0.65, 3.2, vertexDistance));
 
     // Detached ash/butterfly flecks retain the original outward flow and material.
     color = mix(color, mix(orange, yellow, random), flecks);

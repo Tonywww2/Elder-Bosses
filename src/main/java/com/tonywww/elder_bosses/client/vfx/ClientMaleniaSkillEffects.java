@@ -26,6 +26,7 @@ public final class ClientMaleniaSkillEffects {
     private static final Map<String, MaleniaHitFeedbackPacket> CONTACTS = new LinkedHashMap<>();
     private static final Map<Integer, Integer> SOUNDS = new HashMap<>();
     private static int totalSounds;
+    private static long particleTick = Long.MIN_VALUE;
     private static long lastTick = Long.MIN_VALUE;
     private ClientMaleniaSkillEffects() {}
 
@@ -58,7 +59,7 @@ public final class ClientMaleniaSkillEffects {
         if (mc.level == null || mc.player == null) { clear(); return; }
         long now = mc.level.getGameTime();
         if (now == lastTick) return;
-        lastTick = now; PARTICLES.clear(); SOUNDS.clear(); totalSounds = 0; STATE.prune(now);
+        lastTick = now; SOUNDS.clear(); totalSounds = 0; STATE.prune(now);
         PLAYED.values().removeIf(expiry -> expiry <= now);
         CONTACTS.values().removeIf(contact -> now >= contact.gameTick() + 7);
         if (!ElderBossesCommonConfig.VALUES.skillVfx().enabled()) return;
@@ -90,15 +91,29 @@ public final class ClientMaleniaSkillEffects {
                     && !segment.identity().segment().equals("zone")) {
                 String key = packet.bossEntityId() + "/" + packet.indicatorId();
                 if (PLAYED.putIfAbsent(key, segment.expires()) == null) {
-                    boolean flower = segment.identity().action() == MaleniaActionId.SCARLET_AEONIA;
-                    boolean ground = flower || segment.identity().action() == MaleniaActionId.KICK;
-                    playSound(packet.bossEntityId(), origin, flower ? "entity.generic.explode" : "entity.player.attack.sweep",
-                            flower ? 0.75F : 0.45F, flower ? 0.75F : segment.identity().action() == MaleniaActionId.WATERFOWL_DANCE ? 1.35F : 1.0F);
-                    if (ground) for (int i = 0; i < 10; i++) {
-                        double angle = random.nextDouble() * Math.PI * 2;
-                        particle(packet.bossEntityId(), ParticleTypes.POOF, origin.add(Math.cos(angle) * 0.5, 0.12, Math.sin(angle) * 0.5),
-                                new Vec3(Math.cos(angle) * 0.13, 0.05, Math.sin(angle) * 0.13));
+                    boolean bloom = segment.identity().action() == MaleniaActionId.SCARLET_AEONIA
+                            && segment.identity().segment().equals("explosion");
+                    boolean dive = ClientMaleniaAeonia.isDive(segment);
+                    boolean kick = segment.identity().action() == MaleniaActionId.KICK;
+                    boolean wet = false;
+                    if (dive || kick || bloom) {
+                        var floor = net.minecraft.core.BlockPos.containing(origin.x, origin.y - 0.05, origin.z);
+                        wet = mc.level.getFluidState(floor).is(net.minecraft.tags.FluidTags.WATER)
+                                || mc.level.getFluidState(floor.above()).is(net.minecraft.tags.FluidTags.WATER);
+                        var block = mc.level.getBlockState(floor);
+                        ParticleOptions debris = wet ? ParticleTypes.SPLASH : block.isAir() ? ParticleTypes.POOF
+                                : new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, block);
+                        for (int i = 0; i < (kick ? 6 : 10); i++) {
+                            double angle = kick ? Math.toRadians(packet.directionYawDegrees()) + (random.nextDouble() - 0.5) * 1.5
+                                    : (i + random.nextDouble()) * Math.PI / 5;
+                            Vec3 dir = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
+                            particle(packet.bossEntityId(), debris, origin.add(dir.scale(kick ? 0.9 : 0.48)).add(0, 0.12, 0),
+                                    dir.scale(kick ? 0.21 : 0.13).add(0, wet ? 0.14 : 0.055, 0));
+                        }
                     }
+                    playSound(packet.bossEntityId(), origin, bloom ? "entity.generic.explode"
+                                    : dive ? (wet ? "entity.generic.splash" : "block.stone.fall") : "entity.player.attack.sweep",
+                            bloom ? 0.75F : 0.45F, bloom ? 0.75F : segment.identity().action() == MaleniaActionId.WATERFOWL_DANCE ? 1.35F : 1.0F);
                 }
             }
             if (ClientMaleniaAeonia.isFlower(segment) && age >= 0 && now < packet.endTick()) {
@@ -110,7 +125,7 @@ public final class ClientMaleniaSkillEffects {
                             new Vec3(0, 0.035, 0));
                 }
             } else if (ClientMaleniaPhantoms.isPhantom(segment) && now >= packet.lockTick() && age < 1 && packet.pathPoints().size() == 2) {
-                double progress = MaleniaEffectTimeline.smooth((now - packet.lockTick()) / (double) Math.max(1, packet.activeTick() - packet.lockTick()));
+                double progress = packet.startTick() < packet.lockTick() ? 1 : MaleniaEffectTimeline.smooth((now - packet.lockTick()) / (double) Math.max(1, packet.activeTick() - packet.lockTick()));
                 Vec3 position = point(packet.pathPoints().get(0)).lerp(point(packet.pathPoints().get(1)), progress);
                 for (int i = 0; i < 3; i++) particle(packet.bossEntityId(), ParticleTypes.CRIMSON_SPORE,
                         position.add(random.nextDouble() - 0.5, 1 + random.nextDouble(), random.nextDouble() - 0.5), Vec3.ZERO);
@@ -120,10 +135,16 @@ public final class ClientMaleniaSkillEffects {
     }
 
     static void particle(int bossId, ParticleOptions type, Vec3 position, Vec3 velocity) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        if (level.getGameTime() != particleTick) {
+            particleTick = level.getGameTime();
+            PARTICLES.clear();
+        }
         int used = PARTICLES.getOrDefault(bossId, 0);
         if (used >= ElderBossesCommonConfig.VALUES.skillVfx().particleBudgetPerBossPerTick()) return;
         PARTICLES.put(bossId, used + 1);
-        Minecraft.getInstance().level.addParticle(type, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z);
+        level.addParticle(type, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z);
     }
 
     private static void playSound(int bossId, Vec3 origin, String name, float volume, float pitch) {

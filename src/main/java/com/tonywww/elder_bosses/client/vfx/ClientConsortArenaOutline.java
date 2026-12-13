@@ -121,6 +121,15 @@ public final class ClientConsortArenaOutline {
         for(int i=0;i<state.surfaces.length-1;i++) {
             Vec3 from=state.surfaces[i],to=state.surfaces[i+1];
             if(from==null || to==null || Math.max(state.visible[i],state.visible[i+1])<=.002) continue;
+            if ((i & 7)==0 && state.visible[i]>.002) {
+                Vec3 inward=new Vec3(center.x-from.x,0,center.z-from.z).normalize();
+                Vec3 end=from.add(inward.scale((i & 15)==0?.54:.30));
+                int alpha=Math.round(220*opacity*state.visible[i]);
+                PlatformVertexConsumer.addPositionColorNormal(consumer,pose,(float)(from.x-center.x),(float)(from.y-center.y),(float)(from.z-center.z),
+                        red,green,blue,alpha,(float)inward.x,0,(float)inward.z);
+                PlatformVertexConsumer.addPositionColorNormal(consumer,pose,(float)(end.x-center.x),(float)(end.y-center.y),(float)(end.z-center.z),
+                        red,green,blue,alpha/2,(float)inward.x,0,(float)inward.z);
+            }
             Vec3 direction=to.subtract(from).normalize();
             PlatformVertexConsumer.addPositionColorNormal(consumer,pose,(float)(from.x-center.x),(float)(from.y-center.y),(float)(from.z-center.z),
                     red,green,blue,Math.round(255*opacity*state.visible[i]),(float)direction.x,(float)direction.y,(float)direction.z);

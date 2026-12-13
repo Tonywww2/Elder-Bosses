@@ -136,7 +136,10 @@ public final class ClientConsortGravityDistortion {
         if(intensity<=0 || distance<.2) return;
         radius*=1+.08*Math.sin(phase*5.7)+.04*Math.sin(phase*11.3);
         // Near the camera, keep a local lens rather than dropping distortion entirely.
-        radius=Math.min(radius,distance*.9);
+        // Ease refraction out inside one lens radius so close attacks stay readable.
+        double coverage=Math.min(1,distance/Math.max(.01,radius));
+        intensity*=.28F+.72F*(float)(coverage*coverage*(3-2*coverage));
+        radius=Math.min(radius,distance*.78);
         for(var lens:lenses) if(center.distanceToSqr(lens.center())<Math.pow(Math.min(radius,lens.radius())*.3,2)
                 && Math.min(radius,lens.radius())/Math.max(radius,lens.radius())>.75) return;
         lenses.add(new Lens(center,radius,intensity,phase));

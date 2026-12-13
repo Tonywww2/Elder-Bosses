@@ -241,6 +241,21 @@ public final class MaleniaIntentExecutor {
         return Map.copyOf(lockedPoints);
     }
 
+    /** Remaining native advance along the current blade axis, clipped at the locked rush limit. */
+    public Optional<Vec3> thrustPreview(Vec3 origin, MaleniaServerIntent.SourceFrame frame) {
+        if (activeActionId != MaleniaActionId.THRUST || frame.clip() != sourceClip) return Optional.empty();
+        var clip = MaleniaSourceBank.instance().clip(sourceClip);
+        double until = clip.events().stream().filter(e -> e.type() == 1 && e.attack() != null)
+                .mapToDouble(MaleniaSourceBank.Event::end).max().orElse(0);
+        long end = Math.round(until * 1_000_000);
+        if (end <= sourceMicros) return Optional.empty();
+        double advance = (clip.motion().sample(sourceMicros).z() - clip.motion().sample(end).z()) * frame.rangeMultiplier();
+        if (sourceRushLimit != null) advance = Math.min(advance, sourceRushLimit.remaining(origin));
+        if (advance <= 0) return Optional.empty();
+        double yaw = Math.toRadians(sourceYawEnd);
+        return Optional.of(origin.add(-Math.sin(yaw) * advance, 0, Math.cos(yaw) * advance));
+    }
+
     public Optional<MovementTrace> movementTrace() {
         if (!movementRecorded || tickMovementStart == null || tickMovementEnd == null) {
             return Optional.empty();

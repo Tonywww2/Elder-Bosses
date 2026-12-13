@@ -90,7 +90,7 @@ public final class PromisedConsortSourceIndicators {
                 var area=frame!=null && PromisedConsortSourceCombat.liveContact(actor.taeId()) && now>=danger.active()
                         ?PromisedConsortSourceGroundAreas.warningArea(owner,frame,danger.key().event(),now):danger.area();
                 String id="source:"+actor.actionSequence()+":"+actor.segmentIndex()+":"+actor.slot()+":"+actor.taeId()+":"+danger.key().event();
-                boolean cue=!fire && owner.sourceGuardEnabled();
+                boolean cue=attack.throwFlag()==0 && !fire && owner.sourceGuardEnabled();
                 packets.add(new IndicatorSnapshotPacket(owner.getId(),id,gameTick<active?SegmentSlot.NEXT:SegmentSlot.CURRENT,style,semantic,state,area.shape(),point(area.anchor()),(float)area.yaw(),area.ranges(),List.of(),start,lock,active,end,cue,cue?owner.sourceGuardCuePulseCount():0,cue?owner.sourceGuardCueRgb():0));
         }
         return packets;

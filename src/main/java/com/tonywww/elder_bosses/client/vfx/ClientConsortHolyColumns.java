@@ -27,7 +27,7 @@ public final class ClientConsortHolyColumns {
         Vec3 lastPoint;double lastTime,lastSeen;
         Emission(Vec3 point,double time) {lastPoint=point;lastTime=time;lastSeen=time;}
     }
-    private record Column(Vec3 floor,double born,Settings settings,double size) {}
+    private record Column(Vec3 floor,double born,Settings settings,double size,boolean projection) {}
     private static final class Effects {
         final Map<String,Emission> seen=new LinkedHashMap<>();
         final ArrayDeque<Column> columns=new ArrayDeque<>();
@@ -112,9 +112,9 @@ public final class ClientConsortHolyColumns {
     private static void observe(PromisedConsortEntity boss,Effects effects,String key,String profile,Vec3 point,
                                 double born,double now,double size,boolean moving,int budget,double columnTicks) {
         var settings=settings(boss,effects,profile).limitedTo(columnTicks);
-        observe(boss,effects,key,settings,point,born,now,size,moving,budget);
+        observe(boss,effects,key,settings,point,profile.equals("clone"),born,now,size,moving,budget);
     }
-    private static void observe(PromisedConsortEntity boss,Effects effects,String key,Settings settings,Vec3 point,
+    private static void observe(PromisedConsortEntity boss,Effects effects,String key,Settings settings,Vec3 point, boolean projection,
                                 double born,double now,double size,boolean moving,int budget) {
         var old=effects.seen.get(key);
         if(old!=null) {
@@ -129,7 +129,7 @@ public final class ClientConsortHolyColumns {
         } else {old.lastPoint=point;old.lastTime=now;}
         // One floor ray per emitted column. No vertex-by-vertex terrain sampling or frame raycasts.
         Vec3 floor=ground(boss,point).add(0,.035,0);
-        effects.columns.addLast(new Column(floor,moving?now:born,settings,size));effects.spawned++;
+        effects.columns.addLast(new Column(floor,moving?now:born,settings,size,projection));effects.spawned++;
         while(effects.columns.size()>MAX_COLUMNS) effects.columns.removeFirst();
     }
     private static Vec3 ground(PromisedConsortEntity boss,Vec3 point) {
@@ -159,16 +159,19 @@ public final class ClientConsortHolyColumns {
         if(phase.alpha()>0) {
             double width=s.width()*phase.scale()*c.size(),height=s.height()*c.size();
             // Draw outer gold first, then the pale core. Neither writes depth, so both layers stay visible.
-            prism(consumer,pose,c.floor(),width,height,0xFFE5A0,phase.alpha());
-            prism(consumer,pose,c.floor().add(0,.004,0),width*s.innerRatio(),height*1.03,0xFFFBE9,phase.alpha());
+            double alpha=phase.alpha()*(c.projection()?.62:1);
+            prism(consumer,pose,c.floor(),width,height,0xF1CB71,alpha*.74);
+            prism(consumer,pose,c.floor().add(0,.004,0),width*s.innerRatio(),height,0xFFF3C4,alpha);
         } else if(phase.haloAlpha()>0) {
             double radius=s.haloRadius()*phase.haloScale()*c.size(),inner=radius*(1-s.haloWidthRatio());
             Vec3 p=c.floor();
             for(int i=0;i<32;i++) {
-                quad(consumer,pose,p.x+HALO_X[i]*inner,p.y,p.z+HALO_Z[i]*inner,
+                if(c.projection() && (i&3)>=2) continue;
+                double foot=(i&7)==0 ? Math.max(0,inner-Math.min(.1,radius*.15)) : inner;
+                quad(consumer,pose,p.x+HALO_X[i]*foot,p.y,p.z+HALO_Z[i]*foot,
                         p.x+HALO_X[i]*radius,p.y,p.z+HALO_Z[i]*radius,
                         p.x+HALO_X[i+1]*radius,p.y,p.z+HALO_Z[i+1]*radius,
-                        p.x+HALO_X[i+1]*inner,p.y,p.z+HALO_Z[i+1]*inner,0xFFF0BE,phase.haloAlpha());
+                        p.x+HALO_X[i+1]*foot,p.y,p.z+HALO_Z[i+1]*foot,0xFFE5A0,phase.haloAlpha()*(c.projection()?.72:1));
             }
         }
     }
