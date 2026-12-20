@@ -19,6 +19,7 @@ import static com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConso
 
 /** Server adapter for the original AI/TAE execution, independent of project extensions. */
 public final class PromisedConsortSourceCombat implements PromisedConsortSourceController.Host {
+    private static final int METEOR_RETURN_EFFECT = 20011572;
     private final PromisedConsortEntity owner;
     private PromisedConsortSourceBank bank;
     private com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot configured;
@@ -83,6 +84,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         private Vec3 landingStart;
         private long landingBeginAt=Long.MAX_VALUE;
         private long lockAt=Long.MAX_VALUE,landingAt=Long.MAX_VALUE;
+        private long predictedMeteorContact=-1;
         private double baseY;
         private double landingSoleOffset;
         private final Vec3 landingContactOffset;
@@ -92,6 +94,8 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         private final Map<Long,Vec3> projectedCache=new HashMap<>();
         private final Map<Long,PromisedConsortSourcePose.Sample> poseCache=new HashMap<>();
         private final Map<Long,Double> bodyOffsetCache=new HashMap<>();
+        // A scheduled actor that has not started: it projects from its predicted origin.
+        private boolean preview;
         Frame(PromisedConsortSourcePlayback playback,Entity entity,Vec3 origin,float yaw) {
             this.playback=playback;this.entity=entity;this.origin=origin;initialYaw=yaw;through=playback.startWorldMicros();
             int tae=playback.actor().taeId();
@@ -185,7 +189,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             if(entity!=owner) return origin.add(adjusted(world));
             if(meteorAnchored()) return owner.sourcePredictDestination(owner.position(),meteorPosition(world),airborne(world));
             if(targetedPath()) return owner.sourcePredictDestination(owner.position(),landingPosition(world),airborne(world),true);
-            Vec3 now=owner.position(),delta=adjusted(world).subtract(adjusted(through));
+            Vec3 now=preview?origin:owner.position(),delta=adjusted(world).subtract(adjusted(through));
             Vec3 p=now.add(delta);
             if(landingAt!=Long.MAX_VALUE) p=new Vec3(p.x,baseY+adjusted(world).y,p.z);
             return owner.sourcePredictDestination(now,p,airborne(world));
@@ -314,6 +318,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             frame.warpBeginAt = remapTime(old,updated,frame.warpBeginAt);
             frame.landingBeginAt = remapTime(old,updated,frame.landingBeginAt);
             frame.playback = updated;
+            frame.predictedMeteorContact = -1;
             frame.projectedCache.clear(); frame.poseCache.clear(); frame.bodyOffsetCache.clear();
             if (frame.entity == owner) owner.setSourcePlayback(updated);
             else if (frame.entity instanceof PromisedConsortCloneEntity clone) clone.updateSourcePlayback(updated);
@@ -495,6 +500,92 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
     }
     public Frame bodyFrame() {return frames.values().stream().filter(f->f.playback.actor().slot()==-1).findFirst().orElse(null);}
     public Collection<Frame> frames() {return List.copyOf(frames.values());}
+    private List<Frame> previewCache=List.of();
+    private Object previewKey;
+    /**
+     * Actors the source timeline has already scheduled but not started: the
+     * queued continuation of the body and the clones its clip will summon.
+     * Their early contacts are announced on a predicted clock and pose, so a
+     * follow-up whose own windup is short still shows a full warning. These
+     * frames never move an entity and never own a hit, lock or collision.
+     */
+    public List<Frame> previewFrames(long now) {
+        Frame body=bodyFrame();
+        if(body==null || closed) return List.of();
+        var next=controller.nextSegment();
+        var key=List.of(now,body.playback.actor(),next,frames.size());
+        if(key.equals(previewKey)) return previewCache;
+        previewKey=key;
+        var result=new ArrayList<Frame>();var actor=body.playback.actor();
+        long lead=(long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*GAME_TICK_MICROS);
+        if(next.isPresent()) {
+            int tae=next.get();
+            long start=controller.continuationAt(now);
+            if(data.behavior(actor.taeId()).exitAtEnd()) start=Math.min(start,exitAt(body,now));
+            // Meteor and targeted leaps choose their path only once they start.
+            if(start!=Long.MAX_VALUE && tae!=3024 && !owner.sourceConfig().flag(owner.sourceConfig().segment(tae)+"targeted_landing")) {
+                var clip=bank.requireClip(tae);
+                var playback=new PromisedConsortSourcePlayback(new Actor(actor.actionSequence(),actor.segmentIndex()+1,-1,tae,clip.hkxId(),actor.stateInfo()),
+                        start,body.playback.speed(),0,bank.timeWarps().getOrDefault(tae,PromisedConsortSourceTimeWarp.IDENTITY));
+                if(now>=earlyWarning(playback,lead)) {
+                    Vec3 origin=body.projected(start);float yaw=body.playback.yawAt(start,body.initialYaw);
+                    // dispatch() turns a new 3000-3034 attack toward its target before building the frame.
+                    if(script==0 && tae>=3000 && tae<=3034 && target()!=null) {
+                        Vec3 d=target().position().subtract(origin);
+                        if(d.horizontalDistanceSqr()>=.01) yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z));
+                    }
+                    var frame=new Frame(playback,owner,origin,yaw);frame.preview=true;result.add(frame);
+                }
+            }
+        }
+        var clip=bank.requireClip(actor.taeId());
+        for(var chain:bank.cloneChains()) if(chain.parentTaeId()==actor.taeId()) for(var cue:chain.actors()) {
+            var clone=cue.actor(actor.actionSequence(),actor.segmentIndex(),actor.stateInfo());
+            if(frames.containsKey(clone)) continue;
+            var trigger=clip.events().stream().filter(e->e.index()==cue.triggerEventIndex() && e.appliesTo(actor.stateInfo())).findFirst();
+            if(trigger.isEmpty()) continue;
+            // The session summons on the tick its cursor crosses the trigger: then, or
+            // once the clone has finished, there is nothing left to announce early.
+            if(body.playback.sourceMicros(now)>=Math.max(0,trigger.get().startMicros())) continue;
+            long summon=body.playback.worldAtSource(Math.max(0,trigger.get().startMicros()));
+            var playback=new PromisedConsortSourcePlayback(clone,summon+cloneSpawnWaitMicros(),body.playback.speed(),0,
+                    bank.timeWarps().getOrDefault(cue.taeId(),PromisedConsortSourceTimeWarp.IDENTITY));
+            if(now<earlyWarning(playback,lead)) continue;
+            var placement=clonePlacement(body,cue.taeId(),summon);
+            var frame=new Frame(playback,null,placement.point(),placement.yaw());frame.preview=true;frame.lockLanding(now);result.add(frame);
+        }
+        previewCache=List.copyOf(result);return previewCache;
+    }
+    /** Earliest full tell of a contact that its own actor starts too late to announce. */
+    private long earlyWarning(PromisedConsortSourcePlayback playback,long lead) {
+        long earliest=Long.MAX_VALUE;
+        for(var event:bank.requireClip(playback.actor().taeId()).events()) {
+            if(!event.appliesTo(playback.actor().stateInfo()) || event.type()!=1 && event.type()!=2) continue;
+            long contact=playback.worldAtSource(event.startMicros());
+            if(event.type()==2) contact=PromisedConsortSourceProjectiles.firstContact(contact);
+            if(contact-lead<playback.startWorldMicros()) earliest=Math.min(earliest,contact-lead);
+        }
+        return earliest;
+    }
+    /** An exit-at-end clip also continues the queue on the tick its HKX completes. */
+    private long exitAt(Frame body,long now) {
+        long duration=bank.requireClip(body.playback.actor().taeId()).durationMicros();
+        long first=(now+GAME_TICK_MICROS-1)/GAME_TICK_MICROS,estimate=body.playback.worldAtSource(duration)/GAME_TICK_MICROS;
+        for(long tick=Math.max(first,estimate-2);tick<=Math.max(first,estimate+2);tick++)
+            if(body.playback.sourceMicros(tick*GAME_TICK_MICROS)>=duration) return tick*GAME_TICK_MICROS;
+        return Long.MAX_VALUE;
+    }
+    private record Placement(Vec3 point,float yaw) {}
+    /** Where dispatch() places a clone this parent summons at the given time. */
+    private Placement clonePlacement(Frame parent,int tae,long summon) {
+        boolean meteor=parent.playback.actor().taeId()==3024 && meteorLanding!=null;
+        Vec3 p=meteor?meteorLanding.point():parent.point(228,summon);
+        float yaw=meteor?meteorLanding.yaw():parent.playback.yawAt(summon,parent.initialYaw);
+        if(target()!=null && owner.sourceConfig().flag(owner.sourceConfig().segment(tae)+"targeted_landing")) {
+            Vec3 toward=target().position().subtract(p);yaw=(float)Math.toDegrees(Math.atan2(-toward.x,toward.z));
+        }
+        return new Placement(p,yaw);
+    }
     public java.util.List<com.tonywww.elder_bosses.network.IndicatorSnapshotPacket> indicators(long gameTick) {
         var result=new ArrayList<>(warnings.packets(gameTick));result.addAll(projectiles.indicators(gameTick));
         var warning=meteorWarning(gameTick);if(warning!=null) {
@@ -505,17 +596,29 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
         return result;
     }
     public Frame frame(Actor actor) {return frames.get(actor);}
+    private long meteorContact(Frame body) {
+        var playback=body.playback;
+        if(playback.actor().taeId()==3024) return playback.worldAtSource(PromisedConsortSourceLanding.STARFALL_CONTACT);
+        if(body.predictedMeteorContact>=0) return body.predictedMeteorContact;
+        // The return script begins on the server tick crossing the map effect. It uses
+        // the same accelerated clock as the body following its last summoned clone.
+        var ascent=bank.requireClip(3021);
+        long trigger=ascent.events().stream().filter(e->(e.type()==66 || e.type()==67)
+                && e.referenceId()==METEOR_RETURN_EFFECT && e.appliesTo(playback.actor().stateInfo()))
+                .mapToLong(Event::startMicros).min().orElse(ascent.durationMicros());
+        long start=((playback.worldAtSource(trigger)+GAME_TICK_MICROS-1)/GAME_TICK_MICROS)*GAME_TICK_MICROS;
+        var descent=PromisedConsortSourceLanding.starfallClock(bank,bank.timeWarps().get(3024),sourceSpeed(),cloneSpawnWaitMicros());
+        body.predictedMeteorContact=start+(long)Math.ceil(descent.gameAt(PromisedConsortSourceLanding.STARFALL_CONTACT)/sourceSpeed());
+        return body.predictedMeteorContact;
+    }
     private com.tonywww.elder_bosses.network.IndicatorSnapshotPacket meteorWarning(long tick) {
         long now=tick*GAME_TICK_MICROS;
         if(meteorWarningAt==Long.MAX_VALUE || now<meteorWarningAt || meteorLanding==null || owner.meteorLanded()
                 || script!=3021 && script!=3024) return null;
         var body=bodyFrame();
-        long active=body!=null && body.playback.actor().taeId()==3024
-                ?body.playback.worldAtSource(PromisedConsortSourceLanding.STARFALL_CONTACT)
-                :body!=null?body.playback.worldAtSource(bank.requireClip(3021).durationMicros())
-                    +(long)Math.ceil(owner.sourceConfig().warp(3024).gameAt(PromisedConsortSourceLanding.STARFALL_CONTACT)/body.playback.speed())
-                :now+1_000_000;
-        active=Math.max(now+GAME_TICK_MICROS,active);
+        if(body==null) return null;
+        long active=meteorContact(body);
+        if(now>=active) return null;
         var p=meteorLanding.point();
         var area=PromisedConsortSourceGroundAreas.configured(owner.sourceConfig(),3024,0,point(p),meteorLanding.yaw());
         return new com.tonywww.elder_bosses.network.IndicatorSnapshotPacket(owner.getId(),"source_meteor:"+meteorWarningSequence,
@@ -748,13 +851,9 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
             } else {
                 Frame parent=bodyFrame();if(parent==null) throw new IllegalStateException("Source clone lost spawn parent");
                 long summon=start.startWorldMicros()-cloneSpawnWaitMicros();
-                Vec3 p=parent.playback.actor().taeId()==3024 && meteorLanding!=null?meteorLanding.point():parent.point(228,summon);
+                var placement=clonePlacement(parent,start.actor().taeId(),summon);Vec3 p=placement.point();float yaw=placement.yaw();
                 var clone=ModEntities.PROMISED_CONSORT_CLONE.get().create(owner.level());
                 if(clone==null) throw new IllegalStateException("Cannot create source clone");
-                float yaw=parent.playback.actor().taeId()==3024 && meteorLanding!=null?meteorLanding.yaw():parent.playback.yawAt(summon,parent.initialYaw);
-                if(target()!=null && owner.sourceConfig().flag(owner.sourceConfig().segment(start.actor().taeId())+"targeted_landing")) {
-                    Vec3 toward=target().position().subtract(p);yaw=(float)Math.toDegrees(Math.atan2(-toward.x,toward.z));
-                }
                 clone.configureSource(owner,playback,p,yaw);clone.bindSourceCombatMotion();clone.removeTag("elder_bosses_source_preview");
                 Frame frame=new Frame(playback,clone,p,yaw);frame.moveClone(start.startWorldMicros());
                 if(owner.level().addFreshEntity(clone)) frames.put(start.actor(),frame);
@@ -782,7 +881,7 @@ public final class PromisedConsortSourceCombat implements PromisedConsortSourceC
                     if(event.type()==67) effectSpans.put(key,event.referenceId());
                     else {double duration=owner.sourceConfig().number("effects.a"+event.referenceId()+".duration_ticks")/20;if(duration!=0) effectExpiry.put(event.referenceId(),duration<0?Long.MAX_VALUE:notice.worldMicros()+Math.round(duration*1_000_000));}
                     activated.add(event.referenceId());
-                    if(event.referenceId()==20011572 && actor.taeId()==3021) meteorMapPending=true;
+                    if(event.referenceId()==METEOR_RETURN_EFFECT && actor.taeId()==3021) meteorMapPending=true;
                 } else if(event.type()==67) effectSpans.remove(key);
             }
         }

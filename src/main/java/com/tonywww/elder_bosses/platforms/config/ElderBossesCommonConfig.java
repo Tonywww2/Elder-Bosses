@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.platforms.config;
 
+import com.tonywww.elder_bosses.combat.status.BuildupDecay;
 import com.tonywww.elder_bosses.combat.targeting.CreatureCombatMode;
 import com.electronwill.nightconfig.core.Config;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
@@ -221,6 +222,7 @@ public final class ElderBossesCommonConfig {
     private final Supplier<Integer> nonverbalAudioGruntCooldownTicks;
     private final MaleniaSkillsValues maleniaSkills;
     private final PromisedConsortConfigValues promisedConsort;
+    private final Supplier<MountedTrialSettings> mountedTrial;
 
     private ElderBossesCommonConfig(
             LocalizedConfigBuilder builder
@@ -305,7 +307,7 @@ public final class ElderBossesCommonConfig {
 
         builder.push("arena");
         arenaLogicalRadius = builder.defineInRange("logical_radius", 31.0, 1.0, 2048.0);
-        arenaLeashGraceTicks = builder.defineInRange("leash_grace_ticks", 100, 0, Integer.MAX_VALUE);
+        arenaLeashGraceTicks = builder.defineInRange("leash_grace_ticks", 60, 0, NetworkLimits.MAX_TICKS);
         arenaLogicalShallowWater = builder.define("logical_shallow_water", false);
         arenaUnloadResetsFight = builder.define("unload_resets_fight", true);
         arenaBossIgnoresHeightVariation = builder.define("boss_ignores_arena_height_variation", true);
@@ -410,9 +412,9 @@ public final class ElderBossesCommonConfig {
         builder.pop();
 
         builder.push("scarlet_rot");
-        scarletRotDecayDelayTicks = builder.defineInRange("decay_delay_ticks", 120, 0, Integer.MAX_VALUE);
-        scarletRotDecayIntervalTicks = builder.defineInRange("decay_interval_ticks", 40, 1, NetworkLimits.MAX_TICKS);
-        scarletRotDecayPerInterval = builder.defineInRange("decay_per_interval", 8.0, 0.0, 1_000_000.0);
+        scarletRotDecayDelayTicks = builder.defineInRange("decay_delay_ticks", BuildupDecay.DEFAULT_DELAY_TICKS, 0, Integer.MAX_VALUE);
+        scarletRotDecayIntervalTicks = builder.defineInRange("decay_interval_ticks", BuildupDecay.DEFAULT_INTERVAL_TICKS, 1, NetworkLimits.MAX_TICKS);
+        scarletRotDecayPerInterval = builder.defineInRange("decay_per_interval", (double) BuildupDecay.DEFAULT_AMOUNT, 0.0, 1_000_000.0);
         scarletRotDurationTicks = builder.defineInRange(
             "duration_ticks", 120, 1, NetworkLimits.MAX_TICKS);
         scarletRotDamageIntervalTicks = builder.defineInRange(
@@ -430,13 +432,13 @@ public final class ElderBossesCommonConfig {
 
         builder.push("phase_two_rot");
         phaseTwoRotOrdinarySwordBuildup = builder.defineInRange(
-            "ordinary_sword_buildup", 4.0, 0.0, 1_000_000.0);
+            "ordinary_sword_buildup", 7.0, 0.0, 1_000_000.0);
         phaseTwoRotHeavyThrustBuildup = builder.defineInRange(
-            "heavy_thrust_buildup", 8.0, 0.0, 1_000_000.0);
+            "heavy_thrust_buildup", 12.0, 0.0, 1_000_000.0);
         phaseTwoRotWaterfowlBuildup = builder.defineInRange(
-            "waterfowl_buildup", 5.0, 0.0, 1_000_000.0);
+            "waterfowl_buildup", 7.0, 0.0, 1_000_000.0);
         phaseTwoRotKickBuildup = builder.defineInRange(
-            "kick_buildup", 8.0, 0.0, 1_000_000.0);
+            "kick_buildup", 12.0, 0.0, 1_000_000.0);
         builder.pop();
 
         builder.push("selector");
@@ -530,6 +532,11 @@ public final class ElderBossesCommonConfig {
 
         builder.pop();
         promisedConsort = new PromisedConsortConfigValues(builder);
+        mountedTrial = MountedTrialSettings.register(builder);
+    }
+
+    public MountedTrialSettings mountedTrial() {
+        return SPEC.isLoaded() ? mountedTrial.get() : MountedTrialSettings.DEFAULTS;
     }
 
     public EquipmentConfigValues equipment() {
@@ -1327,11 +1334,11 @@ public final class ElderBossesCommonConfig {
                 scarletAeoniaZoneDamage = builder.define(
                     "zone_damage", damageFormulaConfig(0.0, 0.2), ElderBossesCommonConfig::isDamageFormula);
                 scarletAeoniaDiveRotBuildup = builder.defineInRange(
-                    "dive_rot_buildup", 15.0, 0.0, 1_000_000.0);
+                    "dive_rot_buildup", 22.0, 0.0, 1_000_000.0);
                 scarletAeoniaExplosionRotBuildup = builder.defineInRange(
-                    "explosion_rot_buildup", 45.0, 0.0, 1_000_000.0);
+                    "explosion_rot_buildup", 55.0, 0.0, 1_000_000.0);
                 scarletAeoniaZoneRotBuildup = builder.defineInRange(
-                    "zone_rot_buildup", 12.0, 0.0, 1_000_000.0);
+                    "zone_rot_buildup", 16.0, 0.0, 1_000_000.0);
                 scarletAeoniaZoneDurationTicks = builder.defineInRange(
                     "zone_duration_ticks", 84, 1, NetworkLimits.MAX_TICKS);
                 scarletAeoniaZoneIntervalTicks = builder.defineInRange(
@@ -1350,9 +1357,9 @@ public final class ElderBossesCommonConfig {
                 scarletPlungeBurstDamage = builder.define(
                     "burst_damage", damageFormulaConfig(2.0, 0.6), ElderBossesCommonConfig::isDamageFormula);
                 scarletPlungeBladeRotBuildup = builder.defineInRange(
-                    "blade_rot_buildup", 8.0, 0.0, 1_000_000.0);
+                    "blade_rot_buildup", 12.0, 0.0, 1_000_000.0);
                 scarletPlungeBurstRotBuildup = builder.defineInRange(
-                    "burst_rot_buildup", 24.0, 0.0, 1_000_000.0);
+                    "burst_rot_buildup", 32.0, 0.0, 1_000_000.0);
                 builder.pop();
 
                 builder.push("flying_slash");
@@ -1370,7 +1377,7 @@ public final class ElderBossesCommonConfig {
                     ElderBossesCommonConfig::isDamageFormula
                 );
                 flyingSlashRotBuildup = builder.defineList(
-                    "rot_buildup", List.of(6.0, 9.0), ElderBossesCommonConfig::isPositiveNumber);
+                    "rot_buildup", List.of(9.0, 14.0), ElderBossesCommonConfig::isPositiveNumber);
                 builder.pop();
 
                 builder.push("scarlet_phantoms");
@@ -1389,9 +1396,9 @@ public final class ElderBossesCommonConfig {
                 scarletPhantomsDiveDamage = builder.define(
                     "dive_damage", damageFormulaConfig(4.0, 1.05), ElderBossesCommonConfig::isDamageFormula);
                 scarletPhantomsRotBuildup = builder.defineInRange(
-                    "phantom_rot_buildup", 8.0, 0.0, 1_000_000.0);
+                    "phantom_rot_buildup", 12.0, 0.0, 1_000_000.0);
                 scarletPhantomsDiveRotBuildup = builder.defineInRange(
-                    "dive_rot_buildup", 12.0, 0.0, 1_000_000.0);
+                    "dive_rot_buildup", 18.0, 0.0, 1_000_000.0);
                 scarletPhantomsHyperArmor = builder.define("hyper_armor", true);
                 builder.pop();
 
@@ -1406,7 +1413,7 @@ public final class ElderBossesCommonConfig {
                     "recovery_ticks", 22, 1, NetworkLimits.MAX_TICKS);
                 wingedSweepDamage = builder.define(
                     "damage", damageFormulaConfig(2.0, 0.75), ElderBossesCommonConfig::isDamageFormula);
-                wingedSweepRotBuildup = builder.defineInRange("rot_buildup", 10.0, 0.0, 1_000_000.0);
+                wingedSweepRotBuildup = builder.defineInRange("rot_buildup", 15.0, 0.0, 1_000_000.0);
                 builder.pop();
 
                 builder.pop();
@@ -1601,7 +1608,7 @@ public final class ElderBossesCommonConfig {
                             flyingSlashDamage.get(),
                             List.of(damageFormulaConfig(2.0, 0.50), damageFormulaConfig(3.0, 0.65))
                         ),
-                        readDoubleList(flyingSlashRotBuildup.get(), List.of(6.0, 9.0)),
+                        readDoubleList(flyingSlashRotBuildup.get(), List.of(9.0, 14.0)),
                         flyingSlash.healProfile()
                     ),
                     new MaleniaSkillConfigSnapshot.ScarletPhantoms(

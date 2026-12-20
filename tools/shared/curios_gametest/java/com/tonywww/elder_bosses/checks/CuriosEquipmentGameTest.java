@@ -1,5 +1,8 @@
 package com.tonywww.elder_bosses.checks;
 
+import com.tonywww.elder_bosses.compat.curios.CurioProfile;
+import com.tonywww.elder_bosses.combat.damage.ModDamageSources;
+import com.tonywww.elder_bosses.platforms.combat.PlatformAccessoryEvents;
 import com.tonywww.elder_bosses.platforms.PlatformResourceLocation;
 import com.tonywww.elder_bosses.platforms.registry.ModAttributes;
 import com.tonywww.elder_bosses.platforms.registry.ModItems;
@@ -22,6 +25,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -39,7 +43,16 @@ public final class CuriosEquipmentGameTest {
         check(PlatformEquipmentConfig.current().equals(settings), "TOML values did not reach the startup snapshot");
         weapon(player, new ItemStack(ModItems.CONSECRATED_PROSTHETIC_BLADE.get()), settings.blade());
         weapon(player, new ItemStack(ModItems.YOUNG_LION_GREATSWORD.get()), settings.greatsword());
+        ItemStack cleaver = new ItemStack(ModItems.PUTRESCENCE_CLEAVER.get());
+        check(!(cleaver.getItem() instanceof SwordItem) && cleaver.getMaxDamage() == 0,
+            "Putrescence Cleaver must be a non-damageable charm");
+        check(cleaver.getAttributeModifiers(EquipmentSlot.MAINHAND).isEmpty()
+                && cleaver.getAttributeModifiers(EquipmentSlot.OFFHAND).isEmpty(),
+            "Putrescence Cleaver granted held weapon attributes");
         checkConfigSync(settings);
+        Attribute holy = ModAttributes.HOLY_RESISTANCE.get();
+        value(player, holy, 0);
+        checkHolyDamage(player, 1);
         if (Boolean.getBoolean("elder_bosses.expectNoCurios")) {
             check(!net.minecraftforge.fml.ModList.get().isLoaded("curios"), "Curios is still loaded in absence test");
             try {
@@ -89,12 +102,34 @@ public final class CuriosEquipmentGameTest {
         charm.setStackInSlot(0, needle);
         tick(player);
         value(player, rot, 100 + settings.needleRotCapacity()); // Stack size cannot multiply the bonus.
+        value(player, holy, settings.needleHolyResistance());
+        checkHolyDamage(player, Math.pow(0.99, settings.needleHolyResistance()));
+        head.setStackInSlot(0, new ItemStack(ModItems.CIRCLET_OF_FADING_LIGHT.get()));
+        tick(player);
+        double circletResistance = settings.accessories().circletHolyResistanceBonus();
+        double combined = settings.needleHolyResistance() + circletResistance;
+        value(player, holy, combined);
+        checkHolyDamage(player, Math.pow(0.99, combined));
+        head.setStackInSlot(0, ItemStack.EMPTY);
         check(needle.getCount() == 64, "Wearing a needle consumed it");
         check(!charm.isItemValid(1, new ItemStack(ModItems.GOLDEN_NEEDLE.get())), "Duplicate needle accepted");
         check(charm.isItemValid(0, needle), "Existing slot rejected itself");
         charm.setStackInSlot(0, ItemStack.EMPTY);
         tick(player);
         value(player, rot, 100);
+        value(player, holy, 0);
+        checkHolyDamage(player, 1);
+
+        check(CurioProfile.PUTRESCENCE_CLEAVER.slot().equals("charm")
+                && CurioProfile.PUTRESCENCE_CLEAVER.bonuses(settings).isEmpty(), "Cleaver uses a triggered charm effect");
+        check(charm.isItemValid(0, cleaver) && !head.isItemValid(0, cleaver), "Cleaver slot tags");
+        charm.setStackInSlot(0, cleaver);
+        tick(player);
+        check(!charm.isItemValid(1, cleaver.copy()), "Duplicate cleaver accepted");
+        value(player, Attributes.ATTACK_DAMAGE, 1);
+        value(player, Attributes.ATTACK_SPEED, 4);
+        charm.setStackInSlot(0, ItemStack.EMPTY);
+        tick(player);
 
         ItemStack blade = new ItemStack(ModItems.CONSECRATED_PROSTHETIC_BLADE.get());
         ItemStack sword = new ItemStack(ModItems.YOUNG_LION_GREATSWORD.get());
@@ -109,6 +144,8 @@ public final class CuriosEquipmentGameTest {
         charm.setStackInSlot(1, sword);
         head.setStackInSlot(0, crown);
         tick(player);
+        value(player, holy, circletResistance);
+        checkHolyDamage(player, Math.pow(0.99, circletResistance));
         value(player, Attributes.ATTACK_SPEED, 4 * (1 + settings.accessories().bladeAttackSpeed()));
         value(player, Attributes.ATTACK_DAMAGE, 1);
         value(player, Attributes.KNOCKBACK_RESISTANCE, 0);
@@ -129,6 +166,7 @@ public final class CuriosEquipmentGameTest {
         charm.setStackInSlot(1, ItemStack.EMPTY);
         head.setStackInSlot(0, ItemStack.EMPTY);
         tick(player);
+        value(player, holy, 0);
         value(player, Attributes.ATTACK_SPEED, 4);
         value(player, Attributes.ATTACK_DAMAGE, 1);
         value(player, Attributes.KNOCKBACK_RESISTANCE, 0);
@@ -136,6 +174,7 @@ public final class CuriosEquipmentGameTest {
         value(player, Attributes.LUCK, 0);
         inventory.loadInventory(saved);
         tick(player);
+        value(player, holy, circletResistance);
         value(player, Attributes.ATTACK_DAMAGE, 1);
         value(player, Attributes.ATTACK_SPEED, 4 * (1 + settings.accessories().bladeAttackSpeed()));
 
@@ -173,15 +212,19 @@ public final class CuriosEquipmentGameTest {
     private static com.tonywww.elder_bosses.item.AccessorySettings accessoryCase(double speed, double capacity, boolean zero) {
         return new com.tonywww.elder_bosses.item.AccessorySettings(speed, 4, 50,
             zero ? java.util.List.of(0.0,0.0,0.0,0.0) : java.util.List.of(.1,.15,.2,.25), capacity,
-            zero ? 0 : .5, zero ? 0 : .15, zero ? 0 : .3, 200, 6, zero ? 0 : 1, 2, 40, zero ? 0 : .5, zero ? 0 : .05);
+            zero ? 0 : .5, zero ? 0 : .15, zero ? 0 : .3, 200, 6, zero ? 0 : 1, 2, 40, zero ? 0 : 125, zero ? 0 : .05);
     }
 
     private static EquipmentSettings expectedSettings() {
         return switch (System.getProperty("elder_bosses.equipmentConfigCase", "default")) {
             case "custom" -> new EquipmentSettings(new EquipmentSettings.Weapon(11.75, 2.25, 5000, 30),
-                new EquipmentSettings.Weapon(16.5, 1.35, 6000, 35), 70, accessoryCase(.25, 70, false), com.tonywww.elder_bosses.item.GreatRuneSettings.DEFAULT);
+                new EquipmentSettings.Weapon(16.5, 1.35, 6000, 35),
+                new EquipmentSettings.Putrescence(.8, 4.25, 7, 140, 15, 9.5, 0, 160),
+                70, 55, accessoryCase(.25, 70, false), com.tonywww.elder_bosses.item.GreatRuneSettings.DEFAULT);
             case "zero" -> new EquipmentSettings(new EquipmentSettings.Weapon(1, 0.01, 1, 0),
-                new EquipmentSettings.Weapon(1, 0.01, 1, 0), 0, accessoryCase(0, 0, true), com.tonywww.elder_bosses.item.GreatRuneSettings.DEFAULT);
+                new EquipmentSettings.Weapon(1, 0.01, 1, 0),
+                new EquipmentSettings.Putrescence(0, 1, 1, 1, 0, 2, 0, 1),
+                0, 0, accessoryCase(0, 0, true), com.tonywww.elder_bosses.item.GreatRuneSettings.DEFAULT);
             default -> EquipmentSettings.DEFAULT;
         };
     }
@@ -229,6 +272,16 @@ public final class CuriosEquipmentGameTest {
             throw new AssertionError(error);
         }
         check(!client.isAlive() && failure.get() == null, "Client snapshot lifecycle: " + failure.get());
+    }
+
+    private static void checkHolyDamage(Player player, double multiplier) {
+        var holy = new LivingHurtEvent(player, ModDamageSources.promisedConsortHoly(
+                player.level().registryAccess(), player, player), 100);
+        PlatformAccessoryEvents.incoming(holy);
+        check(Math.abs(holy.getAmount() - 100 * multiplier) < 0.00001, "Incorrect holy damage " + holy.getAmount());
+        var normal = new LivingHurtEvent(player, player.damageSources().generic(), 100);
+        PlatformAccessoryEvents.incoming(normal);
+        check(normal.getAmount() == 100, "Holy resistance changed ordinary damage");
     }
 
     private static void value(Player player, Attribute attribute, double expected) {

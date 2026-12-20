@@ -26,10 +26,34 @@ durability = 2400
 # 附魔能力 / Enchantability — 附魔台附魔能力；0关闭该武器的附魔台选项。 / Enchanting-table quality; 0 disables enchanting-table offers for this weapon.
 enchantability = 15
 
+# 融泥漩涡 / Vortex of Putrescence
+[equipment.weapons.vortex_of_putrescence]
+# 灵火伤害 / Ghostflame damage — 每次施法对同一目标只造成一次魔法伤害。 / Magic damage dealt once per target per cast.
+vortex_damage = 12.0
+# 漩涡半径 · 格 / Vortex radius · blocks — 灵火从施法位置向外扩散的最大半径。 / Maximum distance ghostflame spreads from the casting point.
+vortex_radius = 6.0
+# 缓慢时间 · tick / Slowness duration · ticks — 命中后施加缓慢II的持续时间，设为0可关闭。 / Duration of Slowness II on hit, with 0 disabling the effect.
+vortex_slow_ticks = 60
+# 施法冷却 · tick / Spell cooldown · ticks — 施放融泥漩涡后再次施法需要等待的时间。 / Time to wait before casting Vortex of Putrescence again.
+vortex_cooldown_ticks = 200
+
+# 融泥大柴刀 / Putrescence Cleaver
+[equipment.curios.putrescence_cleaver]
+# 单次斩击伤害倍率 / Damage multiplier per slash — 每次斩击按跳劈暴击触发时的攻击力计算，设为 0 可关闭。 / Each slash uses attack damage at the time of the critical hit .
+chop_damage_ratio = 0.75
+# 斩击半径 · 格 / Slash radius · blocks — 每次斩击覆盖玩家前方 90 度扇形区域的半径，单位为格。 / Radius in blocks of the 90-degree arc in front of the player.
+chop_radius = 3.5
+# 斩击间隔 · tick / Time between slashes · ticks — 相邻两次斩击之间的游戏刻数。 / Ticks between consecutive slashes.
+chop_interval_ticks = 5
+# 融泥连斩冷却 · tick / Putrescent Flurry cooldown · ticks — 第三次斩击结束后到下次可触发的游戏刻数。 / Cooldown in ticks after the third slash.
+cleaver_cooldown_ticks = 240
+
 # 金针 / Golden needle
 [equipment.curios.golden_needle]
 # 腐败容量加成 / Rot capacity bonus — 玩家基础腐败容量为100；此值直接增加容量，0关闭加成。 / Adds to the player's base scarlet rot capacity of 100; 0 disables the bonus.
 rot_capacity_bonus = 40.0
+# 圣属性抗性加成 / Holy resistance bonus — 此饰品提供的圣属性抗性点数，总抗性为 x 点时所受圣属性伤害乘以 0.99^x。 / Holy resistance points from this curio, with incoming holy damage multiplied by 0.99^x for x total points.
+holy_resistance_bonus = 30.0
 
 # 玛莲妮亚的义手刀 / Hand of Malenia
 [equipment.curios.consecrated_prosthetic_blade]
@@ -74,8 +98,8 @@ gravity_wave_slow_ticks = 40
 
 # 渐隐光冠 / Circlet of fading light
 [equipment.curios.circlet_of_fading_light]
-# 圣属性伤害减免 / Holy damage reduction — 减少圣属性标签伤害；0.50为50%，1为完全减免。 / Reduces Holy-tagged incoming damage; 0.50 means 50%, 1 means full resistance.
-holy_damage_reduction = 0.5
+# 圣属性抗性加成 / Holy resistance bonus — 此饰品提供的圣属性抗性点数，总抗性为 x 点时所受圣属性伤害乘以 0.99^x。 / Holy resistance points from this curio, with incoming holy damage multiplied by 0.99^x for x total points.
+holy_resistance_bonus = 60.0
 # 圣属性附伤比例 / Bonus Holy damage ratio — 有效近战命中附加的圣属性伤害比例，基于护甲结算前近战伤害，附伤无视护甲。 / Bonus Holy damage per successful melee hit, based on melee damage before armor; bypasses armor.
 holy_damage_ratio = 0.05
 
@@ -91,6 +115,12 @@ radahn_damage_bonus = 0.15
 rally_window_ticks = 80
 # 虚血转化比例 / Rally healing ratio — 实际造成的伤害乘此比例可转化为治疗，但不超过尚未恢复的虚血。 / Dealt health damage times this ratio can be healed, capped by remaining rally damage.
 rally_heal_ratio = 0.5
+# 虚血转换间隔 · tick / Rally conversion interval · ticks — 虚血转化为治疗后需等待此时长才能再次转化，期间造成伤害不回血；0为不限制，5tick为0.25秒。 / After rally health converts into healing, the next conversion waits this long and hits in between heal nothing; 0 removes the pause.
+rally_interval_ticks = 5
+# 每秒最大虚血转换值 / Rally healing per second — 任意1秒即20tick内可由虚血转化为治疗的上限中的固定部分，与最大生命比例部分相加。 / Flat part of the healing rally health can provide within any one second, or 20 ticks, added to the max-health share.
+rally_per_second_flat = 5.0
+# 每秒最大虚血转换值 / Rally healing per second — 每秒上限中按最大生命计算的部分，0.25表示最大生命的25%，两部分都为0时不再转化。 / Max-health share of the per-second limit; 0.25 is 25% of maximum health and both parts at 0 stop conversion.
+rally_per_second_max_health_ratio = 0.25
 # 驯服后保留生命 / Health retained on taming — 致命伤改为驯服后保留的生命值，不超过目标最大生命。 / Health retained when a lethal hit tames the target, capped by its maximum health.
 tame_health = 1.0
 # 启用致命伤驯服 / Enable lethal-hit taming — 米凯拉的大卢恩将可驯服目标的致命伤改为驯服，尊重驯服事件限制。 / Miquella's great rune replaces a tameable target's lethal hit with taming and respects tame-event vetoes.
@@ -204,10 +234,15 @@ interrupt_weight = 0.1
 recent_damage_window_ticks = 160
 # 远程格挡距离 · 格 / Ranged deflection distance · blocks — 非技能期间，攻击者到碰撞箱的三维距离达到此值时格挡伤害；弹射物格挡不受此值限制。 / Between skills, deflect damage when the attacker is at least this 3D distance from the hitbox; projectile deflection is independent of this distance.
 ranged_deflect_distance = 18.0
-# 生物对战模式 / Creature combat mode — disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。 / disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs
+# 生物对战模式 / Creature combat mode — disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。 / disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.
 creature_combat_mode = "disabled"
 # 其他生物锁定权重 / Creature target weight — 生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。 / Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority
 creature_target_weight = 0.1
+
+# 竞技场与位置 / Arena and positioning
+[malenia.arena]
+# 累计离场时限 · tick / Cumulative time outside the arena · ticks — 每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。 / Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.
+leash_grace_ticks = 60
 
 # 架势与失衡 / Stagger
 [malenia.stagger]
@@ -382,12 +417,12 @@ frost_trigger = 1.0
 
 # 猩红腐败状态 / Scarlet rot status
 [malenia.scarlet_rot]
-# 架势衰减前的等待时间 · tick / Decay delay ticks · ticks
-decay_delay_ticks = 120
-# 衰减间隔 · tick / Decay interval ticks · ticks
-decay_interval_ticks = 40
-# 每次衰减量 / Decay per interval
-decay_per_interval = 8.0
+# 首次衰减前的等待时间 · tick / Initial buildup decay delay · ticks — 每次新增积累都会重新计时，等待结束时首次扣除积累值。 / Buildup decays once when the delay ends, and each new gain restarts the delay.
+decay_delay_ticks = 200
+# 积累值衰减间隔 · tick / Buildup decay interval · ticks — 首次衰减后，每隔这段时间再次扣除积累值。 / Time between buildup reductions after the first one.
+decay_interval_ticks = 60
+# 每次衰减量 / Buildup removed per interval — 每次扣除的固定积累点数，支持小数，设为 0 关闭自然衰减。 / Enter a fixed number of points per reduction, including fractional values, or 0 to disable natural decay.
+decay_per_interval = 3.0
 # 持续时间 · tick / Duration ticks · ticks
 duration_ticks = 120
 # 伤害间隔 · tick / Damage interval ticks · ticks
@@ -415,13 +450,13 @@ flat = 0.0
 # 二阶段腐败累积 / Phase two rot buildup
 [malenia.phase_two_rot]
 # 普通刀击腐败累积 / Ordinary sword buildup
-ordinary_sword_buildup = 4.0
+ordinary_sword_buildup = 7.0
 # 重刺击腐败累积 / Heavy thrust buildup
-heavy_thrust_buildup = 8.0
+heavy_thrust_buildup = 12.0
 # 水鸟乱舞腐败累积 / Waterfowl buildup
-waterfowl_buildup = 5.0
+waterfowl_buildup = 7.0
 # 踢击腐败累积 / Kick buildup
-kick_buildup = 8.0
+kick_buildup = 12.0
 
 # 选招与连段 / Action selection and combos
 [malenia.selector]
@@ -882,11 +917,11 @@ range_multiplier = 1.5
 # 半径 · 格 / Radius · blocks
 radius = 5.5
 # 下砸腐败累积量 / Dive rot buildup
-dive_rot_buildup = 15.0
+dive_rot_buildup = 22.0
 # 爆炸腐败累积量 / Explosion rot buildup
-explosion_rot_buildup = 45.0
+explosion_rot_buildup = 55.0
 # 区域腐败累积量 / Zone rot buildup
-zone_rot_buildup = 12.0
+zone_rot_buildup = 16.0
 # 区域持续时间 · tick / Zone duration ticks · ticks
 zone_duration_ticks = 84
 # 区域伤害间隔 · tick / Zone interval ticks · ticks
@@ -937,9 +972,9 @@ range_multiplier = 1.35
 # 范围 · 格 / Range · blocks
 range = 4.0
 # 刀刃腐败累积量 / Blade rot buildup
-blade_rot_buildup = 8.0
+blade_rot_buildup = 12.0
 # 突进腐败累积量 / Burst rot buildup
-burst_rot_buildup = 24.0
+burst_rot_buildup = 32.0
 
 # 动作节奏参考 / Cadence reference
 [malenia.skills.scarlet_plunge.components]
@@ -985,7 +1020,7 @@ active_ticks = [5, 4]
 # 后摇时间 · tick / Recovery ticks · ticks — 同技能各段时间合计控制整体节奏，默认值保持基准速度。 / Combined timing sets the action cadence; defaults preserve the base speed.
 recovery_ticks = [8, 24]
 # 腐败累积量 / Rot buildup
-rot_buildup = [6.0, 9.0]
+rot_buildup = [9.0, 14.0]
 
 # 第1段 / Stage 1
 [malenia.skills.flying_slash.damage.stage1]
@@ -1016,9 +1051,9 @@ range_multiplier = 1.45
 # 分身攻击宽度 · 格 / Phantom width · blocks
 phantom_width = 1.6
 # 分身腐败累积量 / Phantom rot buildup
-phantom_rot_buildup = 8.0
+phantom_rot_buildup = 12.0
 # 下砸腐败累积量 / Dive rot buildup
-dive_rot_buildup = 12.0
+dive_rot_buildup = 18.0
 # 霸体 / Hyper armor
 hyper_armor = true
 
@@ -1066,7 +1101,7 @@ active_ticks = 8
 # 后摇时间 · tick / Recovery ticks · ticks — 同技能各段时间合计控制整体节奏，默认值保持基准速度。 / Combined timing sets the action cadence; defaults preserve the base speed.
 recovery_ticks = 22
 # 腐败累积量 / Rot buildup
-rot_buildup = 10.0
+rot_buildup = 15.0
 
 # 伤害 / Damage
 [malenia.skills.winged_sweep.damage]
@@ -1136,8 +1171,8 @@ rejoin_after_boundary_exit = false
 rejoin_after_dimension_change = true
 # 脱战半径 · 格 / Disengage radius · blocks
 disengage_radius = 72.0
-# 脱战宽限时间 · tick / Disengage grace ticks · ticks
-disengage_grace_ticks = 100
+# 累计离场时限 · tick / Cumulative time outside the arena · ticks — 每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。 / Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.
+disengage_grace_ticks = 60
 # 脱战时动作处理 / Disengage behavior — cancel_and_freeze: 中断动作后冻结；finish_action_then_freeze: 完成当前动作后冻结；continue: 继续行动。 / cancel_and_freeze; finish_action_then_freeze; continue
 disengage_behavior = "finish_action_then_freeze"
 # 恢复战斗时冷却处理 / Cooldown resume policy — freeze: 冻结冷却；elapse: 冷却继续流逝；clear: 清除。 / freeze; elapse; clear
@@ -1212,7 +1247,7 @@ target_unregistered_players = true
 target_creative_players = false
 # 允许创造模式玩家参战 / Creative players can join
 creative_players_can_join = false
-# 生物对战模式 / Creature combat mode — disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。 / disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs
+# 生物对战模式 / Creature combat mode — disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。 / disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.
 creature_combat_mode = "disabled"
 # 攻击可命中目标规则 / Attack target policy — players_only: 仅玩家；players_and_owned: 玩家及其所属实体；all_living: 全部生物。 / players_only; players_and_owned; all_living
 attack_target_policy = "all_living"
@@ -1378,8 +1413,8 @@ range_percent = 100.0
 simple_ranges = true
 # 重复命中间隔 · tick / Repeat contact interval · ticks — 同段接触免疫时长，默认10tick即0.5秒；进入下一段提前清除。 / Contact immunity within a segment; 10 ticks is 0.5 seconds, cleared early on the next segment.
 segment_immunity_ticks = 10.0
-# 地面预警提前时间 · tick / Warning lead ticks · ticks — 全部技能共用的预警提前量，默认5tick。 / Shared warning lead for all skills, default 5 ticks.
-warning_lead_ticks = 5.0
+# 地面预警提前时间 · tick / Warning lead ticks · ticks — 近战、分身和弹丸发射默认提前 14 tick 预警，最长不超过实际前摇。 / Melee attacks, phantoms and projectile launches give 14 ticks of warning by default, limited by the actual windup.
+warning_lead_ticks = 14.0
 
 # light_of_miquella / light_of_miquella
 [promised_consort.skills.entries.light_of_miquella]
@@ -5202,8 +5237,12 @@ intervalCreateTimeMax = 0.0
 [promised_consort.skills.bleed]
 # 触发阈值 / Threshold
 threshold = 100.0
-# 每秒衰减量 / Decay per second
-decay_per_second = 5.0
+# 首次衰减前的等待时间 · tick / Initial buildup decay delay · ticks — 每次新增积累都会重新计时，等待结束时首次扣除积累值。 / Buildup decays once when the delay ends, and each new gain restarts the delay.
+decay_delay_ticks = 200
+# 积累值衰减间隔 · tick / Buildup decay interval · ticks — 首次衰减后，每隔这段时间再次扣除积累值。 / Time between buildup reductions after the first one.
+decay_interval_ticks = 60
+# 每次衰减量 / Buildup removed per interval — 每次扣除的固定积累点数，支持小数，设为 0 关闭自然衰减。 / Enter a fixed number of points per reduction, including fractional values, or 0 to disable natural decay.
+decay_per_interval = 3.0
 # 每次脉冲累积量 / Buildup per pulse
 buildup_per_pulse = 4.0
 # 持续时间 · tick / Duration ticks · ticks
@@ -5230,3 +5269,392 @@ foot_clearance = 0.04
 [promised_consort.debug]
 # 播报技能 / Announce skills — 在聊天栏播报技能开始和结束。 / Announce skill starts and endings in chat.
 action_broadcast = false
+
+# 基础属性 · 重启生效 / Base attributes · Restart required
+[mounted_trial.attributes]
+# 基础生命值 / Base health — 骑士的基础最大生命值。 / The knight's base maximum health.
+base_health = 1100.0
+# 攻击伤害 / Attack damage — 分段伤害公式使用的基础攻击力。 / Base attack damage for the per-strike damage formulas.
+attack_damage = 18.0
+# 移动速度 / Movement speed — 控制常规追击速度，技能位移独立计算。 / Controls pursuit speed outside of skill movement.
+movement_speed = 0.62
+# 追踪距离 · 格 / Follow range · blocks — 限制生物索敌距离，战斗场地边界独立计算。 / Limits creature targeting distance independently of the arena boundary.
+follow_range = 128.0
+# 击退抗性 / Knockback resistance — 0 表示无击退抗性，1 表示完全抵抗普通击退。 / Ranges from no resistance at 0 to full resistance to ordinary knockback at 1.
+knockback_resistance = 0.85
+# 护甲 / Armor — 骑士的基础护甲值。 / The knight's base armor points.
+armor = 12.0
+# 盔甲韧性 / Armor toughness — 降低高伤害单次攻击对护甲减伤的影响。 / Helps armor retain its effectiveness against heavy hits.
+armor_toughness = 5.0
+
+# 融泥骑士 / Putrescent Knight
+[mounted_trial]
+# 生物对战模式 / Creature combat mode — disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。 / disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.
+creature_combat_mode = "disabled"
+# 其他生物锁定权重 / Creature target weight — 生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。 / Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority
+creature_target_weight = 0.1
+# 累计离场时限 · tick / Cumulative time outside the arena · ticks — 每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。 / Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.
+disengage_grace_ticks = 60
+# 区块卸载时重置战斗 / Reset fight on chunk unload — 重新加载石棺大洞时重置存活骑士的战斗状态，关闭时保留生命值和阶段。 / Reset the living knight when the fissure reloads, or disable to retain health and phase.
+unload_resets_fight = true
+# 韧性容量占最大生命比例 / Stagger threshold as a fraction of maximum health — 最大生命乘以此比例得到韧性容量，数值越小越容易失衡。 / Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.
+stagger_capacity_ratio = 0.16
+# 失衡持续时间 · tick / Stagger duration · ticks — 失衡后留给玩家反击的时间，包含最后10 tick的起身动作。 / Time available to counterattack, including the final 10 ticks of the recovery motion.
+stagger_duration_ticks = 50
+# 起身后失衡保护时间 · tick / Stagger immunity after recovery · ticks — 起身后暂时免疫再次失衡，仍会受到伤害。 / Prevents repeated stagger after recovery while still allowing damage.
+stagger_immunity_ticks = 80
+# 脉冲解锁生命比例 / Pulse unlock health fraction — 剩余生命比例首次降至该值或更低时解锁脉冲波。 / Unlocks the pulse when the remaining health fraction first reaches or falls below this value.
+phase_health_ratio = 0.65
+# 总伤害倍率 / Overall damage multiplier — 调整融泥骑士与融泥马造成的伤害，设为0可无伤练习。 / Scales damage dealt by both the Putrescent Knight and Putrescent Steed, with zero allowing harmless practice.
+damage_multiplier = 1.0
+# 灵火选招概率 / Ghostflame selection chance — 二阶段满足条件时尝试灵火招式的概率，0 仍保留转阶段的脉冲波。 / Chance to try a ghostflame skill when eligible in phase two, with 0 preserving the phase transition pulse.
+magic_chance = 0.3
+# 人马分袭冷却 · tick / Split charge cooldown · ticks — 两次人马分袭开始之间的最短间隔，长短连段共用。 / Minimum time between split charge starts, shared by both short and long sequences.
+split_cooldown_ticks = 300
+# 脉冲波冷却 · tick / Pulse cooldown · ticks — 两次脉冲招式开始之间的最短间隔，不改变同一招内的波次间隔。 / Minimum time between pulse casts without changing the spacing of waves in a cast.
+pulse_cooldown_ticks = 480
+# 回旋掷刀冷却 · tick / Returning cleaver cooldown · ticks — 两次回旋掷刀开始之间的最短间隔，去程和返程属于同一招。 / Minimum time between returning cleaver throws, each including the outgoing and returning arcs.
+relay_cooldown_ticks = 180
+# 融泥漩冷却 · tick / Vortex of Putrescence cooldown · ticks — 两次融泥漩起手之间的最短间隔，骑士先旋身泼洒融泥，再让蓝火向内回卷。 / Minimum time between casts of Vortex of Putrescence, in which the knight spins to scatter putrescence before the ghostflame sweeps inward.
+undertow_cooldown_ticks = 260
+# 裂扇冷却 · tick / Split fan cooldown · ticks — 两次裂扇开始之间的最短间隔，两道外扩弧波之间留有安全通道。 / Minimum time between casts of the two outward arcs with a safe lane down the middle.
+fan_cooldown_ticks = 145
+# 横扫连段冷却 · tick / Sweep combo cooldown · ticks — 鞍侧横扫、反扫与追斩共用，连段中的派生可以继续出手。 / Shared by mounted sweep, backswing and pursuit slash without stopping follow-ups in the current combo.
+sweep_cooldown_ticks = 70
+# 掠斩冷却 · tick / Gliding slash cooldown · ticks — 贴地掠斩与回切的各个变招共用，已开始的连段可以继续。 / Shared by all gliding slash and cutback variants without interrupting the current combo.
+glide_cooldown_ticks = 105
+# 马首喷泥冷却 · tick / Mud spray cooldown · ticks — 两次马首喷泥起手之间的最短间隔。 / Minimum time between mud spray starts.
+spit_cooldown_ticks = 105
+# 重劈冷却 · tick / Slam cooldown · ticks — 立马重劈、延迟重砸与追击砸地共用，冷却中无法派生延迟重砸。 / Shared by rearing slam, delayed crush and pursuit slam, also gating the delayed crush follow-up.
+slam_cooldown_ticks = 130
+# 反侧扫冷却 · tick / Counter cooldown · ticks — 短反侧扫、大幅反侧扫与反向横扫共用。 / Shared by short counters, wide counters and reverse sweeps.
+counter_cooldown_ticks = 74
+# 追身钩斩冷却 · tick / Hook slash cooldown · ticks — 两次追身钩斩起手之间的最短间隔。 / Minimum time between hook slash starts.
+hook_cooldown_ticks = 76
+# 双切突围冷却 · tick / Breakout cooldown · ticks — 双切突围与回身切入共用，已开始的连段可以继续。 / Shared by breakout and reentry without interrupting the current combo.
+breakout_cooldown_ticks = 145
+# 盘身三斩冷却 · tick / Whirl cooldown · ticks — 从盘身三斩起手计算，三刀之间的节奏保持不变。 / Starts on the first windup and preserves the timing between all three slashes.
+whirl_cooldown_ticks = 170
+# 环绕与后撤冷却 · tick / Orbit and retreat cooldown · ticks — 环绕与后撤共用，转身不受影响。 / Shared by orbit and retreat without affecting turns.
+orbit_cooldown_ticks = 35
+# 突进掷刀冷却 · tick / Rushing cleaver throw cooldown · ticks — 两次突进掷刀起手之间的最短间隔，掷刀与随后的踏击算作同一招。 / Minimum time between rushing cleaver throws, each including the follow-up stomp.
+rush_throw_cooldown_ticks = 220
+# 落蹄震泥冷却 · tick / Hoof stomp cooldown · ticks — 两次单独施放落蹄震泥之间的最短间隔。 / Minimum time between standalone hoof stomps.
+stomp_cooldown_ticks = 100
+# 启用冻伤积累 / Enable frost buildup — 开启时，脉冲波、融泥漩和裂扇只有造成实际生命损失才积累冻伤。 / Pulse waves, Vortex of Putrescence and split fans build up frost only when the target loses health.
+frost_enabled = true
+# 冻伤触发阈值 / Frost threshold — 冻伤积累达到该值时清空积累并施加原版缓慢 I。 / Reaching this amount clears frost buildup and applies vanilla Slowness I.
+frost_threshold = 100
+# 脉冲波冻伤积累 / Frost per pulse wave — 每道脉冲波造成生命损失时增加的冻伤值。 / Frost added each time a pulse wave removes health.
+pulse_frost = 34
+# 融泥漩冻伤积累 / Frost per Vortex of Putrescence hit — 融泥漩造成生命损失时增加的冻伤值。 / Frost added when Vortex of Putrescence removes health.
+undertow_frost = 40
+# 裂扇冻伤积累 / Frost per split fan hit — 裂扇造成生命损失时增加的冻伤值。 / Frost added when the split fan removes health.
+fan_frost = 22
+# 冻伤首次衰减前的等待时间 · tick / Initial frost decay delay · ticks — 等待结束时首次扣除冻伤积累值，每次增加冻伤都会重新计时。 / Frost decays once when the delay ends, and each new gain restarts the delay.
+frost_decay_delay_ticks = 200
+# 冻伤衰减间隔 · tick / Frost decay interval · ticks — 首次衰减后，每隔这段时间再次扣除冻伤积累值。 / Time between frost reductions after the first one.
+frost_decay_interval_ticks = 60
+# 每次冻伤衰减量 / Frost removed per interval — 每次扣除的固定冻伤点数，只接受整数，设为 0 关闭自然衰减。 / Enter a whole number of frost points per reduction or 0 to disable natural decay.
+frost_decay_per_interval = 3
+# 冻伤缓慢持续时间 · tick / Frost slowness duration · ticks — 冻伤触发后原版缓慢 I 的持续时间。 / Duration of vanilla Slowness I when frost reaches the threshold.
+frost_slow_ticks = 60
+# 冻伤积累保护时间 · tick / Frost buildup immunity · ticks — 冻伤触发后暂停积累的时间，期间仍会受到伤害。 / Time after frost triggers when further buildup is blocked but attacks still deal damage.
+frost_immunity_ticks = 100
+
+# 技能命中范围 / Skill hitboxes
+[mounted_trial.hitboxes]
+# 物理攻击高度 · 格 / Physical attack height · blocks — 从目标下方地面算起的最大命中高度。找不到地面时以骑士或坐骑的脚底为准。喷泥和蓝火单独设置。 / Maximum hit height above the ground under the target. Over gaps, use the knight's or steed's foot level. Mud spray and ghostflame have separate heights.
+physical_height = 4.6
+# 马首喷泥高度 · 格 / Steed's mud spray height · blocks — 从目标下方地面算起的喷泥最大命中高度。找不到地面时以骑士的脚底为准。 / Maximum mud spray hit height above the ground under the target. Over gaps, use the knight's foot level.
+spit_height = 2.5
+# 鞍侧横扫半径 · 格 / Mounted sweep radius · blocks — 从骑士到扇形攻击外缘的水平距离。延迟重砸的起手横扫共用此值。 / Horizontal distance from the knight to the outer edge of the arc. The delayed crush opens with a sweep using this setting.
+sweep_radius = 10.8
+# 鞍侧横扫半角 · 度 / Mounted sweep half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。延迟重砸的起手横扫共用此值。 / Angle from the attack centerline to one edge. Double it for the total arc. The delayed crush opens with a sweep using this setting.
+sweep_half_angle = 78.0
+# 反扫半径 · 格 / Backswing radius · blocks — 从骑士到扇形攻击外缘的水平距离。 / Horizontal distance from the knight to the outer edge of the arc.
+backswing_radius = 11.0
+# 反扫半角 · 度 / Backswing half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+backswing_half_angle = 88.0
+# 追斩半径 · 格 / Pursuit slash radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+chase_radius = 4.2
+# 立马重劈半径 · 格 / Rearing slam radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+slam_radius = 3.0
+# 立马重劈前伸距离 · 格 / Rearing slam reach · blocks — 从骑士到直线攻击终点的距离，末端的圆形判定另计半径。 / Distance from the knight to the end of the attack line, before the rounded tip.
+slam_reach = 13.0
+# 延迟重砸半径 · 格 / Delayed crush radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。仅影响第二击。 / Hit radius on either side of the attack path. The full width is twice this value. Applies only to the second strike.
+crush_radius = 4.3
+# 延迟重砸前伸距离 · 格 / Delayed crush reach · blocks — 从骑士到直线攻击终点的距离，末端的圆形判定另计半径。仅影响第二击。 / Distance from the knight to the end of the attack line, before the rounded tip. Applies only to the second strike.
+crush_reach = 13.5
+# 短反侧扫半径 · 格 / Short counter radius · blocks — 从骑士到扇形攻击外缘的水平距离。 / Horizontal distance from the knight to the outer edge of the arc.
+counter_radius = 8.4
+# 短反侧扫半角 · 度 / Short counter half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+counter_half_angle = 94.0
+# 大幅反侧扫半径 · 格 / Wide counter radius · blocks — 从骑士到扇形攻击外缘的水平距离。 / Horizontal distance from the knight to the outer edge of the arc.
+wide_counter_radius = 12.4
+# 大幅反侧扫半角 · 度 / Wide counter half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+wide_counter_half_angle = 115.0
+# 贴地掠斩半径 · 格 / Gliding slash radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+glide_radius = 4.1
+# 回切半径 · 格 / Cutback radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+cutback_radius = 3.9
+# 追身钩斩半径 · 格 / Hook slash radius · blocks — 从骑士到扇形攻击外缘的水平距离。 / Horizontal distance from the knight to the outer edge of the arc.
+hook_radius = 10.5
+# 追身钩斩半角 · 度 / Hook slash half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+hook_half_angle = 110.0
+# 马首喷泥半径 · 格 / Steed's mud spray radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+spit_radius = 2.5
+# 马首喷泥前伸距离 · 格 / Steed's mud spray reach · blocks — 从骑士到直线攻击终点的距离，末端的圆形判定另计半径。 / Distance from the knight to the end of the attack line, before the rounded tip.
+spit_reach = 38.0
+# 双切突围半径 · 格 / Breakout slash radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+breakout_radius = 4.0
+# 回身切入半径 · 格 / Reentry slash radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+reentry_radius = 4.2
+# 盘身三斩 · 首斩半径 · 格 / Whirl · First slash radius · blocks — 从骑士到扇形攻击外缘的水平距离。 / Horizontal distance from the knight to the outer edge of the arc.
+whirl_first_radius = 10.5
+# 盘身三斩 · 首斩半角 · 度 / Whirl · First slash half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+whirl_first_half_angle = 110.0
+# 盘身三斩 · 次斩半径 · 格 / Whirl · Second slash radius · blocks — 从骑士到扇形攻击外缘的水平距离。 / Horizontal distance from the knight to the outer edge of the arc.
+whirl_second_radius = 11.5
+# 盘身三斩 · 次斩半角 · 度 / Whirl · Second slash half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+whirl_second_half_angle = 135.0
+# 盘身三斩 · 终斩半径 · 格 / Whirl · Final slash radius · blocks — 从骑士到扇形攻击外缘的水平距离。 / Horizontal distance from the knight to the outer edge of the arc.
+whirl_finish_radius = 12.6
+# 盘身三斩 · 终斩半角 · 度 / Whirl · Final slash half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+whirl_finish_half_angle = 100.0
+# 人马分袭 · 跃砸半径 · 格 / Split charge · Landing radius · blocks — 从落点向四周扩散的圆形伤害范围半径。 / Radius of the circular damage area around the impact point.
+split_impact_radius = 7.0
+# 人马分袭 · 翻滚半径 · 格 / Split charge · Roll radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+roll_radius = 4.5
+# 人马分袭 · 马匹冲锋半径 · 格 / Split charge · Steed rush radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+charge_radius = 3.2
+# 人马分袭 · 收尾横扫半径 · 格 / Split charge · Final sweep radius · blocks — 从骑士到扇形攻击外缘的水平距离。 / Horizontal distance from the knight to the outer edge of the arc.
+finish_radius = 11.2
+# 人马分袭 · 收尾横扫半角 · 度 / Split charge · Final sweep half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+finish_half_angle = 80.0
+# 回旋掷刀 · 去程半径 · 格 / Cleaver throw · Outbound radius · blocks — 飞行中刀轮的球形命中半径，去程和返程可分别调整。 / Hit radius around the flying cleaver. Outbound and return passes are independent.
+outbound_radius = 2.2
+# 回旋掷刀 · 返程半径 · 格 / Cleaver throw · Return radius · blocks — 飞行中刀轮的球形命中半径，去程和返程可分别调整。 / Hit radius around the flying cleaver. Outbound and return passes are independent.
+returning_radius = 2.1
+# 突进掷刀半径 · 格 / Rushing cleaver throw radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+rush_throw_radius = 4.0
+# 落蹄震泥半径 · 格 / Hoof stomp radius · blocks — 从落点向四周扩散的圆形伤害范围半径。 / Radius of the circular damage area around the impact point.
+stomp_radius = 6.25
+# 追击砸地半径 · 格 / Pursuit slam radius · blocks — 攻击路径两侧的命中半径，完整宽度是该值的两倍。 / Hit radius on either side of the attack path. The full width is twice this value.
+punish_radius = 3.6
+# 追击砸地前伸距离 · 格 / Pursuit slam reach · blocks — 从骑士到直线攻击终点的距离，末端的圆形判定另计半径。 / Distance from the knight to the end of the attack line, before the rounded tip.
+punish_reach = 14.5
+# 脉冲波波带宽度 · 格 / Pulse wave wave width · blocks — 沿蓝火传播方向测量的整条伤害带宽度。 / Full width of the damaging band along the direction of wave travel.
+pulse_width = 2.2
+# 脉冲波高度 · 格 / Pulse wave height · blocks — 蓝火从目标脚下地面算起的命中高度，增大后更难跳过。 / Ghostflame hit height above local ground. Taller flames are harder to jump over.
+pulse_height = 0.9
+# 融泥漩波带宽度 · 格 / Vortex of Putrescence wave width · blocks — 沿蓝火传播方向测量的整条伤害带宽度。 / Full width of the damaging band along the direction of wave travel.
+undertow_width = 2.3
+# 融泥漩高度 · 格 / Vortex of Putrescence height · blocks — 蓝火从目标脚下地面算起的命中高度，增大后更难跳过。 / Ghostflame hit height above local ground. Taller flames are harder to jump over.
+undertow_height = 0.9
+# 融泥漩安全缺口半角 · 度 / Vortex safe gap half-angle · degrees — 从缺口中心线到任一侧边缘的角度，增大会扩大安全缺口。 / Angle from the center of the safe gap to either edge. Higher values widen the gap.
+undertow_gap_half_angle = 22.5
+# 裂扇波带宽度 · 格 / Split fan wave width · blocks — 沿蓝火传播方向测量的整条伤害带宽度。 / Full width of the damaging band along the direction of wave travel.
+fan_width = 2.1
+# 裂扇高度 · 格 / Split fan height · blocks — 蓝火从目标脚下地面算起的命中高度，增大后更难跳过。 / Ghostflame hit height above local ground. Taller flames are harder to jump over.
+fan_height = 0.9
+# 裂扇半角 · 度 / Split fan half-angle · degrees — 从攻击中线到一侧的角度，完整扇形角度是该值的两倍。 / Angle from the attack centerline to one edge. Double it for the total arc.
+fan_half_angle = 70.0
+# 裂扇安全通道半宽 · 格 / Split fan safe lane half-width · blocks — 从中线到一侧蓝火边缘的距离，完整通道宽度是该值的两倍。 / Distance from the centerline to either flame edge. The full safe lane is twice this wide.
+fan_channel_half_width = 2.5
+
+# 鞍侧横扫 / Mounted sweep
+[mounted_trial.damage.sweep]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.7
+
+# 反扫 / Backswing
+[mounted_trial.damage.backswing]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.78
+
+# 追斩 / Pursuit slash
+[mounted_trial.damage.chase]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.86
+
+# 立马重劈 / Rearing slam
+[mounted_trial.damage.slam]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 3.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 1.12
+
+# 延迟重砸 / Delayed crush
+[mounted_trial.damage.crush]
+# 固定伤害加值 / Flat — 整招固定伤害，起手横扫取 40%，后续重砸取 60%。 / The opening sweep uses 40% of the total flat damage and the finishing slam uses 60%.
+flat = 4.0
+# 攻击力系数 / Attack ratio — 整招攻击力系数，起手横扫取 40%，后续重砸取 60%。 / The opening sweep uses 40% of the attack ratio and the finishing slam uses 60%.
+attack_ratio = 1.25
+
+# 短反侧扫 / Short counter
+[mounted_trial.damage.counter]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.62
+
+# 大幅反侧扫 / Wide counter
+[mounted_trial.damage.wide_counter]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.9
+
+# 贴地掠斩 / Gliding slash
+[mounted_trial.damage.glide]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.85
+
+# 回切 / Cutback
+[mounted_trial.damage.cutback]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.72
+
+# 追身钩斩 / Hook slash
+[mounted_trial.damage.hook]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.74
+
+# 马首喷泥 / Steed's mud spray
+[mounted_trial.damage.spit]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.57
+
+# 双切突围 / Breakout slash
+[mounted_trial.damage.breakout]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.65
+
+# 回身切入 / Reentry slash
+[mounted_trial.damage.reentry]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.86
+
+# 盘身三斩 · 首斩 / Whirl · First slash
+[mounted_trial.damage.whirl_first]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.58
+
+# 盘身三斩 · 次斩 / Whirl · Second slash
+[mounted_trial.damage.whirl_second]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.64
+
+# 盘身三斩 · 终斩 / Whirl · Final slash
+[mounted_trial.damage.whirl_finish]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 3.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.96
+
+# 人马分袭 · 跃砸 / Split charge · Landing
+[mounted_trial.damage.split_impact]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 3.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 1.08
+
+# 人马分袭 · 翻滚 / Split charge · Roll
+[mounted_trial.damage.roll]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.55
+
+# 人马分袭 · 马匹冲锋 / Split charge · Steed rush
+[mounted_trial.damage.charge]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.7
+
+# 人马分袭 · 收尾横扫 / Split charge · Final sweep
+[mounted_trial.damage.finish]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.92
+
+# 脉冲波 / Pulse wave
+[mounted_trial.damage.pulse]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.75
+
+# 融泥漩 / Vortex of Putrescence
+[mounted_trial.damage.undertow]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.82
+
+# 裂扇 / Split fan
+[mounted_trial.damage.fan]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.66
+
+# 回旋掷刀 · 去程 / Cleaver throw · Outbound
+[mounted_trial.damage.outbound]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.82
+
+# 回旋掷刀 · 返程 / Cleaver throw · Return
+[mounted_trial.damage.returning]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 1.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.58
+
+# 突进掷刀 / Rushing cleaver throw
+[mounted_trial.damage.rush_throw]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.82
+
+# 落蹄震泥 / Hoof stomp
+[mounted_trial.damage.stomp]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 2.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 0.83
+
+# 追击砸地 / Pursuit slam
+[mounted_trial.damage.punish]
+# 固定伤害加值 / Flat — 计算攻击力加成后增加的伤害，仍受总伤害倍率影响。 / Added to scaled attack damage before the overall damage multiplier.
+flat = 3.0
+# 攻击力系数 / Attack ratio — 1 表示融泥骑士当前攻击力的 100%。 / 1 uses 100% of the knight's current attack damage.
+attack_ratio = 1.05

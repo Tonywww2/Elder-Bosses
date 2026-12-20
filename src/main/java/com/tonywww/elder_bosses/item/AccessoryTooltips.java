@@ -32,7 +32,6 @@ public final class AccessoryTooltips {
             line(lines, "gravity_damage", number(settings.gravityRadius()), number(settings.gravityDamageRatio() * 100));
             line(lines, "gravity_slow", settings.gravitySlowLevel(), number(settings.gravitySlowTicks() / 20.0));
         } else if (stack.is(ModItems.CIRCLET_OF_FADING_LIGHT.get())) {
-            line(lines, "holy_resistance", number(settings.circletHolyResistance() * 100));
             line(lines, "holy_damage", number(settings.circletHolyDamageRatio() * 100));
         } else return;
     }

@@ -1,5 +1,7 @@
 package com.tonywww.elder_bosses.client.hud;
 
+import com.tonywww.elder_bosses.client.ClientMountedTrials;
+
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -16,14 +18,30 @@ public final class ElderBossesHudRenderer {
     private static final int STAGGER_BACKGROUND_COLOR = 0xC0433626;
     private static final int STAGGER_FILL_COLOR = 0xFFD2B978;
     private static final int STAGGER_TICK_COLOR = 0xFF9A7B49;
+    private static final int STAGGER_PROTECTED_COLOR = 0xFF8ECAFF;
+    private static final int FIRST_BAR_Y = 12;
+    private static final int STAGGER_OFFSET = 7;
+    private static int snapshotBarY = FIRST_BAR_Y;
     private static final int SUBTITLE_BACKGROUND_COLOR = 0xA01A1517;
     private static final int SUBTITLE_TEXT_COLOR = 0xD9D0B5;
     private static final int BOSS_BAR_WIDTH = 182;
     private static final int SUBTITLE_MAX_WIDTH = 320;
     private static final int ROT_WIDTH = 182;
     private static final int ROT_HEIGHT = 20;
+    private static final int FROST_WIDTH = 132;
+    private static final int METER_GAP = 12;
+    private static final Component FROST_LABEL = Component.translatable("hud.elder_bosses.frost_buildup");
 
     private ElderBossesHudRenderer() {
+    }
+
+    /** Each knight follows its own vanilla bar. Keep the other bosses' shared HUD off those rows. */
+    public static void renderKnightStagger(GuiGraphics graphics, int x, int y, int increment,
+                                           float ratio, boolean protectedFromStagger) {
+        if (snapshotBarY == y) snapshotBarY += increment;
+        int width = Math.min(BOSS_BAR_WIDTH, graphics.guiWidth() - 24);
+        renderStagger(graphics, x + (BOSS_BAR_WIDTH - width) / 2, y + STAGGER_OFFSET, width,
+                ElderBossesHudModel.StaggerMeter.visible(ratio), protectedFromStagger);
     }
 
     public static void render(
@@ -32,28 +50,31 @@ public final class ElderBossesHudRenderer {
             int screenHeight,
             long gameTime
     ) {
+        int barY = snapshotBarY;
+        snapshotBarY = FIRST_BAR_Y;
         if (screenWidth <= 0 || screenHeight <= 0) {
             return;
         }
 
         ElderBossesHudModel model = ElderBossesHudModel.capture(gameTime);
-        renderStagger(graphics, screenWidth, model.stagger());
-        renderSubtitle(graphics, screenWidth, screenHeight, model.subtitle());
-        renderRot(graphics, screenWidth, screenHeight, gameTime, model.rot());
+        int width = Math.min(BOSS_BAR_WIDTH, screenWidth - 24);
+        renderStagger(graphics, (screenWidth - width) / 2, barY + STAGGER_OFFSET, width, model.stagger(), false);
+        int meterTop = renderMeters(graphics, screenWidth, screenHeight, model.rot(), ClientMountedTrials.frostProgress());
+        renderSubtitle(graphics, screenWidth, screenHeight, model.subtitle(), meterTop);
+        MountedThreat threat = ClientMountedTrials.threat();
+        if (threat != null) threat.render(graphics, screenWidth, screenHeight);
     }
 
     private static void renderStagger(
             GuiGraphics graphics,
-            int screenWidth,
-            ElderBossesHudModel.StaggerMeter meter
+            int x, int y, int width,
+            ElderBossesHudModel.StaggerMeter meter,
+            boolean protectedFromStagger
     ) {
-        int width = Math.min(BOSS_BAR_WIDTH, screenWidth - 24);
         if (!meter.visible() || width < 40) {
             return;
         }
 
-        int x = (screenWidth - width) / 2;
-        int y = 19;
         graphics.fill(x, y, x + width, y + 3, STAGGER_BACKGROUND_COLOR);
         int fillWidth = (int) Math.round((width - 2) * meter.ratio());
         if (fillWidth > 0) {
@@ -61,23 +82,42 @@ public final class ElderBossesHudRenderer {
         }
         for (int index = 1; index < 4; index++) {
             int tickX = x + width * index / 4;
-            graphics.fill(tickX, y + 1, tickX + 1, y + 2, STAGGER_TICK_COLOR);
+            graphics.fill(tickX, y + 1, tickX + 1, y + 2,
+                    protectedFromStagger ? STAGGER_PROTECTED_COLOR : STAGGER_TICK_COLOR);
         }
     }
 
-    private static void renderRot(
-            GuiGraphics graphics,
-            int screenWidth,
-            int screenHeight,
-            long gameTime,
-            ElderBossesHudModel.RotMeter meter
-    ) {
-        if (!meter.visible() || screenWidth < ROT_WIDTH + 8 || screenHeight < ROT_HEIGHT + 8) {
-            return;
-        }
+    /** Share one row where both titles fit, reserving the space above it for dialogue. */
+    private static int renderMeters(GuiGraphics graphics, int screenWidth, int screenHeight,
+                                    ElderBossesHudModel.RotMeter rot, float frost) {
+        boolean showRot = rot.visible() && screenWidth >= ROT_WIDTH + 8 && screenHeight >= ROT_HEIGHT + 8;
+        boolean showFrost = frost > 0 && screenWidth >= 132 && screenHeight >= 144;
+        if (!showRot && !showFrost) return screenHeight;
 
-        int width = Math.min(182, screenWidth - 24);
-        int x = (screenWidth - width) / 2, y = Math.max(14, screenHeight - 76);
+        int rotWidth = Math.min(ROT_WIDTH, screenWidth - 24);
+        int frostWidth = Math.min(FROST_WIDTH, screenWidth - 24);
+        int rotX = (screenWidth - rotWidth) / 2;
+        int frostX = (screenWidth - frostWidth) / 2;
+        int y = Math.max(14, screenHeight - (showFrost ? 80 : 76));
+        int frostY = y;
+        if (showRot && showFrost) {
+            int available = screenWidth - 24 - METER_GAP;
+            if (available >= 216) {
+                frostWidth = Math.min(frostWidth, available / 2);
+                rotWidth = Math.min(rotWidth, available - frostWidth);
+                rotX = (screenWidth - rotWidth - METER_GAP - frostWidth) / 2;
+                frostX = rotX + rotWidth + METER_GAP;
+            } else {
+                frostY -= 24;
+            }
+        }
+        if (showRot) renderRot(graphics, rotX, y, rotWidth, rot);
+        if (showFrost) renderFrost(graphics, frostX, frostY, frostWidth, frost);
+        return frostY - 11;
+    }
+
+    private static void renderRot(GuiGraphics graphics, int x, int y, int width,
+                                  ElderBossesHudModel.RotMeter meter) {
         double ratio = meter.active() ? meter.activeRemainingRatio() : meter.buildupRatio();
         int fill = (int) Math.round((width - 4) * ratio);
         graphics.fill(x - 1, y - 1, x + width + 1, y + 9, 0xE0100B10);
@@ -94,11 +134,34 @@ public final class ElderBossesHudRenderer {
                 x, y - 11, meter.active() ? 0xFFFF9472 : 0xFFE9C7B0, true);
     }
 
+    private static void renderFrost(GuiGraphics graphics, int x, int y, int width, float ratio) {
+        // Stepped ice frame, pale upper edge and a one-pixel glint at the advancing tip.
+        int tip = x + 2 + Math.max(1, Math.round((width - 4) * ratio));
+        graphics.fill(x - 1, y, x + width + 1, y + 8, 0xE008111D);
+        graphics.fill(x, y - 1, x + width, y + 9, 0xE008111D);
+        graphics.fill(x, y + 1, x + width, y + 7, 0xFF6495AF);
+        graphics.fill(x + 1, y, x + width - 1, y + 8, 0xFF85B1CA);
+        graphics.fill(x + 1, y + 1, x + width - 1, y + 7, 0xFF13283D);
+        graphics.fill(x + 2, y + 2, tip, y + 6, 0xFF429ED4);
+        graphics.fill(x + 2, y + 2, tip, y + 3, 0xFFA7EDFF);
+        graphics.fill(tip - 1, y + 1, tip, y + 7, 0xFFF0FDFF);
+
+        int cy = y - 8;
+        graphics.fill(x + 4, cy - 4, x + 5, cy + 5, 0xFFE6FBFF);
+        graphics.fill(x, cy, x + 9, cy + 1, 0xFFE6FBFF);
+        for (int side = -1; side <= 1; side += 2) {
+            graphics.fill(x + 2, cy + 2 * side, x + 3, cy + 2 * side + 1, 0xFF8FDFFF);
+            graphics.fill(x + 6, cy + 2 * side, x + 7, cy + 2 * side + 1, 0xFF8FDFFF);
+        }
+        graphics.drawString(Minecraft.getInstance().font, FROST_LABEL, x + 12, y - 11, 0xFFC5F0FF, true);
+    }
+
     private static void renderSubtitle(
             GuiGraphics graphics,
             int screenWidth,
             int screenHeight,
-            ElderBossesHudModel.Subtitle subtitle
+            ElderBossesHudModel.Subtitle subtitle,
+            int meterTop
     ) {
         int maxWidth = Math.min(SUBTITLE_MAX_WIDTH, screenWidth - 32);
         if (!subtitle.visible() || maxWidth < 40 || screenHeight < 80) {
@@ -114,6 +177,12 @@ public final class ElderBossesHudRenderer {
         int totalHeight = lines.size() * lineHeight + 8;
         int baseY = Math.min(screenHeight - 86, Math.max(30, screenHeight * 7 / 10));
         int y = baseY - totalHeight / 2;
+        if (y + totalHeight > meterTop) {
+            y = meterTop - totalHeight;
+            if (y - 4 < screenHeight / 2 + 10) {
+                y = Math.max(30, screenHeight / 2 - 10 - totalHeight);
+            }
+        }
         int alpha = (int) Math.round(255.0 * subtitle.opacity());
         int background = alpha << 24 | SUBTITLE_BACKGROUND_COLOR & 0x00FFFFFF;
         int color = alpha << 24 | SUBTITLE_TEXT_COLOR;

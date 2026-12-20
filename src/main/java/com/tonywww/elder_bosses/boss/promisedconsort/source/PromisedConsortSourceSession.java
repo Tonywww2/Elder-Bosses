@@ -233,6 +233,31 @@ public final class PromisedConsortSourceSession {
     }
 
     public Optional<Actor> bodyActor() { return Optional.ofNullable(body).map(r->r.actor); }
+    public Optional<Integer> nextSegment() { return body==null ? Optional.empty() : Optional.ofNullable(pending.peekFirst()); }
+    /**
+     * World time at which the queued continuation starts if the body keeps
+     * playing: the first server tick whose processed source time lies inside
+     * the transition gate, exactly as {@link #continueAtGate} samples it.
+     */
+    public long continuationAt(long worldMicros, Gate gate) {
+        if (body==null || pending.isEmpty()) return Long.MAX_VALUE;
+        var tables=bank.jumpTables().get(body.clip.taeId());
+        if (tables==null) return Long.MAX_VALUE;
+        int table=gate==Gate.CONTINUATION_ATTACK ? 23 : 86;
+        long first=(Math.max(worldMicros,body.startWorldMicros)+GAME_TICK_MICROS-1)/GAME_TICK_MICROS, best=Long.MAX_VALUE;
+        for (Event event : body.clip.events()) {
+            if (event.type()!=0 || !event.appliesTo(body.actor.stateInfo()) || !tables.containsKey(event.index())
+                    || tables.get(event.index()).id()!=table) continue;
+            long estimate=body.worldAt(Math.max(0,event.startMicros()))/GAME_TICK_MICROS;
+            for (long tick=Math.max(first,estimate-2);tick<=Math.max(first,estimate+2);tick++) {
+                long source=body.sourceAt(tick*GAME_TICK_MICROS);
+                if (source<event.startMicros()) continue;
+                if (event.endMicros()==-1 || source<event.endMicros()) best=Math.min(best,tick*GAME_TICK_MICROS);
+                break;
+            }
+        }
+        return best;
+    }
     public Set<Integer> observedEffects() { return Set.copyOf(observers); }
     public Snapshot snapshot(long worldMicros) {
         if (worldMicros<lastWorldMicros) throw new IllegalArgumentException("Snapshot precedes processed events");

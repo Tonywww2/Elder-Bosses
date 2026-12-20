@@ -56,10 +56,73 @@
     "range": "0 ~ 1000"
   },
   {
+    "path": "equipment.weapons.vortex_of_putrescence.vortex_damage",
+    "default": 12.0,
+    "comment": "中文：灵火伤害。每次施法对同一目标只造成一次魔法伤害。\nEnglish: Ghostflame damage. Magic damage dealt once per target per cast.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.equipment.weapons.vortex_of_putrescence.vortex_damage",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "equipment.weapons.vortex_of_putrescence.vortex_radius",
+    "default": 6.0,
+    "comment": "中文：漩涡半径 · 格。灵火从施法位置向外扩散的最大半径。\nEnglish: Vortex radius · blocks. Maximum distance ghostflame spreads from the casting point.\nRange: 2.0 ~ 12.0",
+    "translation_key": "config.elder_bosses.equipment.weapons.vortex_of_putrescence.vortex_radius",
+    "range": "2.0 ~ 12.0"
+  },
+  {
+    "path": "equipment.weapons.vortex_of_putrescence.vortex_slow_ticks",
+    "default": 60,
+    "comment": "中文：缓慢时间 · tick。命中后施加缓慢II的持续时间，设为0可关闭。\nEnglish: Slowness duration · ticks. Duration of Slowness II on hit, with 0 disabling the effect.\nRange: 0 ~ 12000",
+    "translation_key": "config.elder_bosses.equipment.weapons.vortex_of_putrescence.vortex_slow_ticks",
+    "range": "0 ~ 12000"
+  },
+  {
+    "path": "equipment.weapons.vortex_of_putrescence.vortex_cooldown_ticks",
+    "default": 200,
+    "comment": "中文：施法冷却 · tick。施放融泥漩涡后再次施法需要等待的时间。\nEnglish: Spell cooldown · ticks. Time to wait before casting Vortex of Putrescence again.\nRange: 1 ~ 12000",
+    "translation_key": "config.elder_bosses.equipment.weapons.vortex_of_putrescence.vortex_cooldown_ticks",
+    "range": "1 ~ 12000"
+  },
+  {
+    "path": "equipment.curios.putrescence_cleaver.chop_damage_ratio",
+    "default": 0.75,
+    "comment": "中文：单次斩击伤害倍率。每次斩击按跳劈暴击触发时的攻击力计算，设为 0 可关闭。\nEnglish: Damage multiplier per slash. Each slash uses attack damage at the time of the critical hit .\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.equipment.curios.putrescence_cleaver.chop_damage_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "equipment.curios.putrescence_cleaver.chop_radius",
+    "default": 3.5,
+    "comment": "中文：斩击半径 · 格。每次斩击覆盖玩家前方 90 度扇形区域的半径，单位为格。\nEnglish: Slash radius · blocks. Radius in blocks of the 90-degree arc in front of the player.\nRange: 1.0 ~ 12.0",
+    "translation_key": "config.elder_bosses.equipment.curios.putrescence_cleaver.chop_radius",
+    "range": "1.0 ~ 12.0"
+  },
+  {
+    "path": "equipment.curios.putrescence_cleaver.chop_interval_ticks",
+    "default": 5,
+    "comment": "中文：斩击间隔 · tick。相邻两次斩击之间的游戏刻数。\nEnglish: Time between slashes · ticks. Ticks between consecutive slashes.\nRange: 1 ~ 40",
+    "translation_key": "config.elder_bosses.equipment.curios.putrescence_cleaver.chop_interval_ticks",
+    "range": "1 ~ 40"
+  },
+  {
+    "path": "equipment.curios.putrescence_cleaver.cleaver_cooldown_ticks",
+    "default": 240,
+    "comment": "中文：融泥连斩冷却 · tick。第三次斩击结束后到下次可触发的游戏刻数。\nEnglish: Putrescent Flurry cooldown · ticks. Cooldown in ticks after the third slash.\nRange: 1 ~ 12000",
+    "translation_key": "config.elder_bosses.equipment.curios.putrescence_cleaver.cleaver_cooldown_ticks",
+    "range": "1 ~ 12000"
+  },
+  {
     "path": "equipment.curios.golden_needle.rot_capacity_bonus",
     "default": 40.0,
     "comment": "中文：腐败容量加成。玩家基础腐败容量为100；此值直接增加容量，0关闭加成。\nEnglish: Rot capacity bonus. Adds to the player's base scarlet rot capacity of 100; 0 disables the bonus.\nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.equipment.curios.golden_needle.rot_capacity_bonus",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "equipment.curios.golden_needle.holy_resistance_bonus",
+    "default": 30.0,
+    "comment": "中文：圣属性抗性加成。此饰品提供的圣属性抗性点数，总抗性为 x 点时所受圣属性伤害乘以 0.99^x。\nEnglish: Holy resistance bonus. Holy resistance points from this curio, with incoming holy damage multiplied by 0.99^x for x total points.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.equipment.curios.golden_needle.holy_resistance_bonus",
     "range": "0.0 ~ 1000000.0"
   },
   {
@@ -175,11 +238,11 @@
     "range": "1 ~ 12000"
   },
   {
-    "path": "equipment.curios.circlet_of_fading_light.holy_damage_reduction",
-    "default": 0.5,
-    "comment": "中文：圣属性伤害减免。减少圣属性标签伤害；0.50为50%，1为完全减免。\nEnglish: Holy damage reduction. Reduces Holy-tagged incoming damage; 0.50 means 50%, 1 means full resistance.\nRange: 0.0 ~ 1.0",
-    "translation_key": "config.elder_bosses.equipment.curios.circlet_of_fading_light.holy_damage_reduction",
-    "range": "0.0 ~ 1.0"
+    "path": "equipment.curios.circlet_of_fading_light.holy_resistance_bonus",
+    "default": 60.0,
+    "comment": "中文：圣属性抗性加成。此饰品提供的圣属性抗性点数，总抗性为 x 点时所受圣属性伤害乘以 0.99^x。\nEnglish: Holy resistance bonus. Holy resistance points from this curio, with incoming holy damage multiplied by 0.99^x for x total points.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.equipment.curios.circlet_of_fading_light.holy_resistance_bonus",
+    "range": "0.0 ~ 1000000.0"
   },
   {
     "path": "equipment.curios.circlet_of_fading_light.holy_damage_ratio",
@@ -221,6 +284,27 @@
     "default": 0.5,
     "comment": "中文：虚血转化比例。实际造成的伤害乘此比例可转化为治疗，但不超过尚未恢复的虚血。\nEnglish: Rally healing ratio. Dealt health damage times this ratio can be healed, capped by remaining rally damage.\nRange: 0.0 ~ 10.0",
     "translation_key": "config.elder_bosses.equipment.great_runes.rally_heal_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "equipment.great_runes.rally_interval_ticks",
+    "default": 5,
+    "comment": "中文：虚血转换间隔 · tick。虚血转化为治疗后需等待此时长才能再次转化，期间造成伤害不回血；0为不限制，5tick为0.25秒。\nEnglish: Rally conversion interval · ticks. After rally health converts into healing, the next conversion waits this long and hits in between heal nothing; 0 removes the pause.\nRange: 0 ~ 1200",
+    "translation_key": "config.elder_bosses.equipment.great_runes.rally_interval_ticks",
+    "range": "0 ~ 1200"
+  },
+  {
+    "path": "equipment.great_runes.rally_per_second_flat",
+    "default": 5.0,
+    "comment": "中文：每秒最大虚血转换值 · 固定值。任意1秒即20tick内可由虚血转化为治疗的上限中的固定部分，与最大生命比例部分相加。\nEnglish: Rally healing per second · flat. Flat part of the healing rally health can provide within any one second, or 20 ticks, added to the max-health share.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.equipment.great_runes.rally_per_second_flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "equipment.great_runes.rally_per_second_max_health_ratio",
+    "default": 0.25,
+    "comment": "中文：每秒最大虚血转换值 · 最大生命比例。每秒上限中按最大生命计算的部分，0.25表示最大生命的25%，两部分都为0时不再转化。\nEnglish: Rally healing per second · max health ratio. Max-health share of the per-second limit; 0.25 is 25% of maximum health and both parts at 0 stop conversion.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.equipment.great_runes.rally_per_second_max_health_ratio",
     "range": "0.0 ~ 10.0"
   },
   {
@@ -517,7 +601,7 @@
   {
     "path": "malenia.targeting.creature_combat_mode",
     "default": "disabled",
-    "comment": "中文：生物对战模式。disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。\nEnglish: Creature combat mode. disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs",
+    "comment": "中文：生物对战模式。disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。\nEnglish: Creature combat mode. disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.",
     "translation_key": "config.elder_bosses.malenia.targeting.creature_combat_mode"
   },
   {
@@ -526,6 +610,13 @@
     "comment": "中文：其他生物锁定权重。生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。\nEnglish: Creature target weight. Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority\nRange: 0.0 ~ 1.0",
     "translation_key": "config.elder_bosses.malenia.targeting.creature_target_weight",
     "range": "0.0 ~ 1.0"
+  },
+  {
+    "path": "malenia.arena.leash_grace_ticks",
+    "default": 60,
+    "comment": "中文：累计离场时限 · tick。每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。\nEnglish: Cumulative time outside the arena · ticks. Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.\nRange: 0 ~ 1000000",
+    "translation_key": "config.elder_bosses.malenia.arena.leash_grace_ticks",
+    "range": "0 ~ 1000000"
   },
   {
     "path": "malenia.stagger.damage_conversion_ratio",
@@ -944,22 +1035,22 @@
   },
   {
     "path": "malenia.scarlet_rot.decay_delay_ticks",
-    "default": 120,
-    "comment": "中文：架势衰减前的等待时间 · tick。\nEnglish: Decay delay ticks · ticks. \nRange: > 0",
+    "default": 200,
+    "comment": "中文：首次衰减前的等待时间 · tick。每次新增积累都会重新计时，等待结束时首次扣除积累值。\nEnglish: Initial buildup decay delay · ticks. Buildup decays once when the delay ends, and each new gain restarts the delay.\nRange: > 0",
     "translation_key": "config.elder_bosses.malenia.scarlet_rot.decay_delay_ticks",
     "range": "> 0"
   },
   {
     "path": "malenia.scarlet_rot.decay_interval_ticks",
-    "default": 40,
-    "comment": "中文：衰减间隔 · tick。\nEnglish: Decay interval ticks · ticks. \nRange: 1 ~ 1000000",
+    "default": 60,
+    "comment": "中文：积累值衰减间隔 · tick。首次衰减后，每隔这段时间再次扣除积累值。\nEnglish: Buildup decay interval · ticks. Time between buildup reductions after the first one.\nRange: 1 ~ 1000000",
     "translation_key": "config.elder_bosses.malenia.scarlet_rot.decay_interval_ticks",
     "range": "1 ~ 1000000"
   },
   {
     "path": "malenia.scarlet_rot.decay_per_interval",
-    "default": 8.0,
-    "comment": "中文：每次衰减量。\nEnglish: Decay per interval. \nRange: 0.0 ~ 1000000.0",
+    "default": 3.0,
+    "comment": "中文：每次衰减量。每次扣除的固定积累点数，支持小数，设为 0 关闭自然衰减。\nEnglish: Buildup removed per interval. Enter a fixed number of points per reduction, including fractional values, or 0 to disable natural decay.\nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.scarlet_rot.decay_per_interval",
     "range": "0.0 ~ 1000000.0"
   },
@@ -1031,28 +1122,28 @@
   },
   {
     "path": "malenia.phase_two_rot.ordinary_sword_buildup",
-    "default": 4.0,
+    "default": 7.0,
     "comment": "中文：普通刀击腐败累积。\nEnglish: Ordinary sword buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.phase_two_rot.ordinary_sword_buildup",
     "range": "0.0 ~ 1000000.0"
   },
   {
     "path": "malenia.phase_two_rot.heavy_thrust_buildup",
-    "default": 8.0,
+    "default": 12.0,
     "comment": "中文：重刺击腐败累积。\nEnglish: Heavy thrust buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.phase_two_rot.heavy_thrust_buildup",
     "range": "0.0 ~ 1000000.0"
   },
   {
     "path": "malenia.phase_two_rot.waterfowl_buildup",
-    "default": 5.0,
+    "default": 7.0,
     "comment": "中文：水鸟乱舞腐败累积。\nEnglish: Waterfowl buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.phase_two_rot.waterfowl_buildup",
     "range": "0.0 ~ 1000000.0"
   },
   {
     "path": "malenia.phase_two_rot.kick_buildup",
-    "default": 8.0,
+    "default": 12.0,
     "comment": "中文：踢击腐败累积。\nEnglish: Kick buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.phase_two_rot.kick_buildup",
     "range": "0.0 ~ 1000000.0"
@@ -2353,21 +2444,21 @@
   },
   {
     "path": "malenia.skills.scarlet_aeonia.dive_rot_buildup",
-    "default": 15.0,
+    "default": 22.0,
     "comment": "中文：下砸腐败累积量。\nEnglish: Dive rot buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_aeonia.dive_rot_buildup",
     "range": "0.0 ~ 1000000.0"
   },
   {
     "path": "malenia.skills.scarlet_aeonia.explosion_rot_buildup",
-    "default": 45.0,
+    "default": 55.0,
     "comment": "中文：爆炸腐败累积量。\nEnglish: Explosion rot buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_aeonia.explosion_rot_buildup",
     "range": "0.0 ~ 1000000.0"
   },
   {
     "path": "malenia.skills.scarlet_aeonia.zone_rot_buildup",
-    "default": 12.0,
+    "default": 16.0,
     "comment": "中文：区域腐败累积量。\nEnglish: Zone rot buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_aeonia.zone_rot_buildup",
     "range": "0.0 ~ 1000000.0"
@@ -2479,14 +2570,14 @@
   },
   {
     "path": "malenia.skills.scarlet_plunge.blade_rot_buildup",
-    "default": 8.0,
+    "default": 12.0,
     "comment": "中文：刀刃腐败累积量。\nEnglish: Blade rot buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_plunge.blade_rot_buildup",
     "range": "0.0 ~ 1000000.0"
   },
   {
     "path": "malenia.skills.scarlet_plunge.burst_rot_buildup",
-    "default": 24.0,
+    "default": 32.0,
     "comment": "中文：突进腐败累积量。\nEnglish: Burst rot buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_plunge.burst_rot_buildup",
     "range": "0.0 ~ 1000000.0"
@@ -2585,8 +2676,8 @@
   {
     "path": "malenia.skills.flying_slash.rot_buildup",
     "default": [
-      6.0,
-      9.0
+      9.0,
+      14.0
     ],
     "comment": "中文：腐败累积量。\nEnglish: Rot buildup. ",
     "translation_key": "config.elder_bosses.malenia.skills.flying_slash.rot_buildup"
@@ -2693,14 +2784,14 @@
   },
   {
     "path": "malenia.skills.scarlet_phantoms.phantom_rot_buildup",
-    "default": 8.0,
+    "default": 12.0,
     "comment": "中文：分身腐败累积量。\nEnglish: Phantom rot buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_phantoms.phantom_rot_buildup",
     "range": "0.0 ~ 1000000.0"
   },
   {
     "path": "malenia.skills.scarlet_phantoms.dive_rot_buildup",
-    "default": 12.0,
+    "default": 18.0,
     "comment": "中文：下砸腐败累积量。\nEnglish: Dive rot buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.skills.scarlet_phantoms.dive_rot_buildup",
     "range": "0.0 ~ 1000000.0"
@@ -2786,7 +2877,7 @@
   },
   {
     "path": "malenia.skills.winged_sweep.rot_buildup",
-    "default": 10.0,
+    "default": 15.0,
     "comment": "中文：腐败累积量。\nEnglish: Rot buildup. \nRange: 0.0 ~ 1000000.0",
     "translation_key": "config.elder_bosses.malenia.skills.winged_sweep.rot_buildup",
     "range": "0.0 ~ 1000000.0"
@@ -2973,8 +3064,8 @@
   },
   {
     "path": "promised_consort.encounter.disengage_grace_ticks",
-    "default": 100,
-    "comment": "中文：脱战宽限时间 · tick。\nEnglish: Disengage grace ticks · ticks. \nRange: 0 ~ 1000000",
+    "default": 60,
+    "comment": "中文：累计离场时限 · tick。每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。\nEnglish: Cumulative time outside the arena · ticks. Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.\nRange: 0 ~ 1000000",
     "translation_key": "config.elder_bosses.promised_consort.encounter.disengage_grace_ticks",
     "range": "0 ~ 1000000"
   },
@@ -3189,7 +3280,7 @@
   {
     "path": "promised_consort.targeting.creature_combat_mode",
     "default": "disabled",
-    "comment": "中文：生物对战模式。disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。\nEnglish: Creature combat mode. disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs",
+    "comment": "中文：生物对战模式。disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。\nEnglish: Creature combat mode. disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.",
     "translation_key": "config.elder_bosses.promised_consort.targeting.creature_combat_mode"
   },
   {
@@ -3593,8 +3684,8 @@
   },
   {
     "path": "promised_consort.skills.hit_detection.warning_lead_ticks",
-    "default": 5.0,
-    "comment": "中文：地面预警提前时间 · tick。全部技能共用的预警提前量，默认5tick。\nEnglish: Warning lead ticks · ticks. Shared warning lead for all skills, default 5 ticks.\nRange: 1.0 ~ 200.0",
+    "default": 14.0,
+    "comment": "中文：地面预警提前时间 · tick。近战、分身和弹丸发射默认提前 14 tick 预警，最长不超过实际前摇。\nEnglish: Warning lead ticks · ticks. Melee attacks, phantoms and projectile launches give 14 ticks of warning by default, limited by the actual windup.\nRange: 1.0 ~ 200.0",
     "translation_key": "config.elder_bosses.promised_consort.skills.hit_detection.warning_lead_ticks",
     "range": "1.0 ~ 200.0"
   },
@@ -14387,10 +14478,24 @@
     "range": "1.0 ~ 100000.0"
   },
   {
-    "path": "promised_consort.skills.bleed.decay_per_second",
-    "default": 5.0,
-    "comment": "中文：每秒衰减量。\nEnglish: Decay per second. \nRange: 0.0 ~ 100000.0",
-    "translation_key": "config.elder_bosses.promised_consort.skills.bleed.decay_per_second",
+    "path": "promised_consort.skills.bleed.decay_delay_ticks",
+    "default": 200,
+    "comment": "中文：首次衰减前的等待时间 · tick。每次新增积累都会重新计时，等待结束时首次扣除积累值。\nEnglish: Initial buildup decay delay · ticks. Buildup decays once when the delay ends, and each new gain restarts the delay.\nRange: 0 ~ 1000000",
+    "translation_key": "config.elder_bosses.promised_consort.skills.bleed.decay_delay_ticks",
+    "range": "0 ~ 1000000"
+  },
+  {
+    "path": "promised_consort.skills.bleed.decay_interval_ticks",
+    "default": 60,
+    "comment": "中文：积累值衰减间隔 · tick。首次衰减后，每隔这段时间再次扣除积累值。\nEnglish: Buildup decay interval · ticks. Time between buildup reductions after the first one.\nRange: 1 ~ 1000000",
+    "translation_key": "config.elder_bosses.promised_consort.skills.bleed.decay_interval_ticks",
+    "range": "1 ~ 1000000"
+  },
+  {
+    "path": "promised_consort.skills.bleed.decay_per_interval",
+    "default": 3.0,
+    "comment": "中文：每次衰减量。每次扣除的固定积累点数，支持小数，设为 0 关闭自然衰减。\nEnglish: Buildup removed per interval. Enter a fixed number of points per reduction, including fractional values, or 0 to disable natural decay.\nRange: 0.0 ~ 100000.0",
+    "translation_key": "config.elder_bosses.promised_consort.skills.bleed.decay_per_interval",
     "range": "0.0 ~ 100000.0"
   },
   {
@@ -14461,5 +14566,1038 @@
     "default": false,
     "comment": "中文：播报技能。在聊天栏播报技能开始和结束。\nEnglish: Announce skills. Announce skill starts and endings in chat.",
     "translation_key": "config.elder_bosses.promised_consort.debug.action_broadcast"
+  },
+  {
+    "path": "mounted_trial.attributes.base_health",
+    "default": 1100.0,
+    "comment": "中文：基础生命值。骑士的基础最大生命值。\nEnglish: Base health. The knight's base maximum health.\nRange: 1.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.attributes.base_health",
+    "range": "1.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.attributes.attack_damage",
+    "default": 18.0,
+    "comment": "中文：攻击伤害。分段伤害公式使用的基础攻击力。\nEnglish: Attack damage. Base attack damage for the per-strike damage formulas.\nRange: 0.0 ~ 2048.0",
+    "translation_key": "config.elder_bosses.mounted_trial.attributes.attack_damage",
+    "range": "0.0 ~ 2048.0"
+  },
+  {
+    "path": "mounted_trial.attributes.movement_speed",
+    "default": 0.62,
+    "comment": "中文：移动速度。控制常规追击速度，技能位移独立计算。\nEnglish: Movement speed. Controls pursuit speed outside of skill movement.\nRange: 0.0 ~ 4.0",
+    "translation_key": "config.elder_bosses.mounted_trial.attributes.movement_speed",
+    "range": "0.0 ~ 4.0"
+  },
+  {
+    "path": "mounted_trial.attributes.follow_range",
+    "default": 128.0,
+    "comment": "中文：追踪距离 · 格。限制生物索敌距离，战斗场地边界独立计算。\nEnglish: Follow range · blocks. Limits creature targeting distance independently of the arena boundary.\nRange: 1.0 ~ 2048.0",
+    "translation_key": "config.elder_bosses.mounted_trial.attributes.follow_range",
+    "range": "1.0 ~ 2048.0"
+  },
+  {
+    "path": "mounted_trial.attributes.knockback_resistance",
+    "default": 0.85,
+    "comment": "中文：击退抗性。0 表示无击退抗性，1 表示完全抵抗普通击退。\nEnglish: Knockback resistance. Ranges from no resistance at 0 to full resistance to ordinary knockback at 1.\nRange: 0.0 ~ 1.0",
+    "translation_key": "config.elder_bosses.mounted_trial.attributes.knockback_resistance",
+    "range": "0.0 ~ 1.0"
+  },
+  {
+    "path": "mounted_trial.attributes.armor",
+    "default": 12.0,
+    "comment": "中文：护甲。骑士的基础护甲值。\nEnglish: Armor. The knight's base armor points.\nRange: 0.0 ~ 30.0",
+    "translation_key": "config.elder_bosses.mounted_trial.attributes.armor",
+    "range": "0.0 ~ 30.0"
+  },
+  {
+    "path": "mounted_trial.attributes.armor_toughness",
+    "default": 5.0,
+    "comment": "中文：盔甲韧性。降低高伤害单次攻击对护甲减伤的影响。\nEnglish: Armor toughness. Helps armor retain its effectiveness against heavy hits.\nRange: 0.0 ~ 20.0",
+    "translation_key": "config.elder_bosses.mounted_trial.attributes.armor_toughness",
+    "range": "0.0 ~ 20.0"
+  },
+  {
+    "path": "mounted_trial.creature_combat_mode",
+    "default": "disabled",
+    "comment": "中文：生物对战模式。disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。\nEnglish: Creature combat mode. disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.",
+    "translation_key": "config.elder_bosses.mounted_trial.creature_combat_mode"
+  },
+  {
+    "path": "mounted_trial.creature_target_weight",
+    "default": 0.1,
+    "comment": "中文：其他生物锁定权重。生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。\nEnglish: Creature target weight. Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority\nRange: 0.0 ~ 1.0",
+    "translation_key": "config.elder_bosses.mounted_trial.creature_target_weight",
+    "range": "0.0 ~ 1.0"
+  },
+  {
+    "path": "mounted_trial.disengage_grace_ticks",
+    "default": 60,
+    "comment": "中文：累计离场时限 · tick。每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。\nEnglish: Cumulative time outside the arena · ticks. Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.\nRange: 0 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.disengage_grace_ticks",
+    "range": "0 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.unload_resets_fight",
+    "default": true,
+    "comment": "中文：区块卸载时重置战斗。重新加载石棺大洞时重置存活骑士的战斗状态，关闭时保留生命值和阶段。\nEnglish: Reset fight on chunk unload. Reset the living knight when the fissure reloads, or disable to retain health and phase.",
+    "translation_key": "config.elder_bosses.mounted_trial.unload_resets_fight"
+  },
+  {
+    "path": "mounted_trial.stagger_capacity_ratio",
+    "default": 0.16,
+    "comment": "中文：韧性容量占最大生命比例。最大生命乘以此比例得到韧性容量，数值越小越容易失衡。\nEnglish: Stagger threshold as a fraction of maximum health. Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.\nRange: 0.01 ~ 1.0",
+    "translation_key": "config.elder_bosses.mounted_trial.stagger_capacity_ratio",
+    "range": "0.01 ~ 1.0"
+  },
+  {
+    "path": "mounted_trial.stagger_duration_ticks",
+    "default": 50,
+    "comment": "中文：失衡持续时间 · tick。失衡后留给玩家反击的时间，包含最后10 tick的起身动作。\nEnglish: Stagger duration · ticks. Time available to counterattack, including the final 10 ticks of the recovery motion.\nRange: 11 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.stagger_duration_ticks",
+    "range": "11 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.stagger_immunity_ticks",
+    "default": 80,
+    "comment": "中文：起身后失衡保护时间 · tick。起身后暂时免疫再次失衡，仍会受到伤害。\nEnglish: Stagger immunity after recovery · ticks. Prevents repeated stagger after recovery while still allowing damage.\nRange: 1 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.stagger_immunity_ticks",
+    "range": "1 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.phase_health_ratio",
+    "default": 0.65,
+    "comment": "中文：脉冲解锁生命比例。剩余生命比例首次降至该值或更低时解锁脉冲波。\nEnglish: Pulse unlock health fraction. Unlocks the pulse when the remaining health fraction first reaches or falls below this value.\nRange: 0.01 ~ 1.0",
+    "translation_key": "config.elder_bosses.mounted_trial.phase_health_ratio",
+    "range": "0.01 ~ 1.0"
+  },
+  {
+    "path": "mounted_trial.damage_multiplier",
+    "default": 1.0,
+    "comment": "中文：总伤害倍率。调整融泥骑士与融泥马造成的伤害，设为0可无伤练习。\nEnglish: Overall damage multiplier. Scales damage dealt by both the Putrescent Knight and Putrescent Steed, with zero allowing harmless practice.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage_multiplier",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.magic_chance",
+    "default": 0.3,
+    "comment": "中文：灵火选招概率。二阶段满足条件时尝试灵火招式的概率，0 仍保留转阶段的脉冲波。\nEnglish: Ghostflame selection chance. Chance to try a ghostflame skill when eligible in phase two, with 0 preserving the phase transition pulse.\nRange: 0.0 ~ 1.0",
+    "translation_key": "config.elder_bosses.mounted_trial.magic_chance",
+    "range": "0.0 ~ 1.0"
+  },
+  {
+    "path": "mounted_trial.split_cooldown_ticks",
+    "default": 300,
+    "comment": "中文：人马分袭冷却 · tick。两次人马分袭开始之间的最短间隔，长短连段共用。\nEnglish: Split charge cooldown · ticks. Minimum time between split charge starts, shared by both short and long sequences.\nRange: 136 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.split_cooldown_ticks",
+    "range": "136 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.pulse_cooldown_ticks",
+    "default": 480,
+    "comment": "中文：脉冲波冷却 · tick。两次脉冲招式开始之间的最短间隔，不改变同一招内的波次间隔。\nEnglish: Pulse cooldown · ticks. Minimum time between pulse casts without changing the spacing of waves in a cast.\nRange: 150 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.pulse_cooldown_ticks",
+    "range": "150 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.relay_cooldown_ticks",
+    "default": 180,
+    "comment": "中文：回旋掷刀冷却 · tick。两次回旋掷刀开始之间的最短间隔，去程和返程属于同一招。\nEnglish: Returning cleaver cooldown · ticks. Minimum time between returning cleaver throws, each including the outgoing and returning arcs.\nRange: 94 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.relay_cooldown_ticks",
+    "range": "94 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.undertow_cooldown_ticks",
+    "default": 260,
+    "comment": "中文：融泥漩冷却 · tick。两次融泥漩起手之间的最短间隔，骑士先旋身泼洒融泥，再让蓝火向内回卷。\nEnglish: Vortex of Putrescence cooldown · ticks. Minimum time between casts of Vortex of Putrescence, in which the knight spins to scatter putrescence before the ghostflame sweeps inward.\nRange: 124 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.undertow_cooldown_ticks",
+    "range": "124 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.fan_cooldown_ticks",
+    "default": 145,
+    "comment": "中文：裂扇冷却 · tick。两次裂扇开始之间的最短间隔，两道外扩弧波之间留有安全通道。\nEnglish: Split fan cooldown · ticks. Minimum time between casts of the two outward arcs with a safe lane down the middle.\nRange: 84 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.fan_cooldown_ticks",
+    "range": "84 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.sweep_cooldown_ticks",
+    "default": 70,
+    "comment": "中文：横扫连段冷却 · tick。鞍侧横扫、反扫与追斩共用，连段中的派生可以继续出手。\nEnglish: Sweep combo cooldown · ticks. Shared by mounted sweep, backswing and pursuit slash without stopping follow-ups in the current combo.\nRange: 36 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.sweep_cooldown_ticks",
+    "range": "36 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.glide_cooldown_ticks",
+    "default": 105,
+    "comment": "中文：掠斩冷却 · tick。贴地掠斩与回切的各个变招共用，已开始的连段可以继续。\nEnglish: Gliding slash cooldown · ticks. Shared by all gliding slash and cutback variants without interrupting the current combo.\nRange: 50 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.glide_cooldown_ticks",
+    "range": "50 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.spit_cooldown_ticks",
+    "default": 105,
+    "comment": "中文：马首喷泥冷却 · tick。两次马首喷泥起手之间的最短间隔。\nEnglish: Mud spray cooldown · ticks. Minimum time between mud spray starts.\nRange: 42 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.spit_cooldown_ticks",
+    "range": "42 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.slam_cooldown_ticks",
+    "default": 130,
+    "comment": "中文：重劈冷却 · tick。立马重劈、延迟重砸与追击砸地共用，冷却中无法派生延迟重砸。\nEnglish: Slam cooldown · ticks. Shared by rearing slam, delayed crush and pursuit slam, also gating the delayed crush follow-up.\nRange: 53 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.slam_cooldown_ticks",
+    "range": "53 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.counter_cooldown_ticks",
+    "default": 74,
+    "comment": "中文：反侧扫冷却 · tick。短反侧扫、大幅反侧扫与反向横扫共用。\nEnglish: Counter cooldown · ticks. Shared by short counters, wide counters and reverse sweeps.\nRange: 32 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.counter_cooldown_ticks",
+    "range": "32 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.hook_cooldown_ticks",
+    "default": 76,
+    "comment": "中文：追身钩斩冷却 · tick。两次追身钩斩起手之间的最短间隔。\nEnglish: Hook slash cooldown · ticks. Minimum time between hook slash starts.\nRange: 36 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.hook_cooldown_ticks",
+    "range": "36 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.breakout_cooldown_ticks",
+    "default": 145,
+    "comment": "中文：双切突围冷却 · tick。双切突围与回身切入共用，已开始的连段可以继续。\nEnglish: Breakout cooldown · ticks. Shared by breakout and reentry without interrupting the current combo.\nRange: 48 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.breakout_cooldown_ticks",
+    "range": "48 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.whirl_cooldown_ticks",
+    "default": 170,
+    "comment": "中文：盘身三斩冷却 · tick。从盘身三斩起手计算，三刀之间的节奏保持不变。\nEnglish: Whirl cooldown · ticks. Starts on the first windup and preserves the timing between all three slashes.\nRange: 87 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.whirl_cooldown_ticks",
+    "range": "87 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.orbit_cooldown_ticks",
+    "default": 35,
+    "comment": "中文：环绕与后撤冷却 · tick。环绕与后撤共用，转身不受影响。\nEnglish: Orbit and retreat cooldown · ticks. Shared by orbit and retreat without affecting turns.\nRange: 20 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.orbit_cooldown_ticks",
+    "range": "20 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.rush_throw_cooldown_ticks",
+    "default": 220,
+    "comment": "中文：突进掷刀冷却 · tick。两次突进掷刀起手之间的最短间隔，掷刀与随后的踏击算作同一招。\nEnglish: Rushing cleaver throw cooldown · ticks. Minimum time between rushing cleaver throws, each including the follow-up stomp.\nRange: 70 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.rush_throw_cooldown_ticks",
+    "range": "70 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.stomp_cooldown_ticks",
+    "default": 100,
+    "comment": "中文：落蹄震泥冷却 · tick。两次单独施放落蹄震泥之间的最短间隔。\nEnglish: Hoof stomp cooldown · ticks. Minimum time between standalone hoof stomps.\nRange: 48 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.stomp_cooldown_ticks",
+    "range": "48 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.frost_enabled",
+    "default": true,
+    "comment": "中文：启用冻伤积累。开启时，脉冲波、融泥漩和裂扇只有造成实际生命损失才积累冻伤。\nEnglish: Enable frost buildup. Pulse waves, Vortex of Putrescence and split fans build up frost only when the target loses health.",
+    "translation_key": "config.elder_bosses.mounted_trial.frost_enabled"
+  },
+  {
+    "path": "mounted_trial.frost_threshold",
+    "default": 100,
+    "comment": "中文：冻伤触发阈值。冻伤积累达到该值时清空积累并施加原版缓慢 I。\nEnglish: Frost threshold. Reaching this amount clears frost buildup and applies vanilla Slowness I.\nRange: 1 ~ 10000",
+    "translation_key": "config.elder_bosses.mounted_trial.frost_threshold",
+    "range": "1 ~ 10000"
+  },
+  {
+    "path": "mounted_trial.pulse_frost",
+    "default": 34,
+    "comment": "中文：脉冲波冻伤积累。每道脉冲波造成生命损失时增加的冻伤值。\nEnglish: Frost per pulse wave. Frost added each time a pulse wave removes health.\nRange: 0 ~ 10000",
+    "translation_key": "config.elder_bosses.mounted_trial.pulse_frost",
+    "range": "0 ~ 10000"
+  },
+  {
+    "path": "mounted_trial.undertow_frost",
+    "default": 40,
+    "comment": "中文：融泥漩冻伤积累。融泥漩造成生命损失时增加的冻伤值。\nEnglish: Frost per Vortex of Putrescence hit. Frost added when Vortex of Putrescence removes health.\nRange: 0 ~ 10000",
+    "translation_key": "config.elder_bosses.mounted_trial.undertow_frost",
+    "range": "0 ~ 10000"
+  },
+  {
+    "path": "mounted_trial.fan_frost",
+    "default": 22,
+    "comment": "中文：裂扇冻伤积累。裂扇造成生命损失时增加的冻伤值。\nEnglish: Frost per split fan hit. Frost added when the split fan removes health.\nRange: 0 ~ 10000",
+    "translation_key": "config.elder_bosses.mounted_trial.fan_frost",
+    "range": "0 ~ 10000"
+  },
+  {
+    "path": "mounted_trial.frost_decay_delay_ticks",
+    "default": 200,
+    "comment": "中文：冻伤首次衰减前的等待时间 · tick。等待结束时首次扣除冻伤积累值，每次增加冻伤都会重新计时。\nEnglish: Initial frost decay delay · ticks. Frost decays once when the delay ends, and each new gain restarts the delay.\nRange: 0 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.frost_decay_delay_ticks",
+    "range": "0 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.frost_decay_interval_ticks",
+    "default": 60,
+    "comment": "中文：冻伤衰减间隔 · tick。首次衰减后，每隔这段时间再次扣除冻伤积累值。\nEnglish: Frost decay interval · ticks. Time between frost reductions after the first one.\nRange: 1 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.frost_decay_interval_ticks",
+    "range": "1 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.frost_decay_per_interval",
+    "default": 3,
+    "comment": "中文：每次冻伤衰减量。每次扣除的固定冻伤点数，只接受整数，设为 0 关闭自然衰减。\nEnglish: Frost removed per interval. Enter a whole number of frost points per reduction or 0 to disable natural decay.\nRange: 0 ~ 10000",
+    "translation_key": "config.elder_bosses.mounted_trial.frost_decay_per_interval",
+    "range": "0 ~ 10000"
+  },
+  {
+    "path": "mounted_trial.frost_slow_ticks",
+    "default": 60,
+    "comment": "中文：冻伤缓慢持续时间 · tick。冻伤触发后原版缓慢 I 的持续时间。\nEnglish: Frost slowness duration · ticks. Duration of vanilla Slowness I when frost reaches the threshold.\nRange: 1 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.frost_slow_ticks",
+    "range": "1 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.frost_immunity_ticks",
+    "default": 100,
+    "comment": "中文：冻伤积累保护时间 · tick。冻伤触发后暂停积累的时间，期间仍会受到伤害。\nEnglish: Frost buildup immunity · ticks. Time after frost triggers when further buildup is blocked but attacks still deal damage.\nRange: 1 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.frost_immunity_ticks",
+    "range": "1 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.hitboxes.physical_height",
+    "default": 4.6,
+    "comment": "中文：物理攻击高度 · 格。从目标下方地面算起的最大命中高度。找不到地面时以骑士或坐骑的脚底为准。喷泥和蓝火单独设置。\nEnglish: Physical attack height · blocks. Maximum hit height above the ground under the target. Over gaps, use the knight's or steed's foot level. Mud spray and ghostflame have separate heights.\nRange: 0.25 ~ 12.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.physical_height",
+    "range": "0.25 ~ 12.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.spit_height",
+    "default": 2.5,
+    "comment": "中文：马首喷泥高度 · 格。从目标下方地面算起的喷泥最大命中高度。找不到地面时以骑士的脚底为准。\nEnglish: Steed's mud spray height · blocks. Maximum mud spray hit height above the ground under the target. Over gaps, use the knight's foot level.\nRange: 0.25 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.spit_height",
+    "range": "0.25 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.sweep_radius",
+    "default": 10.8,
+    "comment": "中文：鞍侧横扫半径 · 格。从骑士到扇形攻击外缘的水平距离。延迟重砸的起手横扫共用此值。\nEnglish: Mounted sweep radius · blocks. Horizontal distance from the knight to the outer edge of the arc. The delayed crush opens with a sweep using this setting.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.sweep_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.sweep_half_angle",
+    "default": 78.0,
+    "comment": "中文：鞍侧横扫半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。延迟重砸的起手横扫共用此值。\nEnglish: Mounted sweep half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc. The delayed crush opens with a sweep using this setting.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.sweep_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.backswing_radius",
+    "default": 11.0,
+    "comment": "中文：反扫半径 · 格。从骑士到扇形攻击外缘的水平距离。\nEnglish: Backswing radius · blocks. Horizontal distance from the knight to the outer edge of the arc.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.backswing_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.backswing_half_angle",
+    "default": 88.0,
+    "comment": "中文：反扫半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Backswing half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.backswing_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.chase_radius",
+    "default": 4.2,
+    "comment": "中文：追斩半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Pursuit slash radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.chase_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.slam_radius",
+    "default": 3.0,
+    "comment": "中文：立马重劈半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Rearing slam radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.slam_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.slam_reach",
+    "default": 13.0,
+    "comment": "中文：立马重劈前伸距离 · 格。从骑士到直线攻击终点的距离，末端的圆形判定另计半径。\nEnglish: Rearing slam reach · blocks. Distance from the knight to the end of the attack line, before the rounded tip.\nRange: 2.0 ~ 48.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.slam_reach",
+    "range": "2.0 ~ 48.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.crush_radius",
+    "default": 4.3,
+    "comment": "中文：延迟重砸半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。仅影响第二击。\nEnglish: Delayed crush radius · blocks. Hit radius on either side of the attack path. The full width is twice this value. Applies only to the second strike.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.crush_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.crush_reach",
+    "default": 13.5,
+    "comment": "中文：延迟重砸前伸距离 · 格。从骑士到直线攻击终点的距离，末端的圆形判定另计半径。仅影响第二击。\nEnglish: Delayed crush reach · blocks. Distance from the knight to the end of the attack line, before the rounded tip. Applies only to the second strike.\nRange: 2.0 ~ 48.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.crush_reach",
+    "range": "2.0 ~ 48.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.counter_radius",
+    "default": 8.4,
+    "comment": "中文：短反侧扫半径 · 格。从骑士到扇形攻击外缘的水平距离。\nEnglish: Short counter radius · blocks. Horizontal distance from the knight to the outer edge of the arc.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.counter_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.counter_half_angle",
+    "default": 94.0,
+    "comment": "中文：短反侧扫半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Short counter half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.counter_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.wide_counter_radius",
+    "default": 12.4,
+    "comment": "中文：大幅反侧扫半径 · 格。从骑士到扇形攻击外缘的水平距离。\nEnglish: Wide counter radius · blocks. Horizontal distance from the knight to the outer edge of the arc.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.wide_counter_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.wide_counter_half_angle",
+    "default": 115.0,
+    "comment": "中文：大幅反侧扫半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Wide counter half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.wide_counter_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.glide_radius",
+    "default": 4.1,
+    "comment": "中文：贴地掠斩半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Gliding slash radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.glide_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.cutback_radius",
+    "default": 3.9,
+    "comment": "中文：回切半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Cutback radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.cutback_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.hook_radius",
+    "default": 10.5,
+    "comment": "中文：追身钩斩半径 · 格。从骑士到扇形攻击外缘的水平距离。\nEnglish: Hook slash radius · blocks. Horizontal distance from the knight to the outer edge of the arc.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.hook_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.hook_half_angle",
+    "default": 110.0,
+    "comment": "中文：追身钩斩半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Hook slash half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.hook_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.spit_radius",
+    "default": 2.5,
+    "comment": "中文：马首喷泥半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Steed's mud spray radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.spit_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.spit_reach",
+    "default": 38.0,
+    "comment": "中文：马首喷泥前伸距离 · 格。从骑士到直线攻击终点的距离，末端的圆形判定另计半径。\nEnglish: Steed's mud spray reach · blocks. Distance from the knight to the end of the attack line, before the rounded tip.\nRange: 3.5 ~ 60.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.spit_reach",
+    "range": "3.5 ~ 60.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.breakout_radius",
+    "default": 4.0,
+    "comment": "中文：双切突围半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Breakout slash radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.breakout_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.reentry_radius",
+    "default": 4.2,
+    "comment": "中文：回身切入半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Reentry slash radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.reentry_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.whirl_first_radius",
+    "default": 10.5,
+    "comment": "中文：盘身三斩 · 首斩半径 · 格。从骑士到扇形攻击外缘的水平距离。\nEnglish: Whirl · First slash radius · blocks. Horizontal distance from the knight to the outer edge of the arc.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.whirl_first_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.whirl_first_half_angle",
+    "default": 110.0,
+    "comment": "中文：盘身三斩 · 首斩半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Whirl · First slash half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.whirl_first_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.whirl_second_radius",
+    "default": 11.5,
+    "comment": "中文：盘身三斩 · 次斩半径 · 格。从骑士到扇形攻击外缘的水平距离。\nEnglish: Whirl · Second slash radius · blocks. Horizontal distance from the knight to the outer edge of the arc.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.whirl_second_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.whirl_second_half_angle",
+    "default": 135.0,
+    "comment": "中文：盘身三斩 · 次斩半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Whirl · Second slash half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.whirl_second_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.whirl_finish_radius",
+    "default": 12.6,
+    "comment": "中文：盘身三斩 · 终斩半径 · 格。从骑士到扇形攻击外缘的水平距离。\nEnglish: Whirl · Final slash radius · blocks. Horizontal distance from the knight to the outer edge of the arc.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.whirl_finish_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.whirl_finish_half_angle",
+    "default": 100.0,
+    "comment": "中文：盘身三斩 · 终斩半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Whirl · Final slash half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.whirl_finish_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.split_impact_radius",
+    "default": 7.0,
+    "comment": "中文：人马分袭 · 跃砸半径 · 格。从落点向四周扩散的圆形伤害范围半径。\nEnglish: Split charge · Landing radius · blocks. Radius of the circular damage area around the impact point.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.split_impact_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.roll_radius",
+    "default": 4.5,
+    "comment": "中文：人马分袭 · 翻滚半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Split charge · Roll radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.roll_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.charge_radius",
+    "default": 3.2,
+    "comment": "中文：人马分袭 · 马匹冲锋半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Split charge · Steed rush radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.charge_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.finish_radius",
+    "default": 11.2,
+    "comment": "中文：人马分袭 · 收尾横扫半径 · 格。从骑士到扇形攻击外缘的水平距离。\nEnglish: Split charge · Final sweep radius · blocks. Horizontal distance from the knight to the outer edge of the arc.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.finish_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.finish_half_angle",
+    "default": 80.0,
+    "comment": "中文：人马分袭 · 收尾横扫半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Split charge · Final sweep half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 5.0 ~ 180.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.finish_half_angle",
+    "range": "5.0 ~ 180.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.outbound_radius",
+    "default": 2.2,
+    "comment": "中文：回旋掷刀 · 去程半径 · 格。飞行中刀轮的球形命中半径，去程和返程可分别调整。\nEnglish: Cleaver throw · Outbound radius · blocks. Hit radius around the flying cleaver. Outbound and return passes are independent.\nRange: 0.25 ~ 12.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.outbound_radius",
+    "range": "0.25 ~ 12.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.returning_radius",
+    "default": 2.1,
+    "comment": "中文：回旋掷刀 · 返程半径 · 格。飞行中刀轮的球形命中半径，去程和返程可分别调整。\nEnglish: Cleaver throw · Return radius · blocks. Hit radius around the flying cleaver. Outbound and return passes are independent.\nRange: 0.25 ~ 12.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.returning_radius",
+    "range": "0.25 ~ 12.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.rush_throw_radius",
+    "default": 4.0,
+    "comment": "中文：突进掷刀半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Rushing cleaver throw radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.rush_throw_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.stomp_radius",
+    "default": 6.25,
+    "comment": "中文：落蹄震泥半径 · 格。从落点向四周扩散的圆形伤害范围半径。\nEnglish: Hoof stomp radius · blocks. Radius of the circular damage area around the impact point.\nRange: 0.5 ~ 32.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.stomp_radius",
+    "range": "0.5 ~ 32.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.punish_radius",
+    "default": 3.6,
+    "comment": "中文：追击砸地半径 · 格。攻击路径两侧的命中半径，完整宽度是该值的两倍。\nEnglish: Pursuit slam radius · blocks. Hit radius on either side of the attack path. The full width is twice this value.\nRange: 0.25 ~ 16.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.punish_radius",
+    "range": "0.25 ~ 16.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.punish_reach",
+    "default": 14.5,
+    "comment": "中文：追击砸地前伸距离 · 格。从骑士到直线攻击终点的距离，末端的圆形判定另计半径。\nEnglish: Pursuit slam reach · blocks. Distance from the knight to the end of the attack line, before the rounded tip.\nRange: 2.0 ~ 48.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.punish_reach",
+    "range": "2.0 ~ 48.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.pulse_width",
+    "default": 2.2,
+    "comment": "中文：脉冲波波带宽度 · 格。沿蓝火传播方向测量的整条伤害带宽度。\nEnglish: Pulse wave wave width · blocks. Full width of the damaging band along the direction of wave travel.\nRange: 0.25 ~ 8.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.pulse_width",
+    "range": "0.25 ~ 8.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.pulse_height",
+    "default": 0.9,
+    "comment": "中文：脉冲波高度 · 格。蓝火从目标脚下地面算起的命中高度，增大后更难跳过。\nEnglish: Pulse wave height · blocks. Ghostflame hit height above local ground. Taller flames are harder to jump over.\nRange: 0.25 ~ 5.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.pulse_height",
+    "range": "0.25 ~ 5.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.undertow_width",
+    "default": 2.3,
+    "comment": "中文：融泥漩波带宽度 · 格。沿蓝火传播方向测量的整条伤害带宽度。\nEnglish: Vortex of Putrescence wave width · blocks. Full width of the damaging band along the direction of wave travel.\nRange: 0.25 ~ 8.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.undertow_width",
+    "range": "0.25 ~ 8.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.undertow_height",
+    "default": 0.9,
+    "comment": "中文：融泥漩高度 · 格。蓝火从目标脚下地面算起的命中高度，增大后更难跳过。\nEnglish: Vortex of Putrescence height · blocks. Ghostflame hit height above local ground. Taller flames are harder to jump over.\nRange: 0.25 ~ 5.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.undertow_height",
+    "range": "0.25 ~ 5.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.undertow_gap_half_angle",
+    "default": 22.5,
+    "comment": "中文：融泥漩安全缺口半角 · 度。从缺口中心线到任一侧边缘的角度，增大会扩大安全缺口。\nEnglish: Vortex safe gap half-angle · degrees. Angle from the center of the safe gap to either edge. Higher values widen the gap.\nRange: 5.0 ~ 60.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.undertow_gap_half_angle",
+    "range": "5.0 ~ 60.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.fan_width",
+    "default": 2.1,
+    "comment": "中文：裂扇波带宽度 · 格。沿蓝火传播方向测量的整条伤害带宽度。\nEnglish: Split fan wave width · blocks. Full width of the damaging band along the direction of wave travel.\nRange: 0.25 ~ 8.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.fan_width",
+    "range": "0.25 ~ 8.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.fan_height",
+    "default": 0.9,
+    "comment": "中文：裂扇高度 · 格。蓝火从目标脚下地面算起的命中高度，增大后更难跳过。\nEnglish: Split fan height · blocks. Ghostflame hit height above local ground. Taller flames are harder to jump over.\nRange: 0.25 ~ 5.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.fan_height",
+    "range": "0.25 ~ 5.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.fan_half_angle",
+    "default": 70.0,
+    "comment": "中文：裂扇半角 · 度。从攻击中线到一侧的角度，完整扇形角度是该值的两倍。\nEnglish: Split fan half-angle · degrees. Angle from the attack centerline to one edge. Double it for the total arc.\nRange: 25.0 ~ 85.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.fan_half_angle",
+    "range": "25.0 ~ 85.0"
+  },
+  {
+    "path": "mounted_trial.hitboxes.fan_channel_half_width",
+    "default": 2.5,
+    "comment": "中文：裂扇安全通道半宽 · 格。从中线到一侧蓝火边缘的距离，完整通道宽度是该值的两倍。\nEnglish: Split fan safe lane half-width · blocks. Distance from the centerline to either flame edge. The full safe lane is twice this wide.\nRange: 0.5 ~ 8.0",
+    "translation_key": "config.elder_bosses.mounted_trial.hitboxes.fan_channel_half_width",
+    "range": "0.5 ~ 8.0"
+  },
+  {
+    "path": "mounted_trial.damage.sweep.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.sweep.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.sweep.attack_ratio",
+    "default": 0.7,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.sweep.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.backswing.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.backswing.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.backswing.attack_ratio",
+    "default": 0.78,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.backswing.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.chase.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.chase.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.chase.attack_ratio",
+    "default": 0.86,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.chase.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.slam.flat",
+    "default": 3.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.slam.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.slam.attack_ratio",
+    "default": 1.12,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.slam.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.crush.flat",
+    "default": 4.0,
+    "comment": "中文：固定伤害加值。整招固定伤害，起手横扫取 40%，后续重砸取 60%。\nEnglish: Flat. The opening sweep uses 40% of the total flat damage and the finishing slam uses 60%.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.crush.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.crush.attack_ratio",
+    "default": 1.25,
+    "comment": "中文：攻击力系数。整招攻击力系数，起手横扫取 40%，后续重砸取 60%。\nEnglish: Attack ratio. The opening sweep uses 40% of the attack ratio and the finishing slam uses 60%.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.crush.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.counter.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.counter.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.counter.attack_ratio",
+    "default": 0.62,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.counter.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.wide_counter.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.wide_counter.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.wide_counter.attack_ratio",
+    "default": 0.9,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.wide_counter.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.glide.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.glide.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.glide.attack_ratio",
+    "default": 0.85,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.glide.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.cutback.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.cutback.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.cutback.attack_ratio",
+    "default": 0.72,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.cutback.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.hook.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.hook.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.hook.attack_ratio",
+    "default": 0.74,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.hook.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.spit.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.spit.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.spit.attack_ratio",
+    "default": 0.57,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.spit.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.breakout.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.breakout.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.breakout.attack_ratio",
+    "default": 0.65,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.breakout.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.reentry.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.reentry.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.reentry.attack_ratio",
+    "default": 0.86,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.reentry.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.whirl_first.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.whirl_first.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.whirl_first.attack_ratio",
+    "default": 0.58,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.whirl_first.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.whirl_second.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.whirl_second.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.whirl_second.attack_ratio",
+    "default": 0.64,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.whirl_second.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.whirl_finish.flat",
+    "default": 3.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.whirl_finish.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.whirl_finish.attack_ratio",
+    "default": 0.96,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.whirl_finish.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.split_impact.flat",
+    "default": 3.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.split_impact.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.split_impact.attack_ratio",
+    "default": 1.08,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.split_impact.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.roll.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.roll.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.roll.attack_ratio",
+    "default": 0.55,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.roll.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.charge.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.charge.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.charge.attack_ratio",
+    "default": 0.7,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.charge.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.finish.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.finish.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.finish.attack_ratio",
+    "default": 0.92,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.finish.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.pulse.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.pulse.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.pulse.attack_ratio",
+    "default": 0.75,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.pulse.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.undertow.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.undertow.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.undertow.attack_ratio",
+    "default": 0.82,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.undertow.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.fan.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.fan.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.fan.attack_ratio",
+    "default": 0.66,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.fan.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.outbound.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.outbound.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.outbound.attack_ratio",
+    "default": 0.82,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.outbound.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.returning.flat",
+    "default": 1.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.returning.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.returning.attack_ratio",
+    "default": 0.58,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.returning.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.rush_throw.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.rush_throw.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.rush_throw.attack_ratio",
+    "default": 0.82,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.rush_throw.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.stomp.flat",
+    "default": 2.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.stomp.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.stomp.attack_ratio",
+    "default": 0.83,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.stomp.attack_ratio",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.damage.punish.flat",
+    "default": 3.0,
+    "comment": "中文：固定伤害加值。计算攻击力加成后增加的伤害，仍受总伤害倍率影响。\nEnglish: Flat. Added to scaled attack damage before the overall damage multiplier.\nRange: 0.0 ~ 1000000.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.punish.flat",
+    "range": "0.0 ~ 1000000.0"
+  },
+  {
+    "path": "mounted_trial.damage.punish.attack_ratio",
+    "default": 1.05,
+    "comment": "中文：攻击力系数。1 表示融泥骑士当前攻击力的 100%。\nEnglish: Attack ratio. 1 uses 100% of the knight's current attack damage.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.damage.punish.attack_ratio",
+    "range": "0.0 ~ 10.0"
   }
 ]

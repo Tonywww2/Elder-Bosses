@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.platforms.network;
 
+import com.tonywww.elder_bosses.network.ArenaExitWarningPacket;
 import com.tonywww.elder_bosses.network.IndicatorSnapshotPacket;
 import com.tonywww.elder_bosses.network.MaleniaHitFeedbackPacket;
 import com.tonywww.elder_bosses.network.BossCombatSnapshotPacket;
@@ -8,6 +9,7 @@ import com.tonywww.elder_bosses.network.EquipmentSettingsPacket;
 import com.tonywww.elder_bosses.platforms.config.PlatformEquipmentConfig;
 import com.tonywww.elder_bosses.network.MaleniaCombatSnapshotPacket;
 import com.tonywww.elder_bosses.network.PlayerRotSnapshotPacket;
+import com.tonywww.elder_bosses.network.PutrescenceEffectPacket;
 import com.tonywww.elder_bosses.platforms.PlatformResourceLocation;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -29,7 +31,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 *///?}
 
 public final class PlatformNetwork {
-        private static final String PROTOCOL_VERSION = "7";
+        private static final String PROTOCOL_VERSION = "14";
         private static Consumer<BossDefeatedPacket> defeatClientHandler = packet -> {
         };
         private static Consumer<MaleniaCombatSnapshotPacket> combatClientHandler = packet -> {
@@ -42,6 +44,8 @@ public final class PlatformNetwork {
         };
 
     private static Consumer<MaleniaHitFeedbackPacket> hitFeedbackHandler = packet -> {};
+    private static Consumer<PutrescenceEffectPacket> putrescenceHandler = packet -> {};
+    private static Consumer<ArenaExitWarningPacket> arenaExitWarningHandler = packet -> {};
 
     //? if forge {
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
@@ -123,10 +127,22 @@ public final class PlatformNetwork {
                     contextSupplier.get().setPacketHandled(true);
                 })
                 .add();
-        CHANNEL.messageBuilder(MaleniaHitFeedbackPacket.class, messageId, NetworkDirection.PLAY_TO_CLIENT)
+        CHANNEL.messageBuilder(MaleniaHitFeedbackPacket.class, messageId++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(MaleniaHitFeedbackPacket::write).decoder(MaleniaHitFeedbackPacket::read)
                 .consumerMainThread((packet, contextSupplier) -> {
                     hitFeedbackHandler.accept(packet);
+                    contextSupplier.get().setPacketHandled(true);
+                }).add();
+        CHANNEL.messageBuilder(PutrescenceEffectPacket.class, messageId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PutrescenceEffectPacket::write).decoder(PutrescenceEffectPacket::read)
+                .consumerMainThread((packet, contextSupplier) -> {
+                    putrescenceHandler.accept(packet);
+                    contextSupplier.get().setPacketHandled(true);
+                }).add();
+        CHANNEL.messageBuilder(ArenaExitWarningPacket.class, messageId, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ArenaExitWarningPacket::write).decoder(ArenaExitWarningPacket::read)
+                .consumerMainThread((packet, contextSupplier) -> {
+                    arenaExitWarningHandler.accept(packet);
                     contextSupplier.get().setPacketHandled(true);
                 }).add();
         //?} else {
@@ -139,6 +155,21 @@ public final class PlatformNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
         //?} else {
         /*PacketDistributor.sendToPlayer(player, new MaleniaHitFeedbackPayload(packet));
+        *///?}
+    }
+    public static void sendTo(ServerPlayer player, PutrescenceEffectPacket packet) {
+        //? if forge {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        //?} else {
+        /*PacketDistributor.sendToPlayer(player, new PutrescenceEffectPayload(packet));
+        *///?}
+    }
+
+    public static void sendTo(ServerPlayer player, ArenaExitWarningPacket packet) {
+        //? if forge {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        //?} else {
+        /*PacketDistributor.sendToPlayer(player, new ArenaExitWarningPayload(packet));
         *///?}
     }
 
@@ -206,7 +237,9 @@ public final class PlatformNetwork {
                         Consumer<PlayerRotSnapshotPacket> rotHandler,
                         Consumer<IndicatorSnapshotPacket> indicatorHandler,
                         Consumer<BossDefeatedPacket> defeatHandler,
-                        Consumer<MaleniaHitFeedbackPacket> contactHandler
+                        Consumer<MaleniaHitFeedbackPacket> contactHandler,
+                        Consumer<PutrescenceEffectPacket> putrescence,
+                        Consumer<ArenaExitWarningPacket> arenaExitWarning
         ) {
                 combatClientHandler = Objects.requireNonNull(combatHandler, "combatHandler");
                 bossCombatClientHandler = Objects.requireNonNull(
@@ -217,6 +250,8 @@ public final class PlatformNetwork {
                 indicatorClientHandler = Objects.requireNonNull(indicatorHandler, "indicatorHandler");
                 defeatClientHandler = Objects.requireNonNull(defeatHandler, "defeatHandler");
                 hitFeedbackHandler = Objects.requireNonNull(contactHandler, "contactHandler");
+                putrescenceHandler = Objects.requireNonNull(putrescence, "putrescence");
+                arenaExitWarningHandler = Objects.requireNonNull(arenaExitWarning, "arenaExitWarning");
         }
 
         private static void handleOnClient(MaleniaCombatSnapshotPacket packet) {
@@ -242,6 +277,10 @@ public final class PlatformNetwork {
     //? if neoforge {
     /*private static void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToClient(ArenaExitWarningPayload.TYPE, ArenaExitWarningPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> arenaExitWarningHandler.accept(payload.packet())));
+        registrar.playToClient(PutrescenceEffectPayload.TYPE, PutrescenceEffectPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> putrescenceHandler.accept(payload.packet())));
         registrar.playToClient(MaleniaHitFeedbackPayload.TYPE, MaleniaHitFeedbackPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> hitFeedbackHandler.accept(payload.packet())));
         registrar.playToClient(
@@ -290,6 +329,21 @@ public final class PlatformNetwork {
                 StreamCodec.of((buffer, payload) -> payload.packet().write(buffer),
                         buffer -> new MaleniaHitFeedbackPayload(MaleniaHitFeedbackPacket.read(buffer)));
         @Override public Type<MaleniaHitFeedbackPayload> type() { return TYPE; }
+    }
+    private record PutrescenceEffectPayload(PutrescenceEffectPacket packet) implements CustomPacketPayload {
+        private static final Type<PutrescenceEffectPayload> TYPE = new Type<>(PlatformResourceLocation.id("putrescence_effect"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, PutrescenceEffectPayload> STREAM_CODEC =
+                StreamCodec.of((buffer, payload) -> payload.packet().write(buffer),
+                        buffer -> new PutrescenceEffectPayload(PutrescenceEffectPacket.read(buffer)));
+        @Override public Type<PutrescenceEffectPayload> type() { return TYPE; }
+    }
+
+    private record ArenaExitWarningPayload(ArenaExitWarningPacket packet) implements CustomPacketPayload {
+        private static final Type<ArenaExitWarningPayload> TYPE = new Type<>(PlatformResourceLocation.id("arena_exit_warning"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, ArenaExitWarningPayload> STREAM_CODEC =
+                StreamCodec.of((buffer, payload) -> payload.packet().write(buffer),
+                        buffer -> new ArenaExitWarningPayload(ArenaExitWarningPacket.read(buffer)));
+        @Override public Type<ArenaExitWarningPayload> type() { return TYPE; }
     }
 
     private record EquipmentSettingsPayload(EquipmentSettingsPacket packet) implements CustomPacketPayload {

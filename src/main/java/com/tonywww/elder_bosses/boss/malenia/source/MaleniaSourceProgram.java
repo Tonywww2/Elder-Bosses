@@ -228,7 +228,9 @@ public record MaleniaSourceProgram(MaleniaActionId id, ActionTimeline timeline, 
         return switch(id) {case SINGLE_SLASH->c.singleSlash().enabled();case DOUBLE_SLASH->c.doubleSlash().enabled();case RAPID_SLASHES->c.rapidSlashes().enabled();case RUNNING_SLASH->c.runningSlash().enabled();case UPWARD_COMBO->c.upwardCombo().enabled();case KICK->c.kick().enabled();case THRUST->c.thrust().enabled();case GRAB_IMPALE->c.grabImpale().enabled();case RETREAT_SLASH->c.retreatSlash().enabled();case WATERFOWL_DANCE->c.waterfowlDance().enabled();case SCARLET_AEONIA->c.scarletAeonia().enabled();case SCARLET_PLUNGE->c.scarletPlunge().enabled();case FLYING_SLASH->c.flyingSlash().enabled();case SCARLET_PHANTOMS->c.scarletPhantoms().enabled();case WINGED_SWEEP->c.wingedSweep().enabled();};
     }
     private static HitSpec hit(MaleniaSkillConfigSnapshot c,MaleniaActionId id,int ordinal,String key,MaleniaPhase phase) {
-        DamageFormula damage;MaleniaSkillConfigSnapshot.HealProfile heal;double rot=phase==MaleniaPhase.PHASE_TWO?c.phaseTwoRot().ordinarySwordBuildup():0;
+        DamageFormula damage;
+        MaleniaSkillConfigSnapshot.HealProfile heal;
+        double rot = c.phaseTwoRot().basicBuildup(id);
         switch(id) {
             case SINGLE_SLASH->{damage=c.singleSlash().damage();heal=c.singleSlash().healProfile();}
             case DOUBLE_SLASH->{damage=c.doubleSlash().damage().get(ordinal%c.doubleSlash().damage().size());heal=c.doubleSlash().healProfile();}
@@ -242,11 +244,11 @@ public record MaleniaSourceProgram(MaleniaActionId id, ActionTimeline timeline, 
             case WATERFOWL_DANCE->{damage=c.waterfowlDance().slashDamage();heal=c.waterfowlDance().healProfile();}
             case SCARLET_AEONIA->{damage=c.scarletAeonia().diveDamage();heal=c.scarletAeonia().healProfile();rot=c.scarletAeonia().diveRotBuildup();}
             case SCARLET_PLUNGE->{damage=ordinal==0?c.scarletPlunge().bladeDamage():c.scarletPlunge().burstDamage();heal=c.scarletPlunge().healProfile();rot=ordinal==0?c.scarletPlunge().bladeRotBuildup():c.scarletPlunge().burstRotBuildup();}
-            case FLYING_SLASH->{damage=c.flyingSlash().damage().get(ordinal%2);heal=c.flyingSlash().healProfile();rot=phase==MaleniaPhase.PHASE_TWO?c.flyingSlash().rotBuildup().get(ordinal%2):0;}
+            case FLYING_SLASH->{damage=c.flyingSlash().damage().get(ordinal%2);heal=c.flyingSlash().healProfile();rot=c.flyingSlash().rotBuildup().get(ordinal%2);}
             case SCARLET_PHANTOMS->{damage=key.startsWith("phantom")?c.scarletPhantoms().phantomDamage():c.scarletPhantoms().diveDamage();heal=c.scarletPhantoms().healProfile();rot=key.startsWith("phantom")?c.scarletPhantoms().phantomRotBuildup():c.scarletPhantoms().diveRotBuildup();}
             case WINGED_SWEEP->{damage=c.wingedSweep().damage();heal=c.wingedSweep().healProfile();rot=c.wingedSweep().rotBuildup();}
             default->throw new IllegalArgumentException("Missing source balance "+id);
         }
-        return new HitSpec(key,damage,DamageChannel.PHYSICAL,rot,heal,id!=MaleniaActionId.GRAB_IMPALE,1);
+        return new HitSpec(key,damage,DamageChannel.PHYSICAL,phase.scaleRotBuildup(rot),heal,id!=MaleniaActionId.GRAB_IMPALE,1);
     }
 }

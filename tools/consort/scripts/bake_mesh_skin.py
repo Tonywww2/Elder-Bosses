@@ -1,4 +1,4 @@
-"""Bake geometry-only waist skin controls from fresh source numeric channels.
+"""Bake geometry-only waist and forearm controls from fresh source numeric channels.
 
 Never changes frame_### channels or timing. Each weighted affine matrix is
 expressed with QR and fixed-basis plane shears. Original body bones,
@@ -153,6 +153,18 @@ def bake(animation,controls,source,rate,extra=()):
         max_error=max(max_error,local_error)
     return out,max_error,len(times),refine
 
+def fit_wrist_guards(animation, aid):
+    """Bridge the extra wrist reach in the grab and Light of Miquella."""
+    if aid not in (3020, 3026):
+        return
+    bones = animation['bones']
+    for side, arm in [('l', 'frame_060'), ('r', 'frame_343')]:
+        # The native arm extends along X. Each rigid bracer runs down local Y
+        # from the elbow and is a sibling of the hand, so sockets stay native.
+        reach = bones[arm]['scale']
+        bones['mesh_old_forearm_' + side] = {'scale': {t: [1, x, 1] for t, (x, _, _) in reach.items()}}
+
+
 def main():
     refinement=read(WORK/'rig/mesh_refinement.json')
     source=Source(read(RUNTIME_RIG/'source_bone_map.json'),read(WORK/'geo/source_rig_calibration.geo.json')['minecraft:geometry'][0])
@@ -162,7 +174,7 @@ def main():
                  key=lambda p:(priorities.get(int(p.name[7:13]),99),p.name))
     for path in paths:
         document=read(path);animation=next(iter(document['animations'].values()))
-        original={k:v for k,v in animation['bones'].items() if not k.startswith('mesh_skin_')}
+        original={k:v for k,v in animation['bones'].items() if not k.startswith(('mesh_skin_', 'mesh_old_forearm_'))}
         source_hash=digest(original);animation['bones']=copy.deepcopy(original)
         extra=set();rate=60
         for attempt in range(16):
@@ -172,6 +184,7 @@ def main():
             print(f'{path.stem}: refine {len(extra)} local samples, error {error:.6f}',flush=True)
         if error>0.04:raise ValueError(f'{path.name}: skin interpolation error {error}')
         animation['bones'].update(out)
+        fit_wrist_guards(animation, int(path.name[7:13]))
         assert digest({k:v for k,v in animation['bones'].items() if k.startswith('frame_')})==digest({k:v for k,v in original.items() if k.startswith('frame_')})
         preserve_decimal_constants(document)
         write(path,document)

@@ -38,6 +38,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.YOUNG_LION_GREATSWORD.get());
                         output.accept(ModItems.CIRCLET_OF_FADING_LIGHT.get());
                         output.accept(ModItems.GATE_FRAGMENT.get());
+                        output.accept(ModItems.PUTRESCENCE_REMEMBRANCE.get());
+                        output.accept(ModItems.CONGEALED_PUTRESCENCE.get());
+                        output.accept(ModItems.PUTRESCENCE_CLEAVER.get());
+                        output.accept(ModItems.VORTEX_OF_PUTRESCENCE.get());
                         output.accept(ModItems.RUNE_FRAGMENT.get());
                         output.accept(ModItems.HALIGTREE_ROOT.get());
                         output.accept(ModItems.HALIGTREE_ALTAR.get());
@@ -48,6 +52,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ROOT_RELIEF_STONE.get());
                         output.accept(ModItems.PALE_SEDIMENT.get());
                         output.accept(ModItems.CONSORT_ALTAR.get());
+                        output.accept(ModItems.PUTRESCENT_ALTAR.get());
+                        output.accept(ModItems.DEEP_PURPLE_BLOOM.get());
                         output.accept(ModItems.DIVINE_FLAGSTONE.get());
                         output.accept(ModItems.CRACKED_DIVINE_FLAGSTONE.get());
                         output.accept(ModItems.DIVINE_MASONRY.get());

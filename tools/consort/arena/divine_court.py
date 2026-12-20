@@ -67,47 +67,60 @@ def paving(x, z):
 
 
 def gate(edits):
-    # Unequal crests, a narrow split open to the sky, and steep eroded flanks.
-    # Keep the protected gate volume and the landing in front of it intact.
+    # Hand-cut silhouettes in final block coordinates. The inner shelves dip
+    # towards a shaft of sky, while the outer ridges end in unequal spires.
     crests = {
-        -1: [0, 0, 29, 31, 32, 32, 34, 35, 33, 34, 36, 35, 36, 38, 39, 38, 40, 39, 37, 33, 28],
-         1: [0, 0, 30, 32, 33, 34, 33, 32, 35, 36, 35, 36, 38, 39, 37, 38, 39, 40, 38, 32, 27]}
-    for side in (-1, 1):
-        for y in range(5, 41):
-            # A cut through the whole mass, so the sky is visible even at eye level.
-            throat = 4.8 - 2.6 * min(1, (y-5)/25) + .6*sin(y*.31 + side)
-            for a in range(1, 21):
+        -1: [0, 0, 36, 43, 46, 49, 50, 52, 50, 52, 55, 56, 57, 60, 59, 58,
+             61, 62, 65, 64, 65, 69, 72, 74, 73, 68, 67, 64, 57, 49, 35],
+         1: [0, 0, 39, 44, 48, 49, 48, 50, 53, 55, 54, 55, 57, 59, 58, 61,
+             62, 66, 67, 66, 64, 66, 68, 70, 72, 71, 68, 61, 59, 51, 37]}
+    for side, crest in crests.items():
+        for y in range(5, max(crest)+1):
+            # Splayed roots close in above the landing, then sweep apart.
+            throat = 2.6 + 3.7*max(0, 1-(y-5)/27)**2 + .6*sin(y*.15+side)
+            waist = 30.5 - 2.2*sin(pi*min(1, (y-5)/53))
+            for a in range(1, len(crest)):
                 x = side*a
-                # Scalloped stone fins grow out of the foot and curve towards the tips.
-                u = a - 2.3*sin(y*.115 + side*.42) - 1.7*(y-20)/20
-                ribs = cos(u*1.37 + .45*sin(y*.5)) + .48*sin(.71*u + y*.24)
-                front = -77.4 + 1.5*ribs - .16*max(0, y-28) + 1.2*max(0, 1-(y-5)/10)
-                back = -89.6 + .7*cos(.81*a + side) + .11*max(0,y-29)
-                for z in range(-90, -74):
-                    # Above the general air-clearing volume only the old
-                    # crown's footprint is authored. Leave the rest untouched.
-                    if y >= 30 and side > 0 and a not in range(3,19): continue
-                    height = crests[side][a] - int(.17*(z+84)**2 + .8*sin(.85*z + a))
-                    inside = (a >= throat + .06*(z+84)**2 and a <= 20.7 - .065*(z+84)**2
+                # Long ridges cross shorter root strands and break into stone
+                # fins near the skyline. Cut deeper grooves on the lit side.
+                u = a - 2.6*sin(y*.091+side*.5) - .073*(y-32)
+                ribs = cos(u*1.12 + .42*sin(y*.32)) + .46*sin(.63*u + y*.19)
+                front = -79.4 + 1.95*ribs - .19*max(0, y-51) + 1.6*max(0, 1-(y-5)/17)
+                if a < 12: front = min(-77, front)
+                back = -93.6 + 1.1*cos(.8*u + side) + .16*max(0, y-53)
+                for z in range(-94, -74):
+                    depth = (z+86)**2
+                    height = crest[a] - int(.135*depth + .95*sin(.85*z + a))
+                    inside = (throat + .045*depth <= a <= waist - .055*depth
                               and back <= z <= front and y <= height)
                     if not inside:
-                        edits[x,y,z] = AIR
+                        # Erase the pinned baseline crest without filling the
+                        # new, much taller template bounds with explicit air.
+                        if a <= 20 and y <= 40 and z >= -90:
+                            edits[x,y,z] = AIR
                         continue
                     if z+1 > front or z-1 < back:
                         if ribs > .37: material = FACE if z+1 > front else 'root_relief_stone[facing=north]'
-                        elif ribs < -.68: material = DARK if sin(y*.24+a) < .4 else BRICK
+                        elif ribs < -.68: material = DARK if sin(y*.19+a) < .4 else BRICK
                         else: material = STONE if sin(.47*y+.7*a) > -.55 else CRACK
-                    elif a < throat+1.8 and (z+int(y*.4))%5<3:
+                    elif a < throat+.045*depth+1.3 and (z+int(y*.3))%7<4:
                         material = 'root_relief_stone[facing=' + ('east' if side < 0 else 'west') + ']'
                     else:
                         material = STONE if y < height-1 or grain(a,z) > .33 else CRACK
                     edits[x,y,z] = material
-    # Splayed buttresses bridge the exposed steps to the rugged ribs.
+                    # Continue the stone foot through the old stepped plinth.
+                    if y == 5 and a > 20:
+                        for h in (3, 4):
+                            edits[x,h,z] = BRICK if h == 3 else TILE
+
+    # Low flying roots fan out across the outer stair. Keep both shoulders of
+    # the processional way open and leave the flanking arcade freestanding.
     for side in (-1,1):
-        for foot, end, depth, height in ((30,18,-86,19),(26,15,-81,25),(21,11,-78,16)):
+        for foot, end, depth, height in ((32,24,-86,32),(31,20,-81,37),
+                                         (26,16,-78,26),(19,10,-78,17)):
             for y in range(2, height+1):
                 v = max(0, y-4)/(height-4)
-                reach = round(foot + (end-foot)*v**.78)
+                reach = round(foot + (end-foot)*v**.74)
                 for a in range(max(7, reach-4), reach+1):
                     for z in range(depth-2, depth+3):
                         if abs(z-depth)==2 and a in (reach,reach-4): continue
@@ -191,6 +204,8 @@ def ruins(edits):
 
 def court():
     edits = {}
+    gate(edits)
+    gate_cells = {p for p, material in edits.items() if material != AIR}
     for x in range(-68,69):
         for z in range(-62,69):
             if x*x+z*z>68**2: continue
@@ -207,7 +222,6 @@ def court():
         for z in range(61,64):
             edits[x,1,z] = AIR
     edits[12,1,66] = AIR
-    gate(edits)
     ruins(edits)
-    return edits
+    return edits, gate_cells
 

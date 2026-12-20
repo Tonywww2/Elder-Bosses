@@ -102,6 +102,7 @@ public final class ClientConsortArenaOutline {
         var buffers=mc.renderBuffers().bufferSource();
         double renderDistance=ElderBossesCommonConfig.VALUES.indicators().renderDistance();
         for(State state:ARENAS.values()) {
+            if(ClientArenaExitWarning.active(state.boss.getUUID())) continue;
             var boundary=state.boundary;if(boundary==null) continue;
             float alpha=state.alpha(now)*boundary.proximityOpacity(player);
             if(alpha<=.002) continue;

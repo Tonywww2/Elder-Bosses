@@ -1,37 +1,35 @@
-# Elder Bosses
+**Minecraft 1.20.1 Forge · 1.21.1 NeoForge**
 
-## English
+**Elder Bosses** brings three Elden Ring boss fights to Minecraft, each with its own arena and battle music.
 
-Elder Bosses brings Elden Ring-inspired boss battles to Minecraft, featuring dedicated arenas, multi-phase encounters, detailed animations and striking visual effects.
+- **Putrescent Knight** — Dodge the rider and steed as they split up and ghostflame sweeps the Stone Coffin Fissure.
+- **Radahn, Promised Consort** — Face twin blades and gravity magic, then phantom strikes and pillars of holy light.
+- **Malenia, Goddess of Rot** — Survive Waterfowl Dance and escape the bloom of Scarlet Aeonia.
 
-- **Radahn**: Challenge the Promised Consort and his second phase, Consort of Miquella, through gravity attacks, holy strikes and phantom assaults.
-- **Malenia**: Survive Waterfowl Dance and Scarlet Aeonia, and face the Goddess of Rot.
-- **Weapons & Great Runes**: Collect Remembrances, craft equipment and activate Great Runes for unique powers and golden back halos.
+Claim Remembrances, wield new weapons and activate Great Runes for unique powers and golden halos.
 
-Available for **Minecraft 1.20.1 Forge / 1.21.1 NeoForge**, with configurable combat and equipment values, plus Curios and JEI integration. Accessory bonuses and back halos require the matching version of Curios.
+![Putrescent Knight / 融泥骑士](media/putrescent-knight-0111.png)
 
 ## 简体中文
 
-将《艾尔登法环》中的史诗对决带入 Minecraft。在专属竞技场中挑战强敌，体验多阶段战斗、细致的动作与华丽的技能特效。
+**Elder Bosses** 将《艾尔登法环》中的三场首领战带入 Minecraft，每位首领都有专属场地与战斗配乐。
 
-- **拉塔恩**：从「约定之王」到「米凯拉的王」，迎战重力、圣光与幻影交织的攻势。
-- **玛莲妮亚**：挑战水鸟乱舞与猩红艾奥尼亚，直面「腐败女神」。
-- **武器与大卢恩**：收集追忆、制作装备，通过「神授」激活大卢恩，获得特殊能力与金色背部光环。
+- **融泥骑士** — 在石棺大洞中躲过人马夹击，穿过席卷泥潭的蓝色灵火。
+- **约定之王·拉塔恩** — 迎战双刀与重力魔法，再直面幻影连击与圣光柱。
+- **腐败女神·玛莲妮亚** — 撑过水鸟乱舞，避开绽放的猩红艾奥尼亚。
 
-支持 **Minecraft 1.20.1 Forge / 1.21.1 NeoForge**，提供丰富的战斗与装备配置，并支持 Curios、JEI 集成。饰品加成与背部光环需安装对应版本的 Curios。
+收集追忆，获取专属武器，在「神授」中激活大卢恩，获得特殊能力与金色光环。
 
-## Screenshots & Animations / 截图与动图
+**Required / 必需** — GeckoLib · AttributeFix
 
-![Radahn battle / 拉塔恩实机战斗](media/radahn-battle.png)
+**Curios (optional / 可选)** — Accessories, Great Rune powers and halos / 饰品、大卢恩能力与光环
 
-![Radahn animation preview / 拉塔恩动作预览](media/radahn-animation.gif)
+## Gallery / 动作与实机展示
 
-![Scarlet Aeonia / 猩红艾奥尼亚实机特效](media/scarlet-aeonia.png)
+![Radahn / 拉塔恩](media/radahn-0111.gif)
 
-![Malenia animation preview / 玛莲妮亚动作预览](media/malenia-animation.gif)
+![Malenia / 玛莲妮亚](media/malenia-0111.gif)
 
-![Great Rune halo / 大卢恩光环实机展示](media/great-rune-halo.png)
+![Scarlet Aeonia / 猩红艾奥尼亚](media/scarlet-aeonia.png)
 
-*Screenshots show a development build. GIFs preview model animations without combat effects.*
-
-*截图来自开发版本；动图为当前模型动作预览，不含战斗特效。*
+![Great Rune halo / 大卢恩光环](media/great-rune-halo.png)

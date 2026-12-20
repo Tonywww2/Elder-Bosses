@@ -26,6 +26,8 @@ public final class ModAttributes {
             "scarlet_rot_capacity",
             ModAttributes::createScarletRotCapacity
     );
+    public static final RegistryObject<Attribute> HOLY_RESISTANCE = ATTRIBUTES.register(
+            "holy_resistance", ModAttributes::createHolyResistance);
     //?} else {
     /*private static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(Registries.ATTRIBUTE, ElderBosses.MOD_ID);
@@ -34,6 +36,8 @@ public final class ModAttributes {
             "scarlet_rot_capacity",
             ModAttributes::createScarletRotCapacity
     );
+    public static final DeferredHolder<Attribute, Attribute> HOLY_RESISTANCE = ATTRIBUTES.register(
+            "holy_resistance", ModAttributes::createHolyResistance);
     *///?}
 
     private ModAttributes() {
@@ -46,6 +50,20 @@ public final class ModAttributes {
                 0.01,
                 1_000_000.0
         ).setSyncable(true);
+    }
+
+    private static Attribute createHolyResistance() {
+        return new RangedAttribute("attribute.name.elder_bosses.holy_resistance",
+                0.0, 0.0, 1_000_000.0).setSyncable(true);
+    }
+
+    public static double holyResistance(LivingEntity entity) {
+        //? if forge {
+        var resistance = entity.getAttribute(HOLY_RESISTANCE.get());
+        //?} else {
+        /*var resistance = entity.getAttribute(HOLY_RESISTANCE);
+        *///?}
+        return resistance == null ? 0.0 : resistance.getValue();
     }
 
     public static void register(IEventBus modBus) {

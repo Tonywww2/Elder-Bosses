@@ -103,12 +103,14 @@ public final class PlatformGreatRuneEvents {
                 && !attacker.isSpectator() && PlatformRuneArcCurio.active(attacker, GreatRune.MALENIA)) {
             var memory = RALLY.get(attacker);
             if (memory == null) return;
-            double heal = Math.min(memory.available(tick), damage * settings.rallyRatio());
+            // Pause after each conversion; at most flat + max-health share per rolling second.
+            double heal = Math.min(memory.convertible(tick, settings.rallyPerSecondLimit(attacker.getMaxHealth())),
+                    damage * settings.rallyRatio());
             heal = Math.min(heal, attacker.getMaxHealth() - attacker.getHealth());
             if (heal <= 0) return;
             float before = attacker.getHealth();
             attacker.heal((float) heal);
-            memory.consume(tick, Math.max(0, attacker.getHealth() - before));
+            memory.consume(tick, Math.max(0, attacker.getHealth() - before), settings.rallyIntervalTicks());
         }
     }
     private static boolean tame(LivingEntity victim, ServerPlayer player) {

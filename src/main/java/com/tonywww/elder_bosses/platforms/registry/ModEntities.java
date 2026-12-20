@@ -2,6 +2,8 @@ package com.tonywww.elder_bosses.platforms.registry;
 
 import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSpatial;
 import com.tonywww.elder_bosses.ElderBosses;
+import com.tonywww.elder_bosses.combat.mounted.MountedTrialEntity;
+import com.tonywww.elder_bosses.combat.mounted.TrialMountEntity;
 import com.tonywww.elder_bosses.boss.malenia.MaleniaEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortCloneEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortEntity;
@@ -75,6 +77,18 @@ public final class ModEntities {
                             .updateInterval(2)
                             .build(ElderBosses.MOD_ID + ":promised_consort_clone")
             );
+
+    // Only a rider bound to the fissure opts into persistence. The separated steed is always transient.
+    public static final Supplier<EntityType<MountedTrialEntity>> MOUNTED_TRIAL = ENTITIES.register(
+            "mounted_trial", () -> EntityType.Builder.of(MountedTrialEntity::new, MobCategory.MONSTER)
+                    .sized(MountedTrialEntity.FOOTPRINT, MountedTrialEntity.HEIGHT).clientTrackingRange(16).updateInterval(1)
+                    .build(ElderBosses.MOD_ID + ":mounted_trial"));
+
+    public static final Supplier<EntityType<TrialMountEntity>> TRIAL_MOUNT = ENTITIES.register(
+            "trial_mount", () -> EntityType.Builder.<TrialMountEntity>of(TrialMountEntity::new, MobCategory.MISC)
+                    .noSave().noSummon().sized(TrialMountEntity.FOOTPRINT, TrialMountEntity.HEIGHT)
+                    .clientTrackingRange(16).updateInterval(1)
+                    .build(ElderBosses.MOD_ID + ":trial_mount"));
 
     private ModEntities() {
     }

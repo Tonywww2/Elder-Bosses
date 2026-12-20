@@ -2,6 +2,7 @@ package com.tonywww.elder_bosses.platforms.registry;
 
 import com.tonywww.elder_bosses.ElderBosses;
 import com.tonywww.elder_bosses.item.ConsecratedProstheticBladeItem;
+import com.tonywww.elder_bosses.item.VortexOfPutrescenceItem;
 import com.tonywww.elder_bosses.item.UnalloyedWingedHelmItem;
 import com.tonywww.elder_bosses.item.YoungLionGreatswordItem;
 import com.tonywww.elder_bosses.player.GoldenNeedleItem;
@@ -79,6 +80,12 @@ public final class ModItems {
     public static final Supplier<Item> CIRCLET_OF_FADING_LIGHT =
             register("circlet_of_fading_light");
     public static final Supplier<Item> GATE_FRAGMENT = register("gate_fragment");
+    public static final Supplier<Item> PUTRESCENCE_REMEMBRANCE = register("putrescence_remembrance");
+    public static final Supplier<Item> CONGEALED_PUTRESCENCE = register("congealed_putrescence");
+    public static final Supplier<Item> PUTRESCENCE_CLEAVER =
+            ITEMS.register("putrescence_cleaver", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final Supplier<VortexOfPutrescenceItem> VORTEX_OF_PUTRESCENCE =
+            ITEMS.register("vortex_of_putrescence", VortexOfPutrescenceItem::new);
     public static final Supplier<Item> RUNE_FRAGMENT = register("rune_fragment");
     public static final Supplier<Item> GREAT_RUNE_ARC = ITEMS.register("great_rune_arc",
             com.tonywww.elder_bosses.platforms.item.PlatformRuneArcItem::new);
@@ -98,6 +105,8 @@ public final class ModItems {
         public static final Supplier<BlockItem> ROOT_RELIEF_STONE = registerBlock("root_relief_stone", ModBlocks.ROOT_RELIEF_STONE);
         public static final Supplier<BlockItem> PALE_SEDIMENT = registerBlock("pale_sediment", ModBlocks.PALE_SEDIMENT);
         public static final Supplier<BlockItem> CONSORT_ALTAR = registerBlock("consort_altar", ModBlocks.CONSORT_ALTAR);
+        public static final Supplier<BlockItem> PUTRESCENT_ALTAR = registerBlock("putrescent_altar", ModBlocks.PUTRESCENT_ALTAR);
+        public static final Supplier<BlockItem> DEEP_PURPLE_BLOOM = registerBlock("deep_purple_bloom", ModBlocks.DEEP_PURPLE_BLOOM);
         public static final Supplier<BlockItem> DIVINE_FLAGSTONE = registerBlock("divine_flagstone", ModBlocks.DIVINE_FLAGSTONE);
         public static final Supplier<BlockItem> CRACKED_DIVINE_FLAGSTONE = registerBlock("cracked_divine_flagstone", ModBlocks.CRACKED_DIVINE_FLAGSTONE);
         public static final Supplier<BlockItem> DIVINE_MASONRY = registerBlock("divine_masonry", ModBlocks.DIVINE_MASONRY);

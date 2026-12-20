@@ -35,9 +35,10 @@ Boss 受伤使用原版逻辑，不进行原作伤害换算。
 远程识别除投射物和已有行为判断外，也考虑玩家伤害来源与 Boss 的距离。
 远程防御、分身追击、短暂退让、参与者、投技与技能数值由当前主配置控制。
 `encounter.roster_enabled` 默认开启，管理玩家参战和伤害权限。关闭后符合条件的场内玩家全部参战。生物对战可独立开启，生物不占用名单和多人缩放名额。
+`encounter.disengage_grace_ticks` 控制每位参战玩家本场的[累计离场时限](../config/README.md#累计离场与脱战重置)，默认 60 tick。回场暂停计时。最后一位玩家脱战时，拉塔恩立即无敌并满血重置。
 
 全部技能命中、弹体与流血效果对场内所有生物生效，简单范围与简单弹体不再只检测玩家；`targeting.attack_target_policy`仍可限制可命中对象，米凯拉之光的落光追踪当前战斗候选。
-[生物对战](../config/README.md#生物对战bvb)由 `targeting.creature_combat_mode` 控制。默认 `disabled`，`retaliate` 接受生物攻击或外部指派，`all_living` 还会主动搜索可战斗生物。场外的生物也能唤醒拉塔恩并结算首击。只要仍有有效对手，无需玩家在场。外部指派的目标优先，其余生物与玩家同场时评分乘 `targeting.creature_target_weight`，默认 0.1。远程防御、火焰免疫和转阶段保护保持生效。
+[生物对战](../config/README.md#生物对战bvb)由 `targeting.creature_combat_mode` 控制。默认 `disabled`，免疫非玩家生物造成的伤害，包括宠物和可追溯至生物的投射物。`retaliate` 接受生物攻击或外部指派，`all_living` 还会主动搜索可战斗生物。开启后场外的生物也能唤醒拉塔恩并结算首击，纯生物对战可独立持续。外部指派的目标优先，其余生物与玩家同场时评分乘 `targeting.creature_target_weight`，默认 0.1。远程防御、火焰免疫和转阶段保护保持生效。
 `skills.grab.grab_creatures`开启（默认）时，米凯拉投技也能抓住非玩家生物，同样结算伤害、施加魅惑与重复抓取秒杀；生物被抓时不播放誓约台词，视角与输入锁定只作用于玩家。
 
 ## 资源和配置

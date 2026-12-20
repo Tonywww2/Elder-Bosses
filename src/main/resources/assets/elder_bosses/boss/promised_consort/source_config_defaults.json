@@ -456,7 +456,7 @@
     {
       "path": "hit_detection.warning_lead_ticks",
       "type": "number",
-      "default": 5.0,
+      "default": 14.0,
       "min": 1,
       "max": 200
     },
@@ -13127,9 +13127,23 @@
       "max": 100000
     },
     {
-      "path": "bleed.decay_per_second",
+      "path": "bleed.decay_delay_ticks",
+      "type": "integer",
+      "default": 200,
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "path": "bleed.decay_interval_ticks",
+      "type": "integer",
+      "default": 60,
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "path": "bleed.decay_per_interval",
       "type": "number",
-      "default": 5.0,
+      "default": 3.0,
       "min": 0,
       "max": 100000
     },

@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.tonywww.elder_bosses.arena.PromisedConsortArenaBinding;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortEntity;
 import com.tonywww.elder_bosses.platforms.PlatformResourceLocation;
-import com.tonywww.elder_bosses.platforms.block.ConsortAltarBlock;
+import com.tonywww.elder_bosses.platforms.registry.ModBlocks;
 import com.tonywww.elder_bosses.platforms.registry.ModEntities;
 import java.util.LinkedHashSet;
 import java.util.Comparator;
@@ -50,7 +50,7 @@ public final class PlatformArenaSummoning {
         var player = event.getEntity();
         if (event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || player.isSpectator()
                 || !player.getMainHandItem().is(OFFERINGS)
-                || !(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof ConsortAltarBlock)) return;
+                || !event.getLevel().getBlockState(event.getPos()).is(ModBlocks.CONSORT_ALTAR.get())) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if (player instanceof ServerPlayer serverPlayer) summon(serverPlayer, event.getPos());

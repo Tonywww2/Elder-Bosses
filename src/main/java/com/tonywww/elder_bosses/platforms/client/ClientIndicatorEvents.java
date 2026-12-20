@@ -3,6 +3,7 @@ package com.tonywww.elder_bosses.platforms.client;
 import com.tonywww.elder_bosses.ElderBosses;
 import com.tonywww.elder_bosses.client.indicator.ClientIndicatorRenderer;
 import com.tonywww.elder_bosses.client.state.ClientIndicatorStateStore;
+import com.tonywww.elder_bosses.client.vfx.ClientArenaExitWarning;
 import com.tonywww.elder_bosses.client.vfx.ClientConsortEnergyRenderer;
 import com.tonywww.elder_bosses.client.vfx.ClientConsortBladeTrails;
 import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
@@ -55,9 +56,10 @@ public final class ClientIndicatorEvents {
         Minecraft minecraft=Minecraft.getInstance();
         if(minecraft.level==null) return;
         boolean bossEffects=hasBossEffects(camera);
-        if(!bossEffects && !GreatRuneHaloRenderer.hasCaptured()) return;
+        if(!bossEffects && !GreatRuneHaloRenderer.hasCaptured() && !ClientArenaExitWarning.hasEffects()) return;
         GreatRuneHaloRenderer.renderCaptured();
-        // A player's rune halo must not wake the whole Boss VFX/indicator pipeline.
+        ClientArenaExitWarning.render(poses, camera, partialTick);
+        // A player's rune halo or boundary warning must not wake the whole Boss VFX/indicator pipeline.
         if(!bossEffects) return;
         com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.render(poses,camera,minecraft.level.getGameTime(),partialTick);
         com.tonywww.elder_bosses.client.vfx.ClientConsortGravityDistortion.render(poses, camera, minecraft.level.getGameTime(), partialTick);
@@ -91,7 +93,7 @@ public final class ClientIndicatorEvents {
     }
 
     public static boolean hasWorldEffects(Camera camera) {
-        return GreatRuneHaloRenderer.hasCaptured() || hasBossEffects(camera);
+        return GreatRuneHaloRenderer.hasCaptured() || ClientArenaExitWarning.hasEffects() || hasBossEffects(camera);
     }
 
     private static boolean hasBossEffects(Camera camera) {

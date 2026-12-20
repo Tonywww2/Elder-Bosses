@@ -1,6 +1,8 @@
 package com.tonywww.elder_bosses.boss.promisedconsort;
 
 import com.tonywww.elder_bosses.combat.targeting.BossAggro;
+import com.tonywww.elder_bosses.combat.targeting.EncounterBoundary;
+import com.tonywww.elder_bosses.combat.targeting.EncounterParticipation;
 import com.tonywww.elder_bosses.arena.PromisedConsortArenaBinding;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaRecovery;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaSavedData;
@@ -226,8 +228,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         );
         private final Set<UUID> roster = new LinkedHashSet<>();
         private final Set<UUID> exitedParticipants = new HashSet<>();
-    private final Set<UUID> respawningParticipants = new HashSet<>();
-        private final Map<UUID, Long> dimensionAwaySince = new HashMap<>();
         private final Map<UUID, Deque<DamageEvent>> recentDamageByAttacker = new HashMap<>();
     private final BossAggro aggro = new BossAggro();
     private boolean writingCombatTarget;
@@ -1172,7 +1172,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     /**
      * The battle roster decides which players take part and may damage the boss. When disabled, every
-     * eligible arena player takes part and any source may damage the boss.
+     * eligible arena player takes part. Creature damage is governed independently.
      */
     private boolean rosterEnabled() {
         return (combatConfig != null ? combatConfig : currentConfig()).encounter().rosterEnabled();
@@ -1180,11 +1180,11 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     /** Roster membership, or arena eligibility while the roster is disabled. */
     private boolean rosterMember(ServerPlayer player) {
-        return rosterEnabled() ? roster.contains(player.getUUID()) : isEligibleArenaPlayer(player);
+        return rosterEnabled() ? participantId(player.getUUID()) : isEligibleArenaPlayer(player);
     }
 
     private boolean participantId(UUID playerId) {
-        return rosterEnabled() ? roster.contains(playerId)
+        return rosterEnabled() ? roster.contains(playerId) && !exitedParticipants.contains(playerId)
                 : level().getServer() != null && level().getServer().getPlayerList().getPlayer(playerId) != null;
     }
 
@@ -1208,12 +1208,12 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         if (!snapshotConfig.encounter().rosterEnabled()) {
             // Without a roster everyone in the arena counts; cumulative modes use the most players present at once.
             int present = "current_active".equals(snapshotConfig.encounter().scalingCountMode())
-                    ? activeParticipants().size()
+                    ? participation.size()
                     : highWaterParticipantCount;
             return Math.max(1, Math.min(present, snapshotConfig.general().maxActivePlayers()));
         }
         return Math.max(1, switch (snapshotConfig.encounter().scalingCountMode()) {
-            case "current_active" -> activeParticipants().size();
+            case "current_active" -> participation.size();
             case "high_water_mark" -> highWaterParticipantCount;
             default -> uniqueParticipantCount();
         });
@@ -1234,7 +1234,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     private void refreshParticipantScaling() {
         highWaterParticipantCount = Math.max(
                 highWaterParticipantCount,
-                activeParticipants().size()
+                participation.size()
         );
         double oldMaximum = getMaxHealth();
         PlatformBossAttributes.setHealthScaling(this,
@@ -1266,12 +1266,19 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             return false;
         }
         roster.add(playerId);
+        participation.join(playerId);
         refreshParticipantScaling();
         return true;
     }
 
     @Override
+    protected boolean creatureCombatEnabled() {
+        return currentConfig().targeting().creatureCombatMode().enabled();
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (blocksIncomingDamage(source)) return false;
         if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) return false;
         if (arenaRecovery != null) {
             if (source.is(ModDamageTypeTags.FORCED_DEATH) && !level().isClientSide) discard();
@@ -1372,9 +1379,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             return super.hurt(source, amount);
         }
         ServerPlayer player = owner.orElseThrow();
+        if (exitedParticipants.contains(player.getUUID())) return false;
         if (!roster.contains(player.getUUID())) {
-            if (!combatConfig.encounter().joinOnPlayerHit()
-                    || exitedParticipants.contains(player.getUUID())) {
+            if (!combatConfig.encounter().joinOnPlayerHit()) {
                 return false;
             }
             if (occupiedRosterSlots() >= combatConfig.general().maxActivePlayers()) {
@@ -1447,6 +1454,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     private boolean canTakeDamage(DamageSource source) {
+        if (blocksIncomingDamage(source)) return false;
         if (source.is(ModDamageTypeTags.FORCED_DEATH)) {
             return true;
         }
@@ -1818,6 +1826,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             actionExecutor.clearAll();
         }
         currentAction = null;
+        participation.clearWarnings();
         setCombatState(PromisedConsortCombatState.DEFEATED);
     }
 
@@ -1884,43 +1893,15 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 || combatState() == PromisedConsortCombatState.DORMANT) {
             return false;
         }
-        if (activeParticipants().isEmpty() && creatureOpponent() == null
-                && !aggro.recentlyAttacked(serverLevel(), combatConfig.encounter().disengageGraceTicks(), this::creatureCanFight)) {
-            disengageTicks++;
-            disengaging = true;
-            if ("continue".equals(combatConfig.encounter().disengageBehavior())) {
-                return false;
-            }
-            if(sourceCombat!=null) {
-                boolean cancel="cancel_and_freeze".equals(combatConfig.encounter().disengageBehavior());
-                sourceCombat.tickDisengaged(cancel);
-                if(cancel) cancelSourceRetainedAction();
-                getNavigation().stop();
-                if(disengageTicks>=combatConfig.encounter().disengageGraceTicks()) resetEncounter();
+        if (!participation.hasPlayerInside()) {
+            boolean creatureFight = creatureOpponent() != null;
+            if (participation.shouldReset(creatureFight)) {
+                resetEncounter();
                 return true;
             }
-            if ("cancel_and_freeze".equals(combatConfig.encounter().disengageBehavior())
-                    && currentAction != null) {
-                combatController.cancel();
-                currentAction = null;
+            if (!creatureFight) {
+                return pauseForAbsentPlayers();
             }
-            if (actionRuntime.isActive()) {
-                currentAction = actionRuntime.snapshot(level().getGameTime()).orElse(null);
-                syncAction(currentAction);
-                if (currentAction != null) {
-                    processOutcomes(actionExecutor.tick(currentAction));
-                }
-                if (actionRuntime.advance(level().getGameTime()).isEmpty()) {
-                    return true;
-                }
-                currentAction = null;
-                clearSyncedAction();
-            }
-            getNavigation().stop();
-            if (disengageTicks >= combatConfig.encounter().disengageGraceTicks()) {
-                resetEncounter();
-            }
-            return true;
         }
         if (disengaging) {
             disengaging = false;
@@ -1936,10 +1917,43 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         return false;
     }
 
+    private boolean pauseForAbsentPlayers() {
+        // Count the current pause only for cooldown resumption. Membership controls the reset.
+        disengageTicks++;
+        disengaging = true;
+        String behavior = combatConfig.encounter().disengageBehavior();
+        if ("continue".equals(behavior)) return false;
+        boolean cancel = "cancel_and_freeze".equals(behavior);
+        getNavigation().stop();
+        if (sourceCombat != null) {
+            sourceCombat.tickDisengaged(cancel);
+            if (cancel) cancelSourceRetainedAction();
+            return true;
+        }
+        if (cancel && currentAction != null) {
+            combatController.cancel();
+            currentAction = null;
+        }
+        if (actionRuntime.isActive()) {
+            currentAction = actionRuntime.snapshot(level().getGameTime()).orElse(null);
+            syncAction(currentAction);
+            if (currentAction != null) processOutcomes(actionExecutor.tick(currentAction));
+            if (actionRuntime.advance(level().getGameTime()).isPresent()) {
+                currentAction = null;
+                clearSyncedAction();
+            }
+        }
+        return true;
+    }
+
     private void resetEncounter() {
         entityData.set(ARENA_BOUNDARY,new CompoundTag());
         if(sourceCombat!=null) {sourceCombat.close();sourceCombat=null;}
         setSourcePlayback(null);setSourceRigEnabled(false);
+        setSourceLocomotion(20);
+        entityData.set(SOURCE_TRANSITION_GATE, new CompoundTag());
+        entityData.set(SOURCE_GRAB, new CompoundTag());
+        entityData.set(SOURCE_VISUALS, new CompoundTag());
         if (combatController != null) {
             combatController.cancel();
         }
@@ -1947,6 +1961,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             actionExecutor.clearAll();
         }
         discardOwnedEntities();
+        setCombatState(PromisedConsortCombatState.DORMANT);
         if (combatCenter != null) {
             if (arenaBinding == null) setPosition(combatCenter);
             else holdArenaDormantPosition();
@@ -1954,9 +1969,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         roster.clear();
         exitedParticipants.clear();
-        respawningParticipants.clear();
         setCombatTarget(null);setPursuing(false);setDeltaMovement(Vec3.ZERO);
-        dimensionAwaySince.clear();
+        getNavigation().stop();
+        projectileHitCounter.clear();
         actionResults.clear();
         guardChainByTarget.clear();
         encounterGuardChainCount = 0;
@@ -1977,98 +1992,68 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         forcedTransitionTicks = -1;
         disengageTicks = 0;
         disengaging = false;
+        wallPhaseTicks = 0;
+        defeatDamageSource = null;
+        finalizingDefeat = false;
+        playerDefeatDialogueUsed = false;
+        scheduledPlayerDefeatDialogueTick = -1L;
+        dialogueEvent = null;
+        dialogueStartTick = 0L;
+        lastInstantGuardCueTick = Long.MIN_VALUE;
+        entityData.set(DIALOGUE_EVENT_ID, -1);
+        entityData.set(DIALOGUE_START_GAME_TIME, 0L);
+        entityData.set(STAGGER, 0.0F);
+        entityData.set(STAGGER_CAPACITY, 0.0F);
+        entityData.set(RANGED_DEFENSE_RADIUS, 0.0F);
+        entityData.set(RANGED_WAVE_HEIGHT, 4.0F);
+        entityData.set(RANGED_DEFENSE_ARC, 360.0F);
         entityData.set(ACTIVE_PHASE, PromisedConsortPhase.PHASE_ONE.id());
         entityData.set(MIQUELLA_VISIBLE, false);
+        // Discard all per-fight controllers before saving or publishing the idle state.
+        actionCatalog = null;
+        actionRuntime = null;
+        combatController = null;
+        actionExecutor = null;
+        indicatorGenerator = null;
+        cooldowns = null;
+        rangedDefense = null;
+        rangedState = null;
+        staggerTracker = null;
+        instantGuardTracker = null;
+        dialogueController = null;
+        combatConfig = null;
+        skillConfig = null;
         PlatformBossAttributes.setHealthScaling(this, 0.0);
         applyBaseAttributes(PromisedConsortConfigProvider.combatSnapshot().general());
-        setHealth(getMaxHealth());
+        resetCombatVitals();
         bossEvent.setVisible(false);
-        setCombatState(PromisedConsortCombatState.DORMANT);
-        clearSyncedAction();
+        bossEvent.removeAllPlayers();
+        bossEvent.setProgress(1.0F);
     }
 
     private void updateParticipants() {
-        if (!(level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        if (!rosterEnabled()) {
-            refreshParticipantScaling();
-            return;
-        }
-        long gameTime = level().getGameTime();
-        for (UUID playerId : List.copyOf(roster)) {
-            if (exitedParticipants.contains(playerId)) {
-                continue;
-            }
-            ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(playerId);
-            if (player == null) {
-                if (!combatConfig.encounter().rejoinAfterDisconnect()) {
-                    markParticipantExited(playerId);
-                }
-                continue;
-            }
-            if (!player.isAlive()) {
-                if (!combatConfig.encounter().rejoinAfterDeath()) {
-                    markParticipantExited(playerId);
-                } else respawningParticipants.add(playerId);
-                continue;
-            }
-            // Respawn happens outside the arena. A retained death slot must not
-            // immediately be forfeited by the ordinary boundary-exit policy.
-            if(respawningParticipants.contains(playerId)) {
-                if(player.level()!=level() || !insideDisengageRange(player)) continue;
-                respawningParticipants.remove(playerId);
-            }
-            if (player.level() != level()) {
-                if (!combatConfig.encounter().rejoinAfterDimensionChange()) {
-                    markParticipantExited(playerId);
-                    continue;
-                }
-                long since = dimensionAwaySince.computeIfAbsent(playerId, ignored -> gameTime);
-                if (gameTime - since >= combatConfig.encounter().disengageGraceTicks()) {
-                    markParticipantExited(playerId);
-                }
-                continue;
-            }
-            dimensionAwaySince.remove(playerId);
-            if (!insideDisengageRange(player) && !combatConfig.encounter().rejoinAfterBoundaryExit()) {
-                markParticipantExited(playerId);
-            }
-        }
-        refreshParticipantScaling();
+        if (!(level() instanceof ServerLevel server) || combatState() == PromisedConsortCombatState.DEFEATED) return;
+        participation.tick(server, activeParticipants(), combatConfig.encounter().disengageGraceTicks(),
+                this::recordParticipantExit);
+        if (participation.size() > 0) refreshParticipantScaling();
     }
 
     private void markParticipantExited(UUID playerId) {
         exitedParticipants.add(playerId);
-        respawningParticipants.remove(playerId);
-        dimensionAwaySince.remove(playerId);
         if ("reopen_on_exit".equals(combatConfig.encounter().rosterSlotPolicy())) {
             roster.remove(playerId);
         }
     }
 
     private List<ServerPlayer> activeParticipants() {
-        if (!(level() instanceof ServerLevel serverLevel)) {
-            return List.of();
-        }
-        if (!rosterEnabled()) {
-            boolean creativeJoins = currentConfig().targeting().creativePlayersCanJoin();
-            return serverLevel.players().stream()
-                    .filter(player -> player.isAlive() && !player.isSpectator()
-                            && (!player.isCreative() || creativeJoins) && insideDisengageRange(player))
-                    .toList();
-        }
-        List<ServerPlayer> active = new ArrayList<>();
-        for (UUID playerId : roster) {
-            if (exitedParticipants.contains(playerId)) {
-                continue;
-            }
-            ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(playerId);
-            if (player != null && player.isAlive() && player.level() == level() && insideDisengageRange(player)) {
-                active.add(player);
-            }
-        }
-        return active;
+        if (!(level() instanceof ServerLevel server)) return List.of();
+        boolean creativeJoins = currentConfig().targeting().creativePlayersCanJoin();
+        EncounterBoundary edge = disengageBoundary();
+        return server.players().stream()
+                .filter(player -> !rosterEnabled() || rosterMember(player))
+                .filter(player -> player.isAlive() && !player.isRemoved() && !player.isSpectator()
+                        && (!player.isCreative() || creativeJoins) && edge.contains(player.position()))
+                .toList();
     }
 
     private void updateGuardStates() {
@@ -2547,6 +2532,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
+        if (blocksIncomingDamage(source)) return true;
         if (source.is(ModDamageTypeTags.FORCED_DEATH)) {
             return false;
         }
@@ -2790,7 +2776,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         var targeting = combatConfig.targeting();
         List<ServerPlayer> players = arenaPlayers().stream()
                 .filter(player -> !rosterEnabled() || targeting.targetUnregisteredPlayers()
-                        || roster.contains(player.getUUID()))
+                        || rosterMember(player))
                 .filter(player -> !isAttackImmune(player))
                 .toList();
         return aggro.candidates(server, players, creatureOpponent(), targeting.creatureTargetWeight(),
@@ -3539,17 +3525,18 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 && insideArena(player);
     }
 
-    public void recordParticipantExit(UUID playerId, ParticipantExit reason) {
+    public void recordParticipantExit(UUID playerId, EncounterParticipation.Exit reason) {
         if (level().isClientSide || !rosterEnabled() || !roster.contains(playerId) || exitedParticipants.contains(playerId)) {
             return;
         }
         boolean mayRejoin = switch (reason) {
             case DEATH -> currentConfig().encounter().rejoinAfterDeath();
             case DISCONNECT -> currentConfig().encounter().rejoinAfterDisconnect();
+            case DIMENSION -> currentConfig().encounter().rejoinAfterDimensionChange();
+            case BOUNDARY, SPECTATOR -> currentConfig().encounter().rejoinAfterBoundaryExit();
         };
         if (!mayRejoin) {
             markParticipantExited(playerId);
-            refreshParticipantScaling();
         }
     }
 
@@ -3564,13 +3551,15 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         return x * x + z * z <= radius * radius;
     }
 
-    private boolean insideDisengageRange(Entity entity) {
-        Vec3 center = combatCenter();
-        double x = entity.getX() - center.x;
-        double z = entity.getZ() - center.z;
-        double radius = Math.max(currentConfig().arena().logicalRadius(),
-                currentConfig().encounter().disengageRadius());
-        return x * x + z * z <= radius * radius;
+    @Override
+    protected EncounterBoundary encounterBoundary(ServerPlayer player) {
+        return disengageBoundary();
+    }
+
+    private EncounterBoundary disengageBoundary() {
+        var config = currentConfig();
+        double radius = Math.max(config.arena().logicalRadius(), config.encounter().disengageRadius());
+        return new EncounterBoundary(combatCenter(), radius, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 
     private List<ServerPlayer> arenaPlayers() {
@@ -3797,7 +3786,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         tag.put("Roster", writeUuidSet(roster));
         tag.put("ExitedParticipants", writeUuidSet(exitedParticipants));
-        tag.put("RespawningParticipants", writeUuidSet(respawningParticipants));
         tag.putBoolean("PlayerDefeatDialogueUsed", playerDefeatDialogueUsed);
         if (lastDamagePlayerId != null) {
             tag.putUUID("LastDamagePlayer", lastDamagePlayerId);
@@ -3940,7 +3928,6 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         readUuidSet(tag.getList("Roster", Tag.TAG_COMPOUND), roster);
         readUuidSet(tag.getList("ExitedParticipants", Tag.TAG_COMPOUND), exitedParticipants);
-        readUuidSet(tag.getList("RespawningParticipants", Tag.TAG_COMPOUND), respawningParticipants);
         playerDefeatDialogueUsed = tag.getBoolean("PlayerDefeatDialogueUsed");
         lastDamagePlayerId = tag.hasUUID("LastDamagePlayer")
             ? tag.getUUID("LastDamagePlayer")
@@ -4131,8 +4118,4 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         private int blockedCount;
     }
 
-    public enum ParticipantExit {
-        DEATH,
-        DISCONNECT
-    }
 }

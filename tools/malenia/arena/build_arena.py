@@ -1,7 +1,7 @@
 """Author the Haligtree chamber offline. Runtime only places the exported NBT.
 
-No third-party Python packages are required. Custom 16x textures are exported by
-ExportTextures.java from archived imagegen originals; this exporter is deterministic.
+No third-party Python packages are required. Run tools/blocks/build_blocks.py
+to export the corresponding hand-drawn 16x16 textures.
 """
 from pathlib import Path
 import gzip

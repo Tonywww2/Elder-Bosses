@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>握持与连招 · 动作对比</title>
+<style>
+:root{color-scheme:dark;--gold:#e8c990;--pale:#c1d1dc}
+*{box-sizing:border-box}
+body{background:#13171f;color:#edf1f5;margin:0;font:15px/1.65 "Microsoft YaHei UI",system-ui,sans-serif}
+main{width:min(1224px,95%);margin:clamp(22px,6vh,90px) auto}
+header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #343d4d;padding:0 0 15px;margin-bottom:26px}
+h1{font-size:clamp(22px,3vw,30px);font-weight:550;margin:0;letter-spacing:.04em}
+small,.meta{font-size:13px;color:#aebbc9}
+.layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:30px}
+nav{display:flex;align-self:start;flex-direction:column;gap:4px}
+h2{font-size:13px;color:var(--gold);margin:0 0 6px;letter-spacing:.13em}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;border:none;background:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold)}
+button:hover,a:hover{color:white;background:#2e3847}
+nav button{display:flex;align-items:center;text-align:left;gap:11px;padding:10px 7px;color:var(--pale);border-left:2px solid transparent;border-radius:2px}
+nav button span{font:13px Consolas,monospace;color:#8998ac}
+nav button[aria-pressed=true]{color:#fff;background:#2b3341;border-left-color:var(--gold)}
+nav button[aria-pressed=true] span{color:var(--gold)}
+nav h2:not(:first-child){margin-top:20px}
+figure{margin:0;min-width:0}
+.pair{display:flex;justify-content:space-around;background:#222936;padding:9px 0;border-radius:6px 6px 0 0;letter-spacing:.1em}
+.pair span:first-child{color:#e7c7a5}
+.pair span:last-child{color:#b5e2d3}
+.stage{aspect-ratio:922/400;display:grid;place-items:center;background:#191e28}
+img{display:block;width:100%;height:auto}
+.controls{display:flex;align-items:center;flex-wrap:wrap;border-top:1px solid #3c4350;background:#222936;gap:6px;padding:9px;border-radius:0 0 6px 6px}
+.controls button,.controls a{padding:5px 12px;border-radius:4px;font-size:14px}
+.controls a{margin-left:auto;color:var(--gold)}
+.controls button[aria-pressed=true]{background:#445169}
+#speed{margin-left:8px}
+h3{font-size:20px;font-weight:500;margin:20px 0 4px}
+p{margin:0;color:var(--pale)}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:14px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}nav h2{display:none}nav button{font-size:13px;gap:5px;padding:6px}header{margin-bottom:14px}small{font-size:11px}#speed{order:3;width:100%}}
+</style>
+</head>
+<body><main>
+<header><h1>握持与连招对比</h1><small>Elder Bosses · 离屏重放</small></header>
+<div class="layout">
+<nav aria-label="选择动作"></nav>
+<figure>
+<div class="pair"><span>修复前</span><span>修复后</span></div>
+<div class="stage"><img id="frame" alt="动作前后对比"></div>
+<div class="controls"><button id="play">播放动图</button><button id="still">查看关键帧</button><span class="meta" id="speed"></span><a id="direct">打开 GIF ↗</a></div>
+<figcaption aria-live="polite"><h3 id="title"></h3><p id="note"></p></figcaption>
+</figure>
+</div>
+</main>
+<script>
+const cases=[
+  ["knight-relay","回旋掷刀","右手接刀，等左手握牢后再松开。收刀时刀身绕过马头与胸甲。","约 4.8 倍慢放","接刀后 3.33 tick"],
+  ["knight-breakout","鞍侧横扫 → 双切突围","左右手交接时始终有一手握住刀柄，刀身连续转向突围姿势。","8 倍慢放","切招后 2.6 tick"],
+  ["knight-backswing","鞍侧横扫 → 反扫","刀身沿连续弧线进入反扫，避开肩颈与胸甲。","8 倍慢放","切招后 1.8 tick"],
+  ["knight-chase","反扫 → 追斩","看刀尖经过头顶的轨迹。反扫收势后，刀刃顺势转向追斩方向。","8 倍慢放","切招后 1.7 tick"],
+  ["knight-reentry","双切突围 → 回身切入","回身时延续刀身的旋转方向，消除切入前的突然翻面。","8 倍慢放","切招后 2.5 tick"],
+  ["radahn-grab","投技","右腕近景。腕甲随手臂伸长，填补手掌与前臂之间的空隙。","原速","动作开始后 1.78 秒"],
+  ["radahn-light","米凯拉之光","左腕近景。抬刀时腕甲保持连接，手指和武器的轨迹保持原样。","2 倍慢放","动作开始后 0.14 秒"]
+]
+const $=id=>document.getElementById(id),nav=document.querySelector('nav')
+let index=0,frozen=matchMedia('(prefers-reduced-motion: reduce)').matches
+const choices=cases.map((o,i)=>{
+  if(i===0||i===5){const group=document.createElement('h2');group.textContent=i===0?'融泥骑士':'拉塔恩';nav.append(group)}
+  const b=document.createElement('button'),s=document.createElement('span')
+  s.textContent='0'+(i+1);b.append(s,o[1]);nav.append(b)
+  b.onclick=()=>display(i,frozen)
+  return b
+})
+function display(i,still){
+  index=i; frozen=still
+  const [file,name,note,speed,stamp]=cases[i]
+  choices.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+  $('play').setAttribute('aria-pressed',!still)
+  $('still').setAttribute('aria-pressed',still)
+  $('title').textContent=name
+  $('note').textContent=note
+  $('speed').textContent=still?stamp:speed
+  $('direct').href=file+'.gif'
+  $('frame').alt=name+' · 左侧修复前，右侧修复后'
+  $('frame').src=still?'frames/'+file+'.png':file+'.gif'
+}
+$('play').onclick=()=>display(index,false)
+$('still').onclick=()=>display(index,true)
+display(index,frozen)
+</script></body></html>

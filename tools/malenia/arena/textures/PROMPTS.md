@@ -1,5 +1,8 @@
 # Haligtree textures — 2026-09-27
 
+Historical artwork only. The Java exporter now writes to `build/legacy-haligtree-textures`.
+The current textures are drawn in [shrines.json](../../../blocks/shrines.json).
+
 Created with the built-in `image_gen.imagegen` tool, one independent call per asset.
 The original 1254×1254 PNGs are archived in `source/`. `../ExportTextures.java`
 mechanically area-downsamples them to native 16×16 RGBA PNGs, using premultiplied

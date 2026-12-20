@@ -23,24 +23,30 @@ public final class PromisedConsortSourceIndicators {
     private final PromisedConsortEntity owner;
     private final Map<Key,Danger> dangers=new LinkedHashMap<>();
     private final Map<Key,Long> preparedAt=new HashMap<>();
+    // Display-only tells for scheduled actors, and when each tell began.
+    private final Map<Key,Danger> previews=new LinkedHashMap<>();
+    private final Map<Key,Long> announced=new HashMap<>();
     public PromisedConsortSourceIndicators(PromisedConsortSourceCombat combat,PromisedConsortEntity owner) {this.combat=combat;this.owner=owner;}
     public void prepare(long now) {
         dangers.entrySet().removeIf(e->e.getValue().end()+GAME_TICK_MICROS<=now || combat.frame(e.getKey().actor())==null);
         preparedAt.keySet().retainAll(dangers.keySet());
+        long lead=(long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*GAME_TICK_MICROS);
+        previews.clear();
         for(var frame:combat.frames()) for(var event:combat.clip(frame.playback.actor().taeId()).events()) {
             if(event.type()!=1 || !event.appliesTo(frame.playback.actor().stateInfo())) continue;
-            long active=frame.playback.worldAtSource(event.startMicros());
-            long end=frame.playback.worldAtSource(event.endMicros());
-            if(frame.playback.actor().taeId()==3020 && event.index()==19) {
-                active=frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_BEGIN);
-                end=frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_END);
-            }
+            long active=contactStart(frame,event),end=contactEnd(frame,event);
             if(end<=now) continue;
             String prefix=owner.sourceConfig().segment(frame.playback.actor().taeId());
-            long lead=(long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*GAME_TICK_MICROS);
+            Key key=new Key(frame.playback.actor(),event.index());
+            // A clone can be dispatched just before its own first sample.
+            // A visible tell must never bring forward gameplay locks or sweeps.
+            if(now<frame.playback.startWorldMicros()) {
+                preview(frame,event,now,lead);
+                continue;
+            }
             long start=Math.max(frame.playback.startWorldMicros(),active-lead);
             if(now<start) continue;
-            Key key=new Key(frame.playback.actor(),event.index());Danger old=dangers.get(key);
+            Danger old=dangers.get(key);
             if(old!=null && (old.locked() || preparedAt.getOrDefault(key,-1L)==now)) continue;
             long lock=frame.warningLockAt(event,Math.max(start,active-(long)(owner.sourceConfig().number(prefix+"target_lock_lead_ticks")*GAME_TICK_MICROS)));
             var grouped=new LinkedHashMap<String,List<Slice>>();
@@ -55,6 +61,30 @@ public final class PromisedConsortSourceIndicators {
             dangers.put(key,new Danger(key,start,lock,active,end,now>=lock,area,Math.max(0,area.length()-dimensions.length()),sweeps));
             preparedAt.put(key,now);
         }
+        // A continuation or clone whose contact comes sooner than one full lead
+        // after it starts is announced while its predecessor is still playing.
+        // The same key carries the warning on when the actor really starts.
+        for(var frame:combat.previewFrames(now)) for(var event:combat.clip(frame.playback.actor().taeId()).events()) {
+            if(event.type()!=1 || !event.appliesTo(frame.playback.actor().stateInfo())) continue;
+            preview(frame,event,now,lead);
+        }
+    }
+    private void preview(PromisedConsortSourceCombat.Frame frame,Event event,long now,long lead) {
+        long active=contactStart(frame,event),start=Math.max(0,active-lead);
+        Key key=new Key(frame.playback.actor(),event.index());
+        if(start>=frame.playback.startWorldMicros() || now<start || dangers.containsKey(key)) return;
+        String prefix=owner.sourceConfig().segment(frame.playback.actor().taeId());
+        long lock=frame.warningLockAt(event,Math.max(frame.playback.startWorldMicros(),active-(long)(owner.sourceConfig().number(prefix+"target_lock_lead_ticks")*GAME_TICK_MICROS)));
+        var area=PromisedConsortSourceGroundAreas.warningArea(owner,frame,event.index(),active);
+        previews.put(key,new Danger(key,start,lock,active,contactEnd(frame,event),false,area,0,List.of()));
+    }
+    private static long contactStart(PromisedConsortSourceCombat.Frame frame,Event event) {
+        return frame.playback.worldAtSource(frame.playback.actor().taeId()==3020 && event.index()==19
+                ?PromisedConsortSourceGrabMotion.PATH_BEGIN:event.startMicros());
+    }
+    private static long contactEnd(PromisedConsortSourceCombat.Frame frame,Event event) {
+        return frame.playback.worldAtSource(frame.playback.actor().taeId()==3020 && event.index()==19
+                ?PromisedConsortSourceGrabMotion.PATH_END:event.endMicros());
     }
     /** Collision interpolates the locked trajectory, never re-aiming a locked warning. */
     public List<PromisedConsortSourceHitVolumes.Capsule> capsules(Actor actor,int event,long time) {
@@ -76,7 +106,13 @@ public final class PromisedConsortSourceIndicators {
     private static Point lerp(Point a,Point b,double t) {return new Point(a.x()+(b.x()-a.x())*t,a.y()+(b.y()-a.y())*t,a.z()+(b.z()-a.z())*t);}
     public List<IndicatorSnapshotPacket> packets(long gameTick) {
         long now=gameTick*GAME_TICK_MICROS;var packets=new ArrayList<IndicatorSnapshotPacket>();
-        for(var danger:dangers.values()) {
+        // prepare() can run several times in a tick, including between the
+        // summon trigger and actor dispatch. Only retire tells after dispatch.
+        announced.keySet().removeIf(key->!dangers.containsKey(key) && !previews.containsKey(key));
+        for(var preview:previews.values()) announced.merge(preview.key(),preview.start(),Math::min);
+        var shown=new ArrayList<>(dangers.values());
+        for(var preview:previews.values()) if(!dangers.containsKey(preview.key())) shown.add(preview);
+        for(var danger:shown) {
             if(now>=danger.end()) continue;
             Actor actor=danger.key().actor();
             var attack=PromisedConsortSourceAssets.hitVolumes().require(actor.taeId(),danger.key().event());
@@ -84,7 +120,7 @@ public final class PromisedConsortSourceIndicators {
             boolean holy=PromisedConsortSourceExecutionData.number(row,"atkDark")>0,fire=PromisedConsortSourceExecutionData.number(row,"atkFire")>0,magic=PromisedConsortSourceExecutionData.number(row,"atkMag")>0;
             StyleRole style=actor.slot()>=0?StyleRole.CLONE_GOLD:holy?StyleRole.HOLY_IVORY:fire?StyleRole.BLOODFLAME_RED:magic?StyleRole.GRAVITY_PURPLE:StyleRole.PHYSICAL_GOLD;
             Semantic semantic=holy?Semantic.HOLY:fire?Semantic.BLOODFLAME:magic?Semantic.GRAVITY:Semantic.PHYSICAL;
-            long active=tick(danger.active()),start=Math.min(active,tick(danger.start())),lock=Math.max(start,Math.min(active,tick(danger.lock()))),end=Math.max(active+1,tick(danger.end()));
+            long active=tick(danger.active()),start=Math.min(active,tick(announced.getOrDefault(danger.key(),danger.start()))),lock=Math.max(start,Math.min(active,tick(danger.lock()))),end=Math.max(active+1,tick(danger.end()));
             IndicatorState state=gameTick>=active?IndicatorState.ACTIVE:gameTick>=lock?IndicatorState.IMMINENT:IndicatorState.TRACKING;
                 var frame=combat.frame(actor);
                 var area=frame!=null && PromisedConsortSourceCombat.liveContact(actor.taeId()) && now>=danger.active()
@@ -111,7 +147,7 @@ public final class PromisedConsortSourceIndicators {
         }).toList());
     }
     public void restore(SavedState state,long shift) {
-        dangers.clear();preparedAt.clear();
+        dangers.clear();preparedAt.clear();previews.clear();announced.clear();
         for (var saved : state.dangers()) {
             var actor = saved.key().actor(); var frame = combat.frame(actor);
             if (frame == null) continue;
@@ -131,11 +167,7 @@ public final class PromisedConsortSourceIndicators {
                 if (!slices.isEmpty()) sweeps.add(new Sweep(sweep.slot(),sweep.point(),slices.get(0).capsule().radius(),slices));
             }
             var event = combat.clip(actor.taeId()).events().stream().filter(e -> e.index()==saved.key().event()).findFirst().orElseThrow();
-            long active = frame.playback.worldAtSource(event.startMicros()), end = frame.playback.worldAtSource(event.endMicros());
-            if (actor.taeId()==3020 && event.index()==19) {
-                active=frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_BEGIN);
-                end=frame.playback.worldAtSource(PromisedConsortSourceGrabMotion.PATH_END);
-            }
+            long active=contactStart(frame,event),end=contactEnd(frame,event);
             long start=Math.max(frame.playback.startWorldMicros(),active-(long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*GAME_TICK_MICROS));
             long lock=frame.warningLockAt(event,Math.max(start,active-(long)(owner.sourceConfig().number(owner.sourceConfig().segment(actor.taeId())+"target_lock_lead_ticks")*GAME_TICK_MICROS)));
             dangers.put(saved.key(),new Danger(saved.key(),start,lock,active,end,saved.locked(),area,saved.pathExtension(),sweeps));

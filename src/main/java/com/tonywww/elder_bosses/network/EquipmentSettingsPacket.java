@@ -12,7 +12,17 @@ public record EquipmentSettingsPacket(EquipmentSettings settings) {
     public void write(FriendlyByteBuf buffer) {
         writeWeapon(buffer, settings.blade());
         writeWeapon(buffer, settings.greatsword());
+        var skills = settings.putrescence();
+        buffer.writeDouble(skills.chopDamageRatio());
+        buffer.writeDouble(skills.chopRadius());
+        buffer.writeVarInt(skills.chopIntervalTicks());
+        buffer.writeVarInt(skills.cleaverCooldownTicks());
+        buffer.writeDouble(skills.vortexDamage());
+        buffer.writeDouble(skills.vortexRadius());
+        buffer.writeVarInt(skills.vortexSlowTicks());
+        buffer.writeVarInt(skills.vortexCooldownTicks());
         buffer.writeDouble(settings.needleRotCapacity());
+        buffer.writeDouble(settings.needleHolyResistance());
         var accessories = settings.accessories();
         buffer.writeDouble(accessories.bladeAttackSpeed());
         buffer.writeVarInt(accessories.comboHits());
@@ -27,7 +37,7 @@ public record EquipmentSettingsPacket(EquipmentSettings settings) {
         buffer.writeDouble(accessories.gravityDamageRatio());
         buffer.writeVarInt(accessories.gravitySlowLevel());
         buffer.writeVarInt(accessories.gravitySlowTicks());
-        buffer.writeDouble(accessories.circletHolyResistance());
+        buffer.writeDouble(accessories.circletHolyResistanceBonus());
         buffer.writeDouble(accessories.circletHolyDamageRatio());
         var runes = settings.greatRunes();
         buffer.writeVarInt(runes.defaultActiveLimit());
@@ -35,20 +45,26 @@ public record EquipmentSettingsPacket(EquipmentSettings settings) {
         buffer.writeDouble(runes.radahnDamageBonus());
         buffer.writeVarInt(runes.rallyWindowTicks());
         buffer.writeDouble(runes.rallyRatio());
+        buffer.writeVarInt(runes.rallyIntervalTicks());
+        buffer.writeDouble(runes.rallyPerSecondFlat());
+        buffer.writeDouble(runes.rallyPerSecondHealthRatio());
         buffer.writeDouble(runes.tameHealth());
         buffer.writeBoolean(runes.tamingEnabled());
     }
 
     public static EquipmentSettingsPacket read(FriendlyByteBuf buffer) {
         return new EquipmentSettingsPacket(new EquipmentSettings(readWeapon(buffer), readWeapon(buffer),
-            buffer.readDouble(), new com.tonywww.elder_bosses.item.AccessorySettings(
+            new EquipmentSettings.Putrescence(buffer.readDouble(), buffer.readDouble(), buffer.readVarInt(), buffer.readVarInt(),
+                buffer.readDouble(), buffer.readDouble(), buffer.readVarInt(), buffer.readVarInt()),
+            buffer.readDouble(), buffer.readDouble(), new com.tonywww.elder_bosses.item.AccessorySettings(
                 buffer.readDouble(), buffer.readVarInt(), buffer.readVarInt(),
                 java.util.List.of(buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble()),
                 buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readVarInt(),
                 buffer.readDouble(), buffer.readDouble(), buffer.readVarInt(), buffer.readVarInt(), buffer.readDouble(), buffer.readDouble()),
             new com.tonywww.elder_bosses.item.GreatRuneSettings(
                 buffer.readVarInt(), buffer.readDouble(), buffer.readDouble(), buffer.readVarInt(),
-                buffer.readDouble(), buffer.readDouble(), buffer.readBoolean())));
+                buffer.readDouble(), buffer.readVarInt(), buffer.readDouble(), buffer.readDouble(),
+                buffer.readDouble(), buffer.readBoolean())));
     }
 
     private static void writeWeapon(FriendlyByteBuf buffer, EquipmentSettings.Weapon values) {

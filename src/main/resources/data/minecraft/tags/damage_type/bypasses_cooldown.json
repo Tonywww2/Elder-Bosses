@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "elder_bosses:curio_holy",
-    "elder_bosses:curio_gravity"
+    "elder_bosses:curio_gravity",
+    "elder_bosses:curio_putrescence"
   ]
 }

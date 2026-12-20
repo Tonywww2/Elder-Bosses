@@ -30,6 +30,8 @@ GROUP_NAMES = {
     "curios": ("Curios功能槽加成", "Functional Curios slot bonuses"),
     "consecrated_prosthetic_blade": ("玛莲妮亚的义手刀", "Hand of Malenia"),
     "young_lion_greatsword": ("拉塔恩的大剑（光）", "Greatsword of Radahn, Light"),
+    "putrescence_cleaver": ("融泥大柴刀", "Putrescence Cleaver"),
+    "vortex_of_putrescence": ("融泥漩涡", "Vortex of Putrescence"),
     "golden_needle": ("金针", "Golden needle"),
     "circlet_of_fading_light": ("渐隐光冠", "Circlet of fading light"),
     "boss_music": ("Boss音乐（客户端）", "Boss music (client)"),
@@ -37,6 +39,7 @@ GROUP_NAMES = {
     "skill_vfx": ("技能粒子预算（客户端）", "Skill particle budget (client)"),
     "malenia": ("玛莲妮亚／腐败女神", "Malenia / Goddess of Rot"),
     "promised_consort": ("约定之王拉塔恩", "Radahn, Promised Consort"),
+    "mounted_trial": ("融泥骑士", "Putrescent Knight"),
     "general": ("基础属性", "Base attributes"), "debug": ("调试输出", "Debug output"),
     "multiplayer": ("多人缩放与轮换目标", "Multiplayer scaling and target rotation"),
     "targeting": ("锁定与远程判断", "Targeting and ranged detection"),
@@ -73,6 +76,45 @@ GROUP_NAMES = {
     "great_light": ("大范围光芒", "Great light"), "ring": ("移动光环", "Moving ring"),
     "clone": ("分身", "Clone"), "starfall": ("星陨", "Starfall"),
     "gate": ("神门", "Gate"), "back": ("背部光芒", "Back light"),
+}
+MOUNTED_ATTRIBUTE_HELP = {
+    "base_health": ("骑士的基础最大生命值。", "The knight's base maximum health."),
+    "attack_damage": ("分段伤害公式使用的基础攻击力。", "Base attack damage for the per-strike damage formulas."),
+    "movement_speed": ("控制常规追击速度，技能位移独立计算。", "Controls pursuit speed outside of skill movement."),
+    "follow_range": ("限制生物索敌距离，战斗场地边界独立计算。", "Limits creature targeting distance independently of the arena boundary."),
+    "knockback_resistance": ("0 表示无击退抗性，1 表示完全抵抗普通击退。", "Ranges from no resistance at 0 to full resistance to ordinary knockback at 1."),
+    "armor": ("骑士的基础护甲值。", "The knight's base armor points."),
+    "armor_toughness": ("降低高伤害单次攻击对护甲减伤的影响。", "Helps armor retain its effectiveness against heavy hits."),
+}
+MOUNTED_ATTACKS = {
+    "sweep": ("鞍侧横扫", "Mounted sweep"),
+    "backswing": ("反扫", "Backswing"),
+    "chase": ("追斩", "Pursuit slash"),
+    "slam": ("立马重劈", "Rearing slam"),
+    "crush": ("延迟重砸", "Delayed crush"),
+    "counter": ("短反侧扫", "Short counter"),
+    "wide_counter": ("大幅反侧扫", "Wide counter"),
+    "glide": ("贴地掠斩", "Gliding slash"),
+    "cutback": ("回切", "Cutback"),
+    "hook": ("追身钩斩", "Hook slash"),
+    "spit": ("马首喷泥", "Steed's mud spray"),
+    "breakout": ("双切突围", "Breakout slash"),
+    "reentry": ("回身切入", "Reentry slash"),
+    "whirl_first": ("盘身三斩 · 首斩", "Whirl · First slash"),
+    "whirl_second": ("盘身三斩 · 次斩", "Whirl · Second slash"),
+    "whirl_finish": ("盘身三斩 · 终斩", "Whirl · Final slash"),
+    "split_impact": ("人马分袭 · 跃砸", "Split charge · Landing"),
+    "roll": ("人马分袭 · 翻滚", "Split charge · Roll"),
+    "charge": ("人马分袭 · 马匹冲锋", "Split charge · Steed rush"),
+    "finish": ("人马分袭 · 收尾横扫", "Split charge · Final sweep"),
+    "pulse": ("脉冲波", "Pulse wave"),
+    "undertow": ("融泥漩", "Vortex of Putrescence"),
+    "fan": ("裂扇", "Split fan"),
+    "outbound": ("回旋掷刀 · 去程", "Cleaver throw · Outbound"),
+    "returning": ("回旋掷刀 · 返程", "Cleaver throw · Return"),
+    "rush_throw": ("突进掷刀", "Rushing cleaver throw"),
+    "stomp": ("落蹄震泥", "Hoof stomp"),
+    "punish": ("追击砸地", "Pursuit slam"),
 }
 MOVES = {
     "swing_combo": ("横斩连段", "Swing combo"), "vertical_slash": ("竖斩", "Vertical slash"),
@@ -162,6 +204,10 @@ def parameter_name(kind, identity):
 
 def group_name(path):
     parts = path.split("."); key = parts[-1]
+    if path == "mounted_trial.attributes": return ("基础属性 · 重启生效", "Base attributes · Restart required")
+    if path == "mounted_trial.hitboxes": return ("技能命中范围", "Skill hitboxes")
+    if path == "mounted_trial.damage": return ("分段伤害", "Damage per strike")
+    if path.startswith("mounted_trial.damage."): return MOUNTED_ATTACKS[key]
     if path=="promised_consort.skills.grab.damage": return ("投技伤害", "Grab damage")
     if path.startswith("malenia.skills.") and key=="components":
         return ("动作节奏参考", "Cadence reference")
@@ -195,7 +241,7 @@ def timing(path):
         return ("生效：重启游戏／服务器；装备值由服务端同步。", "Applies after game/server restart; equipment values are synchronized by the server.")
     if path.split(".")[0] in ["boss_music", "indicators", "skill_vfx"]:
         return ("生效：本地客户端配置重载后。", "Applies locally after client config reload.")
-    if re.fullmatch(r"(malenia|promised_consort)\.general\.(base_health|phase_one_health|attack_damage|movement_speed|follow_range|knockback_resistance|armor|armor_toughness)", path):
+    if path.startswith("mounted_trial.attributes.") or re.fullmatch(r"(malenia|promised_consort)\.general\.(base_health|phase_one_health|attack_damage|movement_speed|follow_range|knockback_resistance|armor|armor_toughness)", path):
         return ("生效：重启游戏／服务器后，作为新生成实体的基础属性。", "Applies after game/server restart as the base attribute for newly spawned entities.")
     if path.startswith("malenia.arena."):
         return ("此玛莲妮亚竞技场参数当前为预留项。", "This Malenia arena parameter is currently reserved.")
@@ -211,7 +257,14 @@ def group_help(path):
         return ("各段时间之和调节整套动作速度，命中时刻随动作同步。", "The sum sets the whole action speed; contacts follow the animation.")
     notes = {
         "equipment": ("修改后重启。", "Restart after changes."),
+        "putrescence_cleaver": ("调整跳劈暴击触发的三次追加斩击。", "Adjust the three extra slashes triggered by a falling critical hit."),
+        "vortex_of_putrescence": ("调整灵火的伤害、范围、缓慢时间和施法冷却。", "Adjust ghostflame damage, range, Slowness duration and cooldown."),
         "promised_consort": ("战斗设置在开战时生效。", "Combat settings apply when an encounter starts."),
+        "mounted_trial": ("石棺大洞与骑战试炼共用。基础属性需要重启，战斗设置支持服务端重载。", "Shared by the Stone Coffin Fissure and mounted trials. Base attributes require a restart. Combat settings support server reloads."),
+        "mounted_trial.attributes": ("仅在注册实体时读取，重启游戏或服务器后对新生成的骑士生效。", "Read at entity registration. Restart the game or server to apply changes to newly spawned knights."),
+        "mounted_trial.hitboxes": ("调整骑士及坐骑的技能命中范围，服务端重载配置后生效。", "Adjust hitboxes for the knight and steed after a server config reload."),
+        "mounted_trial.damage": ("固定值加攻击力乘系数，最后乘总伤害倍率。", "Add flat damage to scaled attack damage, then apply the overall damage multiplier."),
+        "mounted_trial.damage.crush": ("整招伤害由起手横扫和后续重砸按 40% 和 60% 分摊。", "The opening sweep deals 40% of the total damage and the finishing slam deals 60%."),
         "malenia": ("战斗设置在开战时生效。", "Combat settings apply when an encounter starts."),
         "incoming_damage": ("伤害使用原版结算。", "Damage uses vanilla resolution."),
         "opening_sweep": ("开场结束后，一秒内逐个攻击场内非玩家生物，再返回原点。", "After the intro, strike each non-player creature in the arena within one second, then return."),
@@ -259,11 +312,79 @@ def concise(text):
     return text.strip()
 
 
+def mounted_hitbox(key):
+    # Match the segment names in the damage groups and spell out radius vs. full width.
+    if key == "physical_height":
+        zh, en = "物理攻击高度", "Physical attack height"
+        tips = ("从目标下方地面算起的最大命中高度。找不到地面时以骑士或坐骑的脚底为准。喷泥和蓝火单独设置。",
+                "Maximum hit height above the ground under the target. Over gaps, use the knight's or steed's foot level. Mud spray and ghostflame have separate heights.")
+    elif key == "undertow_gap_half_angle":
+        zh, en = "融泥漩安全缺口半角", "Vortex safe gap half-angle"
+        tips = ("从缺口中心线到任一侧边缘的角度，增大会扩大安全缺口。",
+                "Angle from the center of the safe gap to either edge. Higher values widen the gap.")
+    elif key == "fan_channel_half_width":
+        zh, en = "裂扇安全通道半宽", "Split fan safe lane half-width"
+        tips = ("从中线到一侧蓝火边缘的距离，完整通道宽度是该值的两倍。",
+                "Distance from the centerline to either flame edge. The full safe lane is twice this wide.")
+    else:
+        attack, dimension = re.fullmatch(r"(.+)_(half_angle|height|width|reach|radius)", key).groups()
+        name_zh, name_en = MOUNTED_ATTACKS[attack]
+        label_zh, label_en = {
+            "half_angle": ("半角", "half-angle"), "height": ("高度", "height"),
+            "width": ("波带宽度", "wave width"), "reach": ("前伸距离", "reach"),
+            "radius": ("半径", "radius"),
+        }[dimension]
+        zh, en = name_zh + label_zh, name_en + " " + label_en
+        if dimension == "half_angle":
+            tips = ("从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+                    "Angle from the attack centerline to one edge. Double it for the total arc.")
+        elif dimension == "width":
+            tips = ("沿蓝火传播方向测量的整条伤害带宽度。",
+                    "Full width of the damaging band along the direction of wave travel.")
+        elif dimension == "height" and attack == "spit":
+            tips = ("从目标下方地面算起的喷泥最大命中高度。找不到地面时以骑士的脚底为准。",
+                    "Maximum mud spray hit height above the ground under the target. Over gaps, use the knight's foot level.")
+        elif dimension == "height":
+            tips = ("蓝火从目标脚下地面算起的命中高度，增大后更难跳过。",
+                    "Ghostflame hit height above local ground. Taller flames are harder to jump over.")
+        elif dimension == "reach":
+            tips = ("从骑士到直线攻击终点的距离，末端的圆形判定另计半径。",
+                    "Distance from the knight to the end of the attack line, before the rounded tip.")
+        elif attack in {"outbound", "returning"}:
+            tips = ("飞行中刀轮的球形命中半径，去程和返程可分别调整。",
+                    "Hit radius around the flying cleaver. Outbound and return passes are independent.")
+        elif attack in {"split_impact", "stomp"}:
+            tips = ("从落点向四周扩散的圆形伤害范围半径。",
+                    "Radius of the circular damage area around the impact point.")
+        elif attack in {"sweep", "backswing", "counter", "wide_counter", "hook", "whirl_first", "whirl_second", "whirl_finish", "finish"}:
+            tips = ("从骑士到扇形攻击外缘的水平距离。", "Horizontal distance from the knight to the outer edge of the arc.")
+        else:
+            tips = ("攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+                    "Hit radius on either side of the attack path. The full width is twice this value.")
+        if attack == "sweep":
+            tips = (tips[0] + "延迟重砸的起手横扫共用此值。", tips[1] + " The delayed crush opens with a sweep using this setting.")
+        elif attack == "crush":
+            tips = (tips[0] + "仅影响第二击。", tips[1] + " Applies only to the second strike.")
+    unit_zh, unit_en = ("度", "degrees") if key.endswith("_half_angle") else ("格", "blocks")
+    return dict(zh_name=f"{zh} · {unit_zh}", en_name=f"{en} · {unit_en}", zh_help=tips[0], en_help=tips[1])
+
+
 def value_row(row):
     path=row["path"]; key=path.rsplit(".",1)[-1]
+    if path.startswith("mounted_trial.hitboxes."): return mounted_hitbox(key)
     labels=NAMES[key]; zh=concise(labels[0]); en=concise(labels[1] if len(labels)>1 else human(key))
     help_pair=HELP.get(key, ("", ""))
     zh_help, en_help = map(concise, help_pair)
+    if path in {"malenia.scarlet_rot.decay_delay_ticks", "promised_consort.skills.bleed.decay_delay_ticks"}:
+        zh, en = "首次衰减前的等待时间", "Initial buildup decay delay"
+        zh_help = "每次新增积累都会重新计时，等待结束时首次扣除积累值。"
+        en_help = "Buildup decays once when the delay ends, and each new gain restarts the delay."
+    if path.startswith("mounted_trial.attributes."):
+        zh_help, en_help = MOUNTED_ATTRIBUTE_HELP[key]
+    if path == "mounted_trial.unload_resets_fight":
+        en = "Reset fight on chunk unload"
+        zh_help = "重新加载石棺大洞时重置存活骑士的战斗状态，关闭时保留生命值和阶段。"
+        en_help = "Reset the living knight when the fissure reloads, or disable to retain health and phase."
     if path.startswith("malenia.skills.") and key in ["windup_ticks", "active_ticks", "recovery_ticks"]:
         zh_help = "同技能各段时间合计控制整体节奏，默认值保持基准速度。"
         en_help = "Combined timing sets the action cadence; defaults preserve the base speed."
@@ -309,9 +430,6 @@ def value_row(row):
     if path == "promised_consort.phase_transition.duration_ticks":
         zh_help = "统一缩放转场动作、光效、米凯拉出现及台词时刻，默认7秒。"
         en_help = "Scales the entire cinematic, lights, Miquella appearance and dialogue timing; default 7 seconds."
-    if path == "promised_consort.skills.hit_detection.warning_lead_ticks":
-        zh_help = "全部技能共用的预警提前量，默认5tick。"
-        en_help = "Shared warning lead for all skills, default 5 ticks."
     if path == "promised_consort.skills.entries.consort_meteor.cooldown_ticks":
         zh_help = "首次星陨不受此值限制；0关闭后续重复，正数从收招结束开始计时。"
         en_help = "The first meteor is unaffected; 0 disables repeats, positive values count from recovery completion."
@@ -333,6 +451,16 @@ def value_row(row):
         if suffix: zh+=" · "+suffix[0]; en+=" · "+suffix[1]
     if key in ["flat", "attack_ratio"] and not path.startswith("promised_consort.skills.grab.damage."):
         zh_help, en_help = (("固定加值。", "Flat addition.") if key=="flat" else ("攻击力系数。", "Attack damage coefficient."))
+    if path.startswith("mounted_trial.damage."):
+        if key == "flat":
+            zh_help, en_help = "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。", "Added to scaled attack damage before the overall damage multiplier."
+        else:
+            zh_help, en_help = "1 表示融泥骑士当前攻击力的 100%。", "1 uses 100% of the knight's current attack damage."
+        if path.startswith("mounted_trial.damage.crush."):
+            if key == "flat":
+                zh_help, en_help = "整招固定伤害，起手横扫取 40%，后续重砸取 60%。", "The opening sweep uses 40% of the total flat damage and the finishing slam uses 60%."
+            else:
+                zh_help, en_help = "整招攻击力系数，起手横扫取 40%，后续重砸取 60%。", "The opening sweep uses 40% of the attack ratio and the finishing slam uses 60%."
     if key in ["atkPhys","atkMag","atkFire","atkThun","atkDark"]:
         kind={"atkPhys":("物理","Physical"),"atkMag":("魔法","Magic"),"atkFire":("火焰","Fire"),"atkThun":("雷电","Lightning"),"atkDark":("圣属性","Holy")}[key]
         zh=kind[0]+"权重";en=kind[1]+" weight"
@@ -353,7 +481,7 @@ def fixed_value(row):
     path=row["path"]; key=path.rsplit(".",1)[-1]
     if path in ["promised_consort.meteor.damage_gate", "promised_consort.meteor.damage_gate_mode"]: return True
     if key.endswith("_tag") or key in ["cue_sound","gravity_projectile_block"]: return True
-    if path.startswith("malenia.arena."): return True
+    if path.startswith("malenia.arena."): return key != "leash_grace_ticks"
     if path.startswith("promised_consort.selector."): return True
     if path.startswith("promised_consort.nonverbal_audio.") and key in ["intro_roar_tick","victory_roar_delay_ticks","hurt_cooldown_ticks"]: return True
     if key in ["projectile_detection","damage_reduction_percent","retaliation_flat","retaliation_attack_ratio"]: return False

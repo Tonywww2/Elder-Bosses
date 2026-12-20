@@ -102,5 +102,6 @@ public final class ElderBossesMod {
         PlatformArenaSummoning.register();
         PlatformArenaSpawning.register();
         com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaSummoning.register();
+        com.tonywww.elder_bosses.platforms.arena.MountedArenaSummoning.register();
     }
 }

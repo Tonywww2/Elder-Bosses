@@ -2,6 +2,7 @@ package com.tonywww.elder_bosses.platforms.registry;
 
 import com.tonywww.elder_bosses.ElderBosses;
 import com.tonywww.elder_bosses.platforms.block.ConsortAltarBlock;
+import com.tonywww.elder_bosses.platforms.block.DeepPurpleBloomBlock;
 import com.tonywww.elder_bosses.platforms.block.PaleSedimentBlock;
 import com.tonywww.elder_bosses.platforms.block.RootReliefBlock;
 import com.tonywww.elder_bosses.platforms.block.DivineStairBlock;
@@ -13,8 +14,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 //? if forge {
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -35,6 +38,15 @@ public final class ModBlocks {
             "pale_sediment", () -> new PaleSedimentBlock(stoneProperties()));
     public static final Supplier<ConsortAltarBlock> CONSORT_ALTAR = BLOCKS.register(
             "consort_altar", () -> new ConsortAltarBlock(stoneProperties()));
+    public static final Supplier<ConsortAltarBlock> PUTRESCENT_ALTAR = BLOCKS.register(
+            "putrescent_altar", () -> new ConsortAltarBlock(stoneProperties().lightLevel(state -> 5)));
+    public static final Supplier<DeepPurpleBloomBlock> DEEP_PURPLE_BLOOM = BLOCKS.register(
+            "deep_purple_bloom", () -> new DeepPurpleBloomBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE).sound(SoundType.FLOWERING_AZALEA)
+                    .strength(.6F).lightLevel(state -> 14)));
+    public static final Supplier<Block> FISSURE_SEAL = BLOCKS.register("fissure_seal", () -> new Block(
+            stoneProperties().strength(-1, 3600000).lightLevel(state -> 6).noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final Supplier<Block> DIVINE_FLAGSTONE = BLOCKS.register(
             "divine_flagstone", () -> new Block(stoneProperties()));
     public static final Supplier<Block> CRACKED_DIVINE_FLAGSTONE = BLOCKS.register(

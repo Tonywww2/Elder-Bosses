@@ -22,7 +22,11 @@ They check existing slot access, material rejection, current functional attribut
 duplicate rejection, cosmetic slots, non-scaling stack counts, equip/unequip,
 inventory save/load, weapon attributes and the three remembrance recipes. Equipment
 values are loaded from real TOML fixtures, including fractional weapon damage,
-modified durability/enchantability and zero bonuses. The checks also cover packet
+modified durability/enchantability and zero bonuses. The Putrescence Cleaver
+checks cover its charm slot, duplicate rejection, and absence of durability
+and held weapon attributes. The TOML fixtures exercise its per-slash damage
+ratio, radius, interval and cooldown under `equipment.curios.putrescence_cleaver`.
+The checks also cover packet
 serialization, logical-side isolation and disconnect cleanup of client settings.
 
 With Java 25 selected for Gradle:

@@ -25,6 +25,8 @@ import static com.tonywww.elder_bosses.boss.malenia.indicator.MaleniaIndicatorSn
 
 public final class MaleniaIndicatorGenerator {
     private static final int IMMINENT_TICKS = 4;
+    private static final int MIN_PREVIEW_TICKS = 8;
+    private static final int MAX_PREVIEW_TICKS = 18;
     private static final double DISTANCE_EPSILON = 1.0E-6;
 
     private MaleniaIndicatorGenerator() {
@@ -35,6 +37,16 @@ public final class MaleniaIndicatorGenerator {
             MaleniaActionSnapshot action,
             MaleniaSkillConfigSnapshot skillConfig,
             Context context
+    ) {
+        return generate(plan, action, skillConfig, context, 0);
+    }
+
+    public static MaleniaIndicatorFrame generate(
+            MaleniaActionPlan plan,
+            MaleniaActionSnapshot action,
+            MaleniaSkillConfigSnapshot skillConfig,
+            Context context,
+            int guardLeadTicks
     ) {
         Objects.requireNonNull(plan, "plan");
         Objects.requireNonNull(action, "action");
@@ -55,7 +67,7 @@ public final class MaleniaIndicatorGenerator {
         boolean source = plan.intents().stream().anyMatch(s -> s.intent() instanceof MaleniaServerIntent.SourceFrame);
         ActionMapping mapping = source && action.actionId() != MaleniaActionId.SCARLET_AEONIA
                 ? ActionMapping.STANDARD : mappingFor(action.actionId());
-        List<SegmentBatch> batches = batches(segments(plan, skillConfig, mapping));
+        List<SegmentBatch> batches = batches(segments(plan, skillConfig, mapping), source);
         int currentIndex = currentBatchIndex(batches, action.actionTick());
         if (currentIndex < 0) {
             return new MaleniaIndicatorFrame(serverGameTick, List.of(), List.of(), List.of());
@@ -64,44 +76,15 @@ public final class MaleniaIndicatorGenerator {
         List<MaleniaIndicatorSnapshot> current = new ArrayList<>();
         List<MaleniaIndicatorSnapshot> next = new ArrayList<>();
         List<InstantGuardCueSnapshot> guardCues = new ArrayList<>();
-        // Source contacts can overlap. Keep an earlier live contact and each launched
-        // actor, even when another actor now owns the nearest attack.
-        if (source) {
-            for (int i = 0; i < batches.size(); i++) {
-                var batch = batches.get(i);
-                if (i < currentIndex && action.actionTick() < batch.endTick()) {
-                    appendBatch(batch, SegmentSlot.CURRENT, action, skillConfig, context, mapping, current, guardCues);
-                } else if (i > currentIndex + 1 && action.actionId() == MaleniaActionId.SCARLET_PHANTOMS) {
-                    for (var s : batch.segments()) {
-                        if (s.intent() instanceof MaleniaServerIntent.PhantomStrike && action.actionTick() >= s.startTick()) {
-                            appendBatch(new SegmentBatch(s.activeTick(), s.endTick(), List.of(s)),
-                                    SegmentSlot.NEXT, action, skillConfig, context, mapping, next, guardCues);
-                        }
-                    }
-                }
-            }
-        }
-        appendBatch(
-                batches.get(currentIndex),
-                SegmentSlot.CURRENT,
-                action,
-                skillConfig,
-                context,
-                mapping,
-                current,
-                guardCues
-        );
-        if (currentIndex + 1 < batches.size()) {
-            appendBatch(
-                    batches.get(currentIndex + 1),
-                    SegmentSlot.NEXT,
-                    action,
-                    skillConfig,
-                    context,
-                    mapping,
-                    next,
-                    guardCues
-            );
+        // Contacts can overlap. NEXT is a display role, not a single waiting slot:
+        // fast combinations need to start warming up before the previous swing lands.
+        for (int i = 0; i < batches.size(); i++) {
+            var batch = batches.get(i);
+            if (i < currentIndex && (!source || action.actionTick() >= batch.endTick())) continue;
+            if (!source && i > currentIndex + 1) break;
+            boolean upcoming = i > currentIndex;
+            appendBatch(batch, upcoming ? SegmentSlot.NEXT : SegmentSlot.CURRENT, action, skillConfig,
+                    context, mapping, upcoming ? next : current, guardCues, guardLeadTicks);
         }
         return new MaleniaIndicatorFrame(serverGameTick, current, next, guardCues);
     }
@@ -119,19 +102,20 @@ public final class MaleniaIndicatorGenerator {
             Context context,
             ActionMapping mapping,
             List<MaleniaIndicatorSnapshot> output,
-            List<InstantGuardCueSnapshot> guardCues
+            List<InstantGuardCueSnapshot> guardCues,
+            int guardLeadTicks
     ) {
         for (Segment segment : batch.segments()) {
-            if (action.actionTick() < segment.startTick()) {
-                continue;
-            }
+            int previewTick = previewTick(batch, segment, mapping, guardLeadTicks);
+            if (action.actionTick() < previewTick) continue;
             IndicatorState state = stateAt(action.actionTick(), segment);
             resolvedShape(segment, action, skillConfig, context, mapping)
-                    .map(shape -> snapshot(segment, slot, state, action, context, shape, ""))
+                    .map(shape -> snapshot(segment, previewTick, slot, state, action, context, shape, ""))
                     .ifPresent(output::add);
             movementShape(segment, action, skillConfig, context, mapping)
                     .map(shape -> snapshot(
                             segment,
+                            previewTick,
                             slot,
                             state,
                             action,
@@ -157,8 +141,21 @@ public final class MaleniaIndicatorGenerator {
         }
     }
 
+    private static int previewTick(SegmentBatch batch, Segment segment, ActionMapping mapping, int guardLeadTicks) {
+        // These starts also drive the clone's flight and Aeonia's locked landing / bud.
+        if (segment.intent() instanceof MaleniaServerIntent.PhantomStrike || mapping == ActionMapping.AEONIA)
+            return segment.startTick();
+        int start = batch.previewTick();
+        if (segment.hit() != null && segment.hit().instantGuardEligible()) {
+            // A longer configured parry cue must still be sent before its first valid tick.
+            start = Math.min(start, segment.activeTick() - guardLeadTicks);
+        }
+        return Math.max(segment.startTick(), start);
+    }
+
     private static MaleniaIndicatorSnapshot snapshot(
             Segment segment,
+            int previewTick,
             SegmentSlot slot,
             IndicatorState state,
             MaleniaActionSnapshot action,
@@ -179,7 +176,7 @@ public final class MaleniaIndicatorGenerator {
                 shape.origin(),
                 shape.yawDegrees(),
                 shape.geometry(),
-                gameTick(action, segment.startTick()),
+                gameTick(action, previewTick),
                 gameTick(action, segment.lockTick()),
                 gameTick(action, segment.activeTick()),
                 gameTick(action, segment.endTick())
@@ -567,7 +564,7 @@ public final class MaleniaIndicatorGenerator {
         return index < batches.size() ? index : -1;
     }
 
-    private static List<SegmentBatch> batches(List<Segment> segments) {
+    private static List<SegmentBatch> batches(List<Segment> segments, boolean source) {
         Map<Integer, List<Segment>> grouped = new LinkedHashMap<>();
         for (Segment segment : segments) {
             grouped.computeIfAbsent(segment.activeTick(), ignored -> new ArrayList<>())
@@ -579,7 +576,19 @@ public final class MaleniaIndicatorGenerator {
                     .mapToInt(Segment::endTick)
                     .max()
                     .orElseThrow();
-            batches.add(new SegmentBatch(entry.getKey(), endTick, entry.getValue()));
+            // Keep the same clock through promotion from NEXT to CURRENT. Slow follow-ups
+            // wait for their own windup. A new attack cannot be shown before tick zero.
+            int index = batches.size();
+            int previewTick;
+            if (source) {
+                int previous = index == 0 ? 0 : batches.get(index - 1).activeTick();
+                int lead = Math.min(MAX_PREVIEW_TICKS, Math.max(MIN_PREVIEW_TICKS, entry.getKey() - previous));
+                previewTick = Math.max(0, entry.getKey() - lead);
+            } else {
+                previewTick = index < 2 ? 0 : Math.min(batches.get(index - 1).activeTick(),
+                        batches.get(index - 2).endTick() + IndicatorSnapshotPacket.EXPIRED_FADE_TICKS);
+            }
+            batches.add(new SegmentBatch(previewTick, entry.getKey(), endTick, entry.getValue()));
         }
         return List.copyOf(batches);
     }
@@ -880,7 +889,7 @@ public final class MaleniaIndicatorGenerator {
     ) {
     }
 
-    private record SegmentBatch(int activeTick, int endTick, List<Segment> segments) {
+    private record SegmentBatch(int previewTick, int activeTick, int endTick, List<Segment> segments) {
         private SegmentBatch {
             segments = List.copyOf(segments);
         }

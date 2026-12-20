@@ -37,7 +37,8 @@ public final class CuriosDataPackCheck {
         Map<String,Set<String>> equipment=Map.of(
                 "great_rune",Set.of("elder_bosses:great_rune_arc"),
                 "head",Set.of("elder_bosses:circlet_of_fading_light","elder_bosses:unalloyed_winged_helm"),
-                "charm",Set.of("elder_bosses:golden_needle","elder_bosses:consecrated_prosthetic_blade","elder_bosses:young_lion_greatsword"));
+                "charm",Set.of("elder_bosses:golden_needle","elder_bosses:consecrated_prosthetic_blade",
+                        "elder_bosses:young_lion_greatsword","elder_bosses:putrescence_cleaver"));
         for(String slot:equipment.keySet()) {
             for(String directory:Set.of("item","items")) {
                 var tag=read("curios/tags/"+directory+"/"+slot+".json");

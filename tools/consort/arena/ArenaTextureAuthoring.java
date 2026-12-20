@@ -7,6 +7,7 @@ import javax.imageio.ImageIO;
 
 public final class ArenaTextureAuthoring {
     private static final Path ASSETS = Path.of("src/main/resources/assets/elder_bosses/textures");
+    private static final Path LEGACY_OUTPUT = Path.of("build/ai-previews/arena-custom-v6/assets/elder_bosses/textures");
 
     public static void main(String[] arguments) throws Exception {
         if (arguments.length == 1 && arguments[0].equals("--custom-textures")) {
@@ -18,7 +19,7 @@ public final class ArenaTextureAuthoring {
                     BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
                     var pixels = java.nio.ByteBuffer.wrap(bytes);
                     for (int row = 0; row < 16; row++) for (int column = 0; column < 16; column++) image.setRGB(column, row, pixels.getInt());
-                    Path destination = ASSETS.resolve("block/" + file.getFileName().toString().replace(".argb", ".png"));
+                    Path destination = LEGACY_OUTPUT.resolve("block/" + file.getFileName().toString().replace(".argb", ".png"));
                     Files.createDirectories(destination.getParent());
                     if (!ImageIO.write(image, "png", destination.toFile())) throw new IllegalStateException("PNG writer unavailable");
                     BufferedImage restored = ImageIO.read(destination.toFile());
@@ -365,7 +366,7 @@ public final class ArenaTextureAuthoring {
     }
 
     private static void write(String name, int[] palette, String[] rows) throws Exception {
-        write(ASSETS, name, palette, rows);
+        write(LEGACY_OUTPUT, name, palette, rows);
     }
 
     private static void write(Path assets, String name, int[] palette, String[] rows) throws Exception {

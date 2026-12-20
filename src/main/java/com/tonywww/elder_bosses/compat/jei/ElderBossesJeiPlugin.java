@@ -21,6 +21,8 @@ public final class ElderBossesJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addItemStackInfo(new ItemStack(ModItems.CONSORT_ALTAR.get()),
                 Component.translatable("jei.elder_bosses.info.consort_altar"));
+        registration.addItemStackInfo(new ItemStack(ModItems.PUTRESCENT_ALTAR.get()),
+                Component.translatable("jei.elder_bosses.info.putrescent_altar"));
         registration.addItemStackInfo(new ItemStack(ModItems.RUNE_FRAGMENT.get()),
                 Component.translatable("jei.elder_bosses.info.rune_fragment"));
     }

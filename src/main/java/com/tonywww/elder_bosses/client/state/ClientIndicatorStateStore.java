@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.client.state;
 
+import com.tonywww.elder_bosses.client.indicator.IndicatorWindup;
 import com.tonywww.elder_bosses.network.IndicatorSnapshotPacket;
 
 import java.util.Comparator;
@@ -28,7 +29,8 @@ public final class ClientIndicatorStateStore {
             return false;
         }
         IndicatorHistory previousHistory = SNAPSHOTS.get(key);
-        SNAPSHOTS.put(key, previousHistory == null
+        SNAPSHOTS.put(key, previousHistory == null || previousHistory.current.activeTick() != snapshot.activeTick()
+                || previousHistory.current.state() == IndicatorSnapshotPacket.IndicatorState.EXPIRED
             ? IndicatorHistory.initial(snapshot, gameTick)
             : previousHistory.advance(snapshot, gameTick));
         invalidateRenderSnapshots();
@@ -48,6 +50,36 @@ public final class ClientIndicatorStateStore {
     }
 
     public static boolean hasSnapshots() { return !SNAPSHOTS.isEmpty(); }
+
+    /** Locally sampled Great Light has no network history. Use its cast clock directly. */
+    public static IndicatorWindup windup(IndicatorSnapshotPacket snapshot) {
+        var history = SNAPSHOTS.get(new IndicatorKey(snapshot.bossEntityId(), snapshot.indicatorId()));
+        return history != null && history.current.activeTick() == snapshot.activeTick()
+                ? history.windup : IndicatorWindup.from(snapshot, snapshot.startTick());
+    }
+
+    private static IndicatorWindup initialWindup(IndicatorSnapshotPacket snapshot, long received) {
+        var clock = IndicatorWindup.from(snapshot, received);
+        // In Waterfowl Dance several damage contacts belong to one burst.
+        // Share the advancing rim only for the same circle in that action.
+        // Keep the actual packets separate for parry cues, sounds and hits.
+        int split = snapshot.indicatorId().indexOf(":waterfowl_dance:");
+        if (split < 0 || snapshot.shapeType() != IndicatorSnapshotPacket.ShapeType.CIRCLE) return clock;
+        String action = snapshot.indicatorId().substring(0, split + ":waterfowl_dance:".length());
+        IndicatorHistory previous = null;
+        for (var other : SNAPSHOTS.values()) {
+            var old = other.current;
+            if (old.bossEntityId() != snapshot.bossEntityId() || !old.indicatorId().startsWith(action)
+                    || old.shapeType() != snapshot.shapeType() || old.activeTick() >= snapshot.activeTick()
+                    || !old.ranges().equals(snapshot.ranges()) || !old.anchor().equals(snapshot.anchor())
+                    || old.state() == IndicatorSnapshotPacket.IndicatorState.EXPIRED) continue;
+            if (previous == null || previous.current.activeTick() < old.activeTick()) previous = other;
+        }
+        if (previous == null) return clock;
+        if (clock.impact() - previous.current.activeTick() <= 5) return previous.windup;
+        // A later, independent burst only becomes visible when the first rim clears.
+        return new IndicatorWindup(Math.max(clock.start(), previous.current.activeTick()), clock.impact());
+    }
 
     public static List<IndicatorSnapshotPacket> snapshots() {
         return SNAPSHOTS.values().stream()
@@ -227,14 +259,15 @@ public final class ClientIndicatorStateStore {
             IndicatorSnapshotPacket previous,
             long previousReceivedTick,
             IndicatorSnapshotPacket current,
-            long currentReceivedTick
+            long currentReceivedTick,
+            IndicatorWindup windup
     ) {
         private static IndicatorHistory initial(IndicatorSnapshotPacket snapshot, long gameTick) {
-            return new IndicatorHistory(null, gameTick, snapshot, gameTick);
+            return new IndicatorHistory(null, gameTick, snapshot, gameTick, initialWindup(snapshot, gameTick));
         }
 
         private IndicatorHistory advance(IndicatorSnapshotPacket snapshot, long gameTick) {
-            return new IndicatorHistory(current, currentReceivedTick, snapshot, gameTick);
+            return new IndicatorHistory(current, currentReceivedTick, snapshot, gameTick, windup);
         }
 
         private IndicatorSnapshotPacket snapshotForRender(long gameTick, float partialTick) {

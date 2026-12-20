@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>融泥骑士 · 战术图 | Elder Bosses</title>
+<style>
+:root{color-scheme:dark;--fg:#ede5d5;--soft:#b4b3b9;--gold:#e4c28d;--aqua:#8bdfe1;--hot:#ff986c;--line:#3c3e48;--ink:#11141b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 5%,#212630,transparent 45%),#0e1016;color:var(--fg);font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{max-width:1220px;margin:auto;padding:32px 4vw}
+header,.bar,.meta,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{margin-bottom:22px}
+small,.mono,.mark{font:12px/1.6 Consolas,monospace;letter-spacing:1.5px;color:var(--gold)}
+h1,h2,p{margin:0}h1{font:600 clamp(24px,4vw,42px)/1.5 "Songti SC",SimSun,serif;letter-spacing:.08em}
+h2{font-size:23px;letter-spacing:.04em;line-height:1.45;margin:12px 0}
+button{font:inherit;cursor:pointer;color:var(--soft);background:none;border:1px solid var(--line);padding:8px 14px;border-radius:4px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+button:hover:not(:disabled){border-color:var(--gold);color:var(--fg)}
+button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+section{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#161921}
+figure{margin:0;background:#11171f;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+svg{display:block;width:100%;max-height:65vh;min-height:380px}
+figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;padding:12px 10px 17px;color:var(--soft);font-size:13px}
+i{display:inline-block;width:10px;height:10px;margin-right:7px;background:var(--c)}
+.dash{height:0;width:24px;border-top:2px dashed var(--c);margin-bottom:4px}
+aside{padding:clamp(18px,2.5vw,32px);display:flex;flex-direction:column;gap:18px}
+#desc{color:#cccbd0;min-height:4.8em}#answer{padding:12px 16px;background:#1a292f;border-left:3px solid var(--aqua);color:#c4eaeb}
+.meta{border-bottom:1px solid var(--line);padding-bottom:13px}
+.bar{gap:6px} .bar output{font-size:16px;font-weight:bold;color:var(--gold)}
+input{width:100%;accent-color:var(--gold);cursor:pointer;margin:12px 0 4px}
+#steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#steps button{font-size:14px;padding:7px 5px;text-align:left}
+#steps span{display:inline-block;width:32px;text-align:center;font:12px Consolas,monospace;opacity:.8}
+.foot{color:var(--soft);font-size:13px;margin-top:auto}
+footer{font-size:13px;color:var(--soft);margin-top:18px}
+footer a{color:var(--gold);text-underline-offset:4px}
+svg text{font-family:"Microsoft YaHei UI",sans-serif;font-size:14px;fill:#e4e2de;stroke:#10151e;stroke-width:4;paint-order:stroke;stroke-linejoin:round}
+svg .dim{font:12px Consolas,monospace;fill:#a8b3c1;letter-spacing:1px}
+@media(max-width:800px){main{padding:18px 12px}header{gap:14px}section{grid-template-columns:1fr}figure{border-right:0;border-bottom:1px solid var(--line)}svg{min-height:0;max-height:53vh}#desc{min-height:0}aside{gap:12px}button{font-size:14px;padding:7px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>ELDER BOSSES　/　ENCOUNTER 03</small><h1>融泥骑士 · 战术图</h1></div>
+<nav aria-label="选择图层"><button type="button" data-view="0">人马分袭</button><button type="button" data-view="1">灵火越浪</button><button type="button" data-view="2">石棺大洞</button><button type="button" data-view="3">回旋掷刀</button><button type="button" data-view="4">融泥漩与裂扇</button></nav></header>
+<section>
+<figure>
+<svg id="map" viewBox="-308 -303 616 606" role="img" aria-label="战术示意图" xmlns="http://www.w3.org/2000/svg"></svg>
+<figcaption id="legend"></figcaption>
+</figure>
+<aside>
+<div class="meta"><span class="mono" id="kicker"></span><span id="page" class="mark"></span></div>
+<div aria-live="polite"><h2 id="title"></h2><p id="desc"></p></div>
+<p id="answer"></p>
+<div><div class="bar"><button type="button" id="prev">← 上一步</button><output id="clock" for="scrub"></output><button type="button" id="next">下一步 →</button></div>
+<input type="range" min="0" step="1" id="scrub" aria-label="切换关键步骤"></div>
+<div id="steps" role="group" aria-label="直接选择关键步骤"></div>
+<p class="foot" id="foot"></p>
+</aside>
+</section>
+<footer><span>首轮设计示意 · 非实机画面 · 数值待灰盒验证</span><span><a href="../bosses/putrescent-knight.md">战斗设计</a>　<a href="../migration/putrescent-knight-source-map.md">原作证据</a></span></footer>
+<noscript>本地战术图需要 JavaScript。请打开上方战斗设计查看分段表。</noscript>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const gold='#e4c28d',aqua='#8bdfe1',hot='#ff986c',white='#eee7d6',violet='#c999d8',quiet='#586774';
+const groups=[
+[
+[0,'压低重心','骑士俯身，马蹄陷进黑泥。起跳前仍在观察目标，白色菱形表示玩家起始位置。','留在场内开阔处。过早退到墙边会失去横移空间。'],
+[12,'落点锁定','落点停止追踪。虚线圈标出即将生效的 5.6 格冲击范围，离落地还有 16 tick。','提前向右移动，落地前让身体越过虚线。'],
+[28,'落地重砸','骑士落地，亮色实圈开始结算。马仍潜在泥面下，此时无法击中它。','避开圆心。不要因为马消失就立刻贴回骑士正面。'],
+[42,'第一轮翻斩','骑士穿过原落点。第一条斜向马线已经出现，侧边白泡给出马的出泥方向。','从滚斩侧面通过，观察下一条虚线，别沿虚线跑。'],
+[56,'第一次马冲','斜穿的马先到，骑士暂时收肩。蹄线内的实际接触会造成伤害。','沿马线法向移开。可以打露出泥面的马，伤害转给骑士。'],
+[70,'反向翻斩','骑士折返。对侧蹄线开始出现，方向与第一趟不同。','向空旷侧横移。如果边缘没有出口，设计规定取消第二趟。'],
+[85,'第二次马冲','第二条马线经过交叉点，骑士开始为回鞍调整身位。','先让过马头，再追向骑士身侧。'],
+[103,'终段压刃','最后一次近身弧斩，马从侧方靠近鞍座位置。','站在弧线外，等刃尖落地，不要追向马头。'],
+[114,'回鞍破绽','人马合流，不再结算前一段。接下来保留 22 tick 反击窗口。','向内接近并反击。短链同样保留回鞍破绽。']
+],
+[
+[24,'泥柱上升','骑士随黑泥抬高，中央泥核仍能受击。三波共用中心，击中泥核与本体只计一次。','白色菱形位于距中心 22 格处。先看落水点，无需连续跳。'],
+[44,'第一波起浪','第一波从近心位置出发。青色短齿表示向外传播，亮色环带才有伤害。','以 1.1 格每 tick 传播，波心还需约 20 tick 到达示例位置。'],
+[60,'准备起跳','第一波波心到达 17.6 格，距离示例点还剩 4.4 格。','示例玩家在此时起跳，留出几 tick 让脚底离开低浪高度。'],
+[64,'第一波越浪','第一波经过白色菱形。判定只检查地表上方 0.55 格内的环带。','脚底高于亮边即可通过。环内没有持续伤害。'],
+[84,'第二次起跳','第二波与前一波间隔 24 tick。第三波尚未生成。','看第二条亮边，保持相同节奏。'],
+[88,'第二波越浪','第二波经过示例点。第一波已经靠近外圈，原路径上的暗色尾焰不伤人。','可以向内移动缩短接敌时间，移动后到达时刻也会变化。'],
+[108,'第三次起跳','第三波正接近示例点。超出战斗半径的旧波已被裁去。','看最后一条实线，不要被外侧残光骗跳。'],
+[112,'第三波越浪','最后的环带穿过示例位置。中心保留反击空间，外围还要等波面经过。','落地后接近泥核或刚落下的骑士，利用收招窗口。']
+],
+[
+[0,'海岸断崖','从南侧石棺阶梯进入，祭坛位于主场地面上方 24 格。北侧留出紫花园的轮廓。','使用卢恩残片唤醒待战实体。落池与战斗浅滩分开。'],
+[1,'深水落池','断崖下是独立落池，侧面有回程阶梯。真正的战斗地板没有深水或减速泥。','从池中走上浅坡，到南端落地带再开战。'],
+[2,'落地接战','北侧白骨标记是出生点，距落地带约 99 格，初始奔行只负责接近。','至少 24 tick 不发动攻击。不会在出生点直接跨场下砸。'],
+[3,'交战与回转','金线标出半径 60 格的场地，蓝色虚线是半径 68 格的战斗边界。回转或被击退时有 8 格缓冲。','场心上下 10 格内，短暂遮挡不会使你脱战。所有有效对手离场后，默认连续 5 秒无人返回才会重置。'],
+[4,'花园通路','战斗结束，北侧石棺间的紫花通路显露。雾墙消散，残留攻击同步清理。','横幅只在主体消失时触发一次，回程阶梯始终保留。']
+],
+[
+[12,'举刀蓄势','融泥骑士已锁定南侧 48 格处的白色菱形。琥珀色虚线预告外抛弧线，另一侧的蓝线是战术图提前标出的回程。','先往左前方跑，离开锁定点。骑士出手时不会重新瞄准。'],
+[22,'飞刀出手','大柴刀从骑士前方 2.8 格处发出。橙圈表示半径 1.8 格的接触范围，沿线扫过时才有伤害。','持续侧移即可。不要沿着弧线后退。'],
+[32,'外抛经过中线','去程向画面右侧弯出 5 格。实战中这一侧有冷焰和正在前进的接触圈。','继续靠近骑士。留意飞刀经过自己之后的声音。'],
+[42,'抵达锁定点','这一刻仍会结算最后一段去程接触。大柴刀随即悬停，骑士抬手提示召回。','别立刻追到悬停点。先认清蓝色返程箭头。'],
+[48,'悬停换侧','第 43 至 54 tick 间飞刀悬停，无接触伤害。地面亮起另一条弧线。','趁大柴刀停住，向右离开蓝线。返程会经过刚才安全的左侧。'],
+[54,'召回信号','大柴刀即将从玩家背后启动，地面箭头指向骑士，返程会单独结算伤害。','向右前方继续移动。若要举盾，盾面需要朝来刀方向。'],
+[64,'返程掠过','飞刀经过另一侧，去程和返程在这里相距约 10 格。先前已经受击的玩家仍需避开这一趟。','站在右侧，沿安全边接近骑士。'],
+[74,'接刀收势','骑士用另一只手接回飞刀。最后一段接触只在第 74 tick 结算，大柴刀随手臂收回。','接刀后到第 94 tick 之间没有飞刀伤害。']
+],
+[
+[12,'融泥漩 · 找缺口','融泥骑士面向南方。外圈预告线在正前方断开，左右各留 22.5°，合计 45°。','先往左侧移，朝两条青线之间跑。离骑士越近，缺口越窄。'],
+[42,'融泥漩 · 旋转泼洒','第 32 tick 抛出旋转的融泥。此刻 24 股泥流正在空中，外圈虚线仍是预告。','泥浆落地前不会命中。观察外圈的缺口，先横移到两条青线之间。'],
+[52,'融泥漩 · 落地起火','泥浆从半径 48 格的外圈点燃，蓝火以每 tick 1 格向内收拢。','身后也会起火。沿缺口中线接近，或者等亮边靠近再跳。'],
+[76,'融泥漩 · 穿口','浪头收至半径 24 格。正前方缺口内的玩家可以平地通过。缺口外的玩家若在此距离，可在第 72 tick 左右起跳。','低浪高 0.55 格，越浪时脚底要高过亮边。融泥漩每次施放对每个目标最多结算一次，实际损失生命时默认积累 40 点冻伤。'],
+[100,'融泥漩 · 收束','波面收回骑士脚下，融泥漩到第 124 tick 结束。经过的地面不会持续造成伤害。','趁收招靠近骑士。接下来的裂扇是另一招，计时会重新开始。'],
+[8,'裂扇 · 找中线','两侧弧波将沿正前方左右各 65° 的扇面展开。中间留下宽 5 格的直通道，靠近骑士时也保持同样宽度。','向左侧移到青色通道中央。若已在扇面外，留在侧翼即可。'],
+[24,'裂扇 · 起浪','弧波从骑士脚下向前扩散，速度为每 tick 1 格。白色菱形已经站在中线附近。','沿通道接近骑士时不要斜切进两侧的弧线。若来不及进通道，可以跳过低浪。'],
+[44,'裂扇 · 过波','两道弧波到达半径 20 格处，从白色菱形两边掠过。在同一半径的弧线上，可在第 40 tick 左右起跳。','脚底高于 0.55 格即可越浪。两弧共用一次命中，每个目标实际损失生命时默认积累 22 点冻伤。'],
+[60,'裂扇 · 外缘','两道弧波抵达最远的 36 格。第 60 tick 是最后一次接触判定，整招到第 84 tick 结束。','等亮边越过自己再转向侧面。两次示例的冻伤数值均可在试炼配置中调整。']
+]];
+let view=0,idx=0,scale=15;
+const pos=x=>+(x*scale).toFixed(2);
+function label(x,y,t,c=white,anchor='middle',dim=false){
+  return `<text x="${pos(x)}" y="${pos(y)}" text-anchor="${anchor}" style="fill:${c}" class="${dim?'dim':''}">${t}</text>`;
+}
+function circle(x,y,r,color,fill='none',width=1,dash=''){
+  return `<circle cx="${pos(x)}" cy="${pos(y)}" r="${pos(r)}" fill="${fill}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash||'none'}"/>`;
+}
+function path(points,color,width=1,dash='',fill='none'){
+  return `<path d="M${points.map(([x,y])=>pos(x)+','+pos(y)).join(' L')}" fill="${fill}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-dasharray="${dash||'none'}"/>`;
+}
+function token(x,y,color,kind='circle'){
+  const inner=kind==='diamond'?'<path d="M0 -9 L9 0 L0 9 L-9 0Z"/>':kind==='horse'?'<path d="M-8 7 L-8 -6 L-3 -6 L0 -10 L3 -6 L8 -6 L8 7 L4 7 L4 10 L-4 10 L-4 7 Z"/>':'<circle r="9"/>';
+  return `<g transform="translate(${pos(x)} ${pos(y)})" fill="${color}" stroke="#10141b" stroke-width="2">${inner}</g>`;
+}
+function ground(){
+  let grid=scale*(view===0||view===3?2:5);
+  let g=`<defs><pattern id="tiles" width="${grid}" height="${grid}" patternUnits="userSpaceOnUse"><path d="M0 ${grid}V0H${grid}" fill="none" stroke="#42525e" stroke-width="1" opacity=".52"/></pattern><radialGradient id="bed"><stop stop-color="#222f39"/><stop offset="1" stop-color="#11171f"/></radialGradient></defs><rect x="-308" y="-303" width="616" height="606" fill="url(#bed)"/><rect x="-308" y="-303" width="616" height="606" fill="url(#tiles)"/>`;
+  let unit=view===0||view===3?4:10;
+  g+=path([[-270/scale,262/scale],[(-270+pos(unit))/scale,262/scale]],white,2);
+  g+=label(-270/scale,250/scale,unit+' BLOCKS',white,'start',true)+label(260/scale,-251/scale,'N ↑',white,'end',true);
+  return g;
+}
+function lane(a,b,active,w){
+  const c=active?hot:gold;
+  let dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+  let u=dx/len,v=dy/len;
+  let off=(p,k)=>[p[0]-k*v,p[1]+k*u];
+  let line=path([a,b],c+'21',pos(w));
+  for(let k of [-w/2,w/2]) line+=path([off(a,k),off(b,k)],c,1.8,active?'':'7 6');
+  for(let f of [.18,.35,.66,.83]){
+    const at=[a[0]+f*dx,a[1]+f*dy];
+    line+=path([off(at,.37),[at[0]+u*.42,at[1]+v*.42],off(at,-.37)],c,2);
+  }
+  return line;
+}
+function split(){
+  const player=[[0,0],[0,0],[3.6,0],[5,-1],[5,-2],[6,0],[6,0],[5,-2],[2.5,-1]][idx];
+  const rider=[[0,-12],[0,-10],[0,0],[0,1],[0,7],[0,1],[0,-6],[0,-1],[0,-1]][idx];
+  const horse=[null,null,null,[-13,-6],[0,0],[13,-7],[0,0],[-5,-4],null][idx];
+  let g=ground()+circle(0,0,12,quiet,'none',1,'2 6');
+  if(idx<2)g+=path([rider,[0,0]],gold,1.6,'7 5');
+  if(idx===1||idx===2)g+=circle(0,0,2.8,idx===1?gold:hot,idx===1?'#e4c28d0e':'#ff986c26',2,idx===1?'6 4':'');
+  if(idx===3||idx===5)g+=lane(idx===3?[0,-4]:[0,6],idx===3?[0,6]:[0,-4],true,3.7);
+  if(idx===3||idx===4)g+=lane([-13,-6],[13,6],idx===4,2.5);
+  if(idx===5||idx===6)g+=lane([13,-7],[-13,7],idx===6,2.5);
+  if(idx===7){
+    let arc=[rider];for(let n=0;n<=30;n++){let a=.42+2.3*n/30;arc.push([Math.cos(a)*4.5,-1+Math.sin(a)*4.5])}
+    g+=path([...arc,rider],hot,2,'',hot+'26')+path([horse,rider],aqua,1.7,'3 5');
+  }
+  if(idx===8)g+=circle(0,-1,3.2,aqua,aqua+'18',1.5)+label(0,4.4,'22 TICKS',aqua,'middle',true);
+  if(horse)g+=token(...horse,aqua,'horse');
+  if(idx===0||idx===8)g+=circle(...rider,1,aqua,'none',3);
+  g+=token(...rider,gold)+token(...player,white,'diamond');
+  g+=label(0,14.1,idx===8?'回鞍 · 反击窗口':idx===0?'完整分袭 · 离鞍前':'交叉点局部放大',aqua);
+  return g;
+}
+function waves(t){
+  let g=ground()+circle(0,0,30,quiet,'#12171b30',2)+circle(0,0,11,'#90b5bd','none',1,'3 4');
+  g+=path([[0,0],[11,0]],white,1,'2 4');
+  for(const [index,start] of [44,68,92].entries()){
+    const x=(index-1)*17,until=start+20-t;
+    const hint=t<start?'尚未起浪':until<0?'已通过':until===0?'越浪':until===4?'起跳':'接近中';
+    const tint=t<start||until<0?quiet:until===4?gold:aqua;
+    g+=label(x,-33.7,'第 '+(index+1)+' 波 · '+hint,tint===quiet?'#b4b3b9':tint);
+    g+=path([[x-6.5,-32],[x+6.5,-32]],tint,2.5);
+    let r=(t-start)*.55;
+    if(r<0||r>30.45)continue;
+    r=Math.max(.8,r);
+    g+=circle(0,0,r,aqua+'2b','none',pos(2.1))+circle(0,0,r,aqua,'none',pos(.9))+circle(0,0,r+.45,white,'none',1.3);
+    if(r>4)for(let i=0;i<16;i++){
+      const a=(i+.5)*Math.PI/8;
+      let p=(s,z)=>[(r+s)*Math.cos(a+z),(r+s)*Math.sin(a+z)];
+      g+=path([p(.9,-.35/r),p(1.55,0),p(.9,.35/r)],aqua,1.8);
+    }
+  }
+  g+=token(0,0,gold)+label(0,-2.8,'泥核',gold)+token(11,0,white,'diamond')+label(11,3.8,'22 格',white);
+  g+=label(0,33.8,'44 / 68 / 92  ·  三轮起浪',aqua);
+  return g;
+}
+function arena(){
+  let g=ground();
+  for(let k=0;k<18;k++){
+    let a=k*20;
+    if([0,20,160,180,200].includes(a))continue;
+    g+=`<g transform="rotate(${a})"><path d="M-28 -221h12v-10h37v5h9v23h-58Z" fill="#373943" stroke="#64646b" stroke-width="1"/><path d="M-18 -213h38" stroke="#83807b" stroke-width="2"/></g>`;
+  }
+  g+=circle(0,0,33,'#a477a01f','none',pos(6))+circle(0,0,30,gold,idx===3?'#e4c28d23':'#191c26a0',2)+circle(0,0,24,quiet,'#15232cf0',1.2,'4 5');
+  g+=circle(0,0,34,aqua,'none',1.6,'6 5');
+  g+=path([[0,-34],[0,-26]],violet,14)+path([[0,38],[0,26]],aqua,10)+path([[0,37],[12,34],[8,27]],gold,2,'5 4');
+  g+=circle(0,34,3.6,aqua,'#294c60',1)+label(-5,34,'落池',aqua,'end')+label(14,35,'石阶',gold,'start');
+  for(const [index,x,y,name,c,dx,dy,align] of [[0,0,38,'祭坛',gold,0,4,'middle'],[1,0,34,'',aqua,0,0,'start'],[2,0,26,'落地带',white,0,-3.4,'middle'],[2,-6,-23,'远岸待战',gold,3,.8,'start'],[4,0,-34,'深紫花园',violet,0,-4,'middle']]){
+    if(idx===index)g+=circle(x,y,2.8,c,c+'22',2);
+    g+=token(x,y,c,c===white?'diamond':'circle')+label(x+dx,y+dy,name,c,align);
+  }
+  if(idx===2)g+=path([[-6,-20],[-6,-6],[-2,6],[0,10]],gold,2,'7 6');
+  if(idx===3)g+=lane([-21,-9],[21,9],false,3)+lane([21,-9],[-21,9],false,3);
+  g+=label(0,-11,'开阔浅滩 · R48',aqua)+label(0,15,'场地边缘 · R60',gold)+label(0,19,'战斗边界 · R68',aqua);
+  return g;
+}
+function relay(t){
+  const player=[[0,12],[-1.8,11],[-3,9.5],[-3,8],[-1.8,7],[-.4,6.5],[1.6,5],[2.5,2.7]];
+  const returning=t>=54, active=(t>22&&t<=42)||(t>54&&t<=74);
+  function point(u,back){
+    u=Math.max(0,Math.min(1,u));
+    u=u*u*(3-2*u);
+    return [(back?-1:1)*10*u*(1-u),-10.6+22.6*u];
+  }
+  let g=ground();
+  for(const back of [false,true]){
+    const color=back?aqua:gold;
+    const curve=Array.from({length:41},(_,i)=>point(back?1-i/40:i/40,back));
+    g+=path(curve,color+'18',pos(1.8))+path(curve,color,1.6,'5 6');
+    for(const i of [12,20,28]){
+      const [x,z]=curve[i],a=back?1:-1;
+      g+=path([[x-.3,z+.4*a],[x,z],[x+.3,z+.4*a]],color,2);
+    }
+  }
+  const w=point(returning?(74-t)/20:(t-22)/20,returning);
+  g+=label(-6,0,'返程 ↑',aqua)+label(6,0,'去程 ↓',gold);
+  g+=token(0,-12,gold)+label(0,-13.3,'融泥骑士',gold);
+  g+=circle(0,12,.55,quiet,'none',1.5,'2 4')+label(0,13.55,'锁定点',white);
+  g+=circle(...w,.9,active?hot:gold,active?hot+'44':gold+'29',2.5);
+  g+=path(player.slice(0,idx+1),white,1.2,'2 5')+token(...player[idx],white,'diamond');
+  return g;
+}
+function tides(t){
+  const inward=idx<5, start=inward?52:24, limit=inward?24:18, z=inward?0:-10;
+  const preview=t<start, r=preview?limit:inward?(100-t)/2:(t-24)/2;
+  const gap=Math.PI/8, edge=65*Math.PI/180;
+  const point=(radius,a)=>[radius*Math.sin(a),z+radius*Math.cos(a)];
+  const trail=inward?[[7,12],[4.8,12],[2.6,12],[0,12],[0,7]]:[[3.6,0],[.2,0],[0,0],[0,-3]];
+  const step=inward?idx:idx-5;
+  let g=ground();
+  function arc(radius,lo,hi){
+    const count=Math.ceil((hi-lo)*20);
+    return Array.from({length:count+1},(_,i)=>point(radius,lo+(hi-lo)*i/count));
+  }
+  function spans(radius){
+    if(inward)return [[gap,2*Math.PI-gap]];
+    if(radius*Math.sin(edge)<=1.25)return [];
+    const cut=Math.asin(1.25/radius);
+    return [[-edge,-cut],[cut,edge]];
+  }
+  for(const [lo,hi] of spans(limit))g+=path(arc(limit,lo,hi),quiet,1.5,'3 5');
+  if(inward){
+    g+=path([[0,z],...arc(limit,-gap,gap),[0,z]],'none',0,'',aqua+'18');
+    for(const a of [-gap,gap])g+=path([[0,z],point(limit,a)],aqua,1.6,'4 4');
+    g+=path(arc(19,-gap,gap),aqua,1.3)+label(0,21.8,'45° 缺口',aqua);
+  }else{
+    g+=path([[-1.25,z],[-1.25,z+limit],[1.25,z+limit],[1.25,z]],'none',0,'',aqua+'18');
+    for(const side of [-1,1]){
+      g+=path([[0,z],point(limit,side*edge)],quiet,1.4,'3 5');
+      g+=path([[1.25*side,z],[1.25*side,z+limit]],aqua,1.6,'4 4');
+      g+=label(side*10,z+2.5,'65°',white);
+      g+=path([[1.25*side,9],[1.25*side,10]],aqua,1.5);
+    }
+    g+=path([[-1.25,9.5],[1.25,9.5]],aqua,1.5)+label(0,11.5,'5 格直通道',aqua);
+  }
+  if(r>0)for(const [lo,hi] of spans(r)){
+    const front=arc(r,lo,hi),color=preview?gold:hot,dir=inward?-1:1;
+    if(!preview)g+=path(front,color+'30',pos(1.6));
+    g+=path(front,color,preview?2:pos(.9),preview?'7 6':'');
+    const count=Math.max(1,Math.floor((hi-lo)*r/5));
+    for(let i=0;i<count;i++){
+      const a=lo+(hi-lo)*(i+.5)/count;
+      g+=path([point(r+dir*.9,a-.4/r),point(r+dir*1.55,a),point(r+dir*.9,a+.4/r)],color,1.8);
+    }
+  }
+  if(inward && t>=32 && t<52){
+    for(let i=0;i<24;i++){
+      const f=(i+.5)/24, turn=145*Math.PI/180;
+      const a=2*Math.PI*f-turn, b=2*Math.PI*f+gap*(1-2*f);
+      const pts=Array.from({length:10},(_,k)=>{
+        const p=Math.max(0,(t-32-(9-k)*.65)/20);
+        return point(1.1+22.9*p,a+(b-a)*p*(2-p));
+      });
+      g+=path(pts,'#4c4e87',6)+path(pts,'#8aadff',1.8);
+      const [x,y]=pts[9];
+      g+=circle(x,y,.44,'#a4d8ff','#676ca0',1);
+    }
+  }
+  const state=preview?(inward&&t>=32?'泼洒':'预告'):r===0?(inward?'收束':'起浪'):'半径 '+(2*r)+' 格';
+  g+=label(0,-265/scale,(inward?'融泥漩　向内':'裂扇　向外')+'  ·  '+state,preview?gold:r===0?white:hot);
+  g+=token(0,z,gold)+label(0,z-2.2,'融泥骑士',gold);
+  g+=path([[-.6,z+1.2],[0,z+1.8],[.6,z+1.2]],gold,2);
+  if(step>0)g+=path(trail.slice(0,step+1),white,1.5,'2 5');
+  g+=token(...trail[step],white,'diamond');
+  return g;
+}
+function show(){
+  const steps=groups[view],entry=steps[idx],t=entry[0];
+  scale=[15.5,8,6.45,19,idx<5?9.8:15][view];
+  $('map').innerHTML=[split,waves,arena,relay,tides][view](t);
+  $('map').setAttribute('aria-label',entry[1]+'。'+entry[2]);
+  $('title').textContent=entry[1];$('desc').textContent=entry[2];$('answer').textContent=entry[3];
+  $('kicker').textContent=['01  /  人马分袭','02  /  融泥涌升','03  /  场地俯视','04  /  骑士试炼',idx<5?'05 A  /  融泥漩':'05 B  /  裂扇'][view];
+  $('clock').textContent=view===2?'区位 '+(idx+1):'T '+t+'  ·  '+(t/20).toFixed(2)+' 秒';
+  $('page').textContent=(idx+1)+' / '+steps.length;
+  $('prev').disabled=idx===0;$('next').disabled=idx===steps.length-1;
+  $('scrub').max=steps.length-1;$('scrub').value=idx;$('scrub').setAttribute('aria-valuetext',entry[1]);
+  $('foot').textContent=['每格网线间隔 4 格。交叉时间取玩家在原点时的示例，白色菱形为推荐走位。','每格网线间隔 10 格。取场心施放、平地、站位固定的理想情况，真实波面受地形和场界裁剪。','每格网线间隔 10 格。北上南下，实际入口可随模板旋转。金线表示实际场地，蓝色虚线表示战斗边界。','每格网线间隔 4 格。试炼示例采用 48 格射程，实战只预告下一段。白色点线为示例走位。','两招分别计时，每格网线间隔 10 格。骑士面朝下方，白色点线标出平地走位。两种低浪均可跳过。'][view];
+  const keys=[
+    [[gold,'骑士'],[aqua,'马'],[white,'玩家'],[hot,'当前危险'],[gold,'预告',true]],
+    [[gold,'泥核'],[white,'玩家'],[aqua,'波前']],
+    [[gold,'场界'],[aqua,'落池'],[violet,'花园']],
+    [[gold,'去程',true],[aqua,'返程',true],[white,'玩家'],[hot,'飞刀接触']],
+    [[gold,'预告',true],[aqua,'安全路线'],[white,'玩家'],[hot,'波前']]
+  ][view];
+  $('legend').innerHTML=keys.map(([c,n,d])=>`<span><i style="--c:${c}" class="${d?'dash':''}"></i>${n}</span>`).join('');
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.view)===view));
+  [...$('steps').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===idx));
+}
+function change(v){
+  view=v;idx=0;$('steps').replaceChildren();
+  groups[view].forEach(([t,n],k)=>{
+    let b=document.createElement('button');b.type='button';
+    b.innerHTML='<span>'+(view===2?'0'+(k+1):t)+'</span>'+n;
+    b.onclick=()=>{idx=k;show()};$('steps').append(b);
+  });show();
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>change(Number(b.dataset.view)));
+$('prev').onclick=()=>{if(idx>0){idx--;show()}};
+$('next').onclick=()=>{if(idx+1<groups[view].length){idx++;show()}};
+$('scrub').oninput=e=>{idx=Number(e.target.value);show()};
+change(location.hash==='#vortex'?4:0);
+</script>
+</body>
+</html>

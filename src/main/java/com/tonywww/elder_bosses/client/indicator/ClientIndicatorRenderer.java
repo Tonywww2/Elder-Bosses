@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.OptionalDouble;
 import java.util.Map;
 import java.util.HashMap;
@@ -28,11 +29,7 @@ public final class ClientIndicatorRenderer {
     private static final double FILL_OPACITY_MULTIPLIER = 0.34;
     private static final RenderType TRANSLUCENT_FILLS = IndicatorRenderType.createTranslucentFills(false);
     private static final RenderType CONSORT_FILLS = IndicatorRenderType.createTranslucentFills(true);
-    private static final RenderType MALENIA_BACKDROP = IndicatorRenderType.createConsortLines("malenia_backdrop", 6.0);
-    private static final RenderType VISIBLE_LINES = IndicatorRenderType.createVisibleLines();
-    private static final RenderType OCCLUDED_LINES = IndicatorRenderType.createOccludedLines();
-    private static final RenderType CONSORT_BACKDROP = IndicatorRenderType.createConsortLines("backdrop", 5.0);
-    private static final RenderType CONSORT_OUTLINE = IndicatorRenderType.createConsortLines("outline", 2.75);
+    private static final RenderType GUARD_CUE = IndicatorRenderType.createGuardCue();
     private record GeometryKey(String id,IndicatorSnapshotPacket.ShapeType shape,IndicatorSnapshotPacket.Point anchor,
                                float yaw,List<Float> ranges,List<IndicatorSnapshotPacket.Point> path,int segments,boolean flat,boolean persistent) {}
     private static final Map<GeometryKey,ClientIndicatorGeometry.Mesh> GEOMETRY = new HashMap<>();
@@ -62,8 +59,6 @@ public final class ClientIndicatorRenderer {
                         ? com.tonywww.elder_bosses.client.vfx.ClientConsortGreatLight.indicators(gameTick,partialTick,config.renderDistance()).stream()
                         : java.util.stream.Stream.empty())
                 .filter(snapshot -> config.rangeEnabled(isConsort(snapshot)) || snapshot.instantGuardCue())
-                .filter(snapshot -> !(gameTick < snapshot.lockTick() && snapshot.startTick() < snapshot.lockTick()
-                        && snapshot.indicatorId().contains(":scarlet_phantoms:phantom_")))
                 .filter(snapshot -> distanceSquared(cameraPosition, snapshot.anchor()) <= renderDistanceSquared)
                 .toList();
         // Aeonia sends an instantaneous bloom and a pool with the same footprint.
@@ -92,25 +87,29 @@ public final class ClientIndicatorRenderer {
             GEOMETRY.clear();
             return;
         }
-        List<IndicatorSnapshotPacket> consort = snapshots.stream().filter(ClientIndicatorRenderer::isConsort).toList();
-        List<IndicatorSnapshotPacket> regular = snapshots.stream().filter(snapshot -> !isConsort(snapshot)).toList();
+        double now = gameTick + (double) Math.max(0, Math.min(1, partialTick));
+        List<Warning> consort = new ArrayList<>();
+        List<Warning> regular = new ArrayList<>();
+        for (var snapshot : snapshots) {
+            Warning warning = Warning.at(snapshot, gameTick, now);
+            if (isConsort(snapshot)) consort.add(warning);
+            else if (snapshot.indicatorId().contains(":waterfowl_dance:")) addFlurry(regular, warning);
+            else regular.add(warning);
+        }
 
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         poseStack.pushPose();
         poseStack.translate(-cameraPosition.x, -cameraPosition.y, -cameraPosition.z);
         try {
             drawFills(poseStack.last(), buffers, regular, gameTick, config, false);
-            drawFills(poseStack.last(), buffers, consort, gameTick, config, true);
             buffers.endBatch(TRANSLUCENT_FILLS);
+            if (config.rangeEnabled(false)) drawArt(poseStack.last(), buffers, regular, config, false);
+            // NO_DEPTH_TEST may leave the current GL state untouched. Disable it across the actual flush.
+            RenderSystem.disableDepthTest();
+            drawFills(poseStack.last(), buffers, consort, gameTick, config, true);
             buffers.endBatch(CONSORT_FILLS);
-            drawBorders(poseStack.last(), buffers, regular, MALENIA_BACKDROP, false, gameTick, config);
-            buffers.endBatch(MALENIA_BACKDROP);
-            drawBorders(poseStack.last(), buffers, regular, VISIBLE_LINES, false, gameTick, config);
-            buffers.endBatch(VISIBLE_LINES);
-
-            drawBorders(poseStack.last(), buffers, regular, OCCLUDED_LINES, true, gameTick, config);
-            buffers.endBatch(OCCLUDED_LINES);
-            drawConsortBorders(poseStack.last(), buffers, consort, gameTick, config);
+            if (config.rangeEnabled(true)) drawArt(poseStack.last(), buffers, consort, config, true);
+            drawGuardCues(poseStack.last(), buffers, consort, gameTick, config);
         } finally {
             // Retain only geometry used by this frame; never retain entities or expired warnings.
             GEOMETRY.keySet().retainAll(USED_GEOMETRY);FRAME_GEOMETRY.clear();USED_GEOMETRY.clear();
@@ -138,163 +137,106 @@ public final class ClientIndicatorRenderer {
         return level != null && level.getEntity(snapshot.bossEntityId()) instanceof PromisedConsortEntity;
     }
 
-    private static void drawConsortBorders(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers,
-                                          List<IndicatorSnapshotPacket> snapshots, long gameTick,
-                                          ElderBossesCommonConfig.IndicatorValues config) {
-        if (snapshots.isEmpty()) return;
-        for (boolean backdrop : new boolean[]{true, false}) {
-            RenderType type = backdrop ? CONSORT_BACKDROP : CONSORT_OUTLINE;
-            VertexConsumer consumer = buffers.getBuffer(type);
-            for (var snapshot : snapshots) {
-                drawConsortBorder(consumer, pose, snapshot, backdrop, gameTick, config);
+    private record Warning(IndicatorSnapshotPacket snapshot, IndicatorProgress progress, float visibility) {
+        static Warning at(IndicatorSnapshotPacket s, long tick, double now) {
+            float opacity = ClientIndicatorRenderer.visibility(s, tick);
+            // The light's expanding rim is already in flight. Its disk owns the countdown.
+            if (expired(s, tick) || s.indicatorId().endsWith(":front")) {
+                return new Warning(s, IndicatorProgress.ACTIVE, opacity);
             }
-            RenderSystem.disableDepthTest();
-            buffers.endBatch(type);
+            var clock = ClientIndicatorStateStore.windup(s);
+            var progress = clock.sample(now);
+            if (progress.active()) return new Warning(s, progress, opacity);
+            // A lock or a promotion from NEXT to CURRENT must not flash the outline.
+            float strength = clock.strength(now) * (float) (0.72 + 0.28 * progress.fill());
+            return new Warning(s, progress, strength);
         }
-        RenderSystem.enableDepthTest();
+
+        int fillColor() {
+            if (progress.red()) return IndicatorProgress.RED_RGB;
+            return progress.fill() < 1 ? IndicatorProgress.WARM_RGB : snapshot.styleRole().rgb();
+        }
+
+        double fillOpacity() {
+            if (progress.red()) return 0.87;
+            if (progress.fill() < 1) {
+                return 0.70 * visibility;
+            }
+            return visibility * (dangerous(snapshot) ? FILL_OPACITY_MULTIPLIER : 0.21);
+        }
     }
 
-    private static void drawConsortBorder(VertexConsumer consumer, PoseStack.Pose pose, IndicatorSnapshotPacket snapshot,
-                                          boolean backdrop, long gameTick, ElderBossesCommonConfig.IndicatorValues config) {
-        float visibility = visibility(snapshot, gameTick);
-        int alpha = alpha(visibility, config.opacity() * (backdrop ? 1.2 : 1.65));
-        int color = backdrop ? 0x15131B : highlighted(snapshot.styleRole().rgb());
-        boolean dashed = dashed(snapshot, gameTick);
-        if (config.rangeEnabled(true)) {
-            var mesh = geometry(snapshot, config.maxSegmentsPerShape(),true);
-            drawLines(consumer, pose, mesh.borders(), color, alpha, dashed, config.surfaceOffset());
-            if (!backdrop) drawLines(consumer, pose, mesh.accents(), color, alpha, true, config.surfaceOffset());
-            drawApproachMarks(consumer, pose, snapshot, gameTick, color, alpha, config.surfaceOffset());
+    /** Consecutive slashes can have the very same circle. Show one advancing rim for the next impact. */
+    private static void addFlurry(List<Warning> warnings, Warning next) {
+        var s = next.snapshot();
+        for (int i = warnings.size() - 1; i >= 0; i--) {
+            Warning existing = warnings.get(i);
+            var old = existing.snapshot();
+            if (old.bossEntityId() != s.bossEntityId()) break;
+            if (s.shapeType() != IndicatorSnapshotPacket.ShapeType.CIRCLE || old.shapeType() != s.shapeType()
+                    || !old.anchor().equals(s.anchor()) || !old.ranges().equals(s.ranges())
+                    || !old.indicatorId().contains(":waterfowl_dance:")) continue;
+            boolean replace = existing.progress().active()
+                    ? !next.progress().active() || s.activeTick() > old.activeTick()
+                    : !next.progress().active() && s.activeTick() < old.activeTick();
+            if (replace) warnings.set(i, next);
+            return;
         }
-        if (!backdrop && snapshot.instantGuardCue()) drawInstantGuardCue(consumer, pose, snapshot, gameTick, alpha, config.surfaceOffset());
+        warnings.add(next);
     }
 
-    private static int highlighted(int color) {
-        int red = (int) ((color >> 16 & 255) * 0.72 + 255 * 0.28);
-        int green = (int) ((color >> 8 & 255) * 0.72 + 250 * 0.28);
-        int blue = (int) ((color & 255) * 0.72 + 231 * 0.28);
-        return red << 16 | green << 8 | blue;
+    private static void drawArt(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers,
+                                List<Warning> warnings, ElderBossesCommonConfig.IndicatorValues config,
+                                boolean consort) {
+        if (warnings.isEmpty()) return;
+        IndicatorArt art = new IndicatorArt();
+        for (var warning : warnings) {
+            var s = warning.snapshot();
+            float strength = warning.visibility();
+            if (strength <= 0) continue;
+            var mesh = geometry(s, config.maxSegmentsPerShape(), consort);
+            IndicatorPattern.decorate(art, s, mesh, warning.progress(), alpha(strength, config.opacity() * 1.72));
+        }
+        art.draw(pose, buffers, config.surfaceOffset(), consort, config.occludedOutlineOpacityMultiplier());
+    }
+
+    private static void drawGuardCues(PoseStack.Pose pose, MultiBufferSource.BufferSource buffers,
+                                      List<Warning> warnings, long tick, ElderBossesCommonConfig.IndicatorValues config) {
+        VertexConsumer out = null;
+        for (var warning : warnings) {
+            var s = warning.snapshot();
+            if (!s.instantGuardCue()) continue;
+            if (out == null) out = buffers.getBuffer(GUARD_CUE);
+            drawInstantGuardCue(out, pose, s, tick, alpha(visibility(s, tick), config.opacity()*1.65), config.surfaceOffset());
+        }
+        if (out != null) buffers.endBatch(GUARD_CUE);
     }
 
     private static void drawFills(
             PoseStack.Pose pose,
             MultiBufferSource.BufferSource buffers,
-            List<IndicatorSnapshotPacket> snapshots,
+            List<Warning> snapshots,
             long gameTick,
             ElderBossesCommonConfig.IndicatorValues config,
             boolean promisedConsort
     ) {
         if (!config.rangeEnabled(promisedConsort)) return;
         VertexConsumer consumer = buffers.getBuffer(promisedConsort ? CONSORT_FILLS : TRANSLUCENT_FILLS);
-        for (IndicatorSnapshotPacket snapshot : snapshots) {
-            if (expired(snapshot, gameTick) || snapshot.indicatorId().endsWith(":front")
-                    || snapshot.semantic() == IndicatorSnapshotPacket.Semantic.MOVEMENT) continue;
-            ClientIndicatorGeometry.Mesh mesh = geometry(snapshot,config.maxSegmentsPerShape(),promisedConsort);
-                int alpha = alpha(
-                    visibility(snapshot, gameTick),
-                    config.opacity() * (dangerous(snapshot) ? FILL_OPACITY_MULTIPLIER : 0.21)
-                );
-            int rgb = snapshot.styleRole().rgb();
-            for (ClientIndicatorGeometry.Quad quad : mesh.fills()) {
+        for (Warning warning : snapshots) {
+            var snapshot = warning.snapshot();
+            double progress = warning.progress().fill();
+            if (progress <= 0 || expired(snapshot, gameTick) || snapshot.indicatorId().endsWith(":front")
+                    || snapshot.semantic() == IndicatorSnapshotPacket.Semantic.MOVEMENT && warning.progress().active()) continue;
+            var mesh = geometry(snapshot, config.maxSegmentsPerShape(), promisedConsort);
+            int alpha = alpha(1, config.opacity() * warning.fillOpacity());
+            int rgb = warning.fillColor();
+            for (var quad : mesh.fills()) {
+                double t = quad.fraction(progress);
+                if (t <= 0) continue;
                 fillVertex(consumer, pose, quad.first(), rgb, alpha, config.surfaceOffset());
                 fillVertex(consumer, pose, quad.second(), rgb, alpha, config.surfaceOffset());
-                fillVertex(consumer, pose, quad.third(), rgb, alpha, config.surfaceOffset());
-                fillVertex(consumer, pose, quad.fourth(), rgb, alpha, config.surfaceOffset());
-            }
-        }
-    }
-
-    private static void drawBorders(
-            PoseStack.Pose pose,
-            MultiBufferSource.BufferSource buffers,
-            List<IndicatorSnapshotPacket> snapshots,
-            RenderType renderType,
-            boolean occluded,
-            long gameTick,
-            ElderBossesCommonConfig.IndicatorValues config
-    ) {
-        VertexConsumer consumer = buffers.getBuffer(renderType);
-        for (IndicatorSnapshotPacket snapshot : snapshots) {
-            float visibility = visibility(snapshot, gameTick);
-                double layerMultiplier = occluded
-                    ? config.occludedOutlineOpacityMultiplier()
-                    : 1.4;
-                int alpha = alpha(visibility, config.opacity() * layerMultiplier);
-            int rgb = renderType == MALENIA_BACKDROP ? 0x120B19 : highlighted(snapshot.styleRole().rgb());
-            if (config.rangeEnabled(false)) {
-                ClientIndicatorGeometry.Mesh mesh = geometry(snapshot, config.maxSegmentsPerShape(),false);
-                drawLines(consumer, pose, mesh.borders(), rgb, alpha, dashed(snapshot, gameTick), config.surfaceOffset());
-                drawLines(consumer, pose, mesh.accents(), rgb, alpha, true, config.surfaceOffset());
-                drawApproachMarks(consumer, pose, snapshot, gameTick, rgb, alpha, config.surfaceOffset());
-            }
-            // Malenia parry cues are rendered by the independent red/white shader pass.
-        }
-    }
-
-    private static void drawLines(
-            VertexConsumer consumer,
-            PoseStack.Pose pose,
-            List<ClientIndicatorGeometry.Line> lines,
-            int rgb,
-            int alpha,
-                boolean dashed,
-                double surfaceOffset
-    ) {
-        for (int index = 0; index < lines.size(); index++) {
-            var line = lines.get(index);
-            var a = line.from();
-            var b = line.to();
-            if (!dashed) {
-                drawLine(consumer, pose, a, b, rgb, alpha, surfaceOffset);
-                continue;
-            }
-            double dx = b.x() - a.x(), dy = b.y() - a.y(), dz = b.z() - a.z();
-            double lengthSq = dx * dx + dy * dy + dz * dz;
-            // Skipping every other edge used to erase both long sides of a rush.
-            if (lengthSq < 0.64 && lines.size() > 8) {
-                if ((index & 1) == 0) drawLine(consumer, pose, a, b, rgb, alpha, surfaceOffset);
-                continue;
-            }
-            if (lengthSq < 1.0E-10) continue;
-            double length = Math.sqrt(lengthSq), invLength = 1 / length;
-            int count = Math.min(24, Math.max(1, (int) Math.ceil(length / 0.95)));
-            for (int part = 0; part < count; part++) {
-                double start = (part + 0.15) / count, end = (part + 0.85) / count;
-                dashVertex(consumer, pose, a, dx, dy, dz, start, invLength, rgb, alpha, surfaceOffset);
-                dashVertex(consumer, pose, a, dx, dy, dz, end, invLength, rgb, alpha, surfaceOffset);
-            }
-        }
-    }
-
-    private static void dashVertex(VertexConsumer consumer, PoseStack.Pose pose, ClientIndicatorGeometry.Vertex a,
-            double dx, double dy, double dz, double t, double invLength, int rgb, int alpha, double offset) {
-        PlatformVertexConsumer.addPositionColorNormal(consumer, pose, (float)(a.x()+dx*t), (float)(a.y()+dy*t+offset),
-                (float)(a.z()+dz*t), rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, alpha,
-                (float)(dx*invLength), (float)(dy*invLength), (float)(dz*invLength));
-    }
-
-    private static void drawApproachMarks(VertexConsumer consumer, PoseStack.Pose pose, IndicatorSnapshotPacket s,
-            long tick, int color, int alpha, double offset) {
-        if (expired(s, tick)) return;
-        boolean grab = s.indicatorId().endsWith(":3020:19") || s.indicatorId().endsWith(":grab_impale:grab");
-        boolean clone = s.styleRole() == IndicatorSnapshotPacket.StyleRole.CLONE_GOLD;
-        if (!grab && !clone && s.shapeType() != IndicatorSnapshotPacket.ShapeType.RECTANGLE
-                && s.shapeType() != IndicatorSnapshotPacket.ShapeType.CAPSULE) return;
-        if (s.shapeType() == IndicatorSnapshotPacket.ShapeType.PATH) return;
-        double length = s.ranges().get(0);
-        double width = switch (s.shapeType()) {
-            case RECTANGLE, CAPSULE -> s.ranges().get(1) * 0.5;
-            case SECTOR -> length * Math.sin(Math.toRadians(s.ranges().get(1) * 0.5));
-            default -> length;
-        };
-        double approach = Math.max(0, Math.min(1, (s.activeTick() - tick) / 4.0));
-        for (int sign = -1; sign <= 1; sign += 2) {
-            double gap = Math.min(0.68, width * 0.5) * (grab ? 0.18 + approach : 0.58 + 0.42 * approach);
-            for (int i = 0; i < (clone ? 2 : 1); i++) {
-                double front = length - 0.08 - i * 0.26;
-                var a = ClientIndicatorGeometry.localPoint(s, sign * gap, front);
-                var b = ClientIndicatorGeometry.localPoint(s, sign * (gap + Math.min(width * 0.25, 0.28)), front - 0.34);
-                drawLine(consumer, pose, a, b, color, alpha, offset);
+                fillVertex(consumer, pose, quad.second().towards(quad.third(), t), rgb, alpha, config.surfaceOffset());
+                fillVertex(consumer, pose, quad.first().towards(quad.fourth(), t), rgb, alpha, config.surfaceOffset());
             }
         }
     }
@@ -405,11 +347,6 @@ public final class ClientIndicatorRenderer {
 
     private static boolean expired(IndicatorSnapshotPacket snapshot, long tick) {
         return tick >= snapshot.endTick() || snapshot.state() == IndicatorSnapshotPacket.IndicatorState.EXPIRED;
-    }
-
-    private static boolean dashed(IndicatorSnapshotPacket snapshot, long tick) {
-        return expired(snapshot, tick) || !dangerous(snapshot)
-                || snapshot.semantic() == IndicatorSnapshotPacket.Semantic.MOVEMENT;
     }
 
     private static float visibility(IndicatorSnapshotPacket snapshot, long gameTick) {
@@ -555,26 +492,9 @@ public final class ClientIndicatorRenderer {
             );
         }
 
-        private static RenderType createVisibleLines() {
-            return createLines("elder_bosses_indicator_visible_lines", LEQUAL_DEPTH_TEST, new LineStateShard(OptionalDouble.of(3.5)));
-        }
-
-        private static RenderType createOccludedLines() {
-            return createLines("elder_bosses_indicator_occluded_lines", GREATER_DEPTH_TEST, new LineStateShard(OptionalDouble.of(3.5)));
-        }
-
-        private static RenderType createConsortLines(String layer, double width) {
-            return createLines("elder_bosses_consort_indicator_" + layer, NO_DEPTH_TEST,
-                    new LineStateShard(OptionalDouble.of(width)));
-        }
-
-        private static RenderType createLines(String name, DepthTestStateShard depthTestState) {
-            return createLines(name, depthTestState, DEFAULT_LINE);
-        }
-
-        private static RenderType createLines(String name, DepthTestStateShard depthTestState, LineStateShard lineState) {
+        private static RenderType createGuardCue() {
             return RenderType.create(
-                    name,
+                    "elder_bosses_instant_guard",
                     DefaultVertexFormat.POSITION_COLOR_NORMAL,
                     VertexFormat.Mode.LINES,
                     256,
@@ -583,10 +503,10 @@ public final class ClientIndicatorRenderer {
                     CompositeState.builder()
                             .setShaderState(RENDERTYPE_LINES_SHADER)
                             .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                            .setDepthTestState(depthTestState)
+                            .setDepthTestState(NO_DEPTH_TEST)
                             .setCullState(NO_CULL)
                             .setWriteMaskState(COLOR_WRITE)
-                            .setLineState(lineState)
+                            .setLineState(new LineStateShard(OptionalDouble.of(2.75)))
                             .createCompositeState(false)
             );
         }

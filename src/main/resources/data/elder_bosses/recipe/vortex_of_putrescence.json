@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "elder_bosses:putrescence_remembrance"
+    },
+    {
+      "item": "elder_bosses:congealed_putrescence"
+    },
+    {
+      "item": "elder_bosses:congealed_putrescence"
+    },
+    {
+      "item": "minecraft:echo_shard"
+    }
+  ],
+  "result": {
+    "id": "elder_bosses:vortex_of_putrescence",
+    "count": 1
+  }
+}

@@ -22,7 +22,8 @@ public final class PromisedConsortRangedWard {
         return velocity.lengthSqr()>1e-8 && center.subtract(position).dot(velocity)>0;
     }
     public boolean reflect(Projectile projectile) {
-        if(!boss.rangedDefending() || projectile.isRemoved() || projectile.getOwner()==boss) return false;
+        if(!boss.rangedDefending() || projectile.isRemoved() || projectile.getOwner()==boss
+                || boss.blocksProjectile(projectile)) return false;
         var shooter=projectile.getOwner();
         Vec3 velocity=projectile.getDeltaMovement();
         Vec3 aim=shooter!=null && shooter.isAlive()?shooter.getBoundingBox().getCenter().subtract(projectile.position()):velocity.scale(-1);

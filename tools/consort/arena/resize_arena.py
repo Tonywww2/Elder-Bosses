@@ -18,7 +18,7 @@ from divine_court import court, eroded_ash
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RESOURCES = ROOT / 'src/main/resources'
-STAGE = ROOT / 'build/arena-v13'
+STAGE = ROOT / 'build/arena-v14'
 MOD = 'elder_bosses:'
 FULL = {MOD + name for name in ('weathered_divine_stone', 'divine_flagstone',
         'cracked_divine_flagstone', 'divine_masonry', 'divine_foundation', 'divine_pillar', 'root_relief_stone')}
@@ -65,7 +65,8 @@ def main():
 
     STAGE.mkdir(parents=True, exist_ok=True)
     staged, hashes, counts = {}, {}, Counter()
-    stonework = court()
+    stonework, gate_cells = court()
+    gate_top = max(y for x, y, z in gate_cells)
     foundations, floor, anchor_space, altar_positions = {}, set(), {}, set()
     with zipfile.ZipFile(source) as archive:
         baseline = json.loads(archive.read('production_manifest.json'))
@@ -83,6 +84,7 @@ def main():
         new_origin = tuple(-v for v in new_min)
         local_max = tuple(int(root['size'][i]) - 1 - old_origin[i] for i in range(3))
         new_max = maximum(local_max)
+        new_max = (new_max[0], gate_top, new_max[2])
         root['size'] = vector([new_max[i] - new_min[i] + 1 for i in range(3)])
         mapped = {}
         for block in root['blocks']:
@@ -93,12 +95,21 @@ def main():
                 position = maximum(local[name])
             else:
                 position = anchor(local[name])
+            if name in ('volume:protected_1_max', 'volume:restore_max'):
+                position = (position[0], gate_top, position[2])
             mapped[name] = position
             block['pos'] = vector([position[i] + new_origin[i] for i in range(3)])
             # Structure marker NBT coordinates are kept consistent with its cell.
             for i, axis in enumerate(('x', 'y', 'z')):
                 if axis in block['nbt']: block['nbt'][axis] = nbt.Int(position[i] + new_origin[i])
         anchors = {name[7:]: p for name, p in mapped.items() if name.startswith('anchor:')}
+        gate_min, gate_max = mapped['volume:protected_1_min'], mapped['volume:protected_1_max']
+        assert all(all(gate_min[i] <= p[i] <= gate_max[i] for i in range(3)) for p in gate_cells)
+        assert all(x*x + (z+5)**2 > 72**2 and abs(x) > 1 for x, y, z in gate_cells), 'Gate obstructs the approach'
+        # Only the two northern pieces carry blocks above the pinned template.
+        # Keep these sparse, in a stable order, without inflating the other parts.
+        crown = [p for p in stonework if p[1] > local_max[1]]
+        assert crown and all(p in gate_cells for p in crown)
         altar = anchors['summon_altar']
         standing = {name: anchors[name] for name in ('arena_center', 'boss_spawn', 'phase_return', 'player_entry')}
         watched = {(x + dx, y + dy, z + dz) for x, y, z in standing.values()
@@ -110,6 +121,9 @@ def main():
             offset, new_offset = local['part:' + name], mapped['part:' + name]
             end = tuple(offset[i] + int(part['size'][i]) - 1 for i in range(3))
             new_end = maximum(end)
+            upper = [(x,y,z) for x,y,z in crown if new_offset[0] <= x <= new_end[0] and new_offset[2] <= z <= new_end[2]]
+            if upper:
+                new_end = (new_end[0], max(y for x, y, z in upper), new_end[2])
             size = tuple(new_end[i] - new_offset[i] + 1 for i in range(3))
             boxes.append((name, new_offset, new_end))
             part['size'] = vector(size)
@@ -153,10 +167,10 @@ def main():
                             state = paving if y == 0 else masonry if y == -1 else foundation
                             counts['rim_support_cells'] += 1
                         detail = stonework.pop((nx, y, nz), None) if y >= -8 else None
-                        if detail is not None and names[state] != VOID:
+                        if detail is not None and (names[state] != VOID or (nx,y,nz) in gate_cells):
                             replacement = detail_index(detail)
                             if nx*nx + (nz+5)**2 <= 72**2 and y > 0:
-                                assert names[state] != AIR or names[replacement] == AIR, 'New combat obstruction'
+                                assert names[state] not in (AIR, VOID) or names[replacement] == AIR, 'New combat obstruction'
                             if replacement != state: counts['court_changes'] += 1
                             state = replacement
                         elif detail is not None:
@@ -177,6 +191,12 @@ def main():
                             foundations[nx, nz] = min(y, foundations.get((nx, nz), y))
                             if y == 0: floor.add((nx, nz))
                         if (nx, y, nz) in watched: anchor_space[nx, y, nz] = block_name
+            for x, y, z in upper:
+                state = detail_index(stonework.pop((x,y,z)))
+                pos = vector((x-new_offset[0], y-new_offset[1], z-new_offset[2]))
+                blocks.append(nbt.Compound({'pos': pos, 'state': nbt.Int(state)}))
+                counts['authored_blocks'] += 1
+                counts['court_changes'] += 1
             assert len(blocks) < 1_000_000 and all(0 < s <= 512 for s in size), 'Template budget exceeded'
             part['blocks'] = blocks
             for target in baseline['versions']:
@@ -215,7 +235,9 @@ def main():
     assert samples <= 4096, 'World generation sampling budget exceeded'
     report = {'revision': spec['revision'], 'horizontal_scale': scale, 'combat_floor_radius': radius,
               'combat_floor_cells': len(circle), 'foundation_columns': len(foundations), 'ground_samples': samples,
-              'template_count_per_loader': len(boxes) + 1, 'anchors': anchors, **dict(counts),
+              'template_count_per_loader': len(boxes) + 1, 'anchors': anchors,
+              'gate': {'top_y': gate_top, 'blocks': len(gate_cells), 'crown_blocks_above_source': len(crown)},
+              **dict(counts),
               'parts_disjoint': True, 'standing_anchors_clear': True, 'world_tested': False}
     manifest = {**baseline, 'revision': spec['revision'], 'refinement_date': spec['date'],
                 'combat_floor_radius': radius, 'horizontal_scale': scale,
@@ -231,7 +253,7 @@ def main():
     for obsolete in ('expanded_floor_columns', 'floor_expansion_source_sha256'):
         manifest.pop(obsolete, None)
     current = json.loads((HERE / 'production_manifest.json').read_text())
-    assert current['revision'] in ('promised_consort_arena_v12_radius68', spec['revision'])
+    assert current['revision'] in ('promised_consort_arena_v13_divine_court', spec['revision'])
     # Do not overwrite edits made outside the declared production manifest.
     for version in current['versions']:
         for name, digest in version['template_sha256'].items():

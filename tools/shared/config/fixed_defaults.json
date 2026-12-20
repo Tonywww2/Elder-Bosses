@@ -13,11 +13,6 @@
     "range": "1.0 ~ 2048.0"
   },
   {
-    "path": "malenia.arena.leash_grace_ticks",
-    "default": 100,
-    "range": "> 0"
-  },
-  {
     "path": "malenia.arena.logical_shallow_water",
     "default": false
   },

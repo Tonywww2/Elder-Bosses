@@ -1,224 +1,280 @@
 {
-  "revision": "hand_drawn_native16_v1",
+  "revision": "hand_drawn_native16_v2",
   "generator": "manual texel grids",
   "source": "tools/items/pixel_sprites.json",
-  "source_sha256": "e572b3cb834aeb3e895ea5bd2616c87fcdd4655d6d87920b3d9cdb6e423262b4",
+  "source_sha256": "3784ce8128bafc6374976b6619e28c30a07e35226a1d53f238decca5dbcef0c1",
   "size": [
     16,
     16
   ],
-  "processing": "One authored character per texel on a 16x16 canvas; transparent border only; no source image, resize, quantization, smoothing or automated silhouette edits",
-  "scope": "All 15 standalone item textures; block items retain their existing 3D block models.",
+  "processing": "One authored character per texel on a 16x16 canvas including negative space. No image input, resizing, smoothing or automated silhouette edits.",
+  "scope": "All 19 standalone item textures. Block items retain their existing 3D block models.",
   "outputs": [
     {
       "id": "golden_needle",
       "label": "金针",
       "category": "tool",
-      "design": "Ivory-gold diagonal needle, sharp tip and open eye at the base.",
+      "design": "Slender unalloyed needle with a polished bevel, an open four-texel eye and a tapering tip.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/golden_needle.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/golden_needle.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 6,
-      "sha256": "7d80d23bfeaa2a6a49e66a0efeb3547be0734ab0cf974c17972c4b11da64b5eb"
+      "palette_colors": 7,
+      "sha256": "ead90f463eeb172f4e99131165c05b2e9137fc54163da95ed23e72d82ad4d3ea"
     },
     {
       "id": "rot_goddess_remembrance",
       "label": "腐败女神的追忆",
       "category": "remembrance",
-      "design": "Butterfly soul, four scarlet wings and a pale gold central figure.",
+      "design": "Scarlet butterfly wings enfold a small gilded figure. Paired wing eyes and tapering tails silhouette the remembrance.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/rot_goddess_remembrance.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/rot_goddess_remembrance.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 6,
-      "sha256": "73d39b2f6080ac6371f3b42e0ef3798e7aa08013798f3eb4220c931195e9c252"
+      "palette_colors": 11,
+      "sha256": "a9c49b21fd67c672a5d153bef2c722cc68d2d0f25b844885516d8961d3794a5d"
     },
     {
       "id": "consecrated_prosthetic_blade",
       "label": "玛莲妮亚的义手刀",
       "category": "weapon",
-      "design": "Curved gold katana with a thin ivory edge, burgundy grip and prosthetic gold cuff.",
+      "design": "Curved ivory-gold prosthetic blade with a red wrap, flared brass cuff and narrow upswept tip.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/consecrated_prosthetic_blade.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/consecrated_prosthetic_blade.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 7,
-      "sha256": "7cf80a40d79efb85d9001980800eff65eafdd94d5c5eccc12c31890711953d23"
+      "palette_colors": 9,
+      "sha256": "e9e94f2e0d507b844c15a4eed6f9ff104c9fa7e29f196d7afa28887ff5c2c4f6"
     },
     {
       "id": "unalloyed_winged_helm",
       "label": "无垢金翼盔",
       "category": "armor",
-      "design": "Winged gold helmet with three broad feather steps, a dark visor and red crest.",
+      "design": "Gold helmet with raised brow, layered feather wings, red hair and an open dark face between cheek plates.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/unalloyed_winged_helm.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/unalloyed_winged_helm.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 8,
-      "sha256": "dd4a2daa983943d4c2c87200d599b6116c7a0b6a3e5307ecd14213151aa5aded"
+      "palette_colors": 10,
+      "sha256": "38b15995057d91ba7cef6357cf55c868190773556dd2740e38961b2b13dea190"
     },
     {
       "id": "scarlet_aeonia_core",
       "label": "猩红花芯",
       "category": "material",
-      "design": "Six angular scarlet petals surrounding a luminous gold seed.",
+      "design": "Five unfolding scarlet petals cup a brilliant yellow heart with a deep garnet rim.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/scarlet_aeonia_core.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/scarlet_aeonia_core.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 6,
-      "sha256": "d20f2efc0b97776d4c740047e1b2d6fbb023e2b0785dfe2272414b8ed85b1b7f"
+      "palette_colors": 11,
+      "sha256": "c7ce67e64b3505991f1e921a9e248de2a08902f6f54a33d156ce038b3bf8918e"
     },
     {
       "id": "haligtree_root_fragment",
       "label": "圣树根片",
       "category": "material",
-      "design": "Forked ivory root with three branch tips, a dark bark underside and an amber sap vein.",
+      "design": "A forked ivory taproot with split bark, pale new shoots and a ribbon of amber sap.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/haligtree_root_fragment.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/haligtree_root_fragment.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 7,
-      "sha256": "68821c57dc5792039e00f976c1a9d67d893bef32aef44ec482efd36dcd359d99"
+      "palette_colors": 10,
+      "sha256": "cfbd02ad82f903c87562a183773a8f84c786a025171f8d8ca15d9b7f8f0116bd"
     },
     {
       "id": "god_and_lord_remembrance",
       "label": "神与王的追忆",
       "category": "remembrance",
-      "design": "Gold soul relief with a broad red-cloaked warrior and a smaller pale figure over his shoulder.",
+      "design": "A pale crown rises over the shadow of a red-maned warrior inside a swept gold halo.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/god_and_lord_remembrance.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/god_and_lord_remembrance.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 7,
-      "sha256": "cb4f9bd880438829676bd22751a002b3115ae05a3e48cfe24617df0d7404010e"
+      "palette_colors": 10,
+      "sha256": "442a57ab73868c768369dadd42d1a17c773424d045a59921b6308664ea910924"
     },
     {
       "id": "young_lion_greatsword",
       "label": "拉塔恩的大剑（光）",
       "category": "weapon",
-      "design": "Broad black iron curved greatsword with a hooked tip, gold lion ridge, silver edge and sparse violet runes.",
+      "design": "Heavy hooked iron greatsword with a silver bevel, gilded spine, broad crossguard and violet glint.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/young_lion_greatsword.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/young_lion_greatsword.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 10,
-      "sha256": "ae1713e9d7af575f5c7e8f88ad10e79e4d5c37353735e34ad7af74a36b7a80f7"
+      "palette_colors": 12,
+      "sha256": "0baf1df88938769bf4b77cf52cf28878437b5612a6773086ca289b51b6072f95"
     },
     {
       "id": "circlet_of_fading_light",
       "label": "渐隐光冠",
       "category": "accessory",
-      "design": "Open branch circlet with three leaf tips and a hanging teardrop of pale gold.",
+      "design": "Open gold circlet with branching leaves and a bright pendant hanging below its braided edge.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/circlet_of_fading_light.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/circlet_of_fading_light.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 4,
-      "sha256": "5ea97932302aba6a2015634d04d22a4b490d95c57fbc6a1a1d7122fc664beedf"
+      "palette_colors": 7,
+      "sha256": "6b24047bf40fe7f041c3c22634d3166ae90be667a439337e25f9fc28cb4b21fa"
     },
     {
       "id": "gate_fragment",
       "label": "神门残片",
       "category": "material",
-      "design": "Broken ivory arch fragment, chipped ends and one gold engraved fracture.",
+      "design": "Fractured limestone volute with a gilded inset and the snapped foot of a fluted pillar.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/gate_fragment.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/gate_fragment.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 7,
-      "sha256": "9ac52a66e014348b457c100b02ade0794e30f1d88a133c570e437b25b70cd54b"
+      "palette_colors": 12,
+      "sha256": "c080f32d0cd3de4e3c04d22a53e5061f4b7446c56f7e8c631080751b9ed7480b"
     },
     {
       "id": "rune_fragment",
       "label": "卢恩残片",
       "category": "material",
-      "design": "Fractured amber crescent, pale branching rune and dark ochre broken surfaces.",
+      "design": "Jagged amber crescent with a split rim and a pale vein along the inner break.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/rune_fragment.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/rune_fragment.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 6,
-      "sha256": "2ab7b737a163ef343ea8c78ab1eaa61c6df5b383a455f345cff8defadaf712ed"
+      "palette_colors": 8,
+      "sha256": "f0e190dca71d8c24f6e95dca2ff06048f9e3c6dde7baf1783a650b40f25f973f"
     },
     {
       "id": "great_rune_arc",
       "label": "大卢恩弯弧",
       "category": "accessory",
-      "design": "A broad ancient gold arc, upturned broken horns and a heavy illuminated lower curve.",
+      "design": "Upturned ancient gold horns with a notched left tip, a honey-coloured inner bevel and a pointed keel.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/great_rune_arc.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/great_rune_arc.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 5,
-      "sha256": "3a24f4de672c52066f94bd5ee8cab2aa06ebf6f399ab0a564ff06df0c7414ff0"
+      "palette_colors": 8,
+      "sha256": "013618f353049b1dec4000c47755924b8dfe3561f111d539e58ed00da76fa4f9"
     },
     {
       "id": "miquella_great_rune",
       "label": "米凯拉的大卢恩",
       "category": "great_rune",
-      "design": "Pale golden broken circular rune with a tall staff, crossbar and forked roots.",
+      "design": "An ivory cross crossing a broken gilt halo with a splinter and three descending roots.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/miquella_great_rune.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/miquella_great_rune.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 5,
-      "sha256": "b9e3d4e3c3c135d64e4c6bd222ac7fe293fced8deb6bc5bf80917e94df34a924"
+      "palette_colors": 7,
+      "sha256": "d4c9e55692e475da27ae3d28f563292ae423f74be5ea377f902ee224f2112082"
     },
     {
       "id": "radahn_great_rune",
       "label": "拉塔恩的大卢恩",
       "category": "great_rune",
-      "design": "Burnished gold outer ring, an inner seal, vertical staff and firm lower crossbar.",
+      "design": "Nested solar rings gathered on a burning spindle over the heavy crossbar of the lion.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/radahn_great_rune.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/radahn_great_rune.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 5,
-      "sha256": "5d53095eb0a897a47c441e3aa50f3c737475834d4ad5833b5fa7648c5bd7b1a7"
+      "palette_colors": 8,
+      "sha256": "1d5954e389285fead42802de9ef8da4cfbebeaddb27ba5aafd5b2d87b59c830c"
     },
     {
       "id": "malenia_great_rune",
       "label": "玛莲妮亚的大卢恩",
       "category": "great_rune",
-      "design": "A gold ring with a central staff and downward chalice branches, touched with restrained scarlet rot.",
+      "design": "A rose-gold chalice on a ring with an ivory spine and scarlet corrosion climbing from the base.",
       "texture": "src/main/resources/assets/elder_bosses/textures/item/malenia_great_rune.png",
       "model": "src/main/resources/assets/elder_bosses/models/item/malenia_great_rune.json",
       "size": [
         16,
         16
       ],
-      "palette_colors": 6,
-      "sha256": "b1abdd1dbff8ece82f42b262c0d9c3cdf6f92884d1d23e72928cf7ecdd4b4a88"
+      "palette_colors": 9,
+      "sha256": "9e1cdad7931af808dd0371b4600b7dc8dc51e6da9f47bd4a0aaebcfb8bd2f89c"
+    },
+    {
+      "id": "putrescence_remembrance",
+      "label": "融泥的追忆",
+      "category": "remembrance",
+      "design": "Ivory spine wrapped around a bowed horse with a blue ghostflame inside the bony crescent.",
+      "texture": "src/main/resources/assets/elder_bosses/textures/item/putrescence_remembrance.png",
+      "model": "src/main/resources/assets/elder_bosses/models/item/putrescence_remembrance.json",
+      "size": [
+        16,
+        16
+      ],
+      "palette_colors": 9,
+      "sha256": "83861149cec25b5c12cdabd8dea3542f7bad96d855c87e73b56fa7f18e11aa54"
+    },
+    {
+      "id": "congealed_putrescence",
+      "label": "凝结融泥",
+      "category": "material",
+      "design": "Swollen indigo folds with wet lilac edges, a rounded bubble and a blue cold glint.",
+      "texture": "src/main/resources/assets/elder_bosses/textures/item/congealed_putrescence.png",
+      "model": "src/main/resources/assets/elder_bosses/models/item/congealed_putrescence.json",
+      "size": [
+        16,
+        16
+      ],
+      "palette_colors": 10,
+      "sha256": "08712a0b163a573f97c617a8e887a35c6862e110d53ae0814bdaacdf9e1dc8cb"
+    },
+    {
+      "id": "putrescence_cleaver",
+      "label": "融泥大柴刀",
+      "category": "weapon",
+      "design": "A bone grip and vertebrae follow the inside edge of a crescent of hardened indigo putrescence.",
+      "texture": "src/main/resources/assets/elder_bosses/textures/item/putrescence_cleaver.png",
+      "model": "src/main/resources/assets/elder_bosses/models/item/putrescence_cleaver.json",
+      "size": [
+        16,
+        16
+      ],
+      "palette_colors": 8,
+      "sha256": "722d0209522affe97065896c014390b26a078049f32796535412d647fcee9aaf"
+    },
+    {
+      "id": "vortex_of_putrescence",
+      "label": "融泥漩涡",
+      "category": "weapon",
+      "design": "A blue ghostflame spiral floating inside a forked ivory focus bound with violet putrescence.",
+      "texture": "src/main/resources/assets/elder_bosses/textures/item/vortex_of_putrescence.png",
+      "model": "src/main/resources/assets/elder_bosses/models/item/vortex_of_putrescence.json",
+      "size": [
+        16,
+        16
+      ],
+      "palette_colors": 11,
+      "sha256": "b8d2ca140bf3de836ebf2782b9f9d8c027ab98635fcfb18d23e3271cd5068ef1"
     }
   ],
   "review": "Native and enlarged dark/light contact sheets; no in-game test requested."

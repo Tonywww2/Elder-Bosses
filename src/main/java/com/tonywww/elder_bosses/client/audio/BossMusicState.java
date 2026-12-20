@@ -4,14 +4,16 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntToDoubleFunction;
 
-/** Packet-driven encounter selection, independent of the audio device and Minecraft classes. */
+/** Encounter selection independent of the audio device and Minecraft classes. */
 public final class BossMusicState {
+    static final String KNIGHT = "elder_bosses:putrescent_knight";
     public static final int STALE_TICKS = 120;
     private final Map<Integer, Encounter> encounters = new HashMap<>();
     private int selected = -1;
 
     public void observe(int id, String boss, String phase, String state, boolean visible, float health, long tick) {
-        if (!"elder_bosses:promised_consort".equals(boss) && !"elder_bosses:malenia".equals(boss)) return;
+        if (!"elder_bosses:promised_consort".equals(boss) && !"elder_bosses:malenia".equals(boss)
+                && !KNIGHT.equals(boss)) return;
         if (!visible || health <= 0 && !"transition".equals(state) || "dormant".equals(state) || "defeated".equals(state)) {
             remove(id);
         } else {

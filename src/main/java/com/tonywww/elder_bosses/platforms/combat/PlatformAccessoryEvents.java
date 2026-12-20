@@ -2,12 +2,14 @@ package com.tonywww.elder_bosses.platforms.combat;
 
 import com.tonywww.elder_bosses.combat.damage.ModDamageSources;
 import com.tonywww.elder_bosses.combat.damage.ModDamageTypeTags;
+import com.tonywww.elder_bosses.combat.hit.PlayerAreaTargets;
 import com.tonywww.elder_bosses.platforms.PlatformResourceLocation;
 import com.tonywww.elder_bosses.platforms.compat.PlatformCuriosCompat;
 import com.tonywww.elder_bosses.platforms.config.PlatformEquipmentConfig;
 import com.tonywww.elder_bosses.platforms.registry.ModAttributes;
 import com.tonywww.elder_bosses.platforms.registry.ModItems;
 import com.tonywww.elder_bosses.platforms.registry.ModMobEffects;
+import com.tonywww.elder_bosses.player.PutrescenceCombat;
 import java.util.ArrayDeque;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -22,12 +24,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import org.joml.Vector3f;
 //? if forge {
 import java.util.UUID;
@@ -35,6 +32,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.CriticalHitEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -44,6 +42,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.bus.api.EventPriority;
@@ -52,7 +51,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 
 /** Only successful primary melee hits trigger procs; secondary damage cannot trigger another proc. */
 public final class PlatformAccessoryEvents {
-    private record Capture(DamageSource source, ServerPlayer attacker, float meleeDamage) {}
+    private record Capture(DamageSource source, ServerPlayer attacker, float meleeDamage, boolean critical) {}
+    private record JumpCrit(int targetId, long tick) {}
+    private static final Map<ServerPlayer, JumpCrit> CRITS = new WeakHashMap<>();
     private record ExtraHit(ServerPlayer attacker, LivingEntity target, float damage, double holyRatio, boolean gravity) {}
     private static final Map<LivingEntity, Capture> CAPTURES = new WeakHashMap<>();
     private static final Map<ServerPlayer, Integer> COMBO_HITS = new WeakHashMap<>();
@@ -77,19 +78,41 @@ public final class PlatformAccessoryEvents {
         return entity.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.UNALLOYED_WINGED_HELM.get())
             || PlatformCuriosCompat.wearing(entity, ModItems.UNALLOYED_WINGED_HELM.get());
     }
+    /** The critical event precedes hurt. Only the matching direct hit may consume this candidate. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void critical(CriticalHitEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        CRITS.remove(player);
+        //? if forge {
+        if (!event.isVanillaCritical() || event.getResult() == net.minecraftforge.eventbus.api.Event.Result.DENY) return;
+        //?} else {
+        /*if (!event.isVanillaCritical() || !event.isCriticalHit()) return;
+        *///?}
+        if (PlatformCuriosCompat.wearing(player, ModItems.PUTRESCENCE_CLEAVER.get())) {
+            CRITS.put(player, new JumpCrit(event.getTarget().getId(), player.level().getGameTime()));
+        }
+    }
+
     private static float incoming(LivingEntity victim, DamageSource source, float amount) {
         if (victim.level().isClientSide() || !(amount > 0) || !Float.isFinite(amount)) return amount;
         var settings = PlatformEquipmentConfig.current().accessories();
         if (source.is(ModDamageSources.SCARLET_ROT) && helm(victim)) amount *= (float) (1 - settings.helmRotDamageReduction());
-        if (source.is(ModDamageTypeTags.HOLY) && PlatformCuriosCompat.wearing(victim, ModItems.CIRCLET_OF_FADING_LIGHT.get()))
-            amount *= (float) (1 - settings.circletHolyResistance());
-        boolean secondary = source.is(ModDamageSources.CURIO_HOLY) || source.is(ModDamageSources.CURIO_GRAVITY);
+        if (source.is(ModDamageTypeTags.HOLY)) {
+            // Each point removes 1% of the remaining holy damage.
+            amount = (float) (amount * Math.pow(0.99, ModAttributes.holyResistance(victim)));
+        }
+        boolean secondary = source.is(ModDamageSources.CURIO_HOLY) || source.is(ModDamageSources.CURIO_GRAVITY)
+                || source.is(ModDamageSources.CURIO_PUTRESCENCE);
         if (!secondary && source.getEntity() instanceof ServerPlayer attacker && attacker != victim && attacker.isAlive() && !attacker.isSpectator()) {
             var combo = ModMobEffects.combo(attacker);
             if (combo != null && PlatformCuriosCompat.wearing(attacker, ModItems.CONSECRATED_PROSTHETIC_BLADE.get()))
                 amount *= (float) (1 + settings.comboBonus(combo.getAmplifier()));
-            if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker)
-                CAPTURES.put(victim, new Capture(source, attacker, amount));
+            if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker) {
+                JumpCrit crit = CRITS.remove(attacker);
+                boolean critical = crit != null && crit.targetId() == victim.getId()
+                        && crit.tick() == attacker.level().getGameTime();
+                CAPTURES.put(victim, new Capture(source, attacker, amount, critical));
+            }
         }
         return amount;
     }
@@ -97,6 +120,7 @@ public final class PlatformAccessoryEvents {
         var capture = CAPTURES.remove(victim);
         if (capture == null || capture.source() != source || !(amount > 0)) return;
         var player = capture.attacker();
+        if (capture.critical()) PutrescenceCombat.startFlurry(player, victim);
         long tick = player.level().getGameTime();
         // Sweeping multiple enemies counts as one attack and rolls the gravity chance once.
         boolean firstHit = LAST_MELEE_TICK.getOrDefault(player, Long.MIN_VALUE) != tick;
@@ -142,6 +166,7 @@ public final class PlatformAccessoryEvents {
     }
     *///?}
     private static void tick(ServerPlayer player) {
+        CRITS.remove(player);
         updateHelmCapacity(player);
         if (!player.isAlive() || !PlatformCuriosCompat.wearing(player, ModItems.CONSECRATED_PROSTHETIC_BLADE.get())) {
             COMBO_HITS.remove(player); ModMobEffects.removeCombo(player);
@@ -178,18 +203,11 @@ public final class PlatformAccessoryEvents {
         /*attribute.addTransientModifier(new AttributeModifier(HELM_CAPACITY, bonus, AttributeModifier.Operation.ADD_VALUE));
         *///?}
     }
-    private static boolean enemy(ServerPlayer player, LivingEntity target, LivingEntity primary) {
-        if (target == player || !target.isAlive() || target.isAlliedTo(player)) return false;
-        if (target instanceof TamableAnimal pet && pet.isOwnedBy(player)) return false;
-        if (target instanceof AbstractHorse horse && player.getUUID().equals(horse.getOwnerUUID())) return false;
-        if (target instanceof Player other) return target == primary && !other.isSpectator() && player.canHarmPlayer(other);
-        return target == primary || target instanceof Enemy || target instanceof Mob mob && mob.getTarget() == player;
-    }
     private static void gravityWave(ExtraHit hit) {
         var player = hit.attacker(); var level = player.serverLevel();
         var settings = PlatformEquipmentConfig.current().accessories(); double radius = settings.gravityRadius();
         for (var target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                target -> enemy(player, target, hit.target()) && target.distanceToSqr(player) <= radius * radius)) {
+                target -> PlayerAreaTargets.enemy(player, target, hit.target()) && target.distanceToSqr(player) <= radius * radius)) {
             if (target.hurt(ModDamageSources.accessory(level.registryAccess(), ModDamageSources.CURIO_GRAVITY, player), (float) (hit.damage() * settings.gravityDamageRatio())))
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, settings.gravitySlowTicks(), settings.gravitySlowLevel() - 1), player);
         }
@@ -203,11 +221,12 @@ public final class PlatformAccessoryEvents {
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, .55F);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        var player = event.getEntity(); COMBO_HITS.remove(player); LAST_MELEE_TICK.remove(player);
+        var player = event.getEntity(); COMBO_HITS.remove(player); LAST_MELEE_TICK.remove(player); CRITS.remove(player);
         EXTRA_HITS.removeIf(hit -> hit.attacker() == player);
         CAPTURES.values().removeIf(capture -> capture.attacker() == player);
     }
     @SubscribeEvent public static void tooltip(ItemTooltipEvent event) {
         com.tonywww.elder_bosses.item.AccessoryTooltips.add(event.getItemStack(), event.getToolTip());
+        com.tonywww.elder_bosses.item.PutrescenceTooltips.add(event.getItemStack(), event.getToolTip());
     }
 }

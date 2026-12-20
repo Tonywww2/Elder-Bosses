@@ -13,6 +13,7 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 /** Current COMMON values, shared until the loader reports a configuration change. */
 public final class PlatformBossConfig {
     private static volatile Values current;
+    private static volatile MountedTrialSettings mounted;
     private PlatformBossConfig() {}
 
     public static void register(IEventBus bus) {
@@ -21,7 +22,20 @@ public final class PlatformBossConfig {
     private static synchronized void changed(ModConfigEvent event) {
         if (event.getConfig().getSpec() == ElderBossesCommonConfig.SPEC) invalidate();
     }
-    public static synchronized void invalidate() { current = null; }
+    public static synchronized void invalidate() {
+        current = null;
+        mounted = null;
+    }
+
+    /** Build the mounted damage table once per config load, independent of the other bosses. */
+    public static MountedTrialSettings mountedTrial() {
+        MountedTrialSettings result = mounted;
+        if (result == null) synchronized (PlatformBossConfig.class) {
+            result = mounted;
+            if (result == null) mounted = result = ElderBossesCommonConfig.VALUES.mountedTrial();
+        }
+        return result;
+    }
     private static Values values() {
         Values result = current;
         if (result == null) synchronized (PlatformBossConfig.class) {

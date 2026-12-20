@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -131,6 +132,7 @@ public final class MaleniaBindingGameTest {
                 var rematch=level.getEntitiesOfClass(MaleniaEntity.class,new net.minecraft.world.phys.AABB(spawn).inflate(3)).stream().findFirst().orElseThrow();
                 var lootRule=level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT);
                 boolean oldLoot=lootRule.get();
+                var challenger=joinCombat(level,binding);
                 lootRule.set(false,level.getServer());
                 try {
                     rematch.beginEncounter(1);
@@ -142,9 +144,16 @@ public final class MaleniaBindingGameTest {
                     check(rematch.combatState()==MaleniaCombatState.DEFEATED && instances.occupied(binding.origin()),"Death sequence freed the arena too early");
                     for(int i=0;i<200 && !rematch.isRemoved();i++)rematch.tick();
                     check(rematch.isRemoved() && !instances.occupied(binding.origin()),"Completed defeat retained ownership");
-                } finally { lootRule.set(oldLoot,level.getServer());rematch.discard(); }
+                } finally { lootRule.set(oldLoot,level.getServer());challenger.discard();rematch.discard(); }
             }
         } finally { boss.discard(); }
+    }
+
+    private static FakePlayer joinCombat(ServerLevel level,MaleniaArenaBinding binding) {
+        var player=new FakePlayer(level,new GameProfile(UUID.randomUUID(),"ArenaChallenger"));
+        player.setPos(binding.standingAnchor("arena_center"));
+        level.addNewPlayer(player);
+        return player;
     }
 
     private static void verifyCombat(ServerLevel level,MaleniaArenaBinding binding,MaleniaEntity boss) {
@@ -176,15 +185,19 @@ public final class MaleniaBindingGameTest {
         boss.setPos(center.add(24,0,0));
         boss.move(MoverType.SELF,new Vec3(8,0,0));
         check(boss.insideBoundArena(boss.position()),"Controlled movement escaped arena");
-        check(boss.beginEncounter(1),"Bound encounter did not start");
-        boss.transitionTo(MaleniaCombatState.PHASE_1);
-        boss.kill(); // Deplete the first health pool before the phase transition.
-        for(int i=0;i<71;i++)boss.tick();
-        var takeoff=boss.position();
-        check(boss.transitionTo(MaleniaCombatState.AEONIA_OPENING),"Opening transition failed");
-        check(boss.position().equals(takeoff),"Phase opening teleported instead of using flight intents");
-        for(int i=0;i<101;i++)boss.tick();
-        check(boss.combatState()==MaleniaCombatState.DORMANT,"Empty arena did not reset after grace period");
+        var challenger=joinCombat(level,binding);
+        try {
+            check(boss.beginEncounter(1),"Bound encounter did not start");
+            boss.transitionTo(MaleniaCombatState.PHASE_1);
+            boss.kill(); // Deplete the first health pool before the phase transition.
+            for(int i=0;i<71;i++)boss.tick();
+            var takeoff=boss.position();
+            check(boss.transitionTo(MaleniaCombatState.AEONIA_OPENING),"Opening transition failed");
+            check(boss.position().equals(takeoff),"Phase opening teleported instead of using flight intents");
+        } finally { challenger.discard(); }
+        boss.tick();
+        check(boss.combatState()==MaleniaCombatState.DORMANT,"Last player's disconnect did not immediately reset the arena");
+        check(boss.getHealth()==boss.getMaxHealth(),"Reset did not restore the boss to full health");
         check(boss.position().equals(binding.standingAnchor("boss_spawn")),"Reset did not return to root seat");
     }
 

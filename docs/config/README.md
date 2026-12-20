@@ -16,6 +16,18 @@ Forge 1.20.1 使用 `ForgeConfigSpec`，NeoForge 1.21.1 使用对应的 `ModConf
 
 定向检查使用 `ConfigPresentationCheck --check-ordinary-damage-defaults <build内输出路径>`，只使用独立内存配置，核对两位 Boss 的普通伤害系数、原作通道权重及轻重比例、排除机制与自定义配置可超过默认比例。
 
+## 异常积累值的自然衰减
+
+猩红腐败、出血和冻伤各自计时。默认在最后一次有效积累后第 200 tick（10 秒）首次扣除 3 点，此后每 60 tick（3 秒）再扣 3 点，最低为 0。每次新增积累都会重新等待 10 秒。扣除量固定，不随容量或剩余积累值变化。
+
+| 异常与配置分组 | 首次等待（tick） | 后续间隔（tick） | 每次扣除（点） |
+| --- | --- | --- | --- |
+| 猩红腐败 `[malenia.scarlet_rot]` | `decay_delay_ticks = 200` | `decay_interval_ticks = 60` | `decay_per_interval = 3.0` |
+| 出血 `[promised_consort.skills.bleed]` | `decay_delay_ticks = 200` | `decay_interval_ticks = 60` | `decay_per_interval = 3.0` |
+| 冻伤 `[mounted_trial]` | `frost_decay_delay_ticks = 200` | `frost_decay_interval_ticks = 60` | `frost_decay_per_interval = 3` |
+
+腐败和出血的扣除量支持小数，冻伤使用整数。将某一项的扣除量设为 0，只关闭该异常的自然衰减。主动净化、积满后的效果时长、伤害和免疫期仍由各自规则控制。架势衰减在单独的 `stagger` 分组中设置。
+
 ## Configured界面与中英说明（2026-10-01）
 
 客户端安装官方 [Configured](https://www.curseforge.com/minecraft/mc-mods/configured) 后，在主菜单的“模组 / Mods”中选择 **Elder Bosses**，打开“配置 / Config”并选择 common 配置。界面标题和悬浮说明跟随游戏语言：简体中文使用中文，英语使用英文。直接编辑TOML时，同一文件同时显示中文与英文注释。
@@ -29,7 +41,7 @@ Forge 1.20.1 使用 `ForgeConfigSpec`，NeoForge 1.21.1 使用对应的 `ModConf
 
 ### 阅读方式
 
-- 当前2074个可编辑项、371个分组。中英文标题与说明已缩短，单位保留在字段标题中。
+- 中英文标题与说明按分组显示，单位保留在字段标题中。
 - 当前默认数值采用本次run主配置，debug默认关闭。新增的命中免疫间隔默认10tick，米凯拉之光默认无敌；配置示例与原生规范保持一致。
 - 先调整基础属性、参战与恢复、地面指示器、音效、特效外观等常用分组。拉塔恩`skills.hit_detection`选择命中模式，`skills.grab`控制重复魅惑秒杀。
 - 拉塔恩`skills.entries.技能代号`控制选招，例如`skills.entries.swing_combo`和`skills.entries.consort_meteor`。`animations.a编号`、`attacks.a编号`、`projectiles.a编号`、`ground_areas.a编号_e序号`显示项目内部代号。
@@ -67,7 +79,7 @@ apply_configured_base_attributes = true
 | --- | --- |
 | 旧光回响、转场返回攻击、转场台词固定tick、旧分身模式与预算 | 不再提供配置入口；当前技能按自身事件和分身链执行 |
 | 20011动画的前摇、释放、后摇 | 统一由`promised_consort.phase_transition.duration_ticks`控制，默认140tick；动作、灯光、米凯拉出现、名称与台词同速缩放 |
-| 47个逐段预警提前量 | 合并为`promised_consort.skills.hit_detection.warning_lead_ticks`，默认5tick |
+| 47个逐段预警提前量 | 合并为 `promised_consort.skills.hit_detection.warning_lead_ticks`，默认 14 tick |
 | 161个攻击／弹丸命中次数 | 每个免疫窗口固定一次；下一段或`segment_immunity_ticks`到期后可以再次命中，默认10tick |
 | 逐段锁点提前量及落点开关 | 按当前制作值固定；保留冲刺、俯冲和分身的目标对齐 |
 
@@ -86,6 +98,17 @@ apply_configured_base_attributes = true
 2026-10-15的统一调整直接应用于当前配置计算出的技能：初始前摇乘0.50并按tick取整，命中范围乘1.25，突进类技能的最大距离单独乘1.50。有效段和收招保持现有速度，二阶段原有剑技范围加成继续叠加。转场后首次开花不应用前摇与范围倍率，普通开花应用；腐败区域在配置重载后仍保留该区别。此调整不增加配置项，不改变现有字段与默认值，也不需要改写运行配置。
 
 马莲妮娅在2026-10-06接入原作动作：移除10个被原时间轴取代的次数、角度、撤退距离及逐爆发最大位移／命中配置。`malenia.skills`各动作的时间字段合计控制整套原动作速度，默认保留基准速度；命中窗口随动作同步。幻影参考时间列表为5项，表示4个MC幻影和本体。伤害、回血、范围、冷却、选招权重及腐败数值保留，详见[迁移记录](../migration/malenia-source-migration.md)。
+
+玛莲妮亚两阶段的攻击都按每段实际造成伤害的命中累积猩红腐败，格挡或仅接触不累积。下表为二阶段默认值。一阶段的基础攻击、水鸟乱舞、抓取和飞斩按对应配置的 50% 结算，保留小数。
+
+| 配置分组 | 命中来源与默认积累量 |
+| --- | --- |
+| `malenia.phase_two_rot` | 普通剑击 7，上挑、突刺和抓取各段 12，踢击 12，水鸟乱舞每段 7 |
+| `malenia.skills.scarlet_aeonia` | 俯冲 22，爆发 55，花域每次 16 |
+| `malenia.skills.scarlet_plunge` | 刀身 12，爆发 32 |
+| `malenia.skills.flying_slash` | 两段分别为 9 和 14 |
+| `malenia.skills.scarlet_phantoms` | 幻影每次 12，本体每次 18 |
+| `malenia.skills.winged_sweep` | 回旋每次 15 |
 
 `components`下的时间列表必须保持当前默认值的项数。原生配置规范同时校验整表长度与每项数值，长度错误的列表在加载时恢复为该字段的当前默认值，避免在构建当前技能定义时崩溃；其他有效字段继续保留。验证入口为`ConfigPresentationCheck --check-component-timings`，只使用内存配置。
 
@@ -148,7 +171,7 @@ allow_natural_spawns = false
 | `[arena]` | 服务端权威 | 两个 Boss 战斗场地的自然刷怪开关，配置重载后生效 |
 | `[indicators]` | 客户端本地 | 技能指示器启用、透明度、透视边框倍率、距离和几何预算 |
 | `[skill_vfx]` | 客户端本地 | 全技能粒子特效启用、每 Boss 每 tick 预算和渲染距离 |
-| `[malenia.*]` | 服务端权威 | 腐败女神属性、技能、硬直、瞬防和台词数值；场地实现参数固定在代码中 |
+| `[malenia.*]` | 服务端权威 | 腐败女神属性、技能、硬直、瞬防、台词和累计离场时限，其他场地参数固定在代码中 |
 | `[promised_consort.*]` | 服务端权威 | 约定之王的属性、参与者、生命周期、伤害、技能、硬直、表现预算；原作技能运行时已接入 |
 
 `indicators.opacity` 和 `skill_vfx.*` 只改变本地渲染，不同步到服务端，也不能影响命中范围或时机。Boss 的实体类型初始属性在注册时读取 common 配置，修改这些初始默认值需要重启游戏或服务器。`bosses.apply_configured_base_attributes`决定生成、开战、读档和重置时是否再次应用当前配置；关闭后，KubeJS `EntityEvents.spawned` 等脚本设置的实体基础值会被保留。技能、机制和演出读取服务端当前配置；客户端只接收所需的权威状态。
@@ -161,7 +184,7 @@ allow_natural_spawns = false
 
 ## 装备与饰品属性
 
-金针、玛莲妮亚的义手刀、无垢金翼盔、拉塔恩的大剑（光）和渐隐光冠的所有效果数值，以及两件武器本体各自的四个数值，均在 `elder_bosses-common.toml` 修改。显示名称已更新；物品、配方和配置分组的注册标识保持当前标识。效果细节见 [装备饰品说明](../accessories.md)。
+在 `elder_bosses-common.toml` 的 `equipment.weapons` 下调整两件近战武器的基础属性和融泥漩涡法器。在 `equipment.curios` 下调整融泥大柴刀、金针、玛莲妮亚的义手刀、无垢金翼盔、拉塔恩的大剑（光）和渐隐光冠的饰品效果。效果细节见[装备饰品说明](../accessories.md)。
 
 ```toml
 [equipment.weapons.consecrated_prosthetic_blade]
@@ -176,8 +199,21 @@ attack_speed = 1.0
 durability = 2400
 enchantability = 15
 
+[equipment.weapons.vortex_of_putrescence]
+vortex_damage = 12.0
+vortex_radius = 6.0
+vortex_slow_ticks = 60
+vortex_cooldown_ticks = 200
+
+[equipment.curios.putrescence_cleaver]
+chop_damage_ratio = 0.75
+chop_radius = 3.5
+chop_interval_ticks = 5
+cleaver_cooldown_ticks = 240
+
 [equipment.curios.golden_needle]
 rot_capacity_bonus = 40.0
+holy_resistance_bonus = 30.0
 
 [equipment.curios.consecrated_prosthetic_blade]
 attack_speed_bonus = 0.1
@@ -202,11 +238,14 @@ gravity_wave_slow_level = 2
 gravity_wave_slow_ticks = 40
 
 [equipment.curios.circlet_of_fading_light]
-holy_damage_reduction = 0.5
+holy_resistance_bonus = 60.0
 holy_damage_ratio = 0.05
 ```
 
 - `attack_damage`、`attack_speed` 是主手持武器时的总值，包含玩家基础的 1 伤害和 4 攻速；支持小数。
+- 融泥大柴刀由原版跳劈暴击命中触发，追加三次斩击。每斩按触发时攻击力的 75% 计算，倍率范围为 0–10，设为 0 关闭。半径范围为 1–12 格，斩击间隔为 1–40 tick。第三斩后进入冷却，默认 240 tick（12 秒）。
+- 金针和渐隐光冠各自的 `holy_resistance_bonus` 为圣属性抗性点数，范围为 0–1,000,000。设为 0 可单独关闭对应加成。总抗性为 `x` 点时，受到的圣属性伤害乘以 `0.99^x`。默认金针提供 30 点，渐隐光冠提供 60 点，单独佩戴时分别减免约 26.03% 和 45.28% 的圣属性伤害。同时佩戴时共 90 点，减免约 59.53%。
+- 融泥漩涡的每次施法对同一目标至多造成一次魔法伤害，伤害可设为 0–1,000,000，半径可设为 2–12 格。默认附加 60 tick 的缓慢 II，`vortex_slow_ticks` 范围为 0–12,000，设为 0 关闭缓慢。法器冷却默认为 200 tick（10 秒）。法器和大柴刀的冷却均可设为 1–12,000 tick，互相独立。
 - 加成和伤害比例使用小数，`0.10` 为 10%。减伤与触发概率范围为 0–1；攻速、连击伤害、削韧、波动伤害、圣附伤比例为 0–10。加成、附伤或触发概率设为 0 可关闭对应效果。
 - 连击有四层，每层使用独立配置的总伤害加成，不将四个数值累加。默认每四次有效近战攻击叠层，仅在叠层时刷新 50tick 持续时间。每次横扫只计一次。
 - `gravity_wave_cooldown_ticks`、`gravity_wave_slow_ticks`、`combo_duration_ticks` 使用游戏 tick，20tick 为 1 秒。成功触发波动才开始冷却；卸下装备和重连不会清除冷却。
@@ -215,7 +254,7 @@ holy_damage_ratio = 0.05
 
 **修改后重启游戏或服务器。** 数值在启动配置加载完毕后生成快照，文件热重载不会在正在使用的武器或饰品上替换加成。多人游戏以服务端快照为准，登录时同步客户端物品提示、耐久和饰品数值；断开连接恢复本地配置。单人内置服务器的数值不会被客户端快照覆盖。同步不要求安装 Curios，武器本体与头盔栏翼盔效果始终生效。
 
-依旧只使用一个 common 配置文件。追忆和其他材料保持材料用途。金针和两件武器使用已有 `charm` 槽；光冠与翼盔使用已有 `head` 槽，标签以 `replace: false` 追加。翼盔可在普通头盔栏或 Curios 功能头部槽生效，同名装备不重复叠加；翼盔防具本体的护甲、韧性、击退抗性和耐久保留固定注册值。大卢恩弯弧另外使用独立的 `great_rune` 特殊槽，只有一个功能位置，不增加外观槽。
+追忆和其他材料保持材料用途。融泥漩涡采用手持操作。融泥大柴刀、金针、玛莲妮亚的义手刀和拉塔恩的大剑（光）使用已有 `charm` 槽。光冠与翼盔使用已有 `head` 槽，标签以 `replace: false` 追加。翼盔可在普通头盔栏或 Curios 功能头部槽生效，同名装备不重复叠加。翼盔防具本体的护甲、韧性、击退抗性和耐久保留固定注册值。大卢恩弯弧另外使用独立的 `great_rune` 特殊槽，只有一个功能位置，不增加外观槽。
 
 ### 大卢恩与神授
 
@@ -226,17 +265,26 @@ radahn_health_bonus = 0.15
 radahn_damage_bonus = 0.15
 rally_window_ticks = 80
 rally_heal_ratio = 0.5
+rally_interval_ticks = 5
+rally_per_second_flat = 5.0
+rally_per_second_max_health_ratio = 0.25
 tame_health = 1.0
 taming_enabled = true
 ```
 
-拉塔恩的生命和伤害加成为比例，默认各提高 15%。玛莲妮亚只将最近一次实际生命伤害保留为虚血，下一次受伤覆盖当前余量并重新计时，默认有效期80tick；以实际造成伤害的50%回血，最多恢复未过期的虚血与缺失生命，每次治疗消耗实际恢复的生命量。有效期和治疗比例仍由配置控制。米凯拉默认把可驯服生物的致命伤改为驯服，保留1点生命。配置范围：默认激活上限1—128，两项拉塔恩加成和治疗比例0—10，虚血时间1—1200tick，驯服后生命1—1024。
+拉塔恩的生命和伤害加成为比例，默认各提高 15%。玛莲妮亚只将最近一次实际生命伤害保留为虚血，下一次受伤覆盖当前余量并重新计时，默认有效期80tick；以实际造成伤害的50%回血，最多恢复未过期的虚血与缺失生命，每次治疗消耗实际恢复的生命量。每次转化后需等待 `rally_interval_ticks`（默认5tick）才能再次转化，间隔内造成的伤害不回血；任意1秒（20tick）内转化的总量不超过 `rally_per_second_flat` 加最大生命乘 `rally_per_second_max_health_ratio`，默认为5点加最大生命的25%。有效期、治疗比例、转换间隔和每秒上限均由配置控制。米凯拉默认把可驯服生物的致命伤改为驯服，保留1点生命。配置范围：默认激活上限1—128，两项拉塔恩加成、治疗比例和每秒上限的最大生命比例0—10，虚血时间1—1200tick，转换间隔0—1200tick，每秒上限固定值0—1000000，驯服后生命1—1024。
 
 这组配置与现有装备一起在启动时加载并同步到客户端。单枚弯弧的 `ElderBossesRuneArc.MaxActiveRunes` 数据可覆盖默认激活上限。操作方式、配方、掉落和两个版本的 NBT 命令见 [大卢恩说明](../great-runes.md)。
 
 ## 按Boss控制范围指示器
 
-原有指示器只有总开关，现已在同一个common配置的 `[indicators]` 中加入两个独立字段，默认都开启：
+三个 Boss 的地面预警先标出完整范围，再以橙色显示蓄力进度。冲锋和投射沿路线推进，圆形和扇形向外扩张，环形从内缘向外填充。融泥骑士的回吸从外向内推进，蓝火的安全通道始终留空。
+
+拉塔恩和玛莲妮亚的指示器在每段命中前最多用 24 tick 完成预警。更早出现时只预览范围轮廓。轮廓通常用 1–2 tick 显现，随后橙色填充连续推进。填满后，边框和填充一起变红，持续到这一段攻击生效。红色时长通常取这段预警的五分之一，四舍五入后限制在 1–5 tick。极短前摇会按比例压缩三个阶段，即使只有 1 tick 也会在帧间插值。持续生效的区域和已经发出的波面不重新计时。瞬防提示与命中时机保持不变。
+
+拉塔恩的近战、分身和弹丸发射默认提前 14 tick（0.7 秒）预警，可在 `[promised_consort.skills.hit_detection]` 中将 `warning_lead_ticks` 设为 1–200。连段中已排定的下一段和即将召唤的分身，若自身前摇不足，会在上一段动作期间按预测位置提前显示，同样获得完整预警；新起手的第一段仍受实际前摇长度限制。大荒星陨落点、米凯拉之光的主光柱及落光各用自身的时序。
+
+`[indicators]` 中的总开关控制三个 Boss 的范围提示。玛莲妮亚和拉塔恩另有独立开关，默认均开启。
 
 ```toml
 [indicators]
@@ -332,7 +380,7 @@ fade_ticks = 40
 
 ### 拉塔恩地面范围与命中模式（2026-09-30）
 
-`[promised_consort.skills.hit_detection].simple_ranges` 默认为 `true`，使用简单地面范围；设为 `false` 使用当前原姿态轨迹判定。两版均显示逐段匹配的地面预警。全部招式的地面范围、轨迹、弹体和投技捕获范围统一由 `promised_consort.skills.range_percent` 控制，100为当前基准；逐段角度、尺寸和技能速度为内部基准。接近与短暂退让距离继续配置。完整说明见[原作技能配置](promised-consort-source-skills.md)。当前拉塔恩技能子树为1559项，主配置合计2083项。
+`[promised_consort.skills.hit_detection].simple_ranges` 默认为 `true`，使用简单地面范围；设为 `false` 使用当前原姿态轨迹判定。两版均显示逐段匹配的地面预警。全部招式的地面范围、轨迹、弹体和投技捕获范围统一由 `promised_consort.skills.range_percent` 控制，100为当前基准；逐段角度、尺寸和技能速度为内部基准。接近与短暂退让距离继续配置。完整说明见[原作技能配置](promised-consort-source-skills.md)。当前拉塔恩技能子树为1559项，主配置合计 2186 项。
 
 每次成功投技都会在原配对判定时刻结算一次圣属性技能伤害，首次同时施加魅惑。关闭`[promised_consort.skills.grab].instant_kill_enabled`后，再次抓住抓取前已被魅惑的玩家会造成基础投技伤害的2倍，固定伤害与攻击力项一起翻倍；开启时重复魅惑投技仍执行秒杀。普通伤害使用原版护甲、抗性和模组钩子。伤害读取当前配置，重载后生效：
 
@@ -344,13 +392,27 @@ attack_ratio = 2.0
 
 首次伤害为`flat + Boss当前攻击力 × attack_ratio`，非秒杀重复投技为上述总伤害的2倍，继续应用多人伤害缩放。默认攻击力24时，首次基础伤害68点、重复投技136点；首次投技中途获得魅惑不算重复投技。Boss存档不保存这套伤害字段。
 
+### 累计离场与脱战重置
+
+三个 Boss 分别设置每位玩家在一场战斗中可以累计离场的时间。默认 **60 tick（3 秒）**，范围为 0–1,000,000 tick。玩家回场后暂停计时，已用时间保留。例如第一次离场 2 秒、回场后再次离场 1 秒，就会用完默认时限。设为 0 时离场立即脱战。
+
+| Boss | 配置分组 | 字段 |
+| --- | --- | --- |
+| 玛莲妮亚 | `[malenia.arena]` | `leash_grace_ticks` |
+| 拉塔恩 | `[promised_consort.encounter]` | `disengage_grace_ticks` |
+| 融泥骑士 | `[mounted_trial]` | `disengage_grace_ticks` |
+
+离场计时期间，只有出界玩家会看到战斗边界上的红色半透明围环。服务器在命中时检查伤害来源，出界玩家的近战、远程攻击及可追溯到该玩家的间接伤害均无法伤害 Boss。场内队友仍可正常攻击。回场后警戒圈消失，玩家立即恢复攻击资格。
+
+死亡、退出游戏或用完时限都会结束个人参战资格。其他玩家仍在战斗时，能否重新参战沿用各 Boss 的入场规则。最后一位玩家脱战时，Boss 立即进入无敌状态，恢复满血，清除技能、阶段、仇恨、冷却和韧性积累并归位。纯生物对战可独立进行。
+
 ### 生物对战（BvB）
 
-在 `elder_bosses-common.toml` 的 `[malenia.targeting]` 和 `[promised_consort.targeting]` 中分别设置 `creature_combat_mode`。两个 Boss 都默认关闭，配置重载后各自生效。
+在 `elder_bosses-common.toml` 的 `[malenia.targeting]`、`[promised_consort.targeting]` 和 `[mounted_trial]` 中分别设置 `creature_combat_mode`。三个 Boss 都默认关闭，配置重载后各自生效。
 
 | 值 | 行为 |
 | --- | --- |
-| `"disabled"` | 不由生物唤醒，不锁定生物。保留原有技能范围伤害和入伤规则。 |
+| `"disabled"` | 不由生物唤醒，不锁定生物。完全免疫非玩家生物造成的伤害，包括玩家驯服的宠物和可追溯至生物的投射物。玩家直接攻击和玩家发射的投射物沿用各自的伤害规则。 |
 | `"retaliate"` | 受到符合条件的生物攻击，或其他模组通过 `Mob#setTarget` 指派生物目标时开战。不会主动搜敌。 |
 | `"all_living"` | 包含反击和外部指派。没有对手时，每 10 tick 搜索跟随范围和逻辑场地内可见的最近生物，包括中立生物、动物和村民。 |
 
@@ -366,12 +428,135 @@ creature_combat_mode = "all_living"
 
 - 安排指定对手时推荐双方使用 `retaliate` 并由对战模组指派目标。只把两个反击模式的 Boss 放在一起不会自动开战。可用创造或旁观模式观战，保持区块加载。
 - 生物选敌排除自身、盟友、盔甲架、无敌和不可攻击实体。拉塔恩还遵守免疫标签和 `attack_target_policy`，跨模组对战建议保留默认的 `all_living`。空闲且具备攻击属性的对手会收到一次常规目标指派，已有目标不会被替换。对方的 AI 仍决定能否还击。
-- 生物可以从场外发起攻击，Boss 保留原有移动边界、阶段保护与远程防御。玛莲妮亚保留开场演出和无敌，开启生物对战时跳过开场清场。拉塔恩按常规结算生物唤醒的首击，玩家宠物的伤害仍按主人权限判定。
-- 有有效对手时，即使没有玩家也能持续战斗，生物不占玩家名额，不增加多人缩放。对手死亡、卸载或超出有效范围后重新选敌，没有参战者时按各自脱战配置处理。生物锁定和受击记录不写入存档。
+- 开启生物对战时，Boss 保留原有移动边界、阶段保护与远程防御。玛莲妮亚保留开场演出和无敌，跳过开场清场。拉塔恩按常规结算生物唤醒的首击。
+- 纯生物对战有有效对手时可以持续。生物不占玩家名额，不增加多人缩放，也不能在最后一名参战玩家脱战后延长该场玩家战斗。生物锁定和受击记录不写入存档。
 - `creature_target_weight` 默认 0.1，范围 0–1，玩家权重为 1。设为 0 时，有可选玩家就优先选玩家，纯生物对战仍可进行。外部指定的有效目标始终优先。
 - `[promised_consort.encounter]` 中的 `roster_enabled` 默认开启，只管理玩家参战名单和权限。关闭后符合条件的场内玩家全部参战。生物对战无需关闭名单。
 
-定向检查使用 `ConfigPresentationCheck --check-creature-combat <build内输出路径>`，验证默认值、合法选项、重载和两个 Boss 的独立设置。
+定向检查使用 `ConfigPresentationCheck --check-creature-combat <build内输出路径>`，验证三个 Boss 的生物对战默认值、合法选项、累计离场时限及其独立重载。
+
+### 融泥骑士
+
+在 `elder_bosses-common.toml` 的 `[mounted_trial]` 分组中调整[融泥骑士](../bosses/putrescent-knight.md)。石棺大洞和骑战试炼共用这组设置。基础属性在注册时读取，其他战斗参数支持服务端重载。只想练习走位时，可将 `damage_multiplier` 设为 `0.0`。
+
+#### 注册属性
+
+`[mounted_trial.attributes]` 在游戏或服务器启动时读取一次。重启后新生成的骑士使用这些基础值。后续脚本修改的属性在开战、转阶段和脱战时都会保留。
+
+| 字段 | 默认 | 用途 |
+| --- | ---: | --- |
+| `base_health` | 1100 | 最大生命 |
+| `attack_damage` | 18 | 分段伤害公式中的攻击力 |
+| `movement_speed` | 0.62 | 接近目标时的移动速度，技能位移沿用动作轨迹 |
+| `follow_range` | 128 | 跟随距离，战斗场地边界另行判定 |
+| `knockback_resistance` | 0.85 | 击退抗性 |
+| `armor` | 12 | 护甲 |
+| `armor_toughness` | 5 | 盔甲韧性 |
+
+#### 技能命中范围
+
+`[mounted_trial.hitboxes]` 下的 49 个数值由服务端同步给客户端，地面预警随配置更新。距离使用实际格数，已计入骑士的体型。角度单位为度。修改下列字段时请编辑已有分组，避免重复声明 TOML 表。
+
+| 字段或后缀 | 含义 | 默认示例 |
+| --- | --- | --- |
+| `*_radius` | 扇形、圆形的半径，或直线、冲锋经过路线两侧的半宽 | 横扫 10.8，落蹄 6.25，马冲锋 3.2 |
+| `*_half_angle` | 朝向两侧各自展开的角度 | 横扫 78°，融泥漩安全缺口 22.5° |
+| `*_reach` | 从骑士到直线末端圆心的距离，圆头另加半径 | 立马重劈 13，喷泥 38 |
+| `physical_height`、`spit_height` | 物理攻击与喷泥能命中的最大离地高度，按目标下方地面计算，找不到地面时以攻击者脚底为准 | 4.6、2.5 |
+| `outbound_radius`、`returning_radius` | 回旋刀去程、回程的伤害球半径，刀身碰墙尺寸固定 | 2.2、2.1 |
+| `pulse_width`、`undertow_width`、`fan_width` | 脉冲、融泥漩、裂扇各自的波带全宽 | 2.2、2.3、2.1 |
+| `pulse_height`、`undertow_height`、`fan_height` | 跳过对应蓝火时脚底需超过的当地地面高度 | 均为 0.9 |
+| `fan_channel_half_width` | 裂扇中央安全通道的半宽 | 2.5 |
+
+同一伤害段的派生招式共用范围。三连斩各段分别使用 `whirl_first`、`whirl_second`、`whirl_finish`。人马分袭的跃砸、翻滚、马冲锋与收尾横扫分别使用 `split_impact`、`roll`、`charge` 和 `finish`。范围设置不改变技能时长和伤害公式。
+
+#### 战斗设置
+
+以场心为准，实际战斗地面半径 60 格，战斗判定半径 68 格、上下各 10 格。视线遮挡不会触发脱战。每位参战玩家独立[累计离场时间](#累计离场与脱战重置)。
+
+| 字段 | 默认值 | 范围与作用 |
+| --- | --- | --- |
+| `creature_combat_mode` | `"disabled"` | `"retaliate"` 接受其他模组指派的生物目标并反击，`"all_living"` 还会主动寻找对手 |
+| `creature_target_weight` | 0.1 | 0–1，生物相对玩家的选敌权重。设为 0 仍可进行纯生物对战 |
+| `disengage_grace_ticks` | 60 | 0–1,000,000 tick。每位玩家本场累计离场时限，回场暂停计时，设为 0 时离场立即脱战 |
+| `unload_resets_fight` | true | 重新加载石棺大洞时重置存活骑士的战斗状态。关闭后保留生命和阶段 |
+| `stagger_capacity_ratio` | 0.16 | 0.01–1，最大生命乘以该值即为韧性容量 |
+| `stagger_duration_ticks` | 50 | 至少 11 tick，含最后 10 tick 的起身动作 |
+| `stagger_immunity_ticks` | 80 | 至少 1 tick，起身后防止连续失衡，期间可受伤 |
+| `phase_health_ratio` | 0.65 | 0.01–1，剩余生命比例首次不高于该值时解锁脉冲波 |
+| `damage_multiplier` | 1.0 | 0–10，乘在骑士和融泥马每段技能伤害公式的结果上 |
+| `magic_chance` | 0.3 | 0–1，二阶段满足条件时尝试选用灵火招式的概率。设为 0 仍会释放转阶段的脉冲波 |
+
+冷却从出招开始计时，修改后按下一次出招计算。横扫、掠斩、重劈和突围的同组连段可继续出手，每段起手会刷新该组冷却。冷却不会改变动作时长和命中时刻。
+
+配置值是常规起手的最短间隔。多数物理招式在冷却结束后，另有相当于该组冷却一半的时间以权重 1 参加抽选。落蹄震泥、反向横扫和近身掠斩直接恢复正常权重。脉冲与融泥漩从起手算起互相限制 200 tick。分袭回鞍和两种大范围灵火各自保留 50 秒近期记录，只影响奔行、连段和反制选择，不延长常规冷却。
+
+| 字段 | 默认值 | 范围与作用 |
+| --- | --- | --- |
+| `split_cooldown_ticks` | 300 | 至少 136 tick，长短分袭共用 |
+| `pulse_cooldown_ticks` | 480 | 至少 150 tick，同一轮施放中的波次间隔保持不变 |
+| `relay_cooldown_ticks` | 180 | 至少 94 tick，回旋掷刀的去程与返程合计一次施放 |
+| `undertow_cooldown_ticks` | 260 | 至少 124 tick，融泥漩在第 32 tick 旋身泼洒融泥，第 52 tick 起蓝火向内回卷，至第 100 tick 结束伤害判定 |
+| `fan_cooldown_ticks` | 145 | 至少 84 tick，裂扇向外扩散，两道弧波之间的中线安全 |
+| `sweep_cooldown_ticks` | 70 | 至少 36 tick，鞍侧横扫、反扫和追斩共用 |
+| `glide_cooldown_ticks` | 105 | 至少 50 tick，贴地掠斩和回切的各个变招共用 |
+| `spit_cooldown_ticks` | 105 | 至少 42 tick，马首喷泥独立计时 |
+| `slam_cooldown_ticks` | 130 | 至少 53 tick，立马重劈、延迟重砸与追击砸地共用，冷却期间不能派生延迟重砸 |
+| `counter_cooldown_ticks` | 74 | 至少 32 tick，短反侧扫、大幅反侧扫与反向横扫共用 |
+| `hook_cooldown_ticks` | 76 | 至少 36 tick，追身钩斩 |
+| `breakout_cooldown_ticks` | 145 | 至少 48 tick，双切突围和回身切入共用 |
+| `whirl_cooldown_ticks` | 170 | 至少 87 tick，盘身三斩合计一次施放 |
+| `orbit_cooldown_ticks` | 35 | 至少 20 tick，环绕和后撤共用，转身不受影响 |
+| `rush_throw_cooldown_ticks` | 220 | 至少 70 tick，突进掷刀和后续踏击合计一次施放 |
+| `stomp_cooldown_ticks` | 100 | 至少 48 tick，单独施放落蹄震泥的间隔 |
+
+#### 分段伤害
+
+各招式按下表读取 `[mounted_trial.damage.<段名>]`。原版减伤前的伤害为 `(flat + 骑士当前攻击力 × attack_ratio) × damage_multiplier`。其中 `flat` 范围为 0–1,000,000，`attack_ratio` 范围为 0–10，填 1.25 即取攻击力的 125%。将两项都设为 0 可关闭该组伤害。
+
+| 招式 | 段名，按招式顺序排列 |
+| --- | --- |
+| 鞍侧横扫、反扫、追斩 | `sweep`、`backswing`、`chase` |
+| 立马重劈、延迟重砸 | `slam`、`crush` |
+| 短反侧扫、大幅反侧扫（含反向横扫） | `counter`、`wide_counter` |
+| 贴地掠斩、回切、追身钩斩、马首喷泥 | `glide`、`cutback`、`hook`、`spit` |
+| 双切突围、回身切入 | `breakout`、`reentry` |
+| 盘身三斩的第一、第二、第三刀 | `whirl_first`、`whirl_second`、`whirl_finish` |
+| 人马分袭的跃砸、翻滚、马匹冲锋、收尾横扫 | `split_impact`、`roll`、`charge`、`finish` |
+| 脉冲波、融泥漩、裂扇 | `pulse`、`undertow`、`fan` |
+| 回旋掷刀的去程、返程 | `outbound`、`returning` |
+| 突进掷刀、落蹄震泥、追击砸地 | `rush_throw`、`stomp`、`punish` |
+
+延迟重砸的 `crush` 配置控制整招伤害，默认为 `4 + 攻击力 × 125%`。第 14–17 tick 的起手横扫取 40%，范围使用 `sweep_radius` 和 `sweep_half_angle`。第 32–35 tick 的直线重砸取 60%，范围使用 `crush_radius` 和 `crush_reach`。两击分别判定，每击对同一目标最多命中一次。
+
+突进掷刀的刀刃伤害默认为 `2 + 攻击力 × 82%`，随后的踏击与单独施放的落蹄震泥共用 `stomp`，默认为 `2 + 攻击力 × 83%`。追击砸地单独使用 `punish`，默认为 `3 + 攻击力 × 105%`。
+
+例如，若只想削弱回旋掷刀的返程，可以在已有返程分组中修改下列两项。去程和其它招式的伤害保持原值。
+
+```toml
+[mounted_trial.damage.returning]
+flat = 0.0
+attack_ratio = 0.45
+```
+
+#### 冻伤
+
+脉冲波、融泥漩与裂扇只有造成实际生命损失时才会积累冻伤。达到阈值时，冻伤值清零并施加原版缓慢 I。之后的保护期只阻止再次积累，招式仍可造成伤害。以下字段也位于 `[mounted_trial]`。
+
+| 字段 | 默认值 | 范围与作用 |
+| --- | --- | --- |
+| `frost_enabled` | `true` | 控制试炼中的冻伤积累 |
+| `frost_threshold` | 100 | 1–10,000，触发冻伤所需的积累值 |
+| `pulse_frost` | 34 | 0–10,000，默认每波积累 34 点，连续三波掉血共 102 点，足以触发一次冻伤 |
+| `undertow_frost` | 40 | 0–10,000，融泥漩的冻伤积累 |
+| `fan_frost` | 22 | 0–10,000，裂扇的冻伤积累 |
+| `frost_decay_delay_ticks` | 200 | 至少 0 tick，每次增加冻伤后重新计时，等待结束时首次扣除 |
+| `frost_decay_interval_ticks` | 60 | 至少 1 tick，首次扣除后的重复间隔 |
+| `frost_decay_per_interval` | 3 | 每次扣除的整数点数，设为 0 关闭冻伤自然衰减 |
+| `frost_slow_ticks` | 60 | 至少 1 tick，缓慢 I 的持续时间 |
+| `frost_immunity_ticks` | 100 | 至少 1 tick，触发冻伤后的积累保护时间 |
+
+20 tick 等于 1 秒。以上时间项上限均为 1,000,000 tick。完整默认值见[主配置示例](elder-bosses-common.example.toml)。定向检查 `ConfigPresentationCheck --check-mounted-trial <build内输出路径>` 使用内存配置核对 7 项注册属性、49 项命中参数、28 组伤害的独立取值及双语提示。
 
 ### 非玩家生物的抓取
 

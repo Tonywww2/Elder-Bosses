@@ -1,0 +1,7 @@
+{
+  "type": "elder_bosses:stone_coffin_fissure",
+  "biomes": "#elder_bosses:has_structure/stone_coffin_fissure",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

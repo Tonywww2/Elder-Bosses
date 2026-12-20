@@ -17,6 +17,9 @@ public final class ClientBossVictoryBanner {
     private static final Style LETTER_STYLE = Style.EMPTY.withFont(
             PlatformResourceLocation.id("victory"));
     private static final float LETTER_SPACING = 2.0F / PlatformVictoryFont.EM_SCALE;
+    private record Palette(int band, int shadow, int lettering) {}
+    private static final Palette GOLD = new Palette(0x100E0A, 0x291B09, 0xE1BC6C);
+    private static final Palette GHOSTFLAME = new Palette(0x0E0C1C, 0x24204A, 0xC8DDFC);
 
     private ClientBossVictoryBanner() { }
 
@@ -61,6 +64,7 @@ public final class ClientBossVictoryBanner {
         int center = height / 2;
         int halfBand = Math.max(20, Math.round(height * 0.115F));
         float opacity = frame.opacity();
+        Palette palette = frame.victory() == BossDefeatedPacket.Victory.LEGEND_FELLED ? GHOSTFLAME : GOLD;
 
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 300);
@@ -68,9 +72,9 @@ public final class ClientBossVictoryBanner {
         RenderSystem.defaultBlendFunc();
         // Soft edges let the arena remain visible above and below the lettering.
         graphics.fillGradient(0, center - halfBand, width, center,
-                color(0x100E0A, 0), color(0x100E0A, opacity * 0.72F));
+                color(palette.band(), 0), color(palette.band(), opacity * 0.72F));
         graphics.fillGradient(0, center, width, center + halfBand,
-                color(0x100E0A, opacity * 0.72F), color(0x100E0A, 0));
+                color(palette.band(), opacity * 0.72F), color(palette.band(), 0));
 
         graphics.pose().translate(width / 2.0F, center, 1);
         graphics.pose().scale(scale, scale, 1.0F);
@@ -79,11 +83,11 @@ public final class ClientBossVictoryBanner {
             // Avoid alpha 0..3: Minecraft's text renderer interprets it as opaque.
             if (opacity * 0.42F >= 4.0F / 255.0F) {
                 graphics.drawString(font, letter, 0, PlatformVictoryFont.CENTERED_Y + 1,
-                        color(0x291B09, opacity * 0.42F), false);
+                        color(palette.shadow(), opacity * 0.42F), false);
             }
             if (opacity >= 4.0F / 255.0F) {
                 graphics.drawString(font, letter, 0, PlatformVictoryFont.CENTERED_Y,
-                        color(0xE1BC6C, opacity), false);
+                        color(palette.lettering(), opacity), false);
             }
             graphics.pose().translate(font.width(letter) + LETTER_SPACING, 0, 0);
         }

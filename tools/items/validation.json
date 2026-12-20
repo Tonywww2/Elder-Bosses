@@ -1,10 +1,10 @@
 {
-  "registered_items": 33,
-  "standalone_textures": 15,
-  "native_16px": 15,
-  "block_item_models": 18,
-  "resolved_resources": 81,
-  "processed_resources_checked": true,
-  "release_jars_checked": true,
+  "registered_items": 39,
+  "standalone_textures": 19,
+  "native_16px": 19,
+  "block_item_models": 20,
+  "resolved_resources": 96,
+  "processed_resources_checked": false,
+  "release_jars_checked": false,
   "passed": true
 }

@@ -16,7 +16,7 @@ public final class ScarletRotState {
 
     private double buildup;
     private long lastObservedGameTick = UNSET_TICK;
-    private long nextDecayTick = UNSET_TICK;
+    private final BuildupDecay decay = new BuildupDecay();
     private long activeUntilTick = UNSET_TICK;
     private long nextDamagePulseTick = UNSET_TICK;
     private int pendingDamagePulses;
@@ -64,7 +64,7 @@ public final class ScarletRotState {
                 state.honeyBuildupReduction()
         );
         buildup = state.buildup();
-        nextDecayTick = state.remainingDecayTicks();
+        decay.restore(state.remainingDecayTicks());
         activeUntilTick = state.remainingActiveTicks();
         nextDamagePulseTick = state.remainingDamagePulseTicks();
         rebaseRequired = true;
@@ -95,9 +95,8 @@ public final class ScarletRotState {
             return true;
         }
 
-        long scheduledDecayTick = addTicks(gameTick, decayDelayTicks, "decay tick");
+        decay.refresh(gameTick, decayDelayTicks);
         buildup = increasedBuildup;
-        nextDecayTick = scheduledDecayTick;
         return false;
     }
 
@@ -111,7 +110,7 @@ public final class ScarletRotState {
         double appliedReduction = Math.min(checkedAmount, buildup);
         buildup -= appliedReduction;
         if (buildup == 0.0) {
-            nextDecayTick = UNSET_TICK;
+            decay.clear();
         }
         return appliedReduction;
     }
@@ -120,7 +119,7 @@ public final class ScarletRotState {
         advanceInternal(gameTick);
         boolean changed = buildup > 0.0 || active() || pendingDamagePulses > 0;
         buildup = 0.0;
-        nextDecayTick = UNSET_TICK;
+        decay.clear();
         clearActiveState();
         pendingDamagePulses = 0;
         return changed;
@@ -181,7 +180,7 @@ public final class ScarletRotState {
     }
 
     public PersistentState persistentState() {
-        long remainingDecayTicks = remainingTicks(nextDecayTick, "decay tick");
+        long remainingDecayTicks = remainingTicks(decay.next(), "decay tick");
         long remainingActiveTicks = remainingTicks(activeUntilTick, "active end tick");
         long remainingDamagePulseTicks = remainingTicks(
                 nextDamagePulseTick,
@@ -207,7 +206,7 @@ public final class ScarletRotState {
         long scheduledActiveUntilTick = addTicks(gameTick, activeDurationTicks, "active end tick");
         long scheduledDamagePulseTick = addTicks(gameTick, damageIntervalTicks, "damage pulse tick");
         buildup = 0.0;
-        nextDecayTick = UNSET_TICK;
+        decay.clear();
         activeUntilTick = scheduledActiveUntilTick;
         nextDamagePulseTick = scheduledDamagePulseTick;
     }
@@ -235,14 +234,14 @@ public final class ScarletRotState {
         if (active()) {
             advanceActiveState(gameTick);
         } else {
-            advanceDecay(gameTick);
+            buildup = decay.advance(buildup, gameTick, decayIntervalTicks, decayPerInterval);
         }
         lastObservedGameTick = gameTick;
     }
 
     private void rebase(long gameTick) {
-        if (nextDecayTick != UNSET_TICK) {
-            nextDecayTick = addRelativeTicks(gameTick, nextDecayTick, "decay tick");
+        if (decay.next() != BuildupDecay.UNSET) {
+            decay.restore(addRelativeTicks(gameTick, decay.next(), "decay tick"));
         }
         if (activeUntilTick != UNSET_TICK) {
             activeUntilTick = addRelativeTicks(gameTick, activeUntilTick, "active end tick");
@@ -276,28 +275,6 @@ public final class ScarletRotState {
         if (gameTick >= activeUntilTick) {
             clearActiveState();
         }
-    }
-
-    private void advanceDecay(long gameTick) {
-        if (buildup == 0.0 || nextDecayTick == UNSET_TICK || gameTick < nextDecayTick) {
-            return;
-        }
-
-        long dueDecayCount = (gameTick - nextDecayTick) / decayIntervalTicks + 1L;
-        double totalDecay = decayPerInterval * dueDecayCount;
-        if (!Double.isFinite(totalDecay) || totalDecay >= buildup) {
-            buildup = 0.0;
-            nextDecayTick = UNSET_TICK;
-            return;
-        }
-
-        buildup -= totalDecay;
-        nextDecayTick = addIntervals(
-                nextDecayTick,
-                dueDecayCount,
-                decayIntervalTicks,
-                "decay tick"
-        );
     }
 
     private void clearActiveState() {
@@ -335,14 +312,6 @@ public final class ScarletRotState {
     private static long addRelativeTicks(long gameTick, long ticks, String name) {
         try {
             return Math.addExact(gameTick, ticks);
-        } catch (ArithmeticException exception) {
-            throw new IllegalArgumentException(name + " exceeds the supported game tick range", exception);
-        }
-    }
-
-    private static long addIntervals(long tick, long count, int interval, String name) {
-        try {
-            return Math.addExact(tick, Math.multiplyExact(count, (long) interval));
         } catch (ArithmeticException exception) {
             throw new IllegalArgumentException(name + " exceeds the supported game tick range", exception);
         }

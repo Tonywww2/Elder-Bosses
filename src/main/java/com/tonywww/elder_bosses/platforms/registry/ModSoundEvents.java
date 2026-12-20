@@ -2,6 +2,7 @@ package com.tonywww.elder_bosses.platforms.registry;
 
 import com.tonywww.elder_bosses.ElderBosses;
 import com.tonywww.elder_bosses.boss.promisedconsort.execution.PromisedConsortActionSoundPlan;
+import com.tonywww.elder_bosses.combat.mounted.MountedSound;
 import com.tonywww.elder_bosses.platforms.PlatformResourceLocation;
 import java.util.function.Supplier;
 import net.minecraft.sounds.SoundEvent;
@@ -28,6 +29,9 @@ public final class ModSoundEvents {
     public static final Supplier<SoundEvent> CONSORT_MUSIC_PHASE_TWO = register("music.promised_consort.phase_two");
     public static final Supplier<SoundEvent> MALENIA_MUSIC_PHASE_ONE = register("music.malenia.phase_one");
     public static final Supplier<SoundEvent> MALENIA_MUSIC_PHASE_TWO = register("music.malenia.phase_two");
+    public static final Supplier<SoundEvent> KNIGHT_MUSIC_PHASE_ONE = register("music.putrescent_knight.phase_one");
+    public static final Supplier<SoundEvent> KNIGHT_MUSIC_PHASE_TWO = register("music.putrescent_knight.phase_two");
+    private static final java.util.Map<MountedSound, Supplier<SoundEvent>> MOUNTED_ACTIONS = mountedActions();
     public static final Supplier<SoundEvent> MALENIA_PARRY_SUCCESS = register("entity.malenia.parry_success");
     public static final Supplier<SoundEvent> BOSS_VICTORY_BANNER = register("ui.boss_victory_banner");
         public static final Supplier<SoundEvent> PROMISED_CONSORT_INSTANT_GUARD_CUE = SOUNDS.register(
@@ -65,6 +69,19 @@ public final class ModSoundEvents {
 
     public static SoundEvent promisedConsortAction(PromisedConsortActionSoundPlan.Sound sound) {
         return CONSORT_ACTIONS.get(sound).get();
+    }
+
+    private static java.util.Map<MountedSound, Supplier<SoundEvent>> mountedActions() {
+        var sounds = new java.util.EnumMap<MountedSound, Supplier<SoundEvent>>(MountedSound.class);
+        for (var sound : MountedSound.values()) {
+            sounds.put(sound, SOUNDS.register(sound.eventId(), () -> SoundEvent.createFixedRangeEvent(
+                    PlatformResourceLocation.id(sound.eventId()), sound.distance())));
+        }
+        return java.util.Map.copyOf(sounds);
+    }
+
+    public static SoundEvent mountedAction(MountedSound sound) {
+        return MOUNTED_ACTIONS.get(sound).get();
     }
 
     private ModSoundEvents() {

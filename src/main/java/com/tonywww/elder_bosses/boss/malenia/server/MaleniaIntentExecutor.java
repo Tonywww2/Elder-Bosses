@@ -5,6 +5,7 @@ import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSpatial;
 import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceApproach;
 import com.tonywww.elder_bosses.boss.malenia.source.MaleniaSourceCollision;
 import com.tonywww.elder_bosses.boss.malenia.domain.MaleniaActionId;
+import com.tonywww.elder_bosses.boss.malenia.domain.MaleniaPhase;
 import com.tonywww.elder_bosses.boss.malenia.execution.MaleniaServerIntent;
 import com.tonywww.elder_bosses.boss.malenia.execution.MaleniaServerIntent.HitSpec;
 import com.tonywww.elder_bosses.boss.malenia.runtime.MaleniaActionSnapshot;
@@ -50,13 +51,15 @@ import java.util.UUID;
 public final class MaleniaIntentExecutor {
     private static final Set<UUID> HELD_ENTITIES=new HashSet<>();
     public void configure(com.tonywww.elder_bosses.boss.malenia.config.MaleniaSkillConfigSnapshot skills,
-                          com.tonywww.elder_bosses.boss.malenia.config.MaleniaCombatConfigSnapshot combat) {
+                          com.tonywww.elder_bosses.boss.malenia.config.MaleniaCombatConfigSnapshot combat,
+                          MaleniaPhase phase) {
         configure(new GeometryDefaults(skills.singleSlash().arcDegrees(),skills.thrust().width()),combat.performance().maxRotZones());
         var grab = skills.grabImpale();
+        double grabRot = phase.scaleRotBuildup(skills.phaseTwoRot().basicBuildup(MaleniaActionId.GRAB_IMPALE));
         if (grabImpaleHit != null) grabImpaleHit = new HitSpec(grabImpaleHit.hitIdSuffix(),grab.impaleDamage(),grabImpaleHit.channel(),
-                grabImpaleHit.rotBuildup(),grab.healProfile(),false,grabImpaleHit.maxHitsPerTarget());
+                grabRot,grab.healProfile(),false,grabImpaleHit.maxHitsPerTarget());
         if (grabThrowHit != null) grabThrowHit = new HitSpec(grabThrowHit.hitIdSuffix(),grab.throwDamage(),grabThrowHit.channel(),
-                grabThrowHit.rotBuildup(),grab.healProfile(),false,grabThrowHit.maxHitsPerTarget());
+                grabRot,grab.healProfile(),false,grabThrowHit.maxHitsPerTarget());
         var aeonia = skills.scarletAeonia();
         double baseRadius = MaleniaSpatial.SCALE*skills.tuning(MaleniaActionId.SCARLET_AEONIA).rangeMultiplier()*aeonia.radius();
         activeRotZones.replaceAll((key,zone) -> {

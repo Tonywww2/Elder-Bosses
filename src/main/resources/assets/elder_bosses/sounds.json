@@ -8,6 +8,156 @@
       }
     ]
   },
+  "music.putrescent_knight.phase_one": {
+    "sounds": [
+      {
+        "name": "elder_bosses:music/putrescent_knight/phase_one",
+        "stream": true
+      }
+    ]
+  },
+  "music.putrescent_knight.phase_two": {
+    "sounds": [
+      {
+        "name": "elder_bosses:music/putrescent_knight/phase_two",
+        "stream": true
+      }
+    ]
+  },
+  "entity.putrescent_knight.hoof": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.hoof",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/hoof_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "elder_bosses:entity/putrescent_knight/hoof_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.putrescent_knight.emerge": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.emerge",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/emerge",
+        "attenuation_distance": 84
+      }
+    ]
+  },
+  "entity.putrescent_knight.charge": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.charge",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/charge",
+        "attenuation_distance": 92
+      }
+    ]
+  },
+  "entity.putrescent_knight.swing": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.swing",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/swing_1",
+        "attenuation_distance": 60
+      },
+      {
+        "name": "elder_bosses:entity/putrescent_knight/swing_2",
+        "attenuation_distance": 60
+      }
+    ]
+  },
+  "entity.putrescent_knight.cleave": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.cleave",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/cleave",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "entity.putrescent_knight.throw": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.throw",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/throw",
+        "attenuation_distance": 84
+      }
+    ]
+  },
+  "entity.putrescent_knight.recall": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.recall",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/recall",
+        "attenuation_distance": 84
+      }
+    ]
+  },
+  "entity.putrescent_knight.catch": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.catch",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/catch",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "entity.putrescent_knight.spit": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.spit",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/spit",
+        "attenuation_distance": 68
+      }
+    ]
+  },
+  "entity.putrescent_knight.rise": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.rise",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/rise",
+        "attenuation_distance": 104
+      }
+    ]
+  },
+  "entity.putrescent_knight.wave": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.wave",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/wave",
+        "attenuation_distance": 112
+      }
+    ]
+  },
+  "entity.putrescent_knight.collapse": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.collapse",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/collapse",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "entity.putrescent_knight.frost": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.frost",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/frost",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.putrescent_knight.stagger": {
+    "subtitle": "subtitles.elder_bosses.entity.putrescent_knight.stagger",
+    "sounds": [
+      {
+        "name": "elder_bosses:entity/putrescent_knight/stagger",
+        "attenuation_distance": 68
+      }
+    ]
+  },
   "music.promised_consort.phase_one": {
     "sounds": [
       {

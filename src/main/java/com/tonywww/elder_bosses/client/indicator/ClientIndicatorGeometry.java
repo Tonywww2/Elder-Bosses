@@ -26,7 +26,7 @@ public final class ClientIndicatorGeometry {
     /** One warning plane, including paths whose source points have different heights. */
     public static Mesh flat(Mesh mesh, double y) {
         return new Mesh(mesh.fills().stream().map(q -> new Quad(flat(q.first(), y), flat(q.second(), y),
-                        flat(q.third(), y), flat(q.fourth(), y))).toList(),
+                        flat(q.third(), y), flat(q.fourth(), y), q.start(), q.end())).toList(),
                 mesh.borders().stream().map(l -> new Line(flat(l.from(), y), flat(l.to(), y))).toList(),
                 mesh.accents().stream().map(l -> new Line(flat(l.from(), y), flat(l.to(), y))).toList());
     }
@@ -49,7 +49,7 @@ public final class ClientIndicatorGeometry {
             polygon.add(directedPoint(snapshot, radius, offset));
         }
         for (int index = 1; index + 1 < polygon.size(); index++) {
-            builder.addQuad(anchor, polygon.get(index), polygon.get(index + 1), polygon.get(index + 1));
+            builder.addQuad(anchor, anchor, polygon.get(index), polygon.get(index + 1));
         }
         builder.addLoop(polygon);
     }
@@ -59,21 +59,53 @@ public final class ClientIndicatorGeometry {
             IndicatorSnapshotPacket snapshot,
             int segmentLimit
     ) {
-        double length = snapshot.ranges().get(0);
-        double radius = snapshot.ranges().get(1) * 0.5;
-        int segments = segmentLimit;
-        List<Vertex> polygon = new ArrayList<>(segments);
-        for (int index = 0; index < segments; index++) {
-            double angle = Math.PI * 2.0 * index / segments;
-            double forwardCenter = Math.sin(angle) >= 0.0 ? length : 0.0;
-            polygon.add(localPoint(
-                    snapshot,
-                    Math.cos(angle) * radius,
-                    forwardCenter + Math.sin(angle) * radius
-            ));
+        double yaw = Math.toRadians(snapshot.directionYawDegrees());
+        appendCapsule(builder, vertex(snapshot.anchor()), -Math.sin(yaw), Math.cos(yaw),
+                snapshot.ranges().get(0), snapshot.ranges().get(1) * 0.5, segmentLimit);
+    }
+
+    /** A straight front can sweep through both rounded ends without stretching the caps. */
+    private static void appendCapsule(MeshBuilder builder, Vertex origin, double dx, double dz,
+                                      double length, double radius, int segmentLimit) {
+        int steps = (segmentLimit - 2) / 4;
+        if (steps == 0) {
+            // At the lowest geometry budgets even two pointed caps would exceed the limit.
+            Vertex end = new Vertex(origin.x() + dx * length, origin.y(), origin.z() + dz * length);
+            Vertex a = segmentLimit == 3 ? origin : side(origin, dx, dz, -radius);
+            Vertex b = segmentLimit == 3 ? origin : side(origin, dx, dz, radius);
+            Vertex c = side(end, dx, dz, radius), d = side(end, dx, dz, -radius);
+            builder.addQuad(a, b, c, d);
+            builder.addLoop(segmentLimit == 3 ? List.of(a, c, d) : List.of(a, b, c, d));
+            return;
         }
-        builder.addFan(polygon);
-        builder.addLoop(polygon);
+        Vertex[] outline = new Vertex[4 * steps + 2];
+        double span = length + 2 * radius;
+        Vertex left = null, right = null;
+        double previous = 0;
+        for (int i = 0; i <= steps * 2 + 1; i++) {
+            boolean far = i > steps;
+            double angle = (far ? i - steps - 1 : i - steps) * (Math.PI / 2) / steps;
+            double forward = (far ? length : 0) + Math.sin(angle) * radius;
+            double width = i == 0 || i == steps * 2 + 1 ? 0 : Math.cos(angle) * radius;
+            Vertex center = new Vertex(origin.x() + forward * dx, origin.y(), origin.z() + forward * dz);
+            Vertex nextLeft = side(center, dx, dz, -width);
+            Vertex nextRight = side(center, dx, dz, width);
+            // Keep the perimeter contiguous so alternating dashes cover both sides.
+            outline[i] = nextLeft;
+            if (width > 0) outline[outline.length - i] = nextRight;
+            double fraction = (forward + radius) / span;
+            if (i > 0) {
+                builder.fills.add(new Quad(left, right, nextRight, nextLeft, previous, fraction));
+            }
+            left = nextLeft;
+            right = nextRight;
+            previous = fraction;
+        }
+        builder.addLoop(List.of(outline));
+    }
+
+    private static Vertex side(Vertex center, double dx, double dz, double offset) {
+        return new Vertex(center.x() + dz * offset, center.y(), center.z() - dx * offset);
     }
 
     private static void appendCircle(
@@ -122,7 +154,7 @@ public final class ClientIndicatorGeometry {
         List<Vertex> inner = ring(snapshot.anchor(), innerRadius, segments);
         for (int index = 0; index < segments; index++) {
             int next = (index + 1) % segments;
-            builder.addQuad(outer.get(index), outer.get(next), inner.get(next), inner.get(index));
+            builder.addQuad(inner.get(next), inner.get(index), outer.get(index), outer.get(next));
         }
         builder.addLoop(outer);
         builder.addLoop(inner);
@@ -153,17 +185,18 @@ public final class ClientIndicatorGeometry {
             var to = points.get(1);
             double dx = to.x() - from.x(), dz = to.z() - from.z(), length = Math.hypot(dx, dz);
             if (length > 0) {
-                List<Vertex> polygon = new ArrayList<>(segmentLimit);
-                for (int i = 0; i < segmentLimit; i++) {
-                    double angle = Math.PI * 2 * i / segmentLimit;
-                    var center = Math.sin(angle) >= 0 ? to : from;
-                    double forward = Math.sin(angle) * halfWidth, right = Math.cos(angle) * halfWidth;
-                    polygon.add(new Vertex(center.x() + (dx * forward - dz * right) / length, to.y(),
-                            center.z() + (dz * forward + dx * right) / length));
-                }
-                builder.addFan(polygon); builder.addLoop(polygon); builder.addAccent(flat(vertex(from), to.y()), vertex(to));
+                Vertex start = flat(vertex(from), to.y());
+                appendCapsule(builder, start, dx / length, dz / length, length, halfWidth, segmentLimit);
+                builder.addAccent(start, vertex(to));
                 return;
             }
+        }
+        // Traverse the sampled path at constant ground speed even when segments have unequal lengths.
+        double total = 0, travelled = 0;
+        for (int i = 1; i < points.size(); i++) {
+            var a = points.get(i - 1);
+            var b = points.get(i);
+            total += Math.hypot(b.x() - a.x(), b.z() - a.z());
         }
         for (int index = 0; index + 1 < points.size(); index++) {
             IndicatorSnapshotPacket.Point from = points.get(index);
@@ -180,13 +213,14 @@ public final class ClientIndicatorGeometry {
             Vertex fromRight = new Vertex(from.x() - offsetX, from.y(), from.z() - offsetZ);
             Vertex toRight = new Vertex(to.x() - offsetX, to.y(), to.z() - offsetZ);
             Vertex toLeft = new Vertex(to.x() + offsetX, to.y(), to.z() + offsetZ);
-            builder.addQuad(fromLeft, fromRight, toRight, toLeft);
+            builder.fills.add(new Quad(fromLeft, fromRight, toRight, toLeft, travelled / total, (travelled + length) / total));
+            travelled += length;
             builder.addLoop(List.of(fromLeft, fromRight, toRight, toLeft));
             builder.addAccent(vertex(from), vertex(to));
         }
     }
 
-        private static void appendRectangle(
+    private static void appendRectangle(
             MeshBuilder builder,
             IndicatorSnapshotPacket snapshot
         ) {
@@ -199,9 +233,9 @@ public final class ClientIndicatorGeometry {
             localPoint(snapshot, halfWidth, length),
             localPoint(snapshot, -halfWidth, length)
         );
-        builder.addFan(polygon);
+        builder.addQuad(polygon.get(0), polygon.get(1), polygon.get(2), polygon.get(3));
         builder.addLoop(polygon);
-        }
+    }
 
     private static List<IndicatorSnapshotPacket.Point> sampledPathPoints(
             List<IndicatorSnapshotPacket.Point> points,
@@ -271,12 +305,31 @@ public final class ClientIndicatorGeometry {
     }
 
     public record Vertex(double x, double y, double z) {
+        public Vertex towards(Vertex to, double t) {
+            if (t >= 1) return to;
+            if (t <= 0) return this;
+            return new Vertex(x + (to.x - x) * t, y + (to.y - y) * t, z + (to.z - z) * t);
+        }
     }
 
-    public record Quad(Vertex first, Vertex second, Vertex third, Vertex fourth) {
+    /** The first/second edge grows toward fourth/third over the specified fraction of the warning. */
+    public record Quad(Vertex first, Vertex second, Vertex third, Vertex fourth, double start, double end) {
+        public Quad(Vertex first, Vertex second, Vertex third, Vertex fourth) {
+            this(first, second, third, fourth, 0, 1);
+        }
+
+        public double fraction(double progress) {
+            if (progress >= end) return 1;
+            if (progress <= start) return 0;
+            return (progress - start) / (end - start);
+        }
     }
 
     public record Line(Vertex from, Vertex to) {
+        double length() {
+            double dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        }
     }
 
     public record Mesh(List<Quad> fills, List<Line> borders, List<Line> accents) {
@@ -300,7 +353,7 @@ public final class ClientIndicatorGeometry {
             for (int index = 0; index < polygon.size(); index++) {
                 Vertex current = polygon.get(index);
                 Vertex next = polygon.get((index + 1) % polygon.size());
-                addQuad(center, current, next, next);
+                addQuad(center, center, current, next);
             }
         }
 

@@ -12,15 +12,18 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class EquipmentConfigValues {
     private final WeaponValues blade;
     private final WeaponValues greatsword;
-    private final Supplier<Double> needleRotCapacity;
+    private final Supplier<Double> chopDamageRatio, chopRadius, vortexDamage, vortexRadius;
+    private final Supplier<Integer> chopIntervalTicks, cleaverCooldownTicks, vortexSlowTicks, vortexCooldownTicks;
+    private final Supplier<Double> needleRotCapacity, needleHolyResistance;
     private final Supplier<Double> bladeAttackSpeed;
     private final Supplier<Integer> comboHits, comboDuration, gravityCooldown, gravitySlowLevel, gravitySlowDuration;
     private final java.util.List<Supplier<Double>> comboBonuses;
     private final Supplier<Double> helmCapacity, helmRotReduction, greatswordStagger, gravityChance, gravityRadius,
-        gravityDamage, circletHolyResistance, circletHolyDamage;
+        gravityDamage, circletHolyResistanceBonus, circletHolyDamage;
     private final Supplier<Integer> runeActiveLimit;
     private final Supplier<Double> runeHealthBonus, runeDamageBonus, runeRallyRatio, runeTameHealth;
-    private final Supplier<Integer> runeRallyWindow;
+    private final Supplier<Double> runeRallyPerSecondFlat, runeRallyPerSecondHealthRatio;
+    private final Supplier<Integer> runeRallyWindow, runeRallyInterval;
     private final Supplier<Boolean> runeTaming;
 
     EquipmentConfigValues(
@@ -30,14 +33,32 @@ public final class EquipmentConfigValues {
         builder.comment("Equipment balance. Restart the game/server after editing; server values are sent to clients.")
             .push("equipment");
         builder.push("weapons");
-        blade = new WeaponValues(builder, "consecrated_prosthetic_blade", defaults.blade());
-        greatsword = new WeaponValues(builder, "young_lion_greatsword", defaults.greatsword());
+        builder.push("consecrated_prosthetic_blade");
+        blade = new WeaponValues(builder, defaults.blade());
         builder.pop();
+        builder.push("young_lion_greatsword");
+        greatsword = new WeaponValues(builder, defaults.greatsword());
+        builder.pop();
+        var skills = defaults.putrescence();
+        builder.push("vortex_of_putrescence");
+        vortexDamage = builder.worldRestart().defineInRange("vortex_damage", skills.vortexDamage(), 0, 1_000_000);
+        vortexRadius = builder.worldRestart().defineInRange("vortex_radius", skills.vortexRadius(), 2, 12);
+        vortexSlowTicks = builder.worldRestart().defineInRange("vortex_slow_ticks", skills.vortexSlowTicks(), 0, 12000);
+        vortexCooldownTicks = builder.worldRestart().defineInRange("vortex_cooldown_ticks", skills.vortexCooldownTicks(), 1, 12000);
+        builder.pop(2);
         builder.comment("Bonuses apply only in functional Curios slots. Set a bonus to 0 to disable it.")
             .push("curios");
+        builder.push("putrescence_cleaver");
+        chopDamageRatio = builder.worldRestart().defineInRange("chop_damage_ratio", skills.chopDamageRatio(), 0, 10);
+        chopRadius = builder.worldRestart().defineInRange("chop_radius", skills.chopRadius(), 1, 12);
+        chopIntervalTicks = builder.worldRestart().defineInRange("chop_interval_ticks", skills.chopIntervalTicks(), 1, 40);
+        cleaverCooldownTicks = builder.worldRestart().defineInRange("cleaver_cooldown_ticks", skills.cleaverCooldownTicks(), 1, 12000);
+        builder.pop();
         builder.push("golden_needle");
         needleRotCapacity = builder.comment("Flat addition to scarlet rot capacity (base player capacity: 100).")
             .worldRestart().defineInRange("rot_capacity_bonus", defaults.needleRotCapacity(), 0.0, 1_000_000.0);
+        needleHolyResistance = builder.worldRestart().defineInRange("holy_resistance_bonus",
+            defaults.needleHolyResistance(), 0.0, 1_000_000.0);
         builder.pop();
         builder.push("consecrated_prosthetic_blade");
         bladeAttackSpeed = builder.comment("Attack speed ratio: 0.10 means +10%.")
@@ -63,7 +84,8 @@ public final class EquipmentConfigValues {
         gravitySlowDuration = builder.worldRestart().defineInRange("gravity_wave_slow_ticks", 40, 1, 12000);
         builder.pop();
         builder.push("circlet_of_fading_light");
-        circletHolyResistance = builder.worldRestart().defineInRange("holy_damage_reduction", .5, 0, 1);
+        circletHolyResistanceBonus = builder.worldRestart().defineInRange("holy_resistance_bonus",
+            defaults.accessories().circletHolyResistanceBonus(), 0.0, 1_000_000.0);
         circletHolyDamage = builder.worldRestart().defineInRange("holy_damage_ratio", .05, 0, 10);
         builder.pop(2);
         builder.push("great_runes");
@@ -72,20 +94,27 @@ public final class EquipmentConfigValues {
         runeDamageBonus = builder.worldRestart().defineInRange("radahn_damage_bonus", .15, 0, 10);
         runeRallyWindow = builder.worldRestart().defineInRange("rally_window_ticks", 80, 1, 1200);
         runeRallyRatio = builder.worldRestart().defineInRange("rally_heal_ratio", .5, 0, 10);
+        runeRallyInterval = builder.worldRestart().defineInRange("rally_interval_ticks", 5, 0, 1200);
+        runeRallyPerSecondFlat = builder.worldRestart().defineInRange("rally_per_second_flat", 5.0, 0, 1_000_000);
+        runeRallyPerSecondHealthRatio = builder.worldRestart().defineInRange("rally_per_second_max_health_ratio", .25, 0, 10);
         runeTameHealth = builder.worldRestart().defineInRange("tame_health", 1.0, 1, 1024);
         runeTaming = builder.worldRestart().define("taming_enabled", true);
         builder.pop(2);
     }
 
     public EquipmentSettings snapshot() {
-        return new EquipmentSettings(blade.snapshot(), greatsword.snapshot(), needleRotCapacity.get(),
+        return new EquipmentSettings(blade.snapshot(), greatsword.snapshot(),
+            new EquipmentSettings.Putrescence(chopDamageRatio.get(), chopRadius.get(), chopIntervalTicks.get(), cleaverCooldownTicks.get(),
+                vortexDamage.get(), vortexRadius.get(), vortexSlowTicks.get(), vortexCooldownTicks.get()),
+            needleRotCapacity.get(), needleHolyResistance.get(),
             new com.tonywww.elder_bosses.item.AccessorySettings(bladeAttackSpeed.get(), comboHits.get(), comboDuration.get(),
                 comboBonuses.stream().map(Supplier::get).toList(), helmCapacity.get(), helmRotReduction.get(),
                 greatswordStagger.get(), gravityChance.get(), gravityCooldown.get(), gravityRadius.get(), gravityDamage.get(),
-                gravitySlowLevel.get(), gravitySlowDuration.get(), circletHolyResistance.get(), circletHolyDamage.get()),
+                gravitySlowLevel.get(), gravitySlowDuration.get(), circletHolyResistanceBonus.get(), circletHolyDamage.get()),
             new com.tonywww.elder_bosses.item.GreatRuneSettings(
                 runeActiveLimit.get(), runeHealthBonus.get(), runeDamageBonus.get(), runeRallyWindow.get(),
-                runeRallyRatio.get(), runeTameHealth.get(), runeTaming.get()));
+                runeRallyRatio.get(), runeRallyInterval.get(), runeRallyPerSecondFlat.get(),
+                runeRallyPerSecondHealthRatio.get(), runeTameHealth.get(), runeTaming.get()));
     }
 
     private static final class WeaponValues {
@@ -94,10 +123,7 @@ public final class EquipmentConfigValues {
         private final Supplier<Integer> durability;
         private final Supplier<Integer> enchantability;
 
-        private WeaponValues(
-                LocalizedConfigBuilder builder,
-                String name, EquipmentSettings.Weapon defaults) {
-            builder.push(name);
+        private WeaponValues(LocalizedConfigBuilder builder, EquipmentSettings.Weapon defaults) {
             attackDamage = builder.comment("Total main-hand attack damage, including the player's base 1 damage. Decimals supported.")
                 .worldRestart().defineInRange("attack_damage", defaults.attackDamage(), 1.0, 1_000_000.0);
             attackSpeed = builder.comment("Total main-hand attack speed, including the player's base 4 speed.")
@@ -106,7 +132,6 @@ public final class EquipmentConfigValues {
                 .worldRestart().defineInRange("durability", defaults.durability(), 1, 1_000_000);
             enchantability = builder.comment("Enchanting-table quality. 0 disables enchanting-table offers.")
                 .worldRestart().defineInRange("enchantability", defaults.enchantability(), 0, 1000);
-            builder.pop();
         }
 
         private EquipmentSettings.Weapon snapshot() {

@@ -111,6 +111,16 @@ public record MaleniaSkillConfigSnapshot(
             requireNonNegativeFinite(waterfowlBuildup, "phaseTwoRot.waterfowlBuildup");
             requireNonNegativeFinite(kickBuildup, "phaseTwoRot.kickBuildup");
         }
+
+        public double basicBuildup(MaleniaActionId action) {
+            return switch (action) {
+                case SINGLE_SLASH, DOUBLE_SLASH, RAPID_SLASHES, RUNNING_SLASH, RETREAT_SLASH -> ordinarySwordBuildup;
+                case UPWARD_COMBO, THRUST, GRAB_IMPALE -> heavyThrustBuildup;
+                case WATERFOWL_DANCE -> waterfowlBuildup;
+                case KICK -> kickBuildup;
+                default -> 0.0;
+            };
+        }
     }
 
     public record SingleSlash(

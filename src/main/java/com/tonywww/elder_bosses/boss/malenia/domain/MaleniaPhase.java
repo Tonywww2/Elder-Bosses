@@ -20,6 +20,10 @@ public enum MaleniaPhase {
         return serializedName;
     }
 
+    public double scaleRotBuildup(double phaseTwoAmount) {
+        return this == PHASE_ONE ? phaseTwoAmount * 0.5 : phaseTwoAmount;
+    }
+
     public static MaleniaPhase fromId(int id) {
         return id == PHASE_TWO.id ? PHASE_TWO : PHASE_ONE;
     }

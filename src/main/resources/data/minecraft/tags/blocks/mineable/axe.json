@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "elder_bosses:haligtree_root"
+    "elder_bosses:haligtree_root",
+    "elder_bosses:deep_purple_bloom"
   ]
 }

@@ -88,7 +88,6 @@ public final class BossVictoryBannerCheck {
         Path resources = Path.of("src/main/resources");
         Path fontPath = Path.of("assets/elder_bosses/font/cinzel_regular.ttf");
         Font font = Font.createFont(Font.TRUETYPE_FONT, resources.resolve(fontPath).toFile());
-        require(font.canDisplayUpTo("GOD SLAIN DEMIGOD FELLED") == -1, "Missing victory glyphs");
         String digest = java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(Files.readAllBytes(resources.resolve(fontPath))));
         require(digest.equals("af0031129f27dc752e8629a80b793d27abea94027faa27cc660c3fc33f607a1f"),
@@ -111,6 +110,12 @@ public final class BossVictoryBannerCheck {
                     "Missing Radahn title");
             require(translations.get(Victory.DEMIGOD_FELLED.languageKey()).getAsString().equals("DEMIGOD FELLED"),
                     "Missing Malenia title");
+            require(translations.get(Victory.LEGEND_FELLED.languageKey()).getAsString().equals("LEGEND FELLED"),
+                    "Missing Putrescent Knight title");
+            for (Victory victory : Victory.values()) {
+                String title = translations.get(victory.languageKey()).getAsString();
+                require(font.canDisplayUpTo(title) == -1, "Missing victory glyphs for " + title);
+            }
         }
         for (String version : new String[] {"1.20.1-forge", "1.21.1-neoforge"}) {
             for (String asset : new String[] {fontPath.toString(), "assets/elder_bosses/font/victory.json",

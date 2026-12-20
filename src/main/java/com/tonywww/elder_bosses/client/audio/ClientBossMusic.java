@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.client.audio;
 
+import com.tonywww.elder_bosses.combat.mounted.MountedTrialEntity;
 import com.tonywww.elder_bosses.network.BossCombatSnapshotPacket;
 import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
 import com.tonywww.elder_bosses.platforms.registry.ModSoundEvents;
@@ -39,6 +40,15 @@ public final class ClientBossMusic {
 
     public static void emphasizeParry() { parryDuckTicks = 12; }
 
+    public static void observe(MountedTrialEntity knight) {
+        if (!knight.isAlive() || !knight.engaged()) {
+            STATE.remove(knight.getId());
+            return;
+        }
+        STATE.observe(knight.getId(), BossMusicState.KNIGHT, knight.ghostPhase() ? "phase_two" : "phase_one",
+                "active", true, knight.getHealth(), clock);
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) { clear(); return; }
@@ -70,10 +80,15 @@ public final class ClientBossMusic {
         if (playing == null || owner != encounter.entityId() || phase != encounter.phase()) {
             if (clock < retryAt) return;
             retire(mc, settings.fadeTicks());
-            boolean malenia = encounter.boss().equals("elder_bosses:malenia");
-            SoundEvent event = malenia
-                    ? encounter.phase() == 2 ? ModSoundEvents.MALENIA_MUSIC_PHASE_TWO.get() : ModSoundEvents.MALENIA_MUSIC_PHASE_ONE.get()
-                    : encounter.phase() == 2 ? ModSoundEvents.CONSORT_MUSIC_PHASE_TWO.get() : ModSoundEvents.CONSORT_MUSIC_PHASE_ONE.get();
+            boolean second = encounter.phase() == 2;
+            SoundEvent event = switch (encounter.boss()) {
+                case BossMusicState.KNIGHT -> (second ? ModSoundEvents.KNIGHT_MUSIC_PHASE_TWO
+                        : ModSoundEvents.KNIGHT_MUSIC_PHASE_ONE).get();
+                case "elder_bosses:malenia" -> (second ? ModSoundEvents.MALENIA_MUSIC_PHASE_TWO
+                        : ModSoundEvents.MALENIA_MUSIC_PHASE_ONE).get();
+                default -> (second ? ModSoundEvents.CONSORT_MUSIC_PHASE_TWO
+                        : ModSoundEvents.CONSORT_MUSIC_PHASE_ONE).get();
+            };
             if (mc.getSoundManager().getSoundEvent(event.getLocation()) == null) { retryAt = clock + 100; return; }
             playing = new Loop(event, (float) settings.volume(), settings.fadeTicks());
             owner = encounter.entityId(); phase = encounter.phase(); startedAt = clock;

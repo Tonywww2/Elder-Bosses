@@ -10,8 +10,21 @@ attack_speed = 1.0
 durability = 2400
 enchantability = 15
 
+[equipment.weapons.vortex_of_putrescence]
+vortex_damage = 12.0
+vortex_radius = 6.0
+vortex_slow_ticks = 60
+vortex_cooldown_ticks = 200
+
+[equipment.curios.putrescence_cleaver]
+chop_damage_ratio = 0.75
+chop_radius = 3.5
+chop_interval_ticks = 5
+cleaver_cooldown_ticks = 240
+
 [equipment.curios.golden_needle]
 rot_capacity_bonus = 40.0
+holy_resistance_bonus = 30.0
 
 [equipment.curios.consecrated_prosthetic_blade]
 attack_speed_bonus = 0.1
@@ -36,6 +49,6 @@ gravity_wave_slow_level = 2
 gravity_wave_slow_ticks = 40
 
 [equipment.curios.circlet_of_fading_light]
-holy_damage_reduction = 0.5
+holy_resistance_bonus = 60.0
 holy_damage_ratio = 0.05
 

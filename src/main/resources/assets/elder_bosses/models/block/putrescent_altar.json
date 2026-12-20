@@ -1,0 +1,8 @@
+{
+  "parent": "elder_bosses:block/consort_altar",
+  "textures": {
+    "particle": "elder_bosses:block/putrescent_altar_side",
+    "side": "elder_bosses:block/putrescent_altar_side",
+    "top": "elder_bosses:block/putrescent_altar_top"
+  }
+}

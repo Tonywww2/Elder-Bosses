@@ -3,13 +3,10 @@ let path = require("node:path");
 let {spawnSync} = require("node:child_process");
 let style = require("../../shared/surface_style.js");
 let root = path.resolve(__dirname, "../../..");
-let assets = path.join(root, "src/main/resources/assets/elder_bosses");
-let data = path.join(root, "src/main/resources/data");
 let output = path.join(root, "build/ai-previews/arena-custom-v6");
+let assets = path.join(output, "assets/elder_bosses");
+let data = path.join(output, "data");
 let writing = process.argv.includes("--write");
-if (writing && JSON.parse(fs.readFileSync(path.join(__dirname, "production_manifest.json"), "utf8")).revision === "promised_consort_arena_v10") {
-    throw new Error("Historical v6 exporter would overwrite v10 art. Use refine_materials.py --write for current textures.");
-}
 let checks = 0;
 function check(condition, message) { checks++; if (!condition) throw new Error(message); }
 function json(file) { return JSON.parse(fs.readFileSync(file, "utf8")); }
@@ -104,7 +101,8 @@ for(let name of ["root_relief_stone","pale_sediment","consort_altar"]) {
 let protectedNames=[...families,"weathered_divine_stone","root_relief_stone","pale_sediment","consort_altar"];
 for(let folder of ["blocks","block"]) {
     let file=path.join(data,"elder_bosses/tags",folder,"arena_protected.json");
-    let tag=json(file);tag.values=[...new Set([...tag.values,...protectedNames.map(name=>"elder_bosses:"+name)])];write(file,tag);
+    let tag=fs.existsSync(file)?json(file):{replace:false,values:[]};
+    tag.values=[...new Set([...tag.values,...protectedNames.map(name=>"elder_bosses:"+name)])];write(file,tag);
 }
 let report={revision:"custom_materials_v6",new_blocks:families,textures:textureReport,algorithm:"shared surface_style.sample and steppedPalette; native16x; fixed authoring seed",checks};
 if(writing) fs.writeFileSync(path.join(output,"resources.json"),JSON.stringify(report,null,2)+"\n");

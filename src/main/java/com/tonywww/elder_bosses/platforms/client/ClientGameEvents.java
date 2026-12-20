@@ -4,12 +4,18 @@ import com.tonywww.elder_bosses.ElderBosses;
 import com.tonywww.elder_bosses.client.state.ClientBossStateStore;
 import com.tonywww.elder_bosses.client.state.ClientIndicatorStateStore;
 import com.tonywww.elder_bosses.client.state.ClientRotStateStore;
+import com.tonywww.elder_bosses.client.vfx.ClientArenaExitWarning;
 import com.tonywww.elder_bosses.client.vfx.ClientBossVfxController;
 import com.tonywww.elder_bosses.client.audio.ClientBossMusic;
 import com.tonywww.elder_bosses.client.hud.ClientBossVictoryBanner;
+import com.tonywww.elder_bosses.client.hud.ElderBossesHudRenderer;
+import com.tonywww.elder_bosses.client.ClientMountedTrials;
+import com.tonywww.elder_bosses.client.PutrescenceEffects;
+import com.tonywww.elder_bosses.combat.mounted.MountedTrialEntity;
 //? if forge {
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.InputEvent;
@@ -19,6 +25,7 @@ import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 //?} else {
 /*import net.neoforged.api.distmarker.Dist;
@@ -27,7 +34,9 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -44,11 +53,23 @@ public final class ClientGameEvents {
     private ClientGameEvents() {
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
+        var knight = ClientMountedTrials.healthBarOwner(event.getBossEvent().getId());
+        if (knight != null) {
+            ElderBossesHudRenderer.renderKnightStagger(event.getGuiGraphics(), event.getX(), event.getY(),
+                    event.getIncrement(), knight.strain(), knight.staggerProtected());
+        }
+    }
+
     @SubscribeEvent
     //? if forge {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
+            ClientMountedTrials.tick();
+            PutrescenceEffects.tick();
             ClientBossMusic.tick();
+            ClientArenaExitWarning.tick();
             com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.tick();
             ClientBossVictoryBanner.tick();
             com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.lockLocalInput();
@@ -58,7 +79,10 @@ public final class ClientGameEvents {
     }
     //?} else {
     /*public static void onClientTick(ClientTickEvent.Post event) {
+        ClientMountedTrials.tick();
+        PutrescenceEffects.tick();
         ClientBossMusic.tick();
+        ClientArenaExitWarning.tick();
         com.tonywww.elder_bosses.client.vfx.ClientConsortArenaOutline.tick();
         ClientBossVictoryBanner.tick();
         com.tonywww.elder_bosses.client.render.ConsortGrabPlayerRenderer.lockLocalInput();
@@ -95,6 +119,7 @@ public final class ClientGameEvents {
     @SubscribeEvent
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) {
+            if (event.getEntity() instanceof MountedTrialEntity trial) ClientMountedTrials.track(trial);
             com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex.onEntityChanged(event.getEntity());
         }
     }
@@ -105,6 +130,7 @@ public final class ClientGameEvents {
             return;
         }
 
+        if (event.getEntity() instanceof MountedTrialEntity trial) ClientMountedTrials.untrack(trial);
         com.tonywww.elder_bosses.client.vfx.ClientShaderWorldPass.clear();
         com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex.onEntityChanged(event.getEntity());
         int entityId = event.getEntity().getId();
@@ -134,6 +160,8 @@ public final class ClientGameEvents {
         ClientBossMusic.clear();
         ClientIndicatorStateStore.onDimensionChanged();
         ClientRotStateStore.onDimensionChanged();
+        ClientMountedTrials.clear();
+        PutrescenceEffects.clear();
         ClientBossVfxController.clear();
         com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.clear();
         com.tonywww.elder_bosses.client.vfx.ClientConsortGravityDistortion.clear();
@@ -153,12 +181,15 @@ public final class ClientGameEvents {
         ClientBossMusic.clear();
         ClientIndicatorStateStore.onDisconnect();
         ClientRotStateStore.onDisconnect();
+        ClientMountedTrials.clear();
+        PutrescenceEffects.clear();
         ClientBossVfxController.clear();
         com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects.clear();
         com.tonywww.elder_bosses.client.vfx.ClientConsortGravityDistortion.clear();
     }
 
     private static void clearConsortTransientEffects() {
+        ClientArenaExitWarning.clear();
         com.tonywww.elder_bosses.client.vfx.ClientBossRenderIndex.clear();
         com.tonywww.elder_bosses.client.indicator.ClientIndicatorRenderer.clear();
         com.tonywww.elder_bosses.client.vfx.ClientConsortBladeTrails.clear();

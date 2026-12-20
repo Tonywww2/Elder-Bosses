@@ -4,6 +4,8 @@ import com.tonywww.elder_bosses.ElderBosses;
 import com.tonywww.elder_bosses.client.hud.ElderBossesHudRenderer;
 import com.tonywww.elder_bosses.client.hud.ClientBossVictoryBanner;
 import com.tonywww.elder_bosses.client.render.MaleniaRenderer;
+import com.tonywww.elder_bosses.client.render.mounted.MountedTrialRenderer;
+import com.tonywww.elder_bosses.client.render.mounted.TrialMountRenderer;
 import com.tonywww.elder_bosses.client.render.PromisedConsortCloneRenderer;
 import com.tonywww.elder_bosses.client.render.PromisedConsortRenderer;
 import com.tonywww.elder_bosses.client.vfx.ConsortEnergyShader;
@@ -53,6 +55,7 @@ public final class ClientModEvents {
     ) {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)resources -> {
                 com.tonywww.elder_bosses.client.render.CompactModelPoses.clear();
+                com.tonywww.elder_bosses.client.render.mounted.TrialMesh.clear();
                 com.tonywww.elder_bosses.client.vfx.MaleniaAeoniaModel.reload(resources);
         });
     }
@@ -96,6 +99,9 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerShaders(RegisterShadersEvent event) throws java.io.IOException {
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
+                PlatformResourceLocation.id("mounted_mire"), DefaultVertexFormat.POSITION_TEX_COLOR),
+                com.tonywww.elder_bosses.client.render.mounted.MireShader::install);
+        event.registerShader(new ShaderInstance(event.getResourceProvider(),
                 PlatformResourceLocation.id("great_rune_energy"), DefaultVertexFormat.POSITION_TEX_COLOR),
                 GreatRuneHaloRenderType::installEnergy);
         event.registerShader(new ShaderInstance(event.getResourceProvider(),
@@ -131,6 +137,8 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.MOUNTED_TRIAL.get(), MountedTrialRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRIAL_MOUNT.get(), TrialMountRenderer::new);
         event.registerEntityRenderer(ModEntities.MALENIA.get(), MaleniaRenderer::new);
         event.registerEntityRenderer(
                 ModEntities.PROMISED_CONSORT.get(),

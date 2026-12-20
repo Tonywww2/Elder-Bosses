@@ -20,7 +20,9 @@ public final class PlatformGreatRuneItem extends Item {
                     ? Component.translatable("tooltip.elder_bosses.great_rune.miquella", number(settings.tameHealth()))
                     : Component.translatable("tooltip.elder_bosses.great_rune.miquella.disabled");
             case "radahn" -> Component.translatable("tooltip.elder_bosses.great_rune.radahn", number(settings.radahnHealthBonus() * 100), number(settings.radahnDamageBonus() * 100));
-            default -> Component.translatable("tooltip.elder_bosses.great_rune.malenia", number(settings.rallyWindowTicks() / 20.0), number(settings.rallyRatio() * 100));
+            default -> Component.translatable("tooltip.elder_bosses.great_rune.malenia", number(settings.rallyWindowTicks() / 20.0),
+                    number(settings.rallyRatio() * 100), number(settings.rallyIntervalTicks() / 20.0),
+                    number(settings.rallyPerSecondFlat()), number(settings.rallyPerSecondHealthRatio() * 100));
         };
     }
     private static String number(double value) { return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString(); }

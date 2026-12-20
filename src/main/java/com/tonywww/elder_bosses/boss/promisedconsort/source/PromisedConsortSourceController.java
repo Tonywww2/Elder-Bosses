@@ -149,6 +149,12 @@ public final class PromisedConsortSourceController {
         cancel();entry=host.resolveEngineEntry(Objects.requireNonNull(next));started=false;host.beginApproachOrEngineGoal(entry);
     }
     public Optional<PromisedConsortSourceAi.Entry> entry() { return Optional.ofNullable(entry); }
+    /** The queued body segment and when tick() will start it, unless a new decision intervenes. */
+    public Optional<Integer> nextSegment() { return shootApproach!=null ? Optional.empty() : session.nextSegment(); }
+    public long continuationAt(long now) {
+        return session.continuationAt(now,shootCancellation
+                ? PromisedConsortSourceSession.Gate.NEW_ATTACK:PromisedConsortSourceSession.Gate.CONTINUATION_ATTACK);
+    }
     public void shoot(PromisedConsortSourceAi.Shoot decision) {
         var body=session.bodyActor();
         if(body.isPresent()) {

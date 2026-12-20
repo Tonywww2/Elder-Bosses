@@ -7,8 +7,11 @@ import hashlib
 import json
 import shutil
 from pathlib import Path
+import numpy as np
+from scipy.spatial.transform import Rotation
 from ornament_motion import add_ornament_motion, PREFIX as ORNAMENT_PREFIX
 from animation_literals import preserve_decimal_constants
+from bake_mesh_skin import B, interp, reduce
 ROOT=Path(__file__).resolve().parents[3]
 WORK=ROOT/'tools/malenia-source'
 REFERENCE=ROOT/'docs/assets/reference/elden_ring/malenia'
@@ -98,6 +101,34 @@ def adapt_phase_transition(animation):
             tracks[channel]=result
     animation['minecraft_presentation_adapter']=TRANSITION_ADAPTER
 
+def adapt_rapid_grip(animation):
+    """Keep the rigid hilt in the palm while preserving the authored blade rotation."""
+    bones={b['name']:b for b in read(WORK/'geo/malenia.geo.json')['minecraft:geometry'][0]['bones']}
+    hand,blade=bones['frame_114'],bones['frame_108']
+    assert hand['parent']==blade['parent']=='src_107_R_Forearm'
+    offset=np.subtract(hand['pivot'],blade['pivot'])
+
+    def rotation(angles):
+        return B@Rotation.from_euler('xyz',(angles+hand['rotation'])*[-1,-1,1],degrees=True).as_matrix()@B
+
+    # 3034 starts mid-combo, so calibrate all three variants from the closed grip
+    # at the start of 3030. Both pivots are expressed relative to the forearm.
+    reference=read(WORK/'animations/source_0003030.animation.json')
+    rest=next(iter(reference['animations'].values()))['bones']
+    def first(name,channel):
+        return interp(rest[name][channel],[0.],[0,0,0])[0]
+    grip=rotation(first('frame_114','rotation')).T@(
+        first('frame_108','position')-offset-first('frame_114','position'))
+
+    tracks=animation['bones']['frame_114']
+    knots=np.array(sorted({float(t) for c in ('rotation','position') for t in tracks[c]}))
+    angles=interp(tracks['rotation'],knots,[0,0,0])
+    # Subdivide fast wrist turns so linear position playback follows the arc.
+    steps=np.maximum(1,np.ceil(np.abs(np.diff(angles,axis=0)).sum(axis=1)/5).astype(int))
+    times=np.concatenate([np.linspace(a,b,n,endpoint=False) for a,b,n in zip(knots,knots[1:],steps)]+[knots[-1:]])
+    positions=offset+interp(tracks['position'],times,[0,0,0])+rotation(interp(tracks['rotation'],times,[0,0,0]))@grip
+    animation['bones']['frame_108']['position']=reduce(times,positions,.001)
+
 def runtime_animation(hid,rig,known_bones):
     source=20001 if hid==9000 else hid
     document=read(WORK/f'animations/source_{source:07d}.animation.json')
@@ -109,6 +140,7 @@ def runtime_animation(hid,rig,known_bones):
             tracks.setdefault(channel,{'0.00000000':neutral})
     if hid==20001:adapt_phase_transition(animation)
     if hid==9000:adapt_death(animation)
+    if [hid] in CHAINS['rapid_slashes']:adapt_rapid_grip(animation)
     add_ornament_motion(animation)
     result={'format_version':'1.8.0','animations':{f'animation.malenia.source_{hid:07d}':animation}}
     preserve_decimal_constants(result)

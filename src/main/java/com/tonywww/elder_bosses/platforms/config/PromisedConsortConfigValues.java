@@ -337,7 +337,7 @@ public final class PromisedConsortConfigValues {
         putBoolean("encounter.rejoin_after_boundary_exit", builder.bool("rejoin_after_boundary_exit", false));
         putBoolean("encounter.rejoin_after_dimension_change", builder.bool("rejoin_after_dimension_change", true));
         putNumber("encounter.disengage_radius", builder.number("disengage_radius", 72.0, 1.0, 2048.0));
-        putInteger("encounter.disengage_grace_ticks", builder.integer("disengage_grace_ticks", 100, 0, NetworkLimits.MAX_TICKS));
+        putInteger("encounter.disengage_grace_ticks", builder.integer("disengage_grace_ticks", 60, 0, NetworkLimits.MAX_TICKS));
         putString("encounter.disengage_behavior", builder.choice("disengage_behavior", "finish_action_then_freeze", "cancel_and_freeze", "finish_action_then_freeze", "continue"));
         putString("encounter.cooldown_resume_policy", builder.choice("cooldown_resume_policy", "clear", "freeze", "elapse", "clear"));
         putString("encounter.restart_policy", builder.choice("restart_policy", "resume", "resume", "reset_dormant", "remove"));

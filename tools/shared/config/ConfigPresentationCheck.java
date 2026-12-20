@@ -1,5 +1,16 @@
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.google.gson.GsonBuilder;
+import com.tonywww.elder_bosses.combat.damage.DamageFormula;
+import com.tonywww.elder_bosses.combat.mounted.MountedDamage;
+import com.tonywww.elder_bosses.combat.mounted.MountedPattern;
+import com.tonywww.elder_bosses.combat.mounted.MountedPattern.Move;
+import com.tonywww.elder_bosses.combat.mounted.MountedRanges;
+import com.tonywww.elder_bosses.combat.targeting.CreatureCombatMode;
+import com.tonywww.elder_bosses.item.EquipmentSettings;
+import com.tonywww.elder_bosses.network.NetworkLimits;
+import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
+import com.tonywww.elder_bosses.platforms.config.MountedBaseAttributes;
+import com.tonywww.elder_bosses.platforms.config.MountedTrialSettings;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -86,20 +97,179 @@ public final class ConfigPresentationCheck {
             throw new AssertionError("Valid current timing edits were lost");
         System.out.println("Fixed component timing validation and encounter snapshot passed: "+timings.size()+" lists.");
     }
+    private static void checkMountedTrial(Object spec,List<Map<String,Object>> rows) throws Exception {
+        var values=ElderBossesCommonConfig.VALUES;
+        var attacks=new java.util.EnumMap<MountedDamage,DamageFormula>(MountedDamage.class);
+        for(var attack:MountedDamage.values()) attacks.put(attack,attack.defaults());
+        attacks.put(MountedDamage.RUSH_THROW,new DamageFormula(2,0.82));
+        attacks.put(MountedDamage.STOMP,new DamageFormula(2,0.83));
+        attacks.put(MountedDamage.PUNISH,new DamageFormula(3,1.05));
+        var defaults=new MountedTrialSettings(CreatureCombatMode.DISABLED,0.1,60,true,0.16,50,80,0.65,1.0,0.30,300,480,
+                180,260,145,70,105,105,130,74,76,145,170,35,220,100,true,100,34,40,22,200,60,3,60,100,
+                MountedRanges.DEFAULTS,attacks);
+        if(!values.mountedTrial().equals(defaults)) throw new AssertionError("Mounted trial defaults before load");
+        String prefix="mounted_trial.";
+        var fields=rows.stream().filter(row->((String)row.get("path")).startsWith(prefix)).toList();
+        var dimensions=MountedRanges.Key.values();
+        int scalarFields=MountedTrialSettings.class.getRecordComponents().length-2;
+        if(fields.size()!=scalarFields+MountedBaseAttributes.class.getRecordComponents().length+dimensions.length+attacks.size()*2)
+            throw new AssertionError("Unexpected mounted trial setting count");
+        for(String locale:List.of("en_us","zh_cn")) {
+            var lang=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/lang/"+locale+".json"))).getAsJsonObject();
+            for(var field:fields) {
+                String key="config.elder_bosses."+field.get("path");
+                if(!key.equals(field.get("translation_key")) || !lang.has(key) || lang.get(key+".tooltip").getAsString().isBlank())
+                    throw new AssertionError("Missing "+locale+" trial translation for "+key);
+            }
+        }
+        for(String mode:List.of("disabled","retaliate","all_living"))
+            expectValidation(spec,prefix+"creature_combat_mode",mode,true);
+        expectValidation(spec,prefix+"creature_combat_mode","unknown",false);
+        var minimums=new LinkedHashMap<>(Map.of("disengage_grace_ticks",0,"stagger_duration_ticks",11,"stagger_immunity_ticks",1,
+                "frost_decay_delay_ticks",0,"frost_decay_interval_ticks",1,"frost_slow_ticks",1,"frost_immunity_ticks",1));
+        for(var move:List.of(Move.SPLIT,Move.PULSE,Move.RELAY,Move.UNDERTOW,Move.FAN,Move.SWEEP,Move.GLIDE,
+                Move.SPIT,Move.SLAM,Move.COUNTER,Move.HOOK,Move.BREAKOUT,Move.WHIRL,Move.ORBIT,Move.RUSH_THROW,Move.STOMP)) {
+            minimums.put(move.name().toLowerCase(java.util.Locale.ROOT)+"_cooldown_ticks",MountedPattern.duration(move));
+        }
+        for(var entry:minimums.entrySet()) {
+            expectValidation(spec,prefix+entry.getKey(),entry.getValue(),true);
+            expectValidation(spec,prefix+entry.getKey(),entry.getValue()-1,false);
+            expectValidation(spec,prefix+entry.getKey(),NetworkLimits.MAX_TICKS,true);
+            expectValidation(spec,prefix+entry.getKey(),NetworkLimits.MAX_TICKS+1,false);
+        }
+        expectValidation(spec,prefix+"frost_enabled",false,true);
+        expectValidation(spec,prefix+"frost_enabled","invalid",false);
+        var frost=Map.of("frost_threshold",135,"pulse_frost",0,"undertow_frost",55,"fan_frost",15,
+                "frost_decay_per_interval",12);
+        for(String key:frost.keySet()) {
+            int minimum=key.equals("frost_threshold")?1:0;
+            expectValidation(spec,prefix+key,minimum,true);
+            expectValidation(spec,prefix+key,minimum-1,false);
+            expectValidation(spec,prefix+key,10_000,true);
+            expectValidation(spec,prefix+key,10_001,false);
+        }
+        for(String key:List.of("stagger_capacity_ratio","phase_health_ratio")) {
+            expectValidation(spec,prefix+key,0.0,false);
+            expectValidation(spec,prefix+key,1.01,false);
+        }
+        expectValidation(spec,prefix+"damage_multiplier",-0.1,false);
+        for(double chance:List.of(-0.01,0.0,1.0,1.01)) expectValidation(spec,prefix+"magic_chance",chance,chance>=0 && chance<=1);
+        for(var attack:MountedDamage.values()) {
+            String path=prefix+"damage."+attack.key()+".";
+            for(var limit:Map.of("flat",1_000_000.0,"attack_ratio",10.0).entrySet()) {
+                expectValidation(spec,path+limit.getKey(),-0.01,false);
+                expectValidation(spec,path+limit.getKey(),0.0,true);
+                expectValidation(spec,path+limit.getKey(),limit.getValue(),true);
+                expectValidation(spec,path+limit.getKey(),limit.getValue()+0.01,false);
+            }
+        }
+        expectValidation(spec,prefix+"creature_target_weight",1.1,false);
+        var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        var base=new MountedBaseAttributes(1100,18,0.62,128,0.85,12,5);
+        if(!MountedBaseAttributes.read(config).equals(base)) throw new AssertionError("Missing mounted attribute defaults");
+        spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
+        if(!MountedBaseAttributes.read(config).equals(base)) throw new AssertionError("Mounted attribute defaults differ from registration");
+        loadMemoryConfig(spec,config);
+        if(!values.mountedTrial().equals(defaults)) throw new AssertionError("Mounted trial registered defaults");
+        record Attribute(String key,double min,double max,double changed) {}
+        for(var attr:List.of(new Attribute("base_health",1,1_000_000,1700.5),new Attribute("attack_damage",0,2048,25.0),
+                new Attribute("movement_speed",0,4,0.42),new Attribute("follow_range",1,2048,85),
+                new Attribute("knockback_resistance",0,1,0.75),new Attribute("armor",0,30,14),
+                new Attribute("armor_toughness",0,20,7))) {
+            String path=prefix+"attributes."+attr.key();
+            expectValidation(spec,path,attr.min(),true);
+            expectValidation(spec,path,attr.min()-0.01,false);
+            expectValidation(spec,path,attr.max(),true);
+            expectValidation(spec,path,attr.max()+0.01,false);
+            config.set(path,attr.changed());
+        }
+        if(!MountedBaseAttributes.read(config).equals(new MountedBaseAttributes(1700.5,25,0.42,85,0.75,14,7)))
+            throw new AssertionError("Configured registration attributes lost");
+        var hitboxes=MountedRanges.read(k->k.min()+(k.max()-k.min())*(k.ordinal()+1.0)/(dimensions.length+1.0));
+        for(var key:dimensions) {
+            String path=prefix+"hitboxes."+key.key();
+            expectValidation(spec,path,key.min(),true);
+            expectValidation(spec,path,key.min()-0.01,false);
+            expectValidation(spec,path,key.max(),true);
+            expectValidation(spec,path,key.max()+0.01,false);
+            config.set(path,hitboxes.get(key));
+        }
+        config.set(prefix+"creature_combat_mode","retaliate");
+        config.set(prefix+"creature_target_weight",0.5);
+        config.set(prefix+"unload_resets_fight",false);
+        config.set(prefix+"stagger_capacity_ratio",0.25);
+        config.set(prefix+"phase_health_ratio",0.4);
+        config.set(prefix+"damage_multiplier",0.0);
+        config.set(prefix+"magic_chance",0.8);
+        for(var attack:MountedDamage.values()) {
+            var custom=new DamageFormula(attack.ordinal()+0.5,attack.ordinal()*0.1);
+            String path=prefix+"damage."+attack.key()+".";
+            config.set(path+"flat",custom.flat());
+            config.set(path+"attack_ratio",custom.attackRatio());
+            attacks.put(attack,custom);
+        }
+        config.set(prefix+"frost_enabled",false);
+        for(var entry:frost.entrySet()) config.set(prefix+entry.getKey(),entry.getValue());
+        for(var entry:minimums.entrySet()) config.set(prefix+entry.getKey(),entry.getValue());
+        spec.getClass().getMethod("afterReload").invoke(spec);
+        var edited=new MountedTrialSettings(CreatureCombatMode.RETALIATE,0.5,0,false,0.25,11,1,0.4,0.0,0.8,136,150,94,
+                124,84,36,50,42,53,32,36,48,87,20,70,48,false,135,0,55,15,0,1,12,1,1,hitboxes,attacks);
+        var current=values.mountedTrial();
+        if(!current.equals(edited)) throw new AssertionError("Mounted trial settings lost on reload");
+        for(var key:dimensions) {
+            if(current.hitboxes().get(key)!=hitboxes.get(key) || defaults.hitboxes().get(key)!=key.defaultValue())
+                throw new AssertionError("Incorrect mounted hitbox snapshot for "+key);
+        }
+        var opener=current.hitboxes().strike(Move.CRUSH,0);
+        var slam=current.hitboxes().strike(Move.CRUSH,18);
+        if(opener==null || !opener.sector() || opener.start()!=14 || opener.end()!=18 || opener.segment()!=0
+                || opener.radius()!=hitboxes.get(MountedRanges.Key.SWEEP_RADIUS)
+                || opener.halfAngle()!=Math.toRadians(hitboxes.get(MountedRanges.Key.SWEEP_HALF_ANGLE))
+                || slam==null || !slam.line() || slam.start()!=32 || slam.end()!=36 || slam.segment()!=1
+                || slam.radius()!=hitboxes.get(MountedRanges.Key.CRUSH_RADIUS)
+                || slam.reach()!=hitboxes.get(MountedRanges.Key.CRUSH_REACH)
+                || current.hitboxes().strike(Move.CRUSH,36)!=null)
+            throw new AssertionError("Incorrect delayed crush warning windows or configured hitboxes");
+        if(opener.damage()!=MountedDamage.CRUSH || slam.damage()!=MountedDamage.CRUSH
+                || opener.damage().segmentShare(opener.segment())!=0.4 || slam.damage().segmentShare(slam.segment())!=0.6)
+            throw new AssertionError("Delayed crush must split its damage formula between both hits");
+        for(var attack:MountedDamage.values()) {
+            if(!current.damage(attack).equals(attacks.get(attack)) || !defaults.damage(attack).equals(attack.defaults()))
+                throw new AssertionError("Incorrect damage snapshot for "+attack);
+        }
+        System.out.println("Mounted trial registration attributes, "+dimensions.length+" hitbox settings, damage, translations, limits and in-memory reload passed.");
+    }
     private static void checkCreatureCombat(Object spec,List<Map<String,Object>> rows) throws Exception {
         String malenia="malenia.targeting.creature_combat_mode";
         String consort="promised_consort.targeting.creature_combat_mode";
         var modes=List.of("disabled","retaliate","all_living");
-        for(String key:List.of(malenia,consort)) {
+        for(String key:List.of(malenia,consort,"mounted_trial.creature_combat_mode")) {
             var row=rows.stream().filter(r->key.equals(r.get("path"))).findFirst().orElseThrow();
             if(!"disabled".equals(row.get("default"))) throw new AssertionError("Creature combat must be opt-in: "+key);
             for(String mode:modes) expectValidation(spec,key,mode,true);
             for(Object invalid:List.of(true,1,"unknown")) expectValidation(spec,key,invalid,false);
         }
+        String maleniaGrace="malenia.arena.leash_grace_ticks";
+        String consortGrace="promised_consort.encounter.disengage_grace_ticks";
+        String mountedGrace="mounted_trial.disengage_grace_ticks";
+        for(String key:List.of(maleniaGrace,consortGrace,mountedGrace)) {
+            var row=rows.stream().filter(r->key.equals(r.get("path"))).findFirst().orElseThrow();
+            if(!Integer.valueOf(60).equals(row.get("default"))) throw new AssertionError("Expected 60 ticks: "+key);
+            expectValidation(spec,key,0,true);
+            expectValidation(spec,key,-1,false);
+            expectValidation(spec,key,NetworkLimits.MAX_TICKS,true);
+            expectValidation(spec,key,NetworkLimits.MAX_TICKS+1,false);
+        }
         var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
         spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
         loadMemoryConfig(spec,config);
         var values=com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig.VALUES;
+        config.set(maleniaGrace,0);
+        config.set(consortGrace,20);
+        config.set(mountedGrace,40);
+        spec.getClass().getMethod("afterReload").invoke(spec);
+        if(values.maleniaArena().leashGraceTicks()!=0 || values.promisedConsortCombatSnapshot().encounter().disengageGraceTicks()!=20
+                || values.mountedTrial().disengageGraceTicks()!=40) throw new AssertionError("Disengagement timers must reload independently");
         for(String first:modes) for(String second:modes) {
             boolean roster=!first.equals("retaliate");
             config.set(malenia,first);
@@ -111,7 +281,7 @@ public final class ConfigPresentationCheck {
             if(!a.name().equalsIgnoreCase(first) || !b.targeting().creatureCombatMode().name().equalsIgnoreCase(second)
                     || b.encounter().rosterEnabled()!=roster) throw new AssertionError("Creature modes must reload independently");
         }
-        System.out.println("Creature combat defaults, validation, independent modes and roster reload passed.");
+        System.out.println("Creature combat defaults, validation, independent disengagement timers, modes and roster reload passed.");
     }
     private static void checkMeteorInvulnerability(Object spec,List<Map<String,Object>> rows) throws Exception {
         String path="promised_consort.meteor.invulnerable";
@@ -278,6 +448,10 @@ public final class ConfigPresentationCheck {
         Object spec=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("SPEC").get(null);
         var rows=new ArrayList<Map<String,Object>>();collect((UnmodifiableConfig)invoke(spec,"getSpec"),"",rows);
         Files.writeString(Path.of(args[1]),new GsonBuilder().setPrettyPrinting().create().toJson(rows)+"\n",StandardCharsets.UTF_8);
+        if(args[0].equals("--check-mounted-trial")) {
+            checkMountedTrial(spec,rows);
+            return;
+        }
         if(args[0].equals("--check-creature-combat")) {
             checkCreatureCombat(spec,rows);
             return;
@@ -410,36 +584,73 @@ public final class ConfigPresentationCheck {
                 expectValidation(spec,"boss_music.volume",invalid,false);
             Object musicValues=Class.forName("com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig").getField("VALUES").get(null);
             var equipment=(com.tonywww.elder_bosses.item.EquipmentSettings)invoke(invoke(musicValues,"equipment"),"snapshot");
+            if(!equipment.putrescence().equals(EquipmentSettings.DEFAULT.putrescence()))
+                throw new AssertionError("Putrescence defaults did not reach equipment settings");
             if(!equipment.accessories().equals(com.tonywww.elder_bosses.item.AccessorySettings.DEFAULT))
                 throw new AssertionError("Current accessory defaults did not reach equipment settings");
-            var accessoryEdits=new LinkedHashMap<String,Object>();
+            var equipmentEdits=new LinkedHashMap<String,Object>();
+            String needleHoly="equipment.curios.golden_needle.holy_resistance_bonus";
+            String circletHoly="equipment.curios.circlet_of_fading_light.holy_resistance_bonus";
+            if(equipment.needleHolyResistance()!=30.0) throw new AssertionError("Golden needle holy resistance default");
+            if(equipment.accessories().circletHolyResistanceBonus()!=60.0) throw new AssertionError("Circlet holy resistance default");
+            for(String bonus:List.of(needleHoly,circletHoly)) {
+                expectValidation(spec,bonus,-0.01,false);
+                expectValidation(spec,bonus,0.0,true);
+                expectValidation(spec,bonus,1_000_000.0,true);
+                expectValidation(spec,bonus,1_000_001.0,false);
+            }
+            equipmentEdits.put(needleHoly,42.5);
+            String cleaverPrefix="equipment.curios.putrescence_cleaver.";
+            String vortexPrefix="equipment.weapons.vortex_of_putrescence.";
+            equipmentEdits.put(cleaverPrefix+"chop_damage_ratio",.8);
+            equipmentEdits.put(cleaverPrefix+"chop_radius",4.25);
+            equipmentEdits.put(cleaverPrefix+"chop_interval_ticks",7);
+            equipmentEdits.put(cleaverPrefix+"cleaver_cooldown_ticks",140);
+            equipmentEdits.put(vortexPrefix+"vortex_damage",15.0);
+            equipmentEdits.put(vortexPrefix+"vortex_radius",9.5);
+            equipmentEdits.put(vortexPrefix+"vortex_slow_ticks",0);
+            equipmentEdits.put(vortexPrefix+"vortex_cooldown_ticks",160);
+            expectValidation(spec,cleaverPrefix+"chop_damage_ratio",0.0,true);
+            expectValidation(spec,cleaverPrefix+"chop_damage_ratio",10.01,false);
+            expectValidation(spec,cleaverPrefix+"chop_radius",.99,false);
+            expectValidation(spec,cleaverPrefix+"chop_radius",12.01,false);
+            expectValidation(spec,cleaverPrefix+"chop_interval_ticks",0,false);
+            expectValidation(spec,cleaverPrefix+"chop_interval_ticks",41,false);
+            expectValidation(spec,cleaverPrefix+"cleaver_cooldown_ticks",0,false);
+            expectValidation(spec,vortexPrefix+"vortex_radius",1.99,false);
+            expectValidation(spec,vortexPrefix+"vortex_radius",12.01,false);
+            expectValidation(spec,vortexPrefix+"vortex_slow_ticks",0,true);
             String bladePrefix="equipment.curios.consecrated_prosthetic_blade.";
-            accessoryEdits.put(bladePrefix+"attack_speed_bonus",.25);
-            accessoryEdits.put(bladePrefix+"combo_hits_per_stack",3);
-            accessoryEdits.put(bladePrefix+"combo_duration_ticks",70);
-            for(int i=1;i<=4;i++) accessoryEdits.put(bladePrefix+"combo_damage_bonus_level_"+i,.1*i);
-            accessoryEdits.put("equipment.curios.unalloyed_winged_helm.rot_capacity_bonus",60.0);
-            accessoryEdits.put("equipment.curios.unalloyed_winged_helm.rot_damage_reduction",.7);
+            equipmentEdits.put(bladePrefix+"attack_speed_bonus",.25);
+            equipmentEdits.put(bladePrefix+"combo_hits_per_stack",3);
+            equipmentEdits.put(bladePrefix+"combo_duration_ticks",70);
+            for(int i=1;i<=4;i++) equipmentEdits.put(bladePrefix+"combo_damage_bonus_level_"+i,.1*i);
+            equipmentEdits.put("equipment.curios.unalloyed_winged_helm.rot_capacity_bonus",60.0);
+            equipmentEdits.put("equipment.curios.unalloyed_winged_helm.rot_damage_reduction",.7);
             String swordPrefix="equipment.curios.young_lion_greatsword.";
-            accessoryEdits.put(swordPrefix+"stagger_damage_bonus",.3);
-            accessoryEdits.put(swordPrefix+"gravity_wave_chance",.4);
-            accessoryEdits.put(swordPrefix+"gravity_wave_cooldown_ticks",160);
-            accessoryEdits.put(swordPrefix+"gravity_wave_radius",8.0);
-            accessoryEdits.put(swordPrefix+"gravity_wave_damage_ratio",1.5);
-            accessoryEdits.put(swordPrefix+"gravity_wave_slow_level",3);
-            accessoryEdits.put(swordPrefix+"gravity_wave_slow_ticks",60);
-            accessoryEdits.put("equipment.curios.circlet_of_fading_light.holy_damage_reduction",.6);
-            accessoryEdits.put("equipment.curios.circlet_of_fading_light.holy_damage_ratio",.1);
-            for(var edit:accessoryEdits.entrySet()) config.set(edit.getKey(),edit.getValue());
+            equipmentEdits.put(swordPrefix+"stagger_damage_bonus",.3);
+            equipmentEdits.put(swordPrefix+"gravity_wave_chance",.4);
+            equipmentEdits.put(swordPrefix+"gravity_wave_cooldown_ticks",160);
+            equipmentEdits.put(swordPrefix+"gravity_wave_radius",8.0);
+            equipmentEdits.put(swordPrefix+"gravity_wave_damage_ratio",1.5);
+            equipmentEdits.put(swordPrefix+"gravity_wave_slow_level",3);
+            equipmentEdits.put(swordPrefix+"gravity_wave_slow_ticks",60);
+            equipmentEdits.put(circletHoly,105.5);
+            equipmentEdits.put("equipment.curios.circlet_of_fading_light.holy_damage_ratio",.1);
+            for(var edit:equipmentEdits.entrySet()) config.set(edit.getKey(),edit.getValue());
             spec.getClass().getMethod("afterReload").invoke(spec);
-            var accessoryValues=(UnmodifiableConfig)invoke(spec,"getValues");
-            for(String path:accessoryEdits.keySet()) invoke(accessoryValues.getRaw(path),"clearCache");
-            var accessories=((com.tonywww.elder_bosses.item.EquipmentSettings)invoke(invoke(musicValues,"equipment"),"snapshot")).accessories();
+            var equipmentValues=(UnmodifiableConfig)invoke(spec,"getValues");
+            for(String path:equipmentEdits.keySet()) invoke(equipmentValues.getRaw(path),"clearCache");
+            var editedEquipment=(EquipmentSettings)invoke(invoke(musicValues,"equipment"),"snapshot");
+            if(editedEquipment.needleHolyResistance()!=42.5 || editedEquipment.needleRotCapacity()!=equipment.needleRotCapacity())
+                throw new AssertionError("Golden needle bonuses must be independent");
+            if(!editedEquipment.putrescence().equals(new EquipmentSettings.Putrescence(.8,4.25,7,140,15.0,9.5,0,160)))
+                throw new AssertionError("Edited putrescence values did not reach equipment settings");
+            var accessories=editedEquipment.accessories();
             if(!accessories.equals(new com.tonywww.elder_bosses.item.AccessorySettings(.25,3,70,List.of(.1,.2,.1*3,.4),
-                    60,.7,.3,.4,160,8,1.5,3,60,.6,.1))) throw new AssertionError("Edited accessory values did not reach settings");
+                    60,.7,.3,.4,160,8,1.5,3,60,105.5,.1))) throw new AssertionError("Edited accessory values did not reach settings");
             expectValidation(spec,bladePrefix+"combo_hits_per_stack",0,false);
             expectValidation(spec,swordPrefix+"gravity_wave_chance",1.01,false);
-            expectValidation(spec,"equipment.curios.circlet_of_fading_light.holy_damage_reduction",-0.01,false);
             for(String removed:List.of(swordPrefix+"attack_damage_bonus",swordPrefix+"knockback_resistance_bonus",
                     "equipment.curios.circlet_of_fading_light.armor_bonus","equipment.curios.circlet_of_fading_light.luck_bonus"))
                 if(((UnmodifiableConfig)invoke(spec,"getSpec")).getRaw(removed)!=null) throw new AssertionError("Replaced accessory field remains: "+removed);
@@ -452,16 +663,23 @@ public final class ConfigPresentationCheck {
             config.set("equipment.great_runes.radahn_damage_bonus",.2);
             config.set("equipment.great_runes.rally_window_ticks",100);
             config.set("equipment.great_runes.rally_heal_ratio",.75);
+            expectValidation(spec,"equipment.great_runes.rally_interval_ticks",-1,false);
+            expectValidation(spec,"equipment.great_runes.rally_interval_ticks",0,true);
+            expectValidation(spec,"equipment.great_runes.rally_per_second_max_health_ratio",10.01,false);
+            config.set("equipment.great_runes.rally_interval_ticks",7);
+            config.set("equipment.great_runes.rally_per_second_flat",3.5);
+            config.set("equipment.great_runes.rally_per_second_max_health_ratio",.4);
             config.set("equipment.great_runes.tame_health",2.0);
             config.set("equipment.great_runes.taming_enabled",false);
             spec.getClass().getMethod("afterReload").invoke(spec);
             // Equipment requires restart: clear only these isolated check values to emulate startup.
             var registeredValues=(UnmodifiableConfig)invoke(spec,"getValues");
             for(String key:List.of("default_active_limit","radahn_health_bonus","radahn_damage_bonus",
-                    "rally_window_ticks","rally_heal_ratio","tame_health","taming_enabled"))
+                    "rally_window_ticks","rally_heal_ratio","rally_interval_ticks","rally_per_second_flat",
+                    "rally_per_second_max_health_ratio","tame_health","taming_enabled"))
                 invoke(registeredValues.getRaw("equipment.great_runes."+key),"clearCache");
             var editedRunes=((com.tonywww.elder_bosses.item.EquipmentSettings)invoke(invoke(musicValues,"equipment"),"snapshot")).greatRunes();
-            if(!editedRunes.equals(new com.tonywww.elder_bosses.item.GreatRuneSettings(2,.3,.2,100,.75,2,false))) throw new AssertionError("Edited great rune values did not reach equipment settings");
+            if(!editedRunes.equals(new com.tonywww.elder_bosses.item.GreatRuneSettings(2,.3,.2,100,.75,7,3.5,.4,2,false))) throw new AssertionError("Edited great rune values did not reach equipment settings");
             if(!invoke(invoke(musicValues,"bossMusic"),"volume").equals(1.0)) throw new AssertionError("Boss music must default to full volume");
             config.set("boss_music.volume",2.0);
             spec.getClass().getMethod("afterReload").invoke(spec);
@@ -494,8 +712,25 @@ public final class ConfigPresentationCheck {
             if(!invoke(invoke(combat,"meteor"),"repeatMode").equals("cooldown_forced")) throw new AssertionError("Meteor must default to repeating after its cooldown");
             var original=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot)invoke(values,"promisedConsortSourceSnapshot");
             if(original.number("hit_detection.segment_immunity_ticks")!=10 || !original.flag("entries.act14.invulnerable")) throw new AssertionError("Current contact and light defaults are missing");
-            if(original.transitionDurationTicks()!=140 || original.number("hit_detection.warning_lead_ticks")!=5)
+            if(original.transitionDurationTicks()!=140 || original.number("hit_detection.warning_lead_ticks")!=14)
                 throw new AssertionError("Shared cinematic duration and warning defaults are missing");
+            var rot=ElderBossesCommonConfig.VALUES.maleniaCombatSnapshot().scarletRot();
+            var frost=ElderBossesCommonConfig.VALUES.mountedTrial();
+            if(rot.decayDelayTicks()!=200 || rot.decayIntervalTicks()!=60 || rot.decayPerInterval()!=3
+                    || frost.frostDecayDelayTicks()!=200 || frost.frostDecayIntervalTicks()!=60 || frost.frostDecayPerInterval()!=3
+                    || original.number("bleed.decay_delay_ticks")!=200 || original.number("bleed.decay_interval_ticks")!=60
+                    || original.number("bleed.decay_per_interval")!=3)
+                throw new AssertionError("Rot, frost and bleed must share the 200/60/3 decay defaults");
+            String bleed="promised_consort.skills.bleed.";
+            for(var entry:Map.of("decay_delay_ticks",0,"decay_interval_ticks",1).entrySet()) {
+                String key=bleed+entry.getKey();
+                expectValidation(spec,key,entry.getValue(),true);
+                expectValidation(spec,key,entry.getValue()-1,false);
+                expectValidation(spec,key,NetworkLimits.MAX_TICKS,true);
+                expectValidation(spec,key,NetworkLimits.MAX_TICKS+1,false);
+            }
+            for(double amount:List.of(-.01,0.0,100_000.0,100_000.01))
+                expectValidation(spec,bleed+"decay_per_interval",amount,amount>=0 && amount<=100_000);
             for(var row:rows) {
                 String path=(String)row.get("path");
                 if(!path.startsWith("promised_consort.")) continue;
@@ -513,8 +748,14 @@ public final class ConfigPresentationCheck {
             config.set("promised_consort.skills.range_percent",150.0);
             config.set("promised_consort.skills.hit_detection.warning_lead_ticks",12.0);
             config.set("promised_consort.phase_transition.duration_ticks",280);
+            config.set(bleed+"decay_delay_ticks",17);
+            config.set(bleed+"decay_interval_ticks",9);
+            config.set(bleed+"decay_per_interval",4.5);
             spec.getClass().getMethod("afterReload").invoke(spec);
             var changed=(com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot)invoke(values,"promisedConsortSourceSnapshot");
+            if(changed.number("bleed.decay_delay_ticks")!=17 || changed.number("bleed.decay_interval_ticks")!=9
+                    || changed.number("bleed.decay_per_interval")!=4.5)
+                throw new AssertionError("Custom bleed decay timing and fractional amount were lost on reload");
             if(changed.number("hit_detection.segment_immunity_ticks")!=24 || changed.flag("entries.act14.invulnerable") || changed.rangeFactor()!=1.5) throw new AssertionError("Edited current fields did not reach the encounter snapshot");
             if(changed.transitionDurationTicks()!=280 || changed.number("hit_detection.warning_lead_ticks")!=12
                     || !invoke(invoke(invoke(values,"promisedConsortCombatSnapshot"),"phaseTransition"),"durationTicks").equals(280))
@@ -526,7 +767,7 @@ public final class ConfigPresentationCheck {
                     "promised_consort.skills.ground_areas.a3024_e0.angle","promised_consort.skills.ground_areas.a3024_e0.length"))
                 if(rows.stream().anyMatch(row->path.equals(row.get("path")))) throw new AssertionError("Authored skill geometry/motion must not be editable: "+path);
             if(original.number("hit_detection.segment_immunity_ticks")!=10 || !original.flag("entries.act14.invulnerable")
-                    || original.transitionDurationTicks()!=140 || original.number("hit_detection.warning_lead_ticks")!=5)
+                    || original.transitionDurationTicks()!=140 || original.number("hit_detection.warning_lead_ticks")!=14)
                 throw new AssertionError("Reload changed an existing frozen snapshot");
             checkComponentTimings(spec,rows);
         }

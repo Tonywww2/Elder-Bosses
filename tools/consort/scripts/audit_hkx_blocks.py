@@ -13,7 +13,7 @@ import hashlib
 import numpy as np
 from scipy.spatial.transform import Rotation
 import convert_source_bank as converter
-from bake_mesh_skin import Source, bake, interp, read, write
+from bake_mesh_skin import Source, bake, fit_wrist_guards, interp, read, write
 from animation_literals import preserve_decimal_constants
 from paths import ROOT, WORK, RUNTIME_RIG, ANIMATIONS, DATA
 
@@ -186,6 +186,7 @@ def audit_bank(label, work, rig_path, outputs, digits, visible, repair, report):
             if not after['passed']:raise ValueError(f'{label}/{aid}: repaired native mismatch {after}')
             core=copy.deepcopy(fresh['bones'])
             error,count=bake_waist(fresh,source,controls)
+            fit_wrist_guards(fresh,aid)
             document={'format_version':'1.8.0','animations':{f'animation.promised_consort.source_{aid:06d}':fresh}}
             preserve_decimal_constants(document);write(output,document)
             new_info['output_sha256']=sha(output)

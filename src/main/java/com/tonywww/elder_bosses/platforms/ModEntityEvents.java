@@ -1,9 +1,11 @@
 package com.tonywww.elder_bosses.platforms;
 
 import com.tonywww.elder_bosses.boss.malenia.MaleniaEntity;
+import com.tonywww.elder_bosses.combat.mounted.MountedTrialEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortCombatConfigSnapshot;
 import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
+import com.tonywww.elder_bosses.platforms.config.MountedBaseAttributes;
 import com.tonywww.elder_bosses.platforms.registry.ModAttributes;
 import com.tonywww.elder_bosses.platforms.registry.ModEntities;
 import net.minecraft.world.entity.EntityType;
@@ -21,7 +23,9 @@ public final class ModEntityEvents {
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
-        // COMMON config is not loaded yet. Each boss applies its loaded values
+        event.put(ModEntities.MOUNTED_TRIAL.get(),
+                MountedTrialEntity.createAttributes(MountedBaseAttributes.forRegistration()).build());
+        // COMMON config is not loaded yet. Malenia and the consort apply their loaded values
         // at construction, encounter capture and NBT restoration.
         event.put(ModEntities.MALENIA.get(), MaleniaEntity.createAttributes(
                 ElderBossesCommonConfig.MaleniaGeneralValues.defaults()).build());
@@ -42,9 +46,15 @@ public final class ModEntityEvents {
             if (!event.has(entityType, ModAttributes.SCARLET_ROT_CAPACITY.get())) {
                 event.add(entityType, ModAttributes.SCARLET_ROT_CAPACITY.get());
             }
+            if (!event.has(entityType, ModAttributes.HOLY_RESISTANCE.get())) {
+                event.add(entityType, ModAttributes.HOLY_RESISTANCE.get());
+            }
             //?} else {
             /*if (!event.has(entityType, ModAttributes.SCARLET_ROT_CAPACITY)) {
                 event.add(entityType, ModAttributes.SCARLET_ROT_CAPACITY);
+            }
+            if (!event.has(entityType, ModAttributes.HOLY_RESISTANCE)) {
+                event.add(entityType, ModAttributes.HOLY_RESISTANCE);
             }
             *///?}
         }

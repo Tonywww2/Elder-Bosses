@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 ASSETS = ROOT / 'src/main/resources/assets/elder_bosses'
 SOURCE = HERE / 'pixel_sprites.json'
-HANDHELD = {'consecrated_prosthetic_blade', 'young_lion_greatsword'}
+HANDHELD = {'consecrated_prosthetic_blade', 'young_lion_greatsword', 'vortex_of_putrescence'}
 
 
 def sha(path):
@@ -48,14 +48,13 @@ def read_sprites():
         name = item['id']
         assert name not in sprites, f'Duplicate item: {name}'
         rows = item['rows']
-        assert len(rows) == 14, f'{name}: expected 14 interior rows'
+        assert len(rows) == 16, f'{name}: expected 16 rows'
         for y, row in enumerate(rows):
-            assert len(row) == 14, f'{name}: row {y} has {len(row)} texels, expected 14: {row}'
+            assert len(row) == 16, f'{name}: row {y} has {len(row)} texels, expected 16: {row}'
         palette = {'.': (0, 0, 0, 0)}
         for key, color in source['palettes'][item['palette']].items():
             palette[key] = (*bytes.fromhex(color.removeprefix('#')), 255)
-        grid = ['.' * 16, *('.' + row + '.' for row in rows), '.' * 16]
-        pixels = [palette[key] for row in grid for key in row]
+        pixels = [palette[key] for row in rows for key in row]
         sprites[name] = (item, pixels)
     return source, sprites
 
@@ -80,11 +79,12 @@ FONT = {
 }
 LABELS = ['GOLD NEEDLE', 'ROT REMEMBRANCE', 'MALENIA BLADE', 'WINGED HELM', 'AEONIA CORE',
           'HALIGTREE ROOT', 'GOD AND LORD', 'RADAHN SWORD', 'LIGHT CIRCLET', 'GATE FRAGMENT',
-          'RUNE FRAGMENT', 'GREAT RUNE ARC', 'MIQUELLA RUNE', 'RADAHN RUNE', 'MALENIA RUNE']
+          'RUNE FRAGMENT', 'GREAT RUNE ARC', 'MIQUELLA RUNE', 'RADAHN RUNE', 'MALENIA RUNE',
+          'REMEMBRANCE OF PUTRESCENCE', 'CONGEALED PUTRESCENCE', 'PUTRESCENCE CLEAVER', 'VORTEX OF PUTRESCENCE']
 
 
 def preview(sprites, light=False):
-    width, height = 5 * 176, 3 * 208 + 40
+    width, height = 5 * 176, ((len(sprites) + 4) // 5) * 208 + 40
     background = (239, 234, 222, 255) if light else (22, 29, 39, 255)
     card = (255, 251, 239, 255) if light else (33, 43, 55, 255)
     ink = (76, 64, 49, 255) if light else (232, 210, 164, 255)
@@ -128,8 +128,8 @@ def build():
                         'size': [16, 16], 'palette_colors': len(set(pixels) - {(0, 0, 0, 0)}), 'sha256': sha(path)})
     write_json(HERE / 'manifest.json', {'revision': source['revision'], 'generator': 'manual texel grids',
                'source': relative(SOURCE), 'source_sha256': sha(SOURCE), 'size': [16, 16],
-               'processing': 'One authored character per texel on a 16x16 canvas; transparent border only; no source image, resize, quantization, smoothing or automated silhouette edits',
-               'scope': 'All 15 standalone item textures; block items retain their existing 3D block models.',
+               'processing': 'One authored character per texel on a 16x16 canvas including negative space. No image input, resizing, smoothing or automated silhouette edits.',
+               'scope': f'All {len(sprites)} standalone item textures. Block items retain their existing 3D block models.',
                'outputs': outputs, 'review': 'Native and enlarged dark/light contact sheets; no in-game test requested.'})
     preview(sprites)
     preview(sprites, light=True)
@@ -176,7 +176,11 @@ def validate():
         assert sha(path) == item['sha256']
         assert 4 <= item['palette_colors'] <= 12, f'Unexpected palette: {name}'
         opaque = {(x, y) for y in range(16) for x in range(16) if pixels[y * 16 + x][3]}
-        assert len(opaque) >= 20 and all(0 < x < 15 and 0 < y < 15 for x, y in opaque), f'Empty/clipped item: {name}'
+        # Sword tips, narrow rune stems and wing tips can reach the boundary.
+        assert 20 <= len(opaque) < 256, f'Empty or solid item: {name}'
+        for edge in (0, 15):
+            assert sum(x == edge for x, y in opaque) <= 4, f'Clipped side: {name}'
+            assert sum(y == edge for x, y in opaque) <= 4, f'Clipped end: {name}'
         assert all(any((x + dx, y + dy) in opaque for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx, dy) != (0, 0)) for x, y in opaque), f'Isolated texel: {name}'
         model = json.loads((ROOT / item['model']).read_text(encoding='utf-8'))
         assert model['textures']['layer0'] == 'elder_bosses:item/' + name

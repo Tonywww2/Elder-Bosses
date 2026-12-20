@@ -4,8 +4,10 @@ import com.tonywww.elder_bosses.client.state.ClientBossStateStore;
 import com.tonywww.elder_bosses.client.hud.ClientBossVictoryBanner;
 import com.tonywww.elder_bosses.client.state.ClientIndicatorStateStore;
 import com.tonywww.elder_bosses.client.state.ClientRotStateStore;
+import com.tonywww.elder_bosses.client.vfx.ClientArenaExitWarning;
 import com.tonywww.elder_bosses.client.vfx.ClientBossVfxController;
 import com.tonywww.elder_bosses.boss.malenia.domain.MaleniaCombatState;
+import com.tonywww.elder_bosses.network.ArenaExitWarningPacket;
 import com.tonywww.elder_bosses.network.IndicatorSnapshotPacket;
 import com.tonywww.elder_bosses.network.BossCombatSnapshotPacket;
 import com.tonywww.elder_bosses.network.MaleniaCombatSnapshotPacket;
@@ -23,8 +25,19 @@ public final class ClientNetworkHandlers {
                 ClientNetworkHandlers::handle,
                 ClientNetworkHandlers::handle,
                 ClientBossVictoryBanner::receive,
-                com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects::observe
+                com.tonywww.elder_bosses.client.vfx.ClientMaleniaSkillEffects::observe,
+                com.tonywww.elder_bosses.client.PutrescenceEffects::receive,
+                ClientNetworkHandlers::handle
         );
+    }
+
+    private static void handle(ArenaExitWarningPacket packet) {
+        if (packet.remainingTicks() == 0) {
+            ClientArenaExitWarning.hide(packet.boss());
+        } else {
+            ClientArenaExitWarning.show(packet.boss(), packet.center(), packet.radius(),
+                    packet.minY(), packet.maxY(), packet.remainingTicks());
+        }
     }
 
     private static void handle(MaleniaCombatSnapshotPacket packet) {

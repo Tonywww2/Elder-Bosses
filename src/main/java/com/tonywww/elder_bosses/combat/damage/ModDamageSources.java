@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 public final class ModDamageSources {
     public static final ResourceKey<DamageType> CURIO_HOLY = ResourceKey.create(Registries.DAMAGE_TYPE, PlatformResourceLocation.id("curio_holy"));
     public static final ResourceKey<DamageType> CURIO_GRAVITY = ResourceKey.create(Registries.DAMAGE_TYPE, PlatformResourceLocation.id("curio_gravity"));
+    public static final ResourceKey<DamageType> CURIO_PUTRESCENCE = ResourceKey.create(Registries.DAMAGE_TYPE, PlatformResourceLocation.id("curio_putrescence"));
 
     public static DamageSource accessory(RegistryAccess registry, ResourceKey<DamageType> type, Entity attacker) {
         return source(registry, type, attacker, attacker);

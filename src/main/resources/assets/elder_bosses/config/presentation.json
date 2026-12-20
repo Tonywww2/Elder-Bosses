@@ -24,11 +24,23 @@
       "zh_help": "",
       "en_help": ""
     },
+    "equipment.weapons.vortex_of_putrescence": {
+      "zh_name": "融泥漩涡",
+      "en_name": "Vortex of Putrescence",
+      "zh_help": "调整灵火的伤害、范围、缓慢时间和施法冷却。",
+      "en_help": "Adjust ghostflame damage, range, Slowness duration and cooldown."
+    },
     "equipment.curios": {
       "zh_name": "Curios功能槽加成",
       "en_name": "Functional Curios slot bonuses",
       "zh_help": "",
       "en_help": ""
+    },
+    "equipment.curios.putrescence_cleaver": {
+      "zh_name": "融泥大柴刀",
+      "en_name": "Putrescence Cleaver",
+      "zh_help": "调整跳劈暴击触发的三次追加斩击。",
+      "en_help": "Adjust the three extra slashes triggered by a falling critical hit."
     },
     "equipment.curios.golden_needle": {
       "zh_name": "金针",
@@ -123,6 +135,12 @@
     "malenia.targeting": {
       "zh_name": "锁定与远程判断",
       "en_name": "Targeting and ranged detection",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "malenia.arena": {
+      "zh_name": "竞技场与位置",
+      "en_name": "Arena and positioning",
       "zh_help": "",
       "en_help": ""
     },
@@ -2225,6 +2243,198 @@
       "en_name": "Debug output",
       "zh_help": "",
       "en_help": ""
+    },
+    "mounted_trial": {
+      "zh_name": "融泥骑士",
+      "en_name": "Putrescent Knight",
+      "zh_help": "石棺大洞与骑战试炼共用。基础属性需要重启，战斗设置支持服务端重载。",
+      "en_help": "Shared by the Stone Coffin Fissure and mounted trials. Base attributes require a restart. Combat settings support server reloads."
+    },
+    "mounted_trial.attributes": {
+      "zh_name": "基础属性 · 重启生效",
+      "en_name": "Base attributes · Restart required",
+      "zh_help": "仅在注册实体时读取，重启游戏或服务器后对新生成的骑士生效。",
+      "en_help": "Read at entity registration. Restart the game or server to apply changes to newly spawned knights."
+    },
+    "mounted_trial.hitboxes": {
+      "zh_name": "技能命中范围",
+      "en_name": "Skill hitboxes",
+      "zh_help": "调整骑士及坐骑的技能命中范围，服务端重载配置后生效。",
+      "en_help": "Adjust hitboxes for the knight and steed after a server config reload."
+    },
+    "mounted_trial.damage": {
+      "zh_name": "分段伤害",
+      "en_name": "Damage per strike",
+      "zh_help": "固定值加攻击力乘系数，最后乘总伤害倍率。",
+      "en_help": "Add flat damage to scaled attack damage, then apply the overall damage multiplier."
+    },
+    "mounted_trial.damage.sweep": {
+      "zh_name": "鞍侧横扫",
+      "en_name": "Mounted sweep",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.backswing": {
+      "zh_name": "反扫",
+      "en_name": "Backswing",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.chase": {
+      "zh_name": "追斩",
+      "en_name": "Pursuit slash",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.slam": {
+      "zh_name": "立马重劈",
+      "en_name": "Rearing slam",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.crush": {
+      "zh_name": "延迟重砸",
+      "en_name": "Delayed crush",
+      "zh_help": "整招伤害由起手横扫和后续重砸按 40% 和 60% 分摊。",
+      "en_help": "The opening sweep deals 40% of the total damage and the finishing slam deals 60%."
+    },
+    "mounted_trial.damage.counter": {
+      "zh_name": "短反侧扫",
+      "en_name": "Short counter",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.wide_counter": {
+      "zh_name": "大幅反侧扫",
+      "en_name": "Wide counter",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.glide": {
+      "zh_name": "贴地掠斩",
+      "en_name": "Gliding slash",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.cutback": {
+      "zh_name": "回切",
+      "en_name": "Cutback",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.hook": {
+      "zh_name": "追身钩斩",
+      "en_name": "Hook slash",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.spit": {
+      "zh_name": "马首喷泥",
+      "en_name": "Steed's mud spray",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.breakout": {
+      "zh_name": "双切突围",
+      "en_name": "Breakout slash",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.reentry": {
+      "zh_name": "回身切入",
+      "en_name": "Reentry slash",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.whirl_first": {
+      "zh_name": "盘身三斩 · 首斩",
+      "en_name": "Whirl · First slash",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.whirl_second": {
+      "zh_name": "盘身三斩 · 次斩",
+      "en_name": "Whirl · Second slash",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.whirl_finish": {
+      "zh_name": "盘身三斩 · 终斩",
+      "en_name": "Whirl · Final slash",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.split_impact": {
+      "zh_name": "人马分袭 · 跃砸",
+      "en_name": "Split charge · Landing",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.roll": {
+      "zh_name": "人马分袭 · 翻滚",
+      "en_name": "Split charge · Roll",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.charge": {
+      "zh_name": "人马分袭 · 马匹冲锋",
+      "en_name": "Split charge · Steed rush",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.finish": {
+      "zh_name": "人马分袭 · 收尾横扫",
+      "en_name": "Split charge · Final sweep",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.pulse": {
+      "zh_name": "脉冲波",
+      "en_name": "Pulse wave",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.undertow": {
+      "zh_name": "融泥漩",
+      "en_name": "Vortex of Putrescence",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.fan": {
+      "zh_name": "裂扇",
+      "en_name": "Split fan",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.outbound": {
+      "zh_name": "回旋掷刀 · 去程",
+      "en_name": "Cleaver throw · Outbound",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.returning": {
+      "zh_name": "回旋掷刀 · 返程",
+      "en_name": "Cleaver throw · Return",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.rush_throw": {
+      "zh_name": "突进掷刀",
+      "en_name": "Rushing cleaver throw",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.stomp": {
+      "zh_name": "落蹄震泥",
+      "en_name": "Hoof stomp",
+      "zh_help": "",
+      "en_help": ""
+    },
+    "mounted_trial.damage.punish": {
+      "zh_name": "追击砸地",
+      "en_name": "Pursuit slam",
+      "zh_help": "",
+      "en_help": ""
     }
   },
   "values": {
@@ -2284,12 +2494,75 @@
       "en_help": "Enchanting-table quality; 0 disables enchanting-table offers for this weapon.",
       "default": 15
     },
+    "equipment.weapons.vortex_of_putrescence.vortex_damage": {
+      "zh_name": "灵火伤害",
+      "en_name": "Ghostflame damage",
+      "zh_help": "每次施法对同一目标只造成一次魔法伤害。",
+      "en_help": "Magic damage dealt once per target per cast.",
+      "default": 12.0
+    },
+    "equipment.weapons.vortex_of_putrescence.vortex_radius": {
+      "zh_name": "漩涡半径 · 格",
+      "en_name": "Vortex radius · blocks",
+      "zh_help": "灵火从施法位置向外扩散的最大半径。",
+      "en_help": "Maximum distance ghostflame spreads from the casting point.",
+      "default": 6.0
+    },
+    "equipment.weapons.vortex_of_putrescence.vortex_slow_ticks": {
+      "zh_name": "缓慢时间 · tick",
+      "en_name": "Slowness duration · ticks",
+      "zh_help": "命中后施加缓慢II的持续时间，设为0可关闭。",
+      "en_help": "Duration of Slowness II on hit, with 0 disabling the effect.",
+      "default": 60
+    },
+    "equipment.weapons.vortex_of_putrescence.vortex_cooldown_ticks": {
+      "zh_name": "施法冷却 · tick",
+      "en_name": "Spell cooldown · ticks",
+      "zh_help": "施放融泥漩涡后再次施法需要等待的时间。",
+      "en_help": "Time to wait before casting Vortex of Putrescence again.",
+      "default": 200
+    },
+    "equipment.curios.putrescence_cleaver.chop_damage_ratio": {
+      "zh_name": "单次斩击伤害倍率",
+      "en_name": "Damage multiplier per slash",
+      "zh_help": "每次斩击按跳劈暴击触发时的攻击力计算，设为 0 可关闭。",
+      "en_help": "Each slash uses attack damage at the time of the critical hit .",
+      "default": 0.75
+    },
+    "equipment.curios.putrescence_cleaver.chop_radius": {
+      "zh_name": "斩击半径 · 格",
+      "en_name": "Slash radius · blocks",
+      "zh_help": "每次斩击覆盖玩家前方 90 度扇形区域的半径，单位为格。",
+      "en_help": "Radius in blocks of the 90-degree arc in front of the player.",
+      "default": 3.5
+    },
+    "equipment.curios.putrescence_cleaver.chop_interval_ticks": {
+      "zh_name": "斩击间隔 · tick",
+      "en_name": "Time between slashes · ticks",
+      "zh_help": "相邻两次斩击之间的游戏刻数。",
+      "en_help": "Ticks between consecutive slashes.",
+      "default": 5
+    },
+    "equipment.curios.putrescence_cleaver.cleaver_cooldown_ticks": {
+      "zh_name": "融泥连斩冷却 · tick",
+      "en_name": "Putrescent Flurry cooldown · ticks",
+      "zh_help": "第三次斩击结束后到下次可触发的游戏刻数。",
+      "en_help": "Cooldown in ticks after the third slash.",
+      "default": 240
+    },
     "equipment.curios.golden_needle.rot_capacity_bonus": {
       "zh_name": "腐败容量加成",
       "en_name": "Rot capacity bonus",
       "zh_help": "玩家基础腐败容量为100；此值直接增加容量，0关闭加成。",
       "en_help": "Adds to the player's base scarlet rot capacity of 100; 0 disables the bonus.",
       "default": 40.0
+    },
+    "equipment.curios.golden_needle.holy_resistance_bonus": {
+      "zh_name": "圣属性抗性加成",
+      "en_name": "Holy resistance bonus",
+      "zh_help": "此饰品提供的圣属性抗性点数，总抗性为 x 点时所受圣属性伤害乘以 0.99^x。",
+      "en_help": "Holy resistance points from this curio, with incoming holy damage multiplied by 0.99^x for x total points.",
+      "default": 30.0
     },
     "equipment.curios.consecrated_prosthetic_blade.attack_speed_bonus": {
       "zh_name": "攻击速度加成",
@@ -2403,12 +2676,12 @@
       "en_help": "Slowness duration, at 20 ticks per second.",
       "default": 40
     },
-    "equipment.curios.circlet_of_fading_light.holy_damage_reduction": {
-      "zh_name": "圣属性伤害减免",
-      "en_name": "Holy damage reduction",
-      "zh_help": "减少圣属性标签伤害；0.50为50%，1为完全减免。",
-      "en_help": "Reduces Holy-tagged incoming damage; 0.50 means 50%, 1 means full resistance.",
-      "default": 0.5
+    "equipment.curios.circlet_of_fading_light.holy_resistance_bonus": {
+      "zh_name": "圣属性抗性加成",
+      "en_name": "Holy resistance bonus",
+      "zh_help": "此饰品提供的圣属性抗性点数，总抗性为 x 点时所受圣属性伤害乘以 0.99^x。",
+      "en_help": "Holy resistance points from this curio, with incoming holy damage multiplied by 0.99^x for x total points.",
+      "default": 60.0
     },
     "equipment.curios.circlet_of_fading_light.holy_damage_ratio": {
       "zh_name": "圣属性附伤比例",
@@ -2451,6 +2724,27 @@
       "zh_help": "实际造成的伤害乘此比例可转化为治疗，但不超过尚未恢复的虚血。",
       "en_help": "Dealt health damage times this ratio can be healed, capped by remaining rally damage.",
       "default": 0.5
+    },
+    "equipment.great_runes.rally_interval_ticks": {
+      "zh_name": "虚血转换间隔 · tick",
+      "en_name": "Rally conversion interval · ticks",
+      "zh_help": "虚血转化为治疗后需等待此时长才能再次转化，期间造成伤害不回血；0为不限制，5tick为0.25秒。",
+      "en_help": "After rally health converts into healing, the next conversion waits this long and hits in between heal nothing; 0 removes the pause.",
+      "default": 5
+    },
+    "equipment.great_runes.rally_per_second_flat": {
+      "zh_name": "每秒最大虚血转换值",
+      "en_name": "Rally healing per second",
+      "zh_help": "任意1秒即20tick内可由虚血转化为治疗的上限中的固定部分，与最大生命比例部分相加。",
+      "en_help": "Flat part of the healing rally health can provide within any one second, or 20 ticks, added to the max-health share.",
+      "default": 5.0
+    },
+    "equipment.great_runes.rally_per_second_max_health_ratio": {
+      "zh_name": "每秒最大虚血转换值",
+      "en_name": "Rally healing per second",
+      "zh_help": "每秒上限中按最大生命计算的部分，0.25表示最大生命的25%，两部分都为0时不再转化。",
+      "en_help": "Max-health share of the per-second limit; 0.25 is 25% of maximum health and both parts at 0 stop conversion.",
+      "default": 0.25
     },
     "equipment.great_runes.tame_health": {
       "zh_name": "驯服后保留生命",
@@ -2756,8 +3050,8 @@
     "malenia.targeting.creature_combat_mode": {
       "zh_name": "生物对战模式",
       "en_name": "Creature combat mode",
-      "zh_help": "disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。",
-      "en_help": "disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs",
+      "zh_help": "disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。",
+      "en_help": "disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.",
       "default": "disabled"
     },
     "malenia.targeting.creature_target_weight": {
@@ -2766,6 +3060,13 @@
       "zh_help": "生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。",
       "en_help": "Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority",
       "default": 0.1
+    },
+    "malenia.arena.leash_grace_ticks": {
+      "zh_name": "累计离场时限 · tick",
+      "en_name": "Cumulative time outside the arena · ticks",
+      "zh_help": "每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。",
+      "en_help": "Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.",
+      "default": 60
     },
     "malenia.stagger.damage_conversion_ratio": {
       "zh_name": "伤害转为架势累积的比例",
@@ -3209,25 +3510,25 @@
       "default": 1.0
     },
     "malenia.scarlet_rot.decay_delay_ticks": {
-      "zh_name": "架势衰减前的等待时间 · tick",
-      "en_name": "Decay delay ticks · ticks",
-      "zh_help": "",
-      "en_help": "",
-      "default": 120
+      "zh_name": "首次衰减前的等待时间 · tick",
+      "en_name": "Initial buildup decay delay · ticks",
+      "zh_help": "每次新增积累都会重新计时，等待结束时首次扣除积累值。",
+      "en_help": "Buildup decays once when the delay ends, and each new gain restarts the delay.",
+      "default": 200
     },
     "malenia.scarlet_rot.decay_interval_ticks": {
-      "zh_name": "衰减间隔 · tick",
-      "en_name": "Decay interval ticks · ticks",
-      "zh_help": "",
-      "en_help": "",
-      "default": 40
+      "zh_name": "积累值衰减间隔 · tick",
+      "en_name": "Buildup decay interval · ticks",
+      "zh_help": "首次衰减后，每隔这段时间再次扣除积累值。",
+      "en_help": "Time between buildup reductions after the first one.",
+      "default": 60
     },
     "malenia.scarlet_rot.decay_per_interval": {
       "zh_name": "每次衰减量",
-      "en_name": "Decay per interval",
-      "zh_help": "",
-      "en_help": "",
-      "default": 8.0
+      "en_name": "Buildup removed per interval",
+      "zh_help": "每次扣除的固定积累点数，支持小数，设为 0 关闭自然衰减。",
+      "en_help": "Enter a fixed number of points per reduction, including fractional values, or 0 to disable natural decay.",
+      "default": 3.0
     },
     "malenia.scarlet_rot.duration_ticks": {
       "zh_name": "持续时间 · tick",
@@ -3304,28 +3605,28 @@
       "en_name": "Ordinary sword buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 4.0
+      "default": 7.0
     },
     "malenia.phase_two_rot.heavy_thrust_buildup": {
       "zh_name": "重刺击腐败累积",
       "en_name": "Heavy thrust buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 8.0
+      "default": 12.0
     },
     "malenia.phase_two_rot.waterfowl_buildup": {
       "zh_name": "水鸟乱舞腐败累积",
       "en_name": "Waterfowl buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 5.0
+      "default": 7.0
     },
     "malenia.phase_two_rot.kick_buildup": {
       "zh_name": "踢击腐败累积",
       "en_name": "Kick buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 8.0
+      "default": 12.0
     },
     "malenia.selector.phase_one_idle_min_ticks": {
       "zh_name": "一阶段待机时间下限 · tick",
@@ -4712,21 +5013,21 @@
       "en_name": "Dive rot buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 15.0
+      "default": 22.0
     },
     "malenia.skills.scarlet_aeonia.explosion_rot_buildup": {
       "zh_name": "爆炸腐败累积量",
       "en_name": "Explosion rot buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 45.0
+      "default": 55.0
     },
     "malenia.skills.scarlet_aeonia.zone_rot_buildup": {
       "zh_name": "区域腐败累积量",
       "en_name": "Zone rot buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 12.0
+      "default": 16.0
     },
     "malenia.skills.scarlet_aeonia.zone_duration_ticks": {
       "zh_name": "区域持续时间 · tick",
@@ -4847,14 +5148,14 @@
       "en_name": "Blade rot buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 8.0
+      "default": 12.0
     },
     "malenia.skills.scarlet_plunge.burst_rot_buildup": {
       "zh_name": "突进腐败累积量",
       "en_name": "Burst rot buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 24.0
+      "default": 32.0
     },
     "malenia.skills.flying_slash.enabled": {
       "zh_name": "启用",
@@ -4962,8 +5263,8 @@
       "zh_help": "",
       "en_help": "",
       "default": [
-        6.0,
-        9.0
+        9.0,
+        14.0
       ]
     },
     "malenia.skills.scarlet_phantoms.enabled": {
@@ -5080,14 +5381,14 @@
       "en_name": "Phantom rot buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 8.0
+      "default": 12.0
     },
     "malenia.skills.scarlet_phantoms.dive_rot_buildup": {
       "zh_name": "下砸腐败累积量",
       "en_name": "Dive rot buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 12.0
+      "default": 18.0
     },
     "malenia.skills.scarlet_phantoms.hyper_armor": {
       "zh_name": "霸体",
@@ -5178,7 +5479,7 @@
       "en_name": "Rot buildup",
       "zh_help": "",
       "en_help": "",
-      "default": 10.0
+      "default": 15.0
     },
     "promised_consort.general.base_health": {
       "zh_name": "基础生命值",
@@ -5377,11 +5678,11 @@
       "default": 72.0
     },
     "promised_consort.encounter.disengage_grace_ticks": {
-      "zh_name": "脱战宽限时间 · tick",
-      "en_name": "Disengage grace ticks · ticks",
-      "zh_help": "",
-      "en_help": "",
-      "default": 100
+      "zh_name": "累计离场时限 · tick",
+      "en_name": "Cumulative time outside the arena · ticks",
+      "zh_help": "每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。",
+      "en_help": "Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.",
+      "default": 60
     },
     "promised_consort.encounter.disengage_behavior": {
       "zh_name": "脱战时动作处理",
@@ -5611,8 +5912,8 @@
     "promised_consort.targeting.creature_combat_mode": {
       "zh_name": "生物对战模式",
       "en_name": "Creature combat mode",
-      "zh_help": "disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。",
-      "en_help": "disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs",
+      "zh_help": "disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。",
+      "en_help": "disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.",
       "default": "disabled"
     },
     "promised_consort.targeting.attack_target_policy": {
@@ -6045,9 +6346,9 @@
     "promised_consort.skills.hit_detection.warning_lead_ticks": {
       "zh_name": "地面预警提前时间 · tick",
       "en_name": "Warning lead ticks · ticks",
-      "zh_help": "全部技能共用的预警提前量，默认5tick。",
-      "en_help": "Shared warning lead for all skills, default 5 ticks.",
-      "default": 5.0
+      "zh_help": "近战、分身和弹丸发射默认提前 14 tick 预警，最长不超过实际前摇。",
+      "en_help": "Melee attacks, phantoms and projectile launches give 14 ticks of warning by default, limited by the actual windup.",
+      "default": 14.0
     },
     "promised_consort.skills.entries.light_of_miquella.invulnerable": {
       "zh_name": "释放时无敌",
@@ -16864,12 +17165,26 @@
       "en_help": "",
       "default": 100.0
     },
-    "promised_consort.skills.bleed.decay_per_second": {
-      "zh_name": "每秒衰减量",
-      "en_name": "Decay per second",
-      "zh_help": "",
-      "en_help": "",
-      "default": 5.0
+    "promised_consort.skills.bleed.decay_delay_ticks": {
+      "zh_name": "首次衰减前的等待时间 · tick",
+      "en_name": "Initial buildup decay delay · ticks",
+      "zh_help": "每次新增积累都会重新计时，等待结束时首次扣除积累值。",
+      "en_help": "Buildup decays once when the delay ends, and each new gain restarts the delay.",
+      "default": 200
+    },
+    "promised_consort.skills.bleed.decay_interval_ticks": {
+      "zh_name": "积累值衰减间隔 · tick",
+      "en_name": "Buildup decay interval · ticks",
+      "zh_help": "首次衰减后，每隔这段时间再次扣除积累值。",
+      "en_help": "Time between buildup reductions after the first one.",
+      "default": 60
+    },
+    "promised_consort.skills.bleed.decay_per_interval": {
+      "zh_name": "每次衰减量",
+      "en_name": "Buildup removed per interval",
+      "zh_help": "每次扣除的固定积累点数，支持小数，设为 0 关闭自然衰减。",
+      "en_help": "Enter a fixed number of points per reduction, including fractional values, or 0 to disable natural decay.",
+      "default": 3.0
     },
     "promised_consort.skills.bleed.buildup_per_pulse": {
       "zh_name": "每次脉冲累积量",
@@ -16940,13 +17255,1048 @@
       "zh_help": "在聊天栏播报技能开始和结束。",
       "en_help": "Announce skill starts and endings in chat.",
       "default": false
+    },
+    "mounted_trial.attributes.base_health": {
+      "zh_name": "基础生命值",
+      "en_name": "Base health",
+      "zh_help": "骑士的基础最大生命值。",
+      "en_help": "The knight's base maximum health.",
+      "default": 1100.0
+    },
+    "mounted_trial.attributes.attack_damage": {
+      "zh_name": "攻击伤害",
+      "en_name": "Attack damage",
+      "zh_help": "分段伤害公式使用的基础攻击力。",
+      "en_help": "Base attack damage for the per-strike damage formulas.",
+      "default": 18.0
+    },
+    "mounted_trial.attributes.movement_speed": {
+      "zh_name": "移动速度",
+      "en_name": "Movement speed",
+      "zh_help": "控制常规追击速度，技能位移独立计算。",
+      "en_help": "Controls pursuit speed outside of skill movement.",
+      "default": 0.62
+    },
+    "mounted_trial.attributes.follow_range": {
+      "zh_name": "追踪距离 · 格",
+      "en_name": "Follow range · blocks",
+      "zh_help": "限制生物索敌距离，战斗场地边界独立计算。",
+      "en_help": "Limits creature targeting distance independently of the arena boundary.",
+      "default": 128.0
+    },
+    "mounted_trial.attributes.knockback_resistance": {
+      "zh_name": "击退抗性",
+      "en_name": "Knockback resistance",
+      "zh_help": "0 表示无击退抗性，1 表示完全抵抗普通击退。",
+      "en_help": "Ranges from no resistance at 0 to full resistance to ordinary knockback at 1.",
+      "default": 0.85
+    },
+    "mounted_trial.attributes.armor": {
+      "zh_name": "护甲",
+      "en_name": "Armor",
+      "zh_help": "骑士的基础护甲值。",
+      "en_help": "The knight's base armor points.",
+      "default": 12.0
+    },
+    "mounted_trial.attributes.armor_toughness": {
+      "zh_name": "盔甲韧性",
+      "en_name": "Armor toughness",
+      "zh_help": "降低高伤害单次攻击对护甲减伤的影响。",
+      "en_help": "Helps armor retain its effectiveness against heavy hits.",
+      "default": 5.0
+    },
+    "mounted_trial.creature_combat_mode": {
+      "zh_name": "生物对战模式",
+      "en_name": "Creature combat mode",
+      "zh_help": "disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。",
+      "en_help": "disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.",
+      "default": "disabled"
+    },
+    "mounted_trial.creature_target_weight": {
+      "zh_name": "其他生物锁定权重",
+      "en_name": "Creature target weight",
+      "zh_help": "生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。",
+      "en_help": "Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority",
+      "default": 0.1
+    },
+    "mounted_trial.disengage_grace_ticks": {
+      "zh_name": "累计离场时限 · tick",
+      "en_name": "Cumulative time outside the arena · ticks",
+      "zh_help": "每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。",
+      "en_help": "Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.",
+      "default": 60
+    },
+    "mounted_trial.unload_resets_fight": {
+      "zh_name": "区块卸载时重置战斗",
+      "en_name": "Reset fight on chunk unload",
+      "zh_help": "重新加载石棺大洞时重置存活骑士的战斗状态，关闭时保留生命值和阶段。",
+      "en_help": "Reset the living knight when the fissure reloads, or disable to retain health and phase.",
+      "default": true
+    },
+    "mounted_trial.stagger_capacity_ratio": {
+      "zh_name": "韧性容量占最大生命比例",
+      "en_name": "Stagger threshold as a fraction of maximum health",
+      "zh_help": "最大生命乘以此比例得到韧性容量，数值越小越容易失衡。",
+      "en_help": "Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.",
+      "default": 0.16
+    },
+    "mounted_trial.stagger_duration_ticks": {
+      "zh_name": "失衡持续时间 · tick",
+      "en_name": "Stagger duration · ticks",
+      "zh_help": "失衡后留给玩家反击的时间，包含最后10 tick的起身动作。",
+      "en_help": "Time available to counterattack, including the final 10 ticks of the recovery motion.",
+      "default": 50
+    },
+    "mounted_trial.stagger_immunity_ticks": {
+      "zh_name": "起身后失衡保护时间 · tick",
+      "en_name": "Stagger immunity after recovery · ticks",
+      "zh_help": "起身后暂时免疫再次失衡，仍会受到伤害。",
+      "en_help": "Prevents repeated stagger after recovery while still allowing damage.",
+      "default": 80
+    },
+    "mounted_trial.phase_health_ratio": {
+      "zh_name": "脉冲解锁生命比例",
+      "en_name": "Pulse unlock health fraction",
+      "zh_help": "剩余生命比例首次降至该值或更低时解锁脉冲波。",
+      "en_help": "Unlocks the pulse when the remaining health fraction first reaches or falls below this value.",
+      "default": 0.65
+    },
+    "mounted_trial.damage_multiplier": {
+      "zh_name": "总伤害倍率",
+      "en_name": "Overall damage multiplier",
+      "zh_help": "调整融泥骑士与融泥马造成的伤害，设为0可无伤练习。",
+      "en_help": "Scales damage dealt by both the Putrescent Knight and Putrescent Steed, with zero allowing harmless practice.",
+      "default": 1.0
+    },
+    "mounted_trial.magic_chance": {
+      "zh_name": "灵火选招概率",
+      "en_name": "Ghostflame selection chance",
+      "zh_help": "二阶段满足条件时尝试灵火招式的概率，0 仍保留转阶段的脉冲波。",
+      "en_help": "Chance to try a ghostflame skill when eligible in phase two, with 0 preserving the phase transition pulse.",
+      "default": 0.3
+    },
+    "mounted_trial.split_cooldown_ticks": {
+      "zh_name": "人马分袭冷却 · tick",
+      "en_name": "Split charge cooldown · ticks",
+      "zh_help": "两次人马分袭开始之间的最短间隔，长短连段共用。",
+      "en_help": "Minimum time between split charge starts, shared by both short and long sequences.",
+      "default": 300
+    },
+    "mounted_trial.pulse_cooldown_ticks": {
+      "zh_name": "脉冲波冷却 · tick",
+      "en_name": "Pulse cooldown · ticks",
+      "zh_help": "两次脉冲招式开始之间的最短间隔，不改变同一招内的波次间隔。",
+      "en_help": "Minimum time between pulse casts without changing the spacing of waves in a cast.",
+      "default": 480
+    },
+    "mounted_trial.relay_cooldown_ticks": {
+      "zh_name": "回旋掷刀冷却 · tick",
+      "en_name": "Returning cleaver cooldown · ticks",
+      "zh_help": "两次回旋掷刀开始之间的最短间隔，去程和返程属于同一招。",
+      "en_help": "Minimum time between returning cleaver throws, each including the outgoing and returning arcs.",
+      "default": 180
+    },
+    "mounted_trial.undertow_cooldown_ticks": {
+      "zh_name": "融泥漩冷却 · tick",
+      "en_name": "Vortex of Putrescence cooldown · ticks",
+      "zh_help": "两次融泥漩起手之间的最短间隔，骑士先旋身泼洒融泥，再让蓝火向内回卷。",
+      "en_help": "Minimum time between casts of Vortex of Putrescence, in which the knight spins to scatter putrescence before the ghostflame sweeps inward.",
+      "default": 260
+    },
+    "mounted_trial.fan_cooldown_ticks": {
+      "zh_name": "裂扇冷却 · tick",
+      "en_name": "Split fan cooldown · ticks",
+      "zh_help": "两次裂扇开始之间的最短间隔，两道外扩弧波之间留有安全通道。",
+      "en_help": "Minimum time between casts of the two outward arcs with a safe lane down the middle.",
+      "default": 145
+    },
+    "mounted_trial.sweep_cooldown_ticks": {
+      "zh_name": "横扫连段冷却 · tick",
+      "en_name": "Sweep combo cooldown · ticks",
+      "zh_help": "鞍侧横扫、反扫与追斩共用，连段中的派生可以继续出手。",
+      "en_help": "Shared by mounted sweep, backswing and pursuit slash without stopping follow-ups in the current combo.",
+      "default": 70
+    },
+    "mounted_trial.glide_cooldown_ticks": {
+      "zh_name": "掠斩冷却 · tick",
+      "en_name": "Gliding slash cooldown · ticks",
+      "zh_help": "贴地掠斩与回切的各个变招共用，已开始的连段可以继续。",
+      "en_help": "Shared by all gliding slash and cutback variants without interrupting the current combo.",
+      "default": 105
+    },
+    "mounted_trial.spit_cooldown_ticks": {
+      "zh_name": "马首喷泥冷却 · tick",
+      "en_name": "Mud spray cooldown · ticks",
+      "zh_help": "两次马首喷泥起手之间的最短间隔。",
+      "en_help": "Minimum time between mud spray starts.",
+      "default": 105
+    },
+    "mounted_trial.slam_cooldown_ticks": {
+      "zh_name": "重劈冷却 · tick",
+      "en_name": "Slam cooldown · ticks",
+      "zh_help": "立马重劈、延迟重砸与追击砸地共用，冷却中无法派生延迟重砸。",
+      "en_help": "Shared by rearing slam, delayed crush and pursuit slam, also gating the delayed crush follow-up.",
+      "default": 130
+    },
+    "mounted_trial.counter_cooldown_ticks": {
+      "zh_name": "反侧扫冷却 · tick",
+      "en_name": "Counter cooldown · ticks",
+      "zh_help": "短反侧扫、大幅反侧扫与反向横扫共用。",
+      "en_help": "Shared by short counters, wide counters and reverse sweeps.",
+      "default": 74
+    },
+    "mounted_trial.hook_cooldown_ticks": {
+      "zh_name": "追身钩斩冷却 · tick",
+      "en_name": "Hook slash cooldown · ticks",
+      "zh_help": "两次追身钩斩起手之间的最短间隔。",
+      "en_help": "Minimum time between hook slash starts.",
+      "default": 76
+    },
+    "mounted_trial.breakout_cooldown_ticks": {
+      "zh_name": "双切突围冷却 · tick",
+      "en_name": "Breakout cooldown · ticks",
+      "zh_help": "双切突围与回身切入共用，已开始的连段可以继续。",
+      "en_help": "Shared by breakout and reentry without interrupting the current combo.",
+      "default": 145
+    },
+    "mounted_trial.whirl_cooldown_ticks": {
+      "zh_name": "盘身三斩冷却 · tick",
+      "en_name": "Whirl cooldown · ticks",
+      "zh_help": "从盘身三斩起手计算，三刀之间的节奏保持不变。",
+      "en_help": "Starts on the first windup and preserves the timing between all three slashes.",
+      "default": 170
+    },
+    "mounted_trial.orbit_cooldown_ticks": {
+      "zh_name": "环绕与后撤冷却 · tick",
+      "en_name": "Orbit and retreat cooldown · ticks",
+      "zh_help": "环绕与后撤共用，转身不受影响。",
+      "en_help": "Shared by orbit and retreat without affecting turns.",
+      "default": 35
+    },
+    "mounted_trial.rush_throw_cooldown_ticks": {
+      "zh_name": "突进掷刀冷却 · tick",
+      "en_name": "Rushing cleaver throw cooldown · ticks",
+      "zh_help": "两次突进掷刀起手之间的最短间隔，掷刀与随后的踏击算作同一招。",
+      "en_help": "Minimum time between rushing cleaver throws, each including the follow-up stomp.",
+      "default": 220
+    },
+    "mounted_trial.stomp_cooldown_ticks": {
+      "zh_name": "落蹄震泥冷却 · tick",
+      "en_name": "Hoof stomp cooldown · ticks",
+      "zh_help": "两次单独施放落蹄震泥之间的最短间隔。",
+      "en_help": "Minimum time between standalone hoof stomps.",
+      "default": 100
+    },
+    "mounted_trial.frost_enabled": {
+      "zh_name": "启用冻伤积累",
+      "en_name": "Enable frost buildup",
+      "zh_help": "开启时，脉冲波、融泥漩和裂扇只有造成实际生命损失才积累冻伤。",
+      "en_help": "Pulse waves, Vortex of Putrescence and split fans build up frost only when the target loses health.",
+      "default": true
+    },
+    "mounted_trial.frost_threshold": {
+      "zh_name": "冻伤触发阈值",
+      "en_name": "Frost threshold",
+      "zh_help": "冻伤积累达到该值时清空积累并施加原版缓慢 I。",
+      "en_help": "Reaching this amount clears frost buildup and applies vanilla Slowness I.",
+      "default": 100
+    },
+    "mounted_trial.pulse_frost": {
+      "zh_name": "脉冲波冻伤积累",
+      "en_name": "Frost per pulse wave",
+      "zh_help": "每道脉冲波造成生命损失时增加的冻伤值。",
+      "en_help": "Frost added each time a pulse wave removes health.",
+      "default": 34
+    },
+    "mounted_trial.undertow_frost": {
+      "zh_name": "融泥漩冻伤积累",
+      "en_name": "Frost per Vortex of Putrescence hit",
+      "zh_help": "融泥漩造成生命损失时增加的冻伤值。",
+      "en_help": "Frost added when Vortex of Putrescence removes health.",
+      "default": 40
+    },
+    "mounted_trial.fan_frost": {
+      "zh_name": "裂扇冻伤积累",
+      "en_name": "Frost per split fan hit",
+      "zh_help": "裂扇造成生命损失时增加的冻伤值。",
+      "en_help": "Frost added when the split fan removes health.",
+      "default": 22
+    },
+    "mounted_trial.frost_decay_delay_ticks": {
+      "zh_name": "冻伤首次衰减前的等待时间 · tick",
+      "en_name": "Initial frost decay delay · ticks",
+      "zh_help": "等待结束时首次扣除冻伤积累值，每次增加冻伤都会重新计时。",
+      "en_help": "Frost decays once when the delay ends, and each new gain restarts the delay.",
+      "default": 200
+    },
+    "mounted_trial.frost_decay_interval_ticks": {
+      "zh_name": "冻伤衰减间隔 · tick",
+      "en_name": "Frost decay interval · ticks",
+      "zh_help": "首次衰减后，每隔这段时间再次扣除冻伤积累值。",
+      "en_help": "Time between frost reductions after the first one.",
+      "default": 60
+    },
+    "mounted_trial.frost_decay_per_interval": {
+      "zh_name": "每次冻伤衰减量",
+      "en_name": "Frost removed per interval",
+      "zh_help": "每次扣除的固定冻伤点数，只接受整数，设为 0 关闭自然衰减。",
+      "en_help": "Enter a whole number of frost points per reduction or 0 to disable natural decay.",
+      "default": 3
+    },
+    "mounted_trial.frost_slow_ticks": {
+      "zh_name": "冻伤缓慢持续时间 · tick",
+      "en_name": "Frost slowness duration · ticks",
+      "zh_help": "冻伤触发后原版缓慢 I 的持续时间。",
+      "en_help": "Duration of vanilla Slowness I when frost reaches the threshold.",
+      "default": 60
+    },
+    "mounted_trial.frost_immunity_ticks": {
+      "zh_name": "冻伤积累保护时间 · tick",
+      "en_name": "Frost buildup immunity · ticks",
+      "zh_help": "冻伤触发后暂停积累的时间，期间仍会受到伤害。",
+      "en_help": "Time after frost triggers when further buildup is blocked but attacks still deal damage.",
+      "default": 100
+    },
+    "mounted_trial.hitboxes.physical_height": {
+      "zh_name": "物理攻击高度 · 格",
+      "en_name": "Physical attack height · blocks",
+      "zh_help": "从目标下方地面算起的最大命中高度。找不到地面时以骑士或坐骑的脚底为准。喷泥和蓝火单独设置。",
+      "en_help": "Maximum hit height above the ground under the target. Over gaps, use the knight's or steed's foot level. Mud spray and ghostflame have separate heights.",
+      "default": 4.6
+    },
+    "mounted_trial.hitboxes.spit_height": {
+      "zh_name": "马首喷泥高度 · 格",
+      "en_name": "Steed's mud spray height · blocks",
+      "zh_help": "从目标下方地面算起的喷泥最大命中高度。找不到地面时以骑士的脚底为准。",
+      "en_help": "Maximum mud spray hit height above the ground under the target. Over gaps, use the knight's foot level.",
+      "default": 2.5
+    },
+    "mounted_trial.hitboxes.sweep_radius": {
+      "zh_name": "鞍侧横扫半径 · 格",
+      "en_name": "Mounted sweep radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。延迟重砸的起手横扫共用此值。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc. The delayed crush opens with a sweep using this setting.",
+      "default": 10.8
+    },
+    "mounted_trial.hitboxes.sweep_half_angle": {
+      "zh_name": "鞍侧横扫半角 · 度",
+      "en_name": "Mounted sweep half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。延迟重砸的起手横扫共用此值。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc. The delayed crush opens with a sweep using this setting.",
+      "default": 78.0
+    },
+    "mounted_trial.hitboxes.backswing_radius": {
+      "zh_name": "反扫半径 · 格",
+      "en_name": "Backswing radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc.",
+      "default": 11.0
+    },
+    "mounted_trial.hitboxes.backswing_half_angle": {
+      "zh_name": "反扫半角 · 度",
+      "en_name": "Backswing half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 88.0
+    },
+    "mounted_trial.hitboxes.chase_radius": {
+      "zh_name": "追斩半径 · 格",
+      "en_name": "Pursuit slash radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 4.2
+    },
+    "mounted_trial.hitboxes.slam_radius": {
+      "zh_name": "立马重劈半径 · 格",
+      "en_name": "Rearing slam radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 3.0
+    },
+    "mounted_trial.hitboxes.slam_reach": {
+      "zh_name": "立马重劈前伸距离 · 格",
+      "en_name": "Rearing slam reach · blocks",
+      "zh_help": "从骑士到直线攻击终点的距离，末端的圆形判定另计半径。",
+      "en_help": "Distance from the knight to the end of the attack line, before the rounded tip.",
+      "default": 13.0
+    },
+    "mounted_trial.hitboxes.crush_radius": {
+      "zh_name": "延迟重砸半径 · 格",
+      "en_name": "Delayed crush radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。仅影响第二击。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value. Applies only to the second strike.",
+      "default": 4.3
+    },
+    "mounted_trial.hitboxes.crush_reach": {
+      "zh_name": "延迟重砸前伸距离 · 格",
+      "en_name": "Delayed crush reach · blocks",
+      "zh_help": "从骑士到直线攻击终点的距离，末端的圆形判定另计半径。仅影响第二击。",
+      "en_help": "Distance from the knight to the end of the attack line, before the rounded tip. Applies only to the second strike.",
+      "default": 13.5
+    },
+    "mounted_trial.hitboxes.counter_radius": {
+      "zh_name": "短反侧扫半径 · 格",
+      "en_name": "Short counter radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc.",
+      "default": 8.4
+    },
+    "mounted_trial.hitboxes.counter_half_angle": {
+      "zh_name": "短反侧扫半角 · 度",
+      "en_name": "Short counter half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 94.0
+    },
+    "mounted_trial.hitboxes.wide_counter_radius": {
+      "zh_name": "大幅反侧扫半径 · 格",
+      "en_name": "Wide counter radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc.",
+      "default": 12.4
+    },
+    "mounted_trial.hitboxes.wide_counter_half_angle": {
+      "zh_name": "大幅反侧扫半角 · 度",
+      "en_name": "Wide counter half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 115.0
+    },
+    "mounted_trial.hitboxes.glide_radius": {
+      "zh_name": "贴地掠斩半径 · 格",
+      "en_name": "Gliding slash radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 4.1
+    },
+    "mounted_trial.hitboxes.cutback_radius": {
+      "zh_name": "回切半径 · 格",
+      "en_name": "Cutback radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 3.9
+    },
+    "mounted_trial.hitboxes.hook_radius": {
+      "zh_name": "追身钩斩半径 · 格",
+      "en_name": "Hook slash radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc.",
+      "default": 10.5
+    },
+    "mounted_trial.hitboxes.hook_half_angle": {
+      "zh_name": "追身钩斩半角 · 度",
+      "en_name": "Hook slash half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 110.0
+    },
+    "mounted_trial.hitboxes.spit_radius": {
+      "zh_name": "马首喷泥半径 · 格",
+      "en_name": "Steed's mud spray radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 2.5
+    },
+    "mounted_trial.hitboxes.spit_reach": {
+      "zh_name": "马首喷泥前伸距离 · 格",
+      "en_name": "Steed's mud spray reach · blocks",
+      "zh_help": "从骑士到直线攻击终点的距离，末端的圆形判定另计半径。",
+      "en_help": "Distance from the knight to the end of the attack line, before the rounded tip.",
+      "default": 38.0
+    },
+    "mounted_trial.hitboxes.breakout_radius": {
+      "zh_name": "双切突围半径 · 格",
+      "en_name": "Breakout slash radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 4.0
+    },
+    "mounted_trial.hitboxes.reentry_radius": {
+      "zh_name": "回身切入半径 · 格",
+      "en_name": "Reentry slash radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 4.2
+    },
+    "mounted_trial.hitboxes.whirl_first_radius": {
+      "zh_name": "盘身三斩 · 首斩半径 · 格",
+      "en_name": "Whirl · First slash radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc.",
+      "default": 10.5
+    },
+    "mounted_trial.hitboxes.whirl_first_half_angle": {
+      "zh_name": "盘身三斩 · 首斩半角 · 度",
+      "en_name": "Whirl · First slash half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 110.0
+    },
+    "mounted_trial.hitboxes.whirl_second_radius": {
+      "zh_name": "盘身三斩 · 次斩半径 · 格",
+      "en_name": "Whirl · Second slash radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc.",
+      "default": 11.5
+    },
+    "mounted_trial.hitboxes.whirl_second_half_angle": {
+      "zh_name": "盘身三斩 · 次斩半角 · 度",
+      "en_name": "Whirl · Second slash half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 135.0
+    },
+    "mounted_trial.hitboxes.whirl_finish_radius": {
+      "zh_name": "盘身三斩 · 终斩半径 · 格",
+      "en_name": "Whirl · Final slash radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc.",
+      "default": 12.6
+    },
+    "mounted_trial.hitboxes.whirl_finish_half_angle": {
+      "zh_name": "盘身三斩 · 终斩半角 · 度",
+      "en_name": "Whirl · Final slash half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 100.0
+    },
+    "mounted_trial.hitboxes.split_impact_radius": {
+      "zh_name": "人马分袭 · 跃砸半径 · 格",
+      "en_name": "Split charge · Landing radius · blocks",
+      "zh_help": "从落点向四周扩散的圆形伤害范围半径。",
+      "en_help": "Radius of the circular damage area around the impact point.",
+      "default": 7.0
+    },
+    "mounted_trial.hitboxes.roll_radius": {
+      "zh_name": "人马分袭 · 翻滚半径 · 格",
+      "en_name": "Split charge · Roll radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 4.5
+    },
+    "mounted_trial.hitboxes.charge_radius": {
+      "zh_name": "人马分袭 · 马匹冲锋半径 · 格",
+      "en_name": "Split charge · Steed rush radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 3.2
+    },
+    "mounted_trial.hitboxes.finish_radius": {
+      "zh_name": "人马分袭 · 收尾横扫半径 · 格",
+      "en_name": "Split charge · Final sweep radius · blocks",
+      "zh_help": "从骑士到扇形攻击外缘的水平距离。",
+      "en_help": "Horizontal distance from the knight to the outer edge of the arc.",
+      "default": 11.2
+    },
+    "mounted_trial.hitboxes.finish_half_angle": {
+      "zh_name": "人马分袭 · 收尾横扫半角 · 度",
+      "en_name": "Split charge · Final sweep half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 80.0
+    },
+    "mounted_trial.hitboxes.outbound_radius": {
+      "zh_name": "回旋掷刀 · 去程半径 · 格",
+      "en_name": "Cleaver throw · Outbound radius · blocks",
+      "zh_help": "飞行中刀轮的球形命中半径，去程和返程可分别调整。",
+      "en_help": "Hit radius around the flying cleaver. Outbound and return passes are independent.",
+      "default": 2.2
+    },
+    "mounted_trial.hitboxes.returning_radius": {
+      "zh_name": "回旋掷刀 · 返程半径 · 格",
+      "en_name": "Cleaver throw · Return radius · blocks",
+      "zh_help": "飞行中刀轮的球形命中半径，去程和返程可分别调整。",
+      "en_help": "Hit radius around the flying cleaver. Outbound and return passes are independent.",
+      "default": 2.1
+    },
+    "mounted_trial.hitboxes.rush_throw_radius": {
+      "zh_name": "突进掷刀半径 · 格",
+      "en_name": "Rushing cleaver throw radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 4.0
+    },
+    "mounted_trial.hitboxes.stomp_radius": {
+      "zh_name": "落蹄震泥半径 · 格",
+      "en_name": "Hoof stomp radius · blocks",
+      "zh_help": "从落点向四周扩散的圆形伤害范围半径。",
+      "en_help": "Radius of the circular damage area around the impact point.",
+      "default": 6.25
+    },
+    "mounted_trial.hitboxes.punish_radius": {
+      "zh_name": "追击砸地半径 · 格",
+      "en_name": "Pursuit slam radius · blocks",
+      "zh_help": "攻击路径两侧的命中半径，完整宽度是该值的两倍。",
+      "en_help": "Hit radius on either side of the attack path. The full width is twice this value.",
+      "default": 3.6
+    },
+    "mounted_trial.hitboxes.punish_reach": {
+      "zh_name": "追击砸地前伸距离 · 格",
+      "en_name": "Pursuit slam reach · blocks",
+      "zh_help": "从骑士到直线攻击终点的距离，末端的圆形判定另计半径。",
+      "en_help": "Distance from the knight to the end of the attack line, before the rounded tip.",
+      "default": 14.5
+    },
+    "mounted_trial.hitboxes.pulse_width": {
+      "zh_name": "脉冲波波带宽度 · 格",
+      "en_name": "Pulse wave wave width · blocks",
+      "zh_help": "沿蓝火传播方向测量的整条伤害带宽度。",
+      "en_help": "Full width of the damaging band along the direction of wave travel.",
+      "default": 2.2
+    },
+    "mounted_trial.hitboxes.pulse_height": {
+      "zh_name": "脉冲波高度 · 格",
+      "en_name": "Pulse wave height · blocks",
+      "zh_help": "蓝火从目标脚下地面算起的命中高度，增大后更难跳过。",
+      "en_help": "Ghostflame hit height above local ground. Taller flames are harder to jump over.",
+      "default": 0.9
+    },
+    "mounted_trial.hitboxes.undertow_width": {
+      "zh_name": "融泥漩波带宽度 · 格",
+      "en_name": "Vortex of Putrescence wave width · blocks",
+      "zh_help": "沿蓝火传播方向测量的整条伤害带宽度。",
+      "en_help": "Full width of the damaging band along the direction of wave travel.",
+      "default": 2.3
+    },
+    "mounted_trial.hitboxes.undertow_height": {
+      "zh_name": "融泥漩高度 · 格",
+      "en_name": "Vortex of Putrescence height · blocks",
+      "zh_help": "蓝火从目标脚下地面算起的命中高度，增大后更难跳过。",
+      "en_help": "Ghostflame hit height above local ground. Taller flames are harder to jump over.",
+      "default": 0.9
+    },
+    "mounted_trial.hitboxes.undertow_gap_half_angle": {
+      "zh_name": "融泥漩安全缺口半角 · 度",
+      "en_name": "Vortex safe gap half-angle · degrees",
+      "zh_help": "从缺口中心线到任一侧边缘的角度，增大会扩大安全缺口。",
+      "en_help": "Angle from the center of the safe gap to either edge. Higher values widen the gap.",
+      "default": 22.5
+    },
+    "mounted_trial.hitboxes.fan_width": {
+      "zh_name": "裂扇波带宽度 · 格",
+      "en_name": "Split fan wave width · blocks",
+      "zh_help": "沿蓝火传播方向测量的整条伤害带宽度。",
+      "en_help": "Full width of the damaging band along the direction of wave travel.",
+      "default": 2.1
+    },
+    "mounted_trial.hitboxes.fan_height": {
+      "zh_name": "裂扇高度 · 格",
+      "en_name": "Split fan height · blocks",
+      "zh_help": "蓝火从目标脚下地面算起的命中高度，增大后更难跳过。",
+      "en_help": "Ghostflame hit height above local ground. Taller flames are harder to jump over.",
+      "default": 0.9
+    },
+    "mounted_trial.hitboxes.fan_half_angle": {
+      "zh_name": "裂扇半角 · 度",
+      "en_name": "Split fan half-angle · degrees",
+      "zh_help": "从攻击中线到一侧的角度，完整扇形角度是该值的两倍。",
+      "en_help": "Angle from the attack centerline to one edge. Double it for the total arc.",
+      "default": 70.0
+    },
+    "mounted_trial.hitboxes.fan_channel_half_width": {
+      "zh_name": "裂扇安全通道半宽 · 格",
+      "en_name": "Split fan safe lane half-width · blocks",
+      "zh_help": "从中线到一侧蓝火边缘的距离，完整通道宽度是该值的两倍。",
+      "en_help": "Distance from the centerline to either flame edge. The full safe lane is twice this wide.",
+      "default": 2.5
+    },
+    "mounted_trial.damage.sweep.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.sweep.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.7
+    },
+    "mounted_trial.damage.backswing.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.backswing.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.78
+    },
+    "mounted_trial.damage.chase.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.chase.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.86
+    },
+    "mounted_trial.damage.slam.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 3.0
+    },
+    "mounted_trial.damage.slam.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 1.12
+    },
+    "mounted_trial.damage.crush.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "整招固定伤害，起手横扫取 40%，后续重砸取 60%。",
+      "en_help": "The opening sweep uses 40% of the total flat damage and the finishing slam uses 60%.",
+      "default": 4.0
+    },
+    "mounted_trial.damage.crush.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "整招攻击力系数，起手横扫取 40%，后续重砸取 60%。",
+      "en_help": "The opening sweep uses 40% of the attack ratio and the finishing slam uses 60%.",
+      "default": 1.25
+    },
+    "mounted_trial.damage.counter.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.counter.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.62
+    },
+    "mounted_trial.damage.wide_counter.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.wide_counter.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.9
+    },
+    "mounted_trial.damage.glide.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.glide.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.85
+    },
+    "mounted_trial.damage.cutback.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.cutback.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.72
+    },
+    "mounted_trial.damage.hook.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.hook.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.74
+    },
+    "mounted_trial.damage.spit.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.spit.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.57
+    },
+    "mounted_trial.damage.breakout.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.breakout.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.65
+    },
+    "mounted_trial.damage.reentry.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.reentry.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.86
+    },
+    "mounted_trial.damage.whirl_first.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.whirl_first.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.58
+    },
+    "mounted_trial.damage.whirl_second.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.whirl_second.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.64
+    },
+    "mounted_trial.damage.whirl_finish.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 3.0
+    },
+    "mounted_trial.damage.whirl_finish.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.96
+    },
+    "mounted_trial.damage.split_impact.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 3.0
+    },
+    "mounted_trial.damage.split_impact.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 1.08
+    },
+    "mounted_trial.damage.roll.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.roll.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.55
+    },
+    "mounted_trial.damage.charge.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.charge.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.7
+    },
+    "mounted_trial.damage.finish.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.finish.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.92
+    },
+    "mounted_trial.damage.pulse.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.pulse.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.75
+    },
+    "mounted_trial.damage.undertow.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.undertow.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.82
+    },
+    "mounted_trial.damage.fan.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.fan.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.66
+    },
+    "mounted_trial.damage.outbound.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.outbound.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.82
+    },
+    "mounted_trial.damage.returning.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 1.0
+    },
+    "mounted_trial.damage.returning.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.58
+    },
+    "mounted_trial.damage.rush_throw.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.rush_throw.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.82
+    },
+    "mounted_trial.damage.stomp.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 2.0
+    },
+    "mounted_trial.damage.stomp.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 0.83
+    },
+    "mounted_trial.damage.punish.flat": {
+      "zh_name": "固定伤害加值",
+      "en_name": "Flat",
+      "zh_help": "计算攻击力加成后增加的伤害，仍受总伤害倍率影响。",
+      "en_help": "Added to scaled attack damage before the overall damage multiplier.",
+      "default": 3.0
+    },
+    "mounted_trial.damage.punish.attack_ratio": {
+      "zh_name": "攻击力系数",
+      "en_name": "Attack ratio",
+      "zh_help": "1 表示融泥骑士当前攻击力的 100%。",
+      "en_help": "1 uses 100% of the knight's current attack damage.",
+      "default": 1.05
     }
   },
   "fixed_values": {
     "promised_consort.meteor.damage_gate": true,
     "promised_consort.meteor.damage_gate_mode": "truncate",
     "malenia.arena.logical_radius": 31.0,
-    "malenia.arena.leash_grace_ticks": 100,
     "malenia.arena.logical_shallow_water": false,
     "malenia.arena.unload_resets_fight": true,
     "malenia.arena.boss_ignores_arena_height_variation": true,

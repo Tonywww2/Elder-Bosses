@@ -6,6 +6,9 @@ radahn_health_bonus|拉塔恩生命加成|Radahn health bonus
 radahn_damage_bonus|拉塔恩伤害加成|Radahn damage bonus
 rally_window_ticks|虚血保留时间|Rally damage window
 rally_heal_ratio|虚血转化比例|Rally healing ratio
+rally_interval_ticks|虚血转换间隔|Rally conversion interval
+rally_per_second_flat|每秒最大虚血转换值|Rally healing per second
+rally_per_second_max_health_ratio|每秒最大虚血转换值|Rally healing per second
 tame_health|驯服后保留生命|Health retained on taming
 taming_enabled|启用致命伤驯服|Enable lethal-hit taming
 enabled|启用
@@ -14,6 +17,7 @@ attack_speed|攻击速度
 durability|耐久上限
 enchantability|附魔能力
 rot_capacity_bonus|腐败容量加成
+holy_resistance_bonus|圣属性抗性加成|Holy resistance bonus
 attack_speed_bonus|攻击速度加成
 attack_damage_bonus|攻击伤害加成
 knockback_resistance_bonus|击退抗性加成
@@ -40,6 +44,38 @@ follow_range|追踪距离
 knockback_resistance|击退抗性
 creature_combat_mode|生物对战模式|Creature combat mode
 creature_target_weight|其他生物锁定权重|Creature target weight
+stagger_capacity_ratio|韧性容量占最大生命比例|Stagger threshold as a fraction of maximum health
+stagger_duration_ticks|失衡持续时间|Stagger duration
+stagger_immunity_ticks|起身后失衡保护时间|Stagger immunity after recovery
+phase_health_ratio|脉冲解锁生命比例|Pulse unlock health fraction
+damage_multiplier|总伤害倍率|Overall damage multiplier
+split_cooldown_ticks|人马分袭冷却|Split charge cooldown
+pulse_cooldown_ticks|脉冲波冷却|Pulse cooldown
+relay_cooldown_ticks|回旋掷刀冷却|Returning cleaver cooldown
+undertow_cooldown_ticks|融泥漩冷却|Vortex of Putrescence cooldown
+fan_cooldown_ticks|裂扇冷却|Split fan cooldown
+magic_chance|灵火选招概率|Ghostflame selection chance
+sweep_cooldown_ticks|横扫连段冷却|Sweep combo cooldown
+glide_cooldown_ticks|掠斩冷却|Gliding slash cooldown
+spit_cooldown_ticks|马首喷泥冷却|Mud spray cooldown
+slam_cooldown_ticks|重劈冷却|Slam cooldown
+counter_cooldown_ticks|反侧扫冷却|Counter cooldown
+hook_cooldown_ticks|追身钩斩冷却|Hook slash cooldown
+breakout_cooldown_ticks|双切突围冷却|Breakout cooldown
+whirl_cooldown_ticks|盘身三斩冷却|Whirl cooldown
+orbit_cooldown_ticks|环绕与后撤冷却|Orbit and retreat cooldown
+rush_throw_cooldown_ticks|突进掷刀冷却|Rushing cleaver throw cooldown
+stomp_cooldown_ticks|落蹄震泥冷却|Hoof stomp cooldown
+frost_enabled|启用冻伤积累|Enable frost buildup
+frost_threshold|冻伤触发阈值|Frost threshold
+pulse_frost|脉冲波冻伤积累|Frost per pulse wave
+undertow_frost|融泥漩冻伤积累|Frost per Vortex of Putrescence hit
+fan_frost|裂扇冻伤积累|Frost per split fan hit
+frost_decay_delay_ticks|冻伤首次衰减前的等待时间|Initial frost decay delay
+frost_decay_interval_ticks|冻伤衰减间隔|Frost decay interval
+frost_decay_per_interval|每次冻伤衰减量|Frost removed per interval
+frost_slow_ticks|冻伤缓慢持续时间|Frost slowness duration
+frost_immunity_ticks|冻伤积累保护时间|Frost buildup immunity
 grab_creatures|抓取非玩家生物|Grab creatures
 roster_enabled|启用玩家参战名单|Player roster
 armor|护甲|Armor
@@ -68,7 +104,7 @@ block_break_radius|破坏方块的半径
 max_blocks_broken_per_tick|每tick破坏方块上限
 restore_broken_blocks_on_reset|重置时还原被破坏的方块
 logical_shallow_water|逻辑浅水区域
-leash_grace_ticks|越界宽限时间
+leash_grace_ticks|累计离场时限|Cumulative time outside the arena
 unload_resets_fight|区块卸载时重置战斗
 boss_ignores_arena_height_variation|忽略场地高度差
 damage_conversion_ratio|伤害转为架势累积的比例
@@ -125,13 +161,12 @@ threshold|触发阈值
 duration_ticks|持续时间
 movement_speed_reduction|移动速度降低比例
 healing_reduction|治疗降低比例
-decay_per_second|每秒衰减量
 milk_clears_rot|牛奶清除腐败
 honey_buildup_reduction|蜂蜜降低腐败累积量
 cleanse_use_ticks|净化物品使用时间
 consume_cleanse_item|消耗净化物品
-decay_interval_ticks|衰减间隔
-decay_per_interval|每次衰减量
+decay_interval_ticks|积累值衰减间隔|Buildup decay interval
+decay_per_interval|每次衰减量|Buildup removed per interval
 ordinary_sword_buildup|普通刀击腐败累积
 heavy_thrust_buildup|重刺击腐败累积
 kick_buildup|踢击腐败累积
@@ -241,7 +276,7 @@ rejoin_after_disconnect|断线重连后允许重新参战
 rejoin_after_boundary_exit|越界返回后允许重新参战
 rejoin_after_dimension_change|返回维度后允许重新参战
 disengage_radius|脱战半径
-disengage_grace_ticks|脱战宽限时间
+disengage_grace_ticks|累计离场时限|Cumulative time outside the arena
 disengage_behavior|脱战时动作处理
 cooldown_resume_policy|恢复战斗时冷却处理
 restart_policy|服务器重启后战斗处理
@@ -433,5 +468,12 @@ gravity_wave_radius|重力波动半径|Gravity Wave radius
 gravity_wave_damage_ratio|重力波动伤害比例|Gravity Wave damage ratio
 gravity_wave_slow_level|重力波动缓慢等级|Gravity Wave Slowness level
 gravity_wave_slow_ticks|重力波动缓慢时间|Gravity Wave Slowness duration
-holy_damage_reduction|圣属性伤害减免|Holy damage reduction
+chop_damage_ratio|单次斩击伤害倍率|Damage multiplier per slash
+chop_radius|斩击半径|Slash radius
+chop_interval_ticks|斩击间隔|Time between slashes
+cleaver_cooldown_ticks|融泥连斩冷却|Putrescent Flurry cooldown
+vortex_damage|灵火伤害|Ghostflame damage
+vortex_radius|漩涡半径|Vortex radius
+vortex_slow_ticks|缓慢时间|Slowness duration
+vortex_cooldown_ticks|施法冷却|Spell cooldown
 holy_damage_ratio|圣属性附伤比例|Bonus Holy damage ratio

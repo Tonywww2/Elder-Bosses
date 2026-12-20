@@ -1,8 +1,10 @@
 package com.tonywww.elder_bosses.platforms.registry;
 
 import com.tonywww.elder_bosses.ElderBosses;
+import com.tonywww.elder_bosses.platforms.arena.FissurePiece;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaPiece;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaStructure;
+import com.tonywww.elder_bosses.platforms.arena.PlatformFissureStructure;
 import com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaStructure;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -28,6 +30,10 @@ public final class ModStructures {
             "malenia_arena", () -> () -> PlatformMaleniaArenaStructure.CODEC);
     public static final Supplier<StructurePieceType> MALENIA_ARENA_PIECE = PIECES.register(
             "malenia_arena_piece", () -> ModStructures::loadMaleniaPiece);
+    public static final Supplier<StructureType<PlatformFissureStructure>> FISSURE = STRUCTURES.register(
+            "stone_coffin_fissure", () -> () -> PlatformFissureStructure.CODEC);
+    public static final Supplier<StructurePieceType> FISSURE_PIECE = PIECES.register(
+            "stone_coffin_fissure_piece", () -> FissurePiece::new);
 
     private ModStructures() {
     }

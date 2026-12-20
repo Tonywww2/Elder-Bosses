@@ -2,6 +2,7 @@ package com.tonywww.elder_bosses.boss.promisedconsort.source;
 
 import com.google.gson.JsonObject;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortEntity;
+import com.tonywww.elder_bosses.network.IndicatorSnapshotPacket;
 import java.util.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -9,6 +10,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import static com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceTimeline.Actor;
+import static com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceTimeline.GAME_TICK_MICROS;
 import static com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourceExecutionData.*;
 import static com.tonywww.elder_bosses.boss.promisedconsort.source.PromisedConsortSourcePose.Point;
 
@@ -30,6 +32,9 @@ public final class PromisedConsortSourceProjectiles {
         double travelled;
         boolean audioStarted;
         PromisedConsortSourcePlayback lightClock;
+        // Keep the original launch tell until the first collision sample, even
+        // when the caster has already transitioned to another segment.
+        IndicatorSnapshotPacket releaseCue;
         UUID lightTarget;
         Vec3 lightOffset;
         Bullet(long serial,Actor actor,int event,int id,JsonObject row,Vec3 point,Vec3 direction,long born) {
@@ -52,7 +57,8 @@ public final class PromisedConsortSourceProjectiles {
             p=PromisedConsortSourceGroundAreas.ground(owner,p).add(0,owner.sourceConfig().number("projectiles.a205220400.flight_height"),0);
             direction=direction.multiply(1,0,1).normalize();
         }
-        emit(actor,event,launch.bulletId(),p,direction,time);
+        var first=emit(actor,event,launch.bulletId(),p,direction,time);
+        if(first!=null) first.releaseCue=launchCue(frame,event,launch,time,combat.worldMicros(),false);
     }
     /** Pitch about the launch bearing, so down/up is independent of world facing. */
     public static Vec3 launchDirection(Vec3 direction,double yawDegrees,double pitchDegrees) {
@@ -73,10 +79,11 @@ public final class PromisedConsortSourceProjectiles {
         }
         return direction;
     }
-    private void emit(Actor actor,int event,int id,Vec3 p,Vec3 direction,long time) {
+    private Bullet emit(Actor actor,int event,int id,Vec3 p,Vec3 direction,long time) {
         // The original full Bullet.param confirms 205220301 is absent. Its dangling
         // reference has no executable child; do not synthesize a nearby ID.
-        if(id<0 || !data.hasBullet(id)) return;
+        if(id<0 || !data.hasBullet(id)) return null;
+        Bullet first=null;
         JsonObject row=combat.bulletRow(id);int count=Math.max(0,integer(row,"numShoot"));
         if(actor.taeId()==PromisedConsortGreatLight.TAE && id==PromisedConsortGreatLight.CARRIER) count=Math.min(1,count);
         for(int i=0;i<count;i++) {
@@ -86,14 +93,15 @@ public final class PromisedConsortSourceProjectiles {
             Vec3 origin=actor.taeId()==3026 && id==205220315
                     ?PromisedConsortSourceGroundAreas.ground(owner,p).add(0,.08,0):p;
             long born=Math.max(time+Math.round(i*number(row,"shootInterval")*1_000_000),combat.worldMicros()+50_000);
-            // Child impacts get one server tick of warning before becoming damaging.
             var bullet=new Bullet(serial++,actor,event,id,row,origin,vector,born);
+            if(i==0) first=bullet;
             if(actor.taeId()==PromisedConsortGreatLight.TAE && id==PromisedConsortGreatLight.CARRIER) {
                 bullet.lightClock=combat.frame(actor).playback;bullet.velocity=Vec3.ZERO;
                 bullet.nextChild=PromisedConsortGreatLight.timing(owner.sourceConfig()).rise();
             }
             pending.add(bullet);
         }
+        return first;
     }
     public void refreshConfiguration() {
         var all = new ArrayList<>(running); all.addAll(pending);
@@ -270,7 +278,8 @@ public final class PromisedConsortSourceProjectiles {
         if(b.dead) return;b.dead=true;
         if(b.lightClock!=null) return; // This cast owns its entire sequence; no old spreading child chain.
         combat.visuals().finishProjectile(b.serial,integer(b.row,"sfxId_Bullet"),b.point,b.direction,b.born,time,b.actor.taeId());
-        emit(b.actor,b.event,integer(b.row,"HitBulletID"),b.point,b.direction,time);
+        var child=emit(b.actor,b.event,integer(b.row,"HitBulletID"),b.point,b.direction,time);
+        if(child!=null) child.releaseCue=impactCue(b,time,combat.worldMicros());
         combat.visuals().pulse(integer(b.row,"sfxId_Hit"),b.point,b.direction,time,b.actor.taeId());
         combat.audio().projectile(b.actor,integer(b.row,"sfxId_Hit"),b.point);
     }
@@ -284,46 +293,122 @@ public final class PromisedConsortSourceProjectiles {
     }
     private record LaunchKey(Actor actor,int event) {}
     private final Map<LaunchKey,Vec3> lockedLaunches=new HashMap<>();
-    public List<com.tonywww.elder_bosses.network.IndicatorSnapshotPacket> indicators(long gameTick) {
-        var packets=new ArrayList<com.tonywww.elder_bosses.network.IndicatorSnapshotPacket>();long now=gameTick*50_000;
-        lockedLaunches.keySet().removeIf(k->combat.frame(k.actor())==null);
-        for(var frame:combat.frames()) for(var event:PromisedConsortSourceAssets.bank().requireClip(frame.playback.actor().taeId()).events()) {
-            if(frame.playback.actor().taeId()==PromisedConsortGreatLight.TAE) continue;
-            if(event.type()!=2 || !event.appliesTo(frame.playback.actor().stateInfo())) continue;
-            long at=frame.playback.worldAtSource(event.startMicros()),lead=(long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*50_000);
-            if(at<=now || at-now>lead) continue;
-            var launch=data.launch(frame.playback.actor().taeId(),event.index());var row=combat.bulletRow(launch.bulletId());
-            int previewAttack=integer(row,"atkId_Bullet");
-            int previewTae=frame.playback.actor().taeId();
-            boolean composite=previewTae==3009 || previewTae==3012 || previewTae==3014 || previewTae==3026;
-            if(previewAttack>=0 && previewAttack<=4 && !composite) continue;
-            LaunchKey key=new LaunchKey(frame.playback.actor(),event.index());Vec3 p=frame.point(launch.dummyId(),at);
-            if(now>=at-50_000) p=lockedLaunches.computeIfAbsent(key,k->frame.point(launch.dummyId(),at));
-            if(launch.bulletId()==205220410) p=frame.projected(at);
-            Vec3 direction=combat.target()==null?owner.getLookAngle():combat.target().getBoundingBox().getCenter().subtract(p).normalize();
-            boolean stationary=number(row,"initVellocity")==0 && number(row,"gravityInRange")==0;
-            double radius=warningRadius(launch.bulletId(),row,frame.playback.actor().taeId());
-            int tae=frame.playback.actor().taeId();
-            // Authored launch previews include the downstream impact of helper bullets.
-            if(tae==3009) {stationary=true;radius=Math.max(radius,10*owner.sourceConfig().range(tae));p=frame.projected(at);}
-            if(tae==3012) {stationary=true;p=frame.projected(at);}
-            if(tae==3026) {stationary=true;radius=owner.sourceConfig().number("projectiles.a205220312.simple_radius")*owner.sourceConfig().range(tae);}
-            if(tae==3014) radius=Math.max(radius,owner.sourceConfig().number("projectiles.a205220241.simple_radius")*owner.sourceConfig().range(tae));
-            packets.add(warning(integer(row,"atkId_Bullet"),"source_launch:"+frame.playback.actor().actionSequence()+":"+frame.playback.actor().segmentIndex()+":"+frame.playback.actor().slot()+":"+event.index(),p,direction,stationary,radius,
-                    owner.sourceConfig().number("projectiles.a"+launch.bulletId()+".warning_length")*owner.sourceConfig().range(tae),tae,Math.max(frame.playback.startWorldMicros(),at-lead),Math.max(frame.playback.startWorldMicros(),at-50_000),at,at+50_000,gameTick));
+    // emit() schedules the first bullet one tick after the dispatching server
+    // tick. advance() samples (born, now], so a bullet cannot hit on its birth tick.
+    static long firstContact(long event) {
+        return ((event + GAME_TICK_MICROS - 1) / GAME_TICK_MICROS + 2) * GAME_TICK_MICROS;
+    }
+
+    private long warningLead() {
+        return (long)(owner.sourceConfig().number("hit_detection.warning_lead_ticks")*GAME_TICK_MICROS);
+    }
+
+    /** A preview is a scheduled actor: its tell is not clipped to, nor locked before, its start. */
+    private IndicatorSnapshotPacket launchCue(PromisedConsortSourceCombat.Frame frame,int event,
+            PromisedConsortSourceExecutionData.Launch launch,long at,long now,boolean preview) {
+        Actor actor=frame.playback.actor();
+        int tae=actor.taeId();
+        // Starfall's outer landing disk and Great Light already own these warnings.
+        if(tae==3024 || tae==PromisedConsortGreatLight.TAE) return null;
+        var row=combat.bulletRow(launch.bulletId());
+        int attack=integer(row,"atkId_Bullet");
+        if(attack<=4 || integer(row,"numShoot")<=0) return null;
+        long active=firstContact(at);
+        long start=Math.max(preview?0:frame.playback.startWorldMicros(),active-warningLead());
+        long lock=Math.max(frame.playback.startWorldMicros(),Math.max(start,at-GAME_TICK_MICROS));
+        LaunchKey key=new LaunchKey(actor,event);
+        Vec3 p=!preview && now>=lock?lockedLaunches.computeIfAbsent(key,k->frame.point(launch.dummyId(),at)):frame.point(launch.dummyId(),at);
+        boolean stationary=number(row,"initVellocity")<=.1 && number(row,"gravityInRange")==0 && number(row,"accelInRange")==0;
+        double radius=warningRadius(launch.bulletId(),row,tae);
+        if(tae==3009 || tae==3012 || launch.bulletId()==205220410) {
+            stationary=true;
+            p=frame.projected(at);
+            if(tae==3009) radius=Math.max(radius,10*owner.sourceConfig().range(tae));
         }
+        Vec3 direction=combat.target()==null?owner.getLookAngle():combat.target().getBoundingBox().getCenter().subtract(p).normalize();
+        String id="source_launch:"+actor.actionSequence()+":"+actor.segmentIndex()+":"+actor.slot()+":"+event;
+        return warning(attack,id,p,direction,stationary,radius,
+                owner.sourceConfig().number("projectiles.a"+launch.bulletId()+".warning_length")*owner.sourceConfig().range(tae),
+                tae,start,lock,active,active+GAME_TICK_MICROS,now/GAME_TICK_MICROS);
+    }
+
+    /** A harmless carrier (bloodflame, delayed pillars) warns for its damaging
+     * child at the end of its travel, not for the carrier's launch. */
+    private IndicatorSnapshotPacket impactCue(Bullet carrier,long end,long now) {
+        if(integer(carrier.row,"atkId_Bullet")>4) return null;
+        int child=integer(carrier.row,"HitBulletID");
+        if(child<0 || !data.hasBullet(child)) return null;
+        var row=combat.bulletRow(child);
+        int attack=integer(row,"atkId_Bullet");
+        if(attack<=4 || integer(row,"numShoot")<=0) return null;
+        long active=firstContact(end);
+        long start=Math.max(carrier.born,active-warningLead());
+        if(!carrier.dead && now<start) return null;
+        Vec3 p=carrier.dead?carrier.point:carrier.point.add(carrier.velocity.scale((end-carrier.through)/1_000_000.0));
+        int tae=carrier.actor.taeId();
+        return warning(attack,"source_impact:"+carrier.serial,p,carrier.direction,true,warningRadius(child,row,tae),0,
+                tae,start,Math.max(start,end),active,active+GAME_TICK_MICROS,now/GAME_TICK_MICROS);
+    }
+
+    // Simultaneous concentric gravity rings share a single advancing edge.
+    private static void addCue(List<IndicatorSnapshotPacket> packets,IndicatorSnapshotPacket cue,int tae,long gameTick) {
+        if(cue==null || gameTick<cue.startTick() || gameTick>=cue.activeTick()) return;
+        if((tae==3009 || tae==3012) && cue.indicatorId().startsWith("source_launch:")) {
+            for(int i=0;i<packets.size();i++) {
+                var old=packets.get(i);
+                if(old.shapeType()!=cue.shapeType() || !old.indicatorId().startsWith("source_launch:")
+                        || !old.anchor().equals(cue.anchor()) || old.activeTick()!=cue.activeTick()) continue;
+                if(old.ranges().get(0)<cue.ranges().get(0)) packets.set(i,cue);
+                return;
+            }
+        }
+        packets.add(cue);
+    }
+
+    public List<IndicatorSnapshotPacket> indicators(long gameTick) {
+        var packets=new ArrayList<IndicatorSnapshotPacket>();
+        long now=gameTick*GAME_TICK_MICROS,lead=warningLead();
+        lockedLaunches.keySet().removeIf(k->combat.frame(k.actor())==null);
+        for(var frame:combat.frames()) launchCues(packets,frame,false,now,lead,gameTick);
+        // Scheduled continuations and clones announce launches their own start would clip.
+        for(var frame:combat.previewFrames(now)) launchCues(packets,frame,true,now,lead,gameTick);
         var all=new ArrayList<>(running);all.addAll(pending);
         for(var b:all) if(!b.dead) {
             if(b.lightClock!=null) continue; // Its continuously expanding client warning shares the cast clock.
-            boolean stationary=number(b.row,"initVellocity")<=.1 && number(b.row,"gravityInRange")==0 && number(b.row,"accelInRange")==0 || b.actor.taeId()==3012;
-            double radius=warningRadius(b.id,b.row,b.actor.taeId());
+            int tae=b.actor.taeId();
+            if(now<=b.born) {
+                addCue(packets,b.releaseCue,tae,gameTick);
+                continue;
+            }
+            b.releaseCue=null;
+            double life=number(b.row,"life");
+            long end=life<0?now+1_000_000:b.born+Math.round(life*1_000_000);
+            if(end<now) continue;
             int attack=integer(b.row,"atkId_Bullet");
-            if(attack>=0 && attack<=4) continue; // travel helpers have no damaging floor footprint
-            double life=number(b.row,"life");long end=life<0?now+1_000_000:b.born+Math.round(life*1_000_000);
-            if(end<now || b.born-now>250_000) continue;
-            packets.add(warning(attack,"source_bullet:"+b.serial,b.point,b.velocity.lengthSqr()>0?b.velocity.normalize():b.direction,stationary,radius,owner.sourceConfig().number("projectiles.a"+b.id+".warning_length")*owner.sourceConfig().range(b.actor.taeId()),b.actor.taeId(),Math.max(0,b.born-50_000),b.born,b.born,Math.max(b.born+50_000,end),gameTick));
+            if(attack<=4) {
+                if(life>=0 && firstContact(end)-now<=lead) addCue(packets,impactCue(b,end,now),tae,gameTick);
+                continue;
+            }
+            boolean stationary=number(b.row,"initVellocity")<=.1 && number(b.row,"gravityInRange")==0 && number(b.row,"accelInRange")==0 || tae==3012;
+            long active=(b.born/GAME_TICK_MICROS+1)*GAME_TICK_MICROS;
+            // In-flight projectiles and burst siblings are live hazards. Do not
+            // restart a one-tick red countdown for each visible projectile.
+            packets.add(warning(attack,"source_bullet:"+b.serial,b.point,b.velocity.lengthSqr()>0?b.velocity.normalize():b.direction,stationary,
+                    warningRadius(b.id,b.row,tae),owner.sourceConfig().number("projectiles.a"+b.id+".warning_length")*owner.sourceConfig().range(tae),
+                    tae,active,active,active,Math.max(active+GAME_TICK_MICROS,end),gameTick));
         }
         return packets;
+    }
+    private void launchCues(List<IndicatorSnapshotPacket> packets,PromisedConsortSourceCombat.Frame frame,boolean preview,long now,long lead,long gameTick) {
+        var actor=frame.playback.actor();
+        for(var event:combat.clip(actor.taeId()).events()) {
+            if(event.type()!=2 || !event.appliesTo(actor.stateInfo())) continue;
+            long at=frame.playback.worldAtSource(event.startMicros());
+            if(at<=now || firstContact(at)-now>lead) continue;
+            if(preview && firstContact(at)-lead>=frame.playback.startWorldMicros()) continue;
+            var launch=data.launch(actor.taeId(),event.index());
+            addCue(packets,launchCue(frame,event.index(),launch,at,now,preview),actor.taeId(),gameTick);
+        }
     }
     private double warningRadius(int id,JsonObject row,int tae) {
         return warningRadius(owner.sourceConfig(),id,row,tae);

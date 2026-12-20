@@ -7,8 +7,8 @@ it does not regenerate roots, terrain or material noise. See the
 
 `build_arena.py` owns the layout, custom block models and three flower-clump variants.
 Each clump has 7, 9 or 11 plants, with four block rotations and varied plant heights,
-widths and angles. `ExportTextures.java` exports four native 16x16 tiles from the
-archived imagegen originals; see [prompts and provenance](textures/PROMPTS.md).
+widths and angles. The four 16x16 tiles use [native pixel grids](../../blocks/shrines.json).
+The [archived prompts](textures/PROMPTS.md) document an earlier version.
 `manifest.json`
 records dimensions, anchors, block counts and exact output hashes. Rerunning the
 exporter is deterministic and overwrites only this arena's resources.
@@ -48,7 +48,7 @@ buildings are not rebuilt. The structure origin remains `(0,0,0)`, below the flo
 
 ```powershell
 python tools/malenia/arena/build_arena.py
-java tools/malenia/arena/ExportTextures.java
+python -B tools/blocks/build_blocks.py haligtree_root haligtree_silt haligtree_white_petals haligtree_altar
 $runtime = (Get-Content versions/1.20.1-forge/build/checks/runtime-classpath.txt -Raw).Trim()
 $output = 'build/checks/malenia-arena-flat'
 New-Item -ItemType Directory -Path $output -Force | Out-Null

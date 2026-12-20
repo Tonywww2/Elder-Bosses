@@ -1,5 +1,5 @@
 {
-  "revision": "promised_consort_arena_v13_divine_court",
+  "revision": "promised_consort_arena_v14_high_gate",
   "approval_date": "2026-09-18",
   "user_approved_for_mod_integration": true,
   "structure_id": "elder_bosses:promised_consort_arena",
@@ -13,8 +13,8 @@
   "baseline_manifest_sha256": "51d90bbceec916e7e642f66f2d4e6d8aadfa769e571f6c65ad5133ff30d6d64d",
   "foundation_bottom_y": -28,
   "foundation_extension_blocks": 199888,
-  "authored_blocks": 801308,
-  "explicit_air": 827613,
+  "authored_blocks": 826927,
+  "explicit_air": 816121,
   "manual_test_functions_shipped": false,
   "natural_generation_in_world_verified": false,
   "versions": [
@@ -28,13 +28,13 @@
         "section_0_2": "271c9d889ed9d0cf642d3f17b5a360cb024f3768d13518fd137c257cba88eae4",
         "section_0_3": "70180464f5df3d8180aa1305c0540b5be5498ac3bcd578418fc7ca52c299db5a",
         "section_0_4": "328ecb83463961b1567e801842ca97287fb3111878f1b13fae43f8d76d69763d",
-        "section_1_0": "ddc54de1074ab65e9cc9d564add067c88fe1be2e614643e7801faff4e731d281",
+        "section_1_0": "bccd16d1097fd9a4d65d671ef1b6f8dcc5eed79bd6f4742e99fd299391673c08",
         "section_1_1": "e158e27a5bc30bdf0de2832505a4937ef915b0167c14242a2a325384feed7238",
         "section_1_2": "e0e0e01a03b52a4cf0cfa00fdc8d6a420142c131b9a43087cf9362319f43c75b",
         "section_1_3": "a654aa47164ab5644d85cd56c1676cdc6cdc9ed8a2a4b08c0ce1d98d3a4b7783",
         "section_1_4": "30cabce2d3536e32cdca8bf8d7191bdf0ff439725212f50cf99d8d14ea55dadc",
         "section_1_5": "0907d48130480f397d38ee9485e2681c2d217ed9a08d7051f6c1b436dd414ddd",
-        "section_2_0": "b36ab2dac7610e6c9020b06d2cd237f650109547057623412650b9105979bdb3",
+        "section_2_0": "035f098713d6f755352c928a1925af72495b9d0ba84379ad439b5e30c617f9ba",
         "section_2_1": "2666e2c2dd5b7f26fed1081c621a286bcafc751a3bf6cde37c517c2ec0b858f7",
         "section_2_2": "4614b6831d79ca4ab2eb2193ede9cecac0c5ec48f203f06e29f4b0c01ab4434e",
         "section_2_3": "e4cb43e82149b49755f327e37b34749caea036beeadfaff90ead506addad20fc",
@@ -49,7 +49,7 @@
         "section_4_1": "a2787ac635ca5fe6b4e64dd99c507e32c11c8ba1660bdd557410a0f80b9f2b45",
         "section_4_2": "fb2e5e60011f6f2266c2f0b136c17d49237f8a1aa4105a434da45f581011e35b",
         "section_4_3": "5711e06efc6fc86a999331e7f54ac110ff88c4c6be91b85da3b960d817096b36",
-        "root": "9698ea3f4e463897efb2ecb1e4f0b5577e5fce1f99c1192e05087e130bcd0196"
+        "root": "98e20878b0b8e67e7f487d687488bb619da6712e53dff0305caf4a3def10a897"
       }
     },
     {
@@ -62,13 +62,13 @@
         "section_0_2": "6cff384905e46675c4b245f63088a0f77f57dfb7977a621ece88233b75dcc488",
         "section_0_3": "77ef1ee50ebe5055eedfb8dd2054f83d423c304be04fd73e03f491d1bbe7ecaa",
         "section_0_4": "0862221d3830eed041b438d13511f5e4e9773800c96551d0135eebd5150d8380",
-        "section_1_0": "3879214d5cef35d1f6079775f9d082923be595b059fb0a76915631d5499094e3",
+        "section_1_0": "7a82ba7fcc8f0fe71c360d0b25c4c0326d115ce5c0e4ca24046307d27021e6ca",
         "section_1_1": "4633841583842f7d2c3d814ebdef01f9ff9ed8ae01d746ec1b3b1b1c1afbabb7",
         "section_1_2": "deb06aa2494be860a75ea742032b48becb0d11f0332ae80fc9997fa5879800e6",
         "section_1_3": "2bddabf4893dc0835ab9a9b9c312cb2de2bc37e7b555140bcf4baa4d1a4382dc",
         "section_1_4": "c697e5d6b15340c0641d044f96f6a6b086e3f88d736b637eaeae45ebfba6f23a",
         "section_1_5": "659a2a5773d3bac213f627f8769bb40238545036506dbeec072a02b949677b22",
-        "section_2_0": "abf3840f7ccdb674ddb75e760c5a5ddf6de90b8104502dd50f83cd1cac8b2ec5",
+        "section_2_0": "51599a4e596d9b09f2c34a77667d4d3a786a52329519dbab80e2c03e0d2e7608",
         "section_2_1": "abf5f49b4c445fabc239ead3b9f97cf097012abce398e6c3779156706d0c9e0f",
         "section_2_2": "615708495121e76983d8dfcb325cb3dc52e423a7f7cebd9a851d54662a4592f3",
         "section_2_3": "2fdae17deb19120aa5b5f3df5d55970ce3bd759ce5f2dee0215f6cec845f4385",
@@ -83,17 +83,17 @@
         "section_4_1": "e1c3dddd3520210fe80eb9b458d3479e78ef8cb59c3f96b6dbbcb7c53701aea9",
         "section_4_2": "6fef6bb4926865e18aac9f6d8b623c7251626e3653e1c64fce0f466a68d442c4",
         "section_4_3": "af3b894f31712379342be09f5c68f0d03fac427984bbe1f6a51ec00544b476fe",
-        "root": "7b671a5091d9ef845edf3eb322a06e66339bd67173cc927f5b3eda9e15a1f083"
+        "root": "7f8cb719b33a3f2a7a46569d3ccb3ef23369bdd79cc8fe4ca5a8affc2de8f0a1"
       }
     }
   ],
-  "refinement_date": "2026-12-11",
+  "refinement_date": "2026-12-16",
   "refinement_source_sha256": "2f0f991167e6fc26d8d0fce8263183c1809f004ee1310dac67142f541415b096",
   "v9_foundation_and_metadata_unchanged": false,
   "visual_acceptance": "pending",
   "v9_foundation_unchanged": false,
   "spawn_revision": {
-    "date": "2026-12-11",
+    "date": "2026-12-16",
     "boss_spawn": [
       0,
       5,
@@ -106,8 +106,8 @@
   },
   "combat_floor_radius": 68,
   "horizontal_scale": 1.5,
-  "resize_source_sha256": "872ee235ef2366c95650517780cd12729fbb71342f1fd816a2b2e4431b83b2e7",
-  "court_source_sha256": "855670df9b1d15e6752e54b5e605bf5372013598beb93e739fa3e825adfbcc54",
+  "resize_source_sha256": "89623007033d28e1f78df0664abe2e87caea6c2f8cb7fed7d89d6f23bf0e79e7",
+  "court_source_sha256": "4087feb75c098b46a7fa1123b104a5993acb9472e7fc5cbf9325972f244f10ab",
   "foundation_columns": 27955,
   "combat_floor_cells": 14505
 }

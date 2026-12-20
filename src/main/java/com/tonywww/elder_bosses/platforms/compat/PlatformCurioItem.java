@@ -45,6 +45,7 @@ public final class PlatformCurioItem implements ICurioItem {
                 case GOLDEN_NEEDLE -> ModItems.GOLDEN_NEEDLE.get();
                 case CONSECRATED_PROSTHETIC_BLADE -> ModItems.CONSECRATED_PROSTHETIC_BLADE.get();
                 case YOUNG_LION_GREATSWORD -> ModItems.YOUNG_LION_GREATSWORD.get();
+                case PUTRESCENCE_CLEAVER -> ModItems.PUTRESCENCE_CLEAVER.get();
                 case CIRCLET_OF_FADING_LIGHT -> ModItems.CIRCLET_OF_FADING_LIGHT.get();
                 case UNALLOYED_WINGED_HELM -> ModItems.UNALLOYED_WINGED_HELM.get();
             };
@@ -113,8 +114,10 @@ public final class PlatformCurioItem implements ICurioItem {
         return switch (stat) {
             //? if forge {
             case ROT_CAPACITY -> ModAttributes.SCARLET_ROT_CAPACITY.get();
+            case HOLY_RESISTANCE -> ModAttributes.HOLY_RESISTANCE.get();
             //?} else {
             /*case ROT_CAPACITY -> ModAttributes.SCARLET_ROT_CAPACITY;
+            case HOLY_RESISTANCE -> ModAttributes.HOLY_RESISTANCE;
             *///?}
             case ATTACK_SPEED -> Attributes.ATTACK_SPEED;
         };

@@ -26,7 +26,8 @@ public record BossDefeatedPacket(UUID bossUuid, ResourceLocation dimension, Vict
 
     public enum Victory {
         GOD_SLAIN("hud.elder_bosses.victory.god_slain"),
-        DEMIGOD_FELLED("hud.elder_bosses.victory.demigod_felled");
+        DEMIGOD_FELLED("hud.elder_bosses.victory.demigod_felled"),
+        LEGEND_FELLED("hud.elder_bosses.victory.legend_felled");
 
         private final String languageKey;
 

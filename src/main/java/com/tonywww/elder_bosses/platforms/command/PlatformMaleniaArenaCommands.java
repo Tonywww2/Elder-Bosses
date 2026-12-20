@@ -46,7 +46,8 @@ public final class PlatformMaleniaArenaCommands {
                     .executes(c -> execute(c.getSource(),BlockPosArgument.getBlockPos(c,"origin"),operation,Rotation.NONE))));
         }
         dispatcher.register(Commands.literal("elderbosses").requires(s -> s.hasPermission(2))
-                .then(Commands.literal("arena").then(arena)));
+                .then(Commands.literal("arena").then(arena)
+                        .then(MountedArenaCommands.branch(false)).then(MountedArenaCommands.branch(true))));
     }
 
     private static int execute(CommandSourceStack source, BlockPos origin, String operation, Rotation rotation) throws CommandSyntaxException {

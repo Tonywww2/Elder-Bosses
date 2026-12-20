@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>融泥骑士 · 战斗试听 | Elder Bosses</title>
+<style>
+:root {
+  color-scheme:dark;
+  --ink:#eeece5; --quiet:#a6aec6; --rule:#34394c; --pad:#191e2d;
+  --moon:#a9dcf6; --accent:var(--moon); --ice:#bbb2f1;
+  font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; min-height:100vh; color:var(--ink); background:#0e111b;
+  background-image:radial-gradient(ellipse at 60% 0%,#222742,transparent 70%);
+}
+body.second { --accent:var(--ice) }
+main { position:relative; width:min(920px,94%); margin:auto; padding:20px 0 32px }
+button,input { font:inherit; cursor:pointer; accent-color:var(--accent); touch-action:manipulation }
+button {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  border:1px solid var(--rule); padding:9px 14px; color:inherit; background:var(--pad);
+  box-shadow:inset 0 -3px #0c111e66; border-radius:2px;
+}
+button:hover { background:#262c40; border-color:#71829c }
+button:focus-visible,input:focus-visible,.wave:focus-within { outline:2px solid var(--moon); outline-offset:3px }
+button:active { translate:0 1px }
+svg { display:block; fill:currentColor; shape-rendering:crispEdges }
+header {
+  height:162px; display:flex; align-items:end; justify-content:space-between;
+  position:relative; isolation:isolate; overflow:hidden; padding:20px 24px;
+  background:linear-gradient(#151a30,#3a466a 61%,#272943 62%,#191e32);
+}
+header>svg { position:absolute; height:100%; width:auto; right:0; top:0; z-index:-2 }
+header:before {
+  content:""; inset:0; position:absolute; z-index:-1;
+  background:linear-gradient(95deg,#12162a 7%,#161a2fdd 23%,transparent 53%),linear-gradient(transparent 64%,#10142587);
+}
+h1,h2,p { margin:0 }
+h1 { font:700 clamp(32px,5vw,45px)/1.32 "Songti SC",SimSun,serif; letter-spacing:.12em }
+h2 { font-size:17px; font-weight:600; letter-spacing:.07em }
+small,output,time,.kicker { font:13px/1.3 ui-monospace,Consolas,monospace }
+.kicker { color:var(--accent); letter-spacing:.21em; font-size:12px; margin-bottom:6px }
+.subtitle { letter-spacing:.16em; color:#c5cadd; font-size:13px; margin-top:6px }
+#stop { position:absolute; top:118px; right:24px; z-index:3; color:#f0e9eb; background:#181827ea; border-color:#7e7b91 }
+#stop:hover { background:#4f3845 }
+section { padding:18px 24px 20px; background:#121725; border-top:1px solid var(--rule) }
+.section-title,.level,.console,.tracks,.bar { display:flex; align-items:center; gap:12px }
+.section-title { justify-content:space-between; margin-bottom:13px }
+h2:before { content:""; display:inline-block; background:var(--accent); width:5px; height:14px; margin-right:10px }
+.level { gap:8px; font-size:13px; color:var(--quiet) }
+.level input { width:118px; margin:0 }
+.level output { min-width:4ch; text-align:right; color:var(--ink) }
+.tracks { gap:8px }
+.tracks button { flex:1; justify-content:start; gap:14px; text-align:left; padding:9px 14px }
+.tracks b { font-size:14px; font-weight:600; letter-spacing:.04em }
+.tracks small { color:var(--quiet); font-size:13px; display:block }
+.tracks button[aria-pressed="true"],#loop[aria-pressed="true"] {
+  background:color-mix(in srgb,var(--accent) 12%,#131928); border-color:var(--accent); color:var(--accent);
+}
+.tracks em { font:24px Georgia,serif; color:var(--quiet); text-align:center; width:26px }
+.tracks [aria-pressed="true"] em { color:var(--accent) }
+.console { margin-top:16px; gap:18px }
+#play { width:52px; height:52px; border:0; background:var(--accent); color:#141a29; flex:none }
+#play:hover { filter:brightness(1.09) }
+#play[aria-pressed="true"] #triangle,#play[aria-pressed="false"] #bars { display:none }
+#loop { padding:9px 12px; color:var(--quiet); font-size:14px; flex:none }
+.timeline { flex:1; min-width:0 }
+.wave { position:relative; width:100%; color:#525c77 }
+.wave svg { width:100%; height:38px; fill:none; stroke:currentColor; stroke-width:2 }
+.wave svg+svg { position:absolute; inset:0; clip-path:inset(0 calc(100% - var(--done,0%)) 0 0); color:var(--accent) }
+#seek { margin:0; position:absolute; inset:0; width:100%; height:100%; opacity:0 }
+#score:after { content:""; height:100%; width:2px; background:var(--ink); position:absolute; left:var(--done,0%); top:0; pointer-events:none }
+.bar { justify-content:space-between; color:var(--quiet); margin-top:4px }
+time { font-size:12px }
+.pads { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.pad { display:grid; grid-template-columns:1fr auto; gap:7px; text-align:left; font-size:14px; padding:9px 13px 10px }
+.pad small { font-size:12px; color:var(--quiet) }
+.pad .wave { grid-column:1/-1; color:#4e5974 }
+.pad svg { height:16px }
+.pad.active { color:var(--moon); border-color:var(--moon); background:#243246 }
+.pad.active .wave { color:#677c94 }
+.pad.active svg+svg { color:var(--moon) }
+footer { padding:11px 0; color:var(--quiet); font-size:13px; text-align:center }
+#notice:not(:empty) { padding:10px; color:#ffd4b8; background:#442936 }
+@media(max-width:740px) {
+  main { width:100%; padding:0 0 72px }
+  section,header { padding:16px }
+  header { height:141px }
+  header:before { background:linear-gradient(90deg,#11152ae6,transparent 70%) }
+  .pads { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .tracks button { padding:10px; gap:9px }
+  .tracks small { font-size:11px }
+  .tracks em { font-size:18px; width:16px }
+  .console { gap:11px }
+  #loop { padding:11px }
+  #loop span { display:none }
+  #stop { position:fixed; top:auto; bottom:12px; right:12px; box-shadow:0 2px 16px #0009 }
+  header>svg { width:100% }
+}
+@media(max-width:470px) {
+  .level input { width:80px }
+  .tracks em { display:none }
+  .tracks button { padding:10px 6px; justify-content:center }
+  .pad { padding:10px; gap:6px }
+  .pad small { font-size:11px }
+  footer { padding-inline:18px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 304 54" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="haze"><stop stop-color="currentColor" stop-opacity=".48"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+      <path id="arch" fill-rule="evenodd" d="M0 25V6H2V3H5V1H8V0H15V1H18V3H21V6H23V25H18V9H16V7H14V5H9V7H7V9H5V25Z"/>
+    </defs>
+    <g style="color:var(--accent)">
+      <ellipse cx="188" cy="21" rx="64" ry="37" fill="url(#haze)"/>
+      <path d="M184 5h8v1h2v2h2v2h1v8h-1v2h-2v2h-2v1h-8v-1h-2v-2h-2v-2h-1v-8h1V8h2V6h2z"/>
+      <path opacity=".7" d="M117 12h1v1h-1zm28-6h1v1h-1zm18 8h1v1h-1zm56-10h1v1h-1zm16 12h1v1h-1zm19-7h1v1h-1zm-55 2h1v1h-1z"/>
+    </g>
+    <path fill="#6a7498" opacity=".65" d="M97 17h26v-2h12v2h17v1H97zm68 2h18v-1h10v1h15v1h-43zm24-5h12v-1h17v1h10v1h-39z"/>
+    <path fill="#3d4869" d="M109 30h14v-3h17v-2h19v2h13v-1h14v1h14v-2h11v-3h17v2h21v-3h12v13H109z"/>
+    <g fill="#303955"><use href="#arch" x="124" y="16"/><use href="#arch" x="147" y="16"/>
+      <path d="M206 33V18h4v-3h1v3h3v15zm12 0V10h5v9h3v-6h7v20z"/>
+    </g>
+    <path fill="#292f4d" d="M102 35V22h33v5h7v4h13v-1h9v2h11v2h13v2zM194 34h4v-2h6v-2h10v-1h11v-3h9v-5h15v14z"/>
+    <path fill="#191f37" d="M0 39V23h81V7h3V4h6v20h2v-8h4v11h12v-4h6v7h7v2h12v2h5v2h18v3zM213 38v-2h9v-3h6v-1h4v-3h7v-2h4V17h3v-7h2v-4h5v18h3v-3h2v-8h4v-1h5v8h7V9h30v29z"/>
+    <path fill="#141a31" d="M0 54V36h103v-2h12v3h24v3h17v2h9v1h-19v2h-17v1h50v2h-11v1h-6v5zm198 0v-3h-10v-1h12v-1h12v-3h18v-2h-19v-1h8v-1h21v-2h-6v-1h15v-3h55v18z"/>
+    <path fill="#6c80aa" opacity=".65" d="M143 38h29v1h-29zm57-1h21v1h-21zm-36 6h13v1h-13zm35-2h10v1h-10zm-43 5h11v1h-11z"/>
+    <path style="fill:var(--accent)" d="M179 35h16v1h-16zm3 2h7v1h-7zm4 2h10v1h-10zm-7 2h11v1h-11zm9 2h6v1h-6zm-5 2h4v1h-4zm4 2h2v1h-2z"/>
+  </svg>
+  <div>
+    <p class="kicker">ELDER BOSSES</p>
+    <h1>融泥骑士</h1>
+    <p class="subtitle">战斗配乐与音效试听</p>
+  </div>
+</header>
+<button id="stop" title="全部停止并归零（Esc）"><svg width="11" height="11" aria-hidden="true"><rect width="11" height="11"/></svg>全部停止</button>
+<p role="alert" id="notice"></p>
+<section>
+  <div class="section-title">
+    <h2>战斗配乐</h2>
+    <label class="level">音量<input type="range" id="musicLevel" aria-label="配乐音量" value="48"><output for="musicLevel">48%</output></label>
+  </div>
+  <div class="tracks">
+    <button aria-pressed="true"><em>Ⅰ</em><span><b>一阶段 · 失落行列</b><small>Lost Procession</small></span></button>
+    <button aria-pressed="false"><em>Ⅱ</em><span><b>二阶段 · 白潮</b><small>White Current</small></span></button>
+  </div>
+  <div class="console">
+    <button id="play" aria-pressed="false" aria-label="播放或暂停配乐" title="播放或暂停配乐"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path id="triangle" d="M3 1v14L15 8z"/><path id="bars" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg></button>
+    <div class="timeline">
+      <div class="wave" id="score"><input type="range" value="0" max="48" step=".1" aria-label="播放进度" id="seek"></div>
+      <div class="bar"><time id="position">00:00</time><time id="duration">00:48</time></div>
+    </div>
+    <button id="loop" aria-label="循环播放" aria-pressed="true" title="循环播放">
+      <svg width="19" height="19" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h8V0l4 4-4 4V5H3v4H1V4h1zm12 10H6v3l-4-4 4-4v3h7V7h2v5h-1z"/></svg>
+      <span>循环</span>
+    </button>
+  </div>
+</section>
+<section>
+  <div class="section-title">
+    <h2>战斗音效</h2>
+    <label class="level">音量<input type="range" id="fxLevel" aria-label="音效音量" value="62"><output for="fxLevel">62%</output></label>
+  </div>
+  <div class="pads"></div>
+</section>
+<footer>点击阶段播放配乐，点击不同音效可叠加试听。按 Esc 全部停止。</footer>
+</main>
+<script>
+'use strict';
+// The small waveform previews are binned levels from the actual recordings.
+// Use native media elements so file:// playback needs neither fetch nor CORS.
+const tracks = [
+  ['phase_one', 'f53333433a53e6675467cc87ka9a98595e99jcabc76ajnd8ob9c99968ld8seegib8ajjgbpkfgcdgdbkd8sfaccgdgovicnaa755764daajac9978ajjeaoggfa7759ha9n97b7578gld9'],
+  ['phase_two', 'obfa7gen7jdhakehgbodoe9fbk7oblamemgfrjrf7eercphnemioonqfl96lgvdsbohqfphg533334343c8f5e8faco8m97dfq5kepfjfkbfrgneajmpdtdofpiojiqfodbjhuctcjdmfsii'],
+];
+const sounds = [
+  ['hoof_1', '左蹄踏泥', 'bvspplnomjdfedded865432211100000'],
+  ['hoof_2', '右蹄踏泥', 'avrprrjngfiedgfg9854443211110000'],
+  ['emerge', '融泥翻涌', 'irnjoigikrpvqsljhqomgccd85321000'],
+  ['charge', '战马冲锋', 'iifckmkkklmttvorsmoiihdda9732100'],
+  ['swing_1', '挥斩 · 壹', '79bhklquvutspnrpjmfdc86532110000'],
+  ['swing_2', '挥斩 · 贰', '898hijpvrtssoprpijjgfb9645110000'],
+  ['cleave', '重劈砸地', 'buvpjkfhghcbd86b6642232100000000'],
+  ['stagger', '失衡散骨', 'rsunjmd5miejvrljjhadac9416831000'],
+  ['throw', '掷出大柴刀', 'kuvrihnpojgolkcafkgfa89egha88310'],
+  ['recall', '大柴刀回旋', '0003juvne7gnrpeimolhkkkgklkhca20'],
+  ['catch', '骑士接刀', 'dvotlnjhgbbc96554322111100000000'],
+  ['spit', '喷吐融泥', '7coqsvsoonnmhhhifia8b98321000000'],
+  ['rise', '灵火凝聚', 'vndhgggfbchkiijlmknljmoponijga50'],
+  ['wave', '灵火奔涌', 'luuvuussuoomldcc9975443210000000'],
+  ['frost', '冻伤爆发', 'mvturqljiedd95316534531000000000'],
+  ['collapse', '骑士崩解', 'rqgdmkjjiha8gvrqkjbc10cokfhedd50'],
+];
+const $ = s => document.querySelector(s);
+const buttons = [...document.querySelectorAll('.tracks button')];
+const music = $('#musicLevel'), effects = $('#fxLevel'), seek = $('#seek');
+const loop = $('#loop'), play = $('#play');
+const root = '../../src/main/resources/assets/elder_bosses/sounds/';
+const clock = t => [Math.floor(t/60), Math.floor(t%60)].map(n => String(n).padStart(2,'0')).join(':');
+const voices = [];
+let phase = 0, frame = 0;
+
+function waveform(node, levels) {
+  const path = [...levels].map((level,i) => {
+    const h = Math.max(1,parseInt(level,32));
+    return 'M'+(3*i+1)+' '+(32-h)+'v'+(2*h);
+  }).join('');
+  const svg = '<svg viewBox="0 0 '+levels.length*3+' 64" preserveAspectRatio="none" aria-hidden="true"><path d="'+path+'"/></svg>';
+  node.querySelectorAll('svg').forEach(el => el.remove());
+  node.insertAdjacentHTML('afterbegin', svg+svg);
+}
+
+function sound(type, name) {
+  const audio = new Audio();
+  audio.preload = type === 'music' ? 'metadata' : 'auto';
+  audio.src = root+type+'/putrescent_knight/'+name+'.ogg';
+  return audio;
+}
+
+function start(audio) {
+  $('#notice').textContent = '';
+  audio.play().catch(err => {
+    if (err.name === 'AbortError') return;
+    $('#notice').textContent = '无法播放 '+audio.src.split('/').pop()+'。请确认音频文件存在，并使用支持 Ogg Vorbis 的浏览器打开本页。';
+    draw();
+  });
+}
+
+const score = tracks.map(([key]) => {
+  const audio = sound('music',key);
+  audio.loop = true;
+  audio.addEventListener('loadedmetadata',draw);
+  audio.addEventListener('pause',draw);
+  audio.addEventListener('playing',draw);
+  return audio;
+});
+
+for (const [key,label,levels] of sounds) {
+  const button = document.createElement('button');
+  button.className = 'pad';
+  button.title = key+'.ogg';
+  button.innerHTML = '<span>'+label+'</span><small></small><div class="wave"></div>';
+  $('.pads').appendChild(button);
+  const audio = sound('entity',key);
+  const meter = button.querySelector('.wave');
+  waveform(meter,levels);
+  voices.push({audio,button,meter});
+  audio.addEventListener('loadedmetadata',() => {
+    button.querySelector('small').textContent = audio.duration.toFixed(2)+' s';
+  });
+  button.onclick = () => {
+    audio.currentTime = 0;
+    start(audio);
+    draw();
+  };
+}
+
+function draw() {
+  cancelAnimationFrame(frame);
+  const active = score[phase];
+  const duration = active.duration || 48;
+  const running = !active.paused;
+  if (play.getAttribute('aria-pressed') !== String(running)) play.setAttribute('aria-pressed',running);
+  seek.max = duration;
+  seek.value = active.currentTime;
+  const position = clock(active.currentTime);
+  if ($('#position').textContent !== position) $('#position').textContent = position;
+  if ($('#duration').textContent !== clock(duration)) $('#duration').textContent = clock(duration);
+  $('#score').style.setProperty('--done',100*active.currentTime/duration+'%');
+  let playing = running;
+  for (const {audio,button,meter} of voices) {
+    if (audio.paused) {
+      if (!button.classList.contains('active')) continue;
+      button.classList.remove('active');
+      meter.style.removeProperty('--done');
+    } else {
+      button.classList.toggle('active',true);
+      meter.style.setProperty('--done',100*audio.currentTime/(audio.duration || 1)+'%');
+      playing = true;
+    }
+  }
+  if (playing) frame = requestAnimationFrame(draw);
+}
+
+function choose(index) {
+  if (phase !== index) {
+    score[phase].pause();
+    score[phase].currentTime = 0;
+    phase = index;
+  }
+  document.body.classList.toggle('second',phase === 1);
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',i === phase));
+  waveform($('#score'), tracks[phase][1]);
+  draw();
+}
+
+buttons.forEach((button,i) => {
+  button.onclick = () => {
+    choose(i);
+    start(score[i]);
+  };
+});
+play.onclick = () => {
+  const audio = score[phase];
+  if (audio.paused) start(audio);
+  else audio.pause();
+};
+seek.oninput = () => {
+  score[phase].currentTime = seek.valueAsNumber;
+  draw();
+};
+loop.onclick = () => {
+  const enabled = !score[phase].loop;
+  score.forEach(audio => audio.loop = enabled);
+  loop.setAttribute('aria-pressed',enabled);
+};
+function setVolume(level, players) {
+  level.oninput = () => {
+    players.forEach(audio => audio.volume = level.valueAsNumber/100);
+    level.nextElementSibling.textContent = level.value+'%';
+  };
+  level.oninput();
+}
+function stopAll() {
+  for (const audio of [...score,...voices.map(v=>v.audio)]) {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+  draw();
+}
+$('#stop').onclick = stopAll;
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape') stopAll();
+});
+setVolume(music,score);
+setVolume(effects,voices.map(v=>v.audio));
+choose(0);
+</script>
+</body>
+</html>

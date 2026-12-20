@@ -15,7 +15,7 @@ def main():
     number('hit_detection.trajectory_hilt_extension',1.25,0,16)
     number('hit_detection.trajectory_arm_extension',1,0,16)
     number('hit_detection.segment_immunity_ticks',10,0,1200)
-    number('hit_detection.warning_lead_ticks',5,1,200)
+    number('hit_detection.warning_lead_ticks',14,1,200)
     flag('entries.act14.invulnerable',True)
     number('entries.act14.rain_tracking_chance',.1,0,1)
     number('projectiles.a205220400.flight_height',1.4,.1,16)
@@ -95,7 +95,11 @@ def main():
                 maximum=1 if b['id']==205220310 and k=='numShoot' else 1000000
                 number(f'projectiles.a{b["id"]}.{k}',b['cells'][k],minimum,maximum,k in ['numShoot','homingAngle'])
     for e in runtime['effects']: number(f'effects.a{e["id"]}.duration_ticks',(-1 if e['duration_seconds']<0 else e['duration_seconds']*20),-1,1200000)
-    for k,v,lo,hi in [('grab.max_capture_distance',10,0,1024),('grab.max_capture_height',10,0,1024),('bleed.threshold',100,1,100000),('bleed.decay_per_second',5,0,100000),('bleed.buildup_per_pulse',4,0,100000),('bleed.duration_ticks',40,0,1200000),('bleed.pulse_interval_ticks',2,.01,1200000),('bleed.health_ratio',.15,0,1),('bleed.flat',1,0,100000),('terrain.max_step_up',1.25,0,4),('terrain.ground_search_depth',32,1,256),('terrain.max_ground_drop_per_tick',.75,.01,8),('terrain.foot_clearance',.04,0,.5)]: number(k,v,lo,hi)
+    for k,v,lo,hi in [('grab.max_capture_distance',10,0,1024),('grab.max_capture_height',10,0,1024),('bleed.threshold',100,1,100000)]: number(k,v,lo,hi)
+    number('bleed.decay_delay_ticks',200,0,1000000,True)
+    number('bleed.decay_interval_ticks',60,1,1000000,True)
+    number('bleed.decay_per_interval',3,0,100000)
+    for k,v,lo,hi in [('bleed.buildup_per_pulse',4,0,100000),('bleed.duration_ticks',40,0,1200000),('bleed.pulse_interval_ticks',2,.01,1200000),('bleed.health_ratio',.15,0,1),('bleed.flat',1,0,100000),('terrain.max_step_up',1.25,0,4),('terrain.ground_search_depth',32,1,256),('terrain.max_ground_drop_per_tick',.75,.01,8),('terrain.foot_clearance',.04,0,.5)]: number(k,v,lo,hi)
     result=dict(schema_version=2,original_only=True,old_project_actions_removed=True,entries=entries,source_phases=phases,fields=fields,source_sha256={n:hashlib.sha256((DATA/f'{n}.json').read_bytes()).hexdigest() for n in ['source_contracts','source_runtime_contracts']})
     # Current design defaults are authored in the shared catalog. No user config
     # is read at runtime or silently imported during later regeneration.

@@ -1,5 +1,5 @@
 {
-  "revision": "promised_consort_arena_v13_divine_court",
+  "revision": "promised_consort_arena_v14_high_gate",
   "horizontal_scale": 1.5,
   "combat_floor_radius": 68,
   "combat_floor_cells": 14505,
@@ -48,10 +48,15 @@
       65
     ]
   },
-  "omitted_structure_void": 1040515,
-  "authored_blocks": 801308,
-  "explicit_air": 827613,
-  "court_changes": 20700,
+  "gate": {
+    "top_y": 74,
+    "blocks": 38835,
+    "crown_blocks_above_source": 7458
+  },
+  "omitted_structure_void": 1033846,
+  "authored_blocks": 826927,
+  "explicit_air": 816121,
+  "court_changes": 45081,
   "eroded_sediment": 341,
   "rim_support_cells": 158,
   "altars": 1,

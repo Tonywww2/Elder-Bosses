@@ -6,11 +6,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
 
-/** Mechanical 16x export of the archived imagegen originals; no procedural artwork. */
+/** Historical review only. Runtime textures are authored in tools/blocks/shrines.json. */
 public final class ExportTextures {
     public static void main(String[] args) throws Exception {
         Path source = Path.of("tools/malenia/arena/textures/source");
-        Path output = Path.of("src/main/resources/assets/elder_bosses/textures/block");
+        Path output = Path.of("build/legacy-haligtree-textures");
         Files.createDirectories(output);
         String[] names = {"haligtree_root", "haligtree_silt", "haligtree_white_petals", "haligtree_altar"};
         BufferedImage sheet = new BufferedImage(1024, 292, BufferedImage.TYPE_INT_RGB);
@@ -40,6 +40,6 @@ public final class ExportTextures {
             System.out.println(names[n] + ": " + original.getWidth() + "x" + original.getHeight() + " -> 16x16");
         }
         g.dispose();
-        ImageIO.write(sheet, "png", source.getParent().resolve("texture-review.png").toFile());
+        ImageIO.write(sheet, "png", output.resolve("texture-review.png").toFile());
     }
 }

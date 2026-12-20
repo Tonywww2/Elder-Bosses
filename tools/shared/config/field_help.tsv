@@ -6,6 +6,9 @@ radahn_health_bonus|最大生命总倍率加成，0.15表示增加15%。|Total m
 radahn_damage_bonus|玩家造成的伤害倍率加成，0.15表示增加15%。|Player damage multiplier bonus; 0.15 adds 15%.
 rally_window_ticks|仅保留最近一次实际生命伤害为虚血；再次受伤覆盖余量并重新计时，超时失效；80tick为4秒。|Only the latest health hit becomes rally health; a new hit replaces the remainder and restarts expiry. 80 ticks equals 4 seconds.
 rally_heal_ratio|实际造成的伤害乘此比例可转化为治疗，但不超过尚未恢复的虚血。|Dealt health damage times this ratio can be healed, capped by remaining rally damage.
+rally_interval_ticks|虚血转化为治疗后需等待此时长才能再次转化，期间造成伤害不回血；0为不限制，5tick为0.25秒。|After rally health converts into healing, the next conversion waits this long and hits in between heal nothing; 0 removes the pause.
+rally_per_second_flat|任意1秒即20tick内可由虚血转化为治疗的上限中的固定部分，与最大生命比例部分相加。|Flat part of the healing rally health can provide within any one second, or 20 ticks, added to the max-health share.
+rally_per_second_max_health_ratio|每秒上限中按最大生命计算的部分，0.25表示最大生命的25%，两部分都为0时不再转化。|Max-health share of the per-second limit; 0.25 is 25% of maximum health and both parts at 0 stop conversion.
 tame_health|致命伤改为驯服后保留的生命值，不超过目标最大生命。|Health retained when a lethal hit tames the target, capped by its maximum health.
 taming_enabled|米凯拉的大卢恩将可驯服目标的致命伤改为驯服，尊重驯服事件限制。|Miquella's great rune replaces a tameable target's lethal hit with taming and respects tame-event vetoes.
 waterfowl_retreat_max_range|限制后退斩的起手距离；水鸟可用且目标过近时，先后移准备。|Limits retreat slash start distance; when waterfowl is ready and the target is too close, retreat first to prepare.
@@ -21,7 +24,7 @@ range_multiplier|缩放判定尺寸、相对身体位置、受控水平移动和
 windup_ticks|攻击开始前的准备时间。拉塔恩允许小数tick；多段数组按原段顺序填写。|Preparation before the attack. Radahn accepts fractional ticks; stage arrays retain their original order.
 active_ticks|攻击释放阶段的时间；不表示每tick都重复造成伤害。|Duration of the attack's active phase; this does not imply damage every tick.
 recovery_ticks|攻击释放后的恢复时间；多段数组与前摇、释放数组的长度和顺序一致。|Recovery after the attack; stage arrays must match the windup and active arrays in length and order.
-warning_lead_ticks|命中前的地面预警提前量，实际至少保留1tick。|Lead time for the ground warning before impact; runtime retains at least one tick.
+warning_lead_ticks|近战、分身和弹丸发射默认提前 14 tick 预警，最长不超过实际前摇。|Melee attacks, phantoms and projectile launches give 14 ticks of warning by default, limited by the actual windup.
 selection_distance_multiplier|缩放原作选招距离条件；只影响是否选择此入口。|Scales source distance conditions for choosing this entry.
 weight_multiplier|缩放原作选招权重；0表示不通过该权重被选中。|Scales source action selection weights; 0 prevents selection through that weight.
 weight_during_cooldown|覆盖原SetCoolTime的冷却期间权重；不改变技能本身的伤害。|Overrides the source SetCoolTime weight during cooldown; does not change attack damage.
@@ -44,6 +47,8 @@ max_step_up|贴地移动可上台阶的最大高度；穿行障碍时仍保留�
 ground_search_depth|寻找实际地面时向下搜索的深度，包括台阶和半砖表面。|Downward search depth for real terrain, including stairs and slabs.
 max_ground_drop_per_tick|每tick贴地下降的最大距离，避免地形变化导致突然遁地。|Maximum downward terrain adjustment per tick to avoid sudden sinking.
 foot_clearance|脚底到实际地面的保留间距；修正通过整身平移应用。|Clearance between the soles and real terrain; correction translates the whole body.
+leash_grace_ticks|每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。|Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.
+disengage_grace_ticks|每场战斗按玩家累计离场时间，回场暂停计时且保留累计值，设为 0 时离场立即脱战。|Time outside accumulates per player per fight, pauses on return and causes immediate disengagement if set to 0.
 rejoin_after_death|允许已登记玩家死亡复活后返回场地，重新参与当前战斗。|Allows registered players to return to the arena after death and respawn and rejoin the current fight.
 opacity|地面范围指示器的透明度，0完全透明，1完全不透明；不影响服务端命中。|Ground indicator opacity: 0 is invisible and 1 is opaque; server collision is unaffected.
 occluded_outline_opacity_multiplier|地面被遮挡时，边框透明度相对于正常显示的倍率。|Multiplier for outline opacity when the ground is occluded.
@@ -60,6 +65,7 @@ attack_speed_bonus|饰品攻击速度加成比例；0.10表示+10%，仅功能�
 attack_damage_bonus|饰品攻击伤害加成比例；0.10表示+10%，仅功能性Curios槽位生效。|Curio attack damage bonus; 0.10 means +10%. Applies in functional Curios slots only.
 knockback_resistance_bonus|直接增加击退抗性；0.10表示增加10个百分点。|Flat knockback resistance addition; 0.10 adds 10 percentage points.
 rot_capacity_bonus|玩家基础腐败容量为100；此值直接增加容量，0关闭加成。|Adds to the player's base scarlet rot capacity of 100; 0 disables the bonus.
+holy_resistance_bonus|此饰品提供的圣属性抗性点数，总抗性为 x 点时所受圣属性伤害乘以 0.99^x。|Holy resistance points from this curio, with incoming holy damage multiplied by 0.99^x for x total points.
 luck_bonus|直接增加幸运，只影响使用幸运属性的战利品表。|Flat luck addition, affecting only loot tables that use the luck attribute.
 enchantability|附魔台附魔能力；0关闭该武器的附魔台选项。|Enchanting-table quality; 0 disables enchanting-table offers for this weapon.
 durability|武器最大耐久，同时应用于已有和新制作的武器。|Maximum weapon durability, applying to both existing and newly crafted weapons.
@@ -107,14 +113,55 @@ gravity_wave_radius|以攻击者为中心的球形作用半径，单位为格。
 gravity_wave_damage_ratio|物理伤害为触发近战攻击的护甲结算前伤害乘此比例；1为100%。|Physical damage as a fraction of the triggering melee damage before armor; 1 means 100%.
 gravity_wave_slow_level|缓慢效果的显示等级；2为缓慢II。|Displayed Slowness level; 2 means Slowness II.
 gravity_wave_slow_ticks|缓慢持续时间；20tick为1秒。|Slowness duration, at 20 ticks per second.
-holy_damage_reduction|减少圣属性标签伤害；0.50为50%，1为完全减免。|Reduces Holy-tagged incoming damage; 0.50 means 50%, 1 means full resistance.
+chop_damage_ratio|每次斩击按跳劈暴击触发时的攻击力计算，设为 0 可关闭。|Each slash uses attack damage at the time of the critical hit (0 disables the flurry).
+chop_radius|每次斩击覆盖玩家前方 90 度扇形区域的半径，单位为格。|Radius in blocks of the 90-degree arc in front of the player.
+chop_interval_ticks|相邻两次斩击之间的游戏刻数。|Ticks between consecutive slashes.
+cleaver_cooldown_ticks|第三次斩击结束后到下次可触发的游戏刻数。|Cooldown in ticks after the third slash.
+vortex_damage|每次施法对同一目标只造成一次魔法伤害。|Magic damage dealt once per target per cast.
+vortex_radius|灵火从施法位置向外扩散的最大半径。|Maximum distance ghostflame spreads from the casting point.
+vortex_slow_ticks|命中后施加缓慢II的持续时间，设为0可关闭。|Duration of Slowness II on hit, with 0 disabling the effect.
+vortex_cooldown_ticks|施放融泥漩涡后再次施法需要等待的时间。|Time to wait before casting Vortex of Putrescence again.
 holy_damage_ratio|有效近战命中附加的圣属性伤害比例，基于护甲结算前近战伤害，附伤无视护甲。|Bonus Holy damage per successful melee hit, based on melee damage before armor; bypasses armor.
 
 melee_distance|目标水平距离超过此值时优先突进，默认6格。|Prioritize gap closers beyond this horizontal distance; default 6 blocks.
 ranged_deflect_distance|非技能期间，攻击者到碰撞箱的三维距离达到此值时格挡伤害；弹射物格挡不受此值限制。|Between skills, deflect damage when the attacker is at least this 3D distance from the hitbox; projectile deflection is independent of this distance.
 rain_tracking_chance|小光柱在玩家周围随机落下的概率；预警期间缓慢跟随偏移位置，落地后固定。0完全随机，1始终选择玩家周围。|Chance to scatter a column around a player; the random offset follows slowly during the warning and locks on impact. 0 is fully random; 1 always selects a player vicinity.
 gap_close_weight_multiplier|超过近战距离时，各突进技能的选招权重倍率。|Selection weight multiplier for gap closers beyond melee distance.
-creature_combat_mode|disabled 关闭生物对战，retaliate 仅反击或接受外部指定目标，all_living 还会主动攻击附近可战斗的生物，包括中立生物。|disabled turns off creature duels, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible creatures including neutral mobs
+creature_combat_mode|disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。|disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.
 creature_target_weight|生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。|Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority
+stagger_capacity_ratio|最大生命乘以此比例得到韧性容量，数值越小越容易失衡。|Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.
+stagger_duration_ticks|失衡后留给玩家反击的时间，包含最后10 tick的起身动作。|Time available to counterattack, including the final 10 ticks of the recovery motion.
+stagger_immunity_ticks|起身后暂时免疫再次失衡，仍会受到伤害。|Prevents repeated stagger after recovery while still allowing damage.
+phase_health_ratio|剩余生命比例首次降至该值或更低时解锁脉冲波。|Unlocks the pulse when the remaining health fraction first reaches or falls below this value.
+damage_multiplier|调整融泥骑士与融泥马造成的伤害，设为0可无伤练习。|Scales damage dealt by both the Putrescent Knight and Putrescent Steed, with zero allowing harmless practice.
+split_cooldown_ticks|两次人马分袭开始之间的最短间隔，长短连段共用。|Minimum time between split charge starts, shared by both short and long sequences.
+pulse_cooldown_ticks|两次脉冲招式开始之间的最短间隔，不改变同一招内的波次间隔。|Minimum time between pulse casts without changing the spacing of waves in a cast.
+relay_cooldown_ticks|两次回旋掷刀开始之间的最短间隔，去程和返程属于同一招。|Minimum time between returning cleaver throws, each including the outgoing and returning arcs.
+undertow_cooldown_ticks|两次融泥漩起手之间的最短间隔，骑士先旋身泼洒融泥，再让蓝火向内回卷。|Minimum time between casts of Vortex of Putrescence, in which the knight spins to scatter putrescence before the ghostflame sweeps inward.
+fan_cooldown_ticks|两次裂扇开始之间的最短间隔，两道外扩弧波之间留有安全通道。|Minimum time between casts of the two outward arcs with a safe lane down the middle.
+magic_chance|二阶段满足条件时尝试灵火招式的概率，0 仍保留转阶段的脉冲波。|Chance to try a ghostflame skill when eligible in phase two, with 0 preserving the phase transition pulse.
+sweep_cooldown_ticks|鞍侧横扫、反扫与追斩共用，连段中的派生可以继续出手。|Shared by mounted sweep, backswing and pursuit slash without stopping follow-ups in the current combo.
+glide_cooldown_ticks|贴地掠斩与回切的各个变招共用，已开始的连段可以继续。|Shared by all gliding slash and cutback variants without interrupting the current combo.
+spit_cooldown_ticks|两次马首喷泥起手之间的最短间隔。|Minimum time between mud spray starts.
+slam_cooldown_ticks|立马重劈、延迟重砸与追击砸地共用，冷却中无法派生延迟重砸。|Shared by rearing slam, delayed crush and pursuit slam, also gating the delayed crush follow-up.
+counter_cooldown_ticks|短反侧扫、大幅反侧扫与反向横扫共用。|Shared by short counters, wide counters and reverse sweeps.
+hook_cooldown_ticks|两次追身钩斩起手之间的最短间隔。|Minimum time between hook slash starts.
+breakout_cooldown_ticks|双切突围与回身切入共用，已开始的连段可以继续。|Shared by breakout and reentry without interrupting the current combo.
+whirl_cooldown_ticks|从盘身三斩起手计算，三刀之间的节奏保持不变。|Starts on the first windup and preserves the timing between all three slashes.
+orbit_cooldown_ticks|环绕与后撤共用，转身不受影响。|Shared by orbit and retreat without affecting turns.
+rush_throw_cooldown_ticks|两次突进掷刀起手之间的最短间隔，掷刀与随后的踏击算作同一招。|Minimum time between rushing cleaver throws, each including the follow-up stomp.
+stomp_cooldown_ticks|两次单独施放落蹄震泥之间的最短间隔。|Minimum time between standalone hoof stomps.
+frost_enabled|开启时，脉冲波、融泥漩和裂扇只有造成实际生命损失才积累冻伤。|Pulse waves, Vortex of Putrescence and split fans build up frost only when the target loses health.
+frost_threshold|冻伤积累达到该值时清空积累并施加原版缓慢 I。|Reaching this amount clears frost buildup and applies vanilla Slowness I.
+pulse_frost|每道脉冲波造成生命损失时增加的冻伤值。|Frost added each time a pulse wave removes health.
+undertow_frost|融泥漩造成生命损失时增加的冻伤值。|Frost added when Vortex of Putrescence removes health.
+fan_frost|裂扇造成生命损失时增加的冻伤值。|Frost added when the split fan removes health.
+frost_decay_delay_ticks|等待结束时首次扣除冻伤积累值，每次增加冻伤都会重新计时。|Frost decays once when the delay ends, and each new gain restarts the delay.
+frost_decay_interval_ticks|首次衰减后，每隔这段时间再次扣除冻伤积累值。|Time between frost reductions after the first one.
+frost_decay_per_interval|每次扣除的固定冻伤点数，只接受整数，设为 0 关闭自然衰减。|Enter a whole number of frost points per reduction or 0 to disable natural decay.
+decay_interval_ticks|首次衰减后，每隔这段时间再次扣除积累值。|Time between buildup reductions after the first one.
+decay_per_interval|每次扣除的固定积累点数，支持小数，设为 0 关闭自然衰减。|Enter a fixed number of points per reduction, including fractional values, or 0 to disable natural decay.
+frost_slow_ticks|冻伤触发后原版缓慢 I 的持续时间。|Duration of vanilla Slowness I when frost reaches the threshold.
+frost_immunity_ticks|冻伤触发后暂停积累的时间，期间仍会受到伤害。|Time after frost triggers when further buildup is blocked but attacks still deal damage.
 roster_enabled|开启时按名单管理玩家参战与伤害权限，关闭后场内符合条件的玩家全部参战，生物对战由生物对战模式独立控制。|Use the roster for player participation and damage permissions, or admit all eligible arena players when off, independently of creature combat
 grab_creatures|开启后投技也能抓住非玩家生物并结算后续伤害与效果；玩家始终可被抓取。|When enabled, grabs can also seize non-player creatures with the same follow-up damage and effects; players can always be grabbed

@@ -1,6 +1,8 @@
 package com.tonywww.elder_bosses.platforms.arena;
 
 import com.tonywww.elder_bosses.arena.MaleniaArenaBinding;
+import com.tonywww.elder_bosses.arena.MountedArenaSite;
+import com.tonywww.elder_bosses.arena.MountedScale;
 import com.tonywww.elder_bosses.arena.PromisedConsortArenaBinding;
 import com.tonywww.elder_bosses.platforms.PlatformResourceLocation;
 import com.tonywww.elder_bosses.platforms.config.ElderBossesCommonConfig;
@@ -56,6 +58,15 @@ public final class PlatformArenaSpawning {
             if (binding.contains(point, radius)) return true;
         }
         BlockPos position = BlockPos.containing(point);
+        for (var site : MountedArenaPlacement.sites(level)) {
+            if (site.fissure() && site.bounds().isInside(position)) return true;
+        }
+        var natural = FissurePiece.at(level, position);
+        if (natural != null && position.getY() < natural.entrance().getY()) {
+            var delta = position.subtract(natural.origin());
+            if (delta.getX() * delta.getX() + delta.getZ() * delta.getZ() <= MountedArenaSite.EXTENT * MountedArenaSite.EXTENT
+                    || Math.abs(delta.getX()) <= MountedScale.blocks(16) || Math.abs(delta.getZ()) <= MountedScale.blocks(16)) return true;
+        }
         return insideStructure(level, position, point, "malenia_arena", true)
                 || insideStructure(level, position, point, "promised_consort_arena", false);
     }

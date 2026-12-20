@@ -73,19 +73,20 @@ public final class ClientConsortGreatLight {
             String id="source_great_light:"+cast.id();
             var center=new IndicatorSnapshotPacket.Point(point.x,point.y,point.z);
             boolean growing=phase.stage()==PromisedConsortGreatLight.Stage.GROW;
-            if(phase.damaging()) {
-                result.add(new IndicatorSnapshotPacket(cast.boss().getId(),id,
-                        IndicatorSnapshotPacket.SegmentSlot.CURRENT,IndicatorSnapshotPacket.StyleRole.HOLY_IVORY,IndicatorSnapshotPacket.Semantic.HOLY,
-                        growing?IndicatorSnapshotPacket.IndicatorState.ACTIVE:IndicatorSnapshotPacket.IndicatorState.PERSISTENT,
-                        IndicatorSnapshotPacket.ShapeType.CIRCLE,center,0,List.of((float)phase.radius()),List.of(),start,start,active,end,false));
-            }
-            // Only the moving front predicts a larger radius. It never contributes a second fill.
-            if(!phase.damaging() || (growing && phase.warningRadius()-phase.radius()>.18)) {
+            // Keep the same timed disk from the first warning through impact for both column sizes.
+            var state=!phase.damaging()?IndicatorSnapshotPacket.IndicatorState.IMMINENT
+                    :growing?IndicatorSnapshotPacket.IndicatorState.ACTIVE:IndicatorSnapshotPacket.IndicatorState.PERSISTENT;
+            float radius=(float)(phase.damaging()?phase.radius():phase.warningRadius());
+            result.add(new IndicatorSnapshotPacket(cast.boss().getId(),id,
+                    IndicatorSnapshotPacket.SegmentSlot.CURRENT,IndicatorSnapshotPacket.StyleRole.HOLY_IVORY,IndicatorSnapshotPacket.Semantic.HOLY,
+                    state,IndicatorSnapshotPacket.ShapeType.CIRCLE,center,0,List.of(radius),List.of(),start,start,active,end,false));
+            // During expansion the leading edge is an outline only, sharing the original impact time.
+            if(growing && phase.warningRadius()-phase.radius()>.18) {
                 result.add(new IndicatorSnapshotPacket(cast.boss().getId(),id+":front",
-                        growing?IndicatorSnapshotPacket.SegmentSlot.NEXT:IndicatorSnapshotPacket.SegmentSlot.CURRENT,
+                        IndicatorSnapshotPacket.SegmentSlot.NEXT,
                         IndicatorSnapshotPacket.StyleRole.HOLY_IVORY,IndicatorSnapshotPacket.Semantic.HOLY,
                         IndicatorSnapshotPacket.IndicatorState.IMMINENT,IndicatorSnapshotPacket.ShapeType.CIRCLE,center,0,
-                        List.of((float)phase.warningRadius()),List.of(),start,start,growing?end:active,end,false));
+                        List.of((float)phase.warningRadius()),List.of(),start,start,active,end,false));
             }
         }
         return result;

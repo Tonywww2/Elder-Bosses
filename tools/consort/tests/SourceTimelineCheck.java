@@ -1697,7 +1697,7 @@ public class SourceTimelineCheck {
     private static void configPriorityChecks() {
         var defaults=com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot.defaults();
         var definition=com.tonywww.elder_bosses.boss.promisedconsort.config.PromisedConsortSourceConfigSnapshot.definition();
-        check(defaults.number("hit_detection.warning_lead_ticks")==5,"One warning lead retains the current five-tick default");
+        check(defaults.number("hit_detection.warning_lead_ticks")==14,"Shared warning lead allows a full fourteen-tick tell");
         for(var value:definition.getAsJsonArray("fields")) {
             String key=value.getAsJsonObject().get("path").getAsString();
             check(!key.endsWith(".max_hits_per_target") && !key.endsWith(".target_lock_lead_ticks") && !key.endsWith(".targeted_landing")
