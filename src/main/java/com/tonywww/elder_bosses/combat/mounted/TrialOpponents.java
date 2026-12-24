@@ -121,6 +121,15 @@ final class TrialOpponents {
         pressure.put(owner.getUUID(), new Threat(now, Math.min(0.20, fraction + (old == null ? 0 : old.at(now)))));
     }
 
+    /** Players currently in the fight. Creative, spectating and allied players are never on the roster. */
+    int players() {
+        int count = 0;
+        for (LivingEntity candidate : roster) {
+            if (candidate instanceof Player) count++;
+        }
+        return count;
+    }
+
     int nearby(double radius) {
         int count = 0;
         for (LivingEntity candidate : roster) {

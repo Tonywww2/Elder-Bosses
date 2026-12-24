@@ -131,6 +131,7 @@ creature_combat_mode|disabled 免疫非玩家生物伤害，含玩家的宠物�
 creature_target_weight|生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。|Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority
 stagger_capacity_ratio|最大生命乘以此比例得到韧性容量，数值越小越容易失衡。|Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.
 stagger_duration_ticks|失衡后留给玩家反击的时间，包含最后10 tick的起身动作。|Time available to counterattack, including the final 10 ticks of the recovery motion.
+max_scaled_players|超出的玩家仍可参战，但不再增加生命。|Extra players can still join the fight without adding more health.
 stagger_immunity_ticks|起身后暂时免疫再次失衡，仍会受到伤害。|Prevents repeated stagger after recovery while still allowing damage.
 phase_health_ratio|剩余生命比例首次降至该值或更低时解锁脉冲波。|Unlocks the pulse when the remaining health fraction first reaches or falls below this value.
 damage_multiplier|调整融泥骑士与融泥马造成的伤害，设为0可无伤练习。|Scales damage dealt by both the Putrescent Knight and Putrescent Steed, with zero allowing harmless practice.

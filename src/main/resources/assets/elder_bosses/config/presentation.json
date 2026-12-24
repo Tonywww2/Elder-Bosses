@@ -2256,6 +2256,18 @@
       "zh_help": "仅在注册实体时读取，重启游戏或服务器后对新生成的骑士生效。",
       "en_help": "Read at entity registration. Restart the game or server to apply changes to newly spawned knights."
     },
+    "mounted_trial.multiplayer": {
+      "zh_name": "多人血量加成",
+      "en_name": "Multiplayer health scaling",
+      "zh_help": "按本场同时参战的最高人数增加最大生命，有人离场或阵亡时不回落，脱战后重置。",
+      "en_help": "Maximum health follows the most players fighting at once, never drops mid-fight and resets after disengagement."
+    },
+    "mounted_trial.resistance": {
+      "zh_name": "入伤抗性",
+      "en_name": "Incoming damage resistance",
+      "zh_help": "各类伤害先乘对应倍率再计算护甲，1 为正常，0 为免疫，大于 1 为弱点。",
+      "en_help": "Each damage type is multiplied before armor, where 1 is normal, 0 is immune and above 1 is a weakness."
+    },
     "mounted_trial.hitboxes": {
       "zh_name": "技能命中范围",
       "en_name": "Skill hitboxes",
@@ -17296,14 +17308,84 @@
       "en_name": "Armor",
       "zh_help": "骑士的基础护甲值。",
       "en_help": "The knight's base armor points.",
-      "default": 12.0
+      "default": 16.0
     },
     "mounted_trial.attributes.armor_toughness": {
       "zh_name": "盔甲韧性",
       "en_name": "Armor toughness",
       "zh_help": "降低高伤害单次攻击对护甲减伤的影响。",
       "en_help": "Helps armor retain its effectiveness against heavy hits.",
-      "default": 5.0
+      "default": 8.0
+    },
+    "mounted_trial.multiplayer.health_per_extra_player": {
+      "zh_name": "每增加一名玩家的生命加成",
+      "en_name": "Health per extra player",
+      "zh_help": "0.45 表示每多一名玩家增加基础最大生命的 45%，中途加入时当前生命同步增加，设为 0 关闭。",
+      "en_help": "0.45 adds 45% of base maximum health per extra player, raises current health by the same amount for late arrivals, and 0 disables scaling.",
+      "default": 0.45
+    },
+    "mounted_trial.multiplayer.max_scaled_players": {
+      "zh_name": "计入血量加成的人数上限",
+      "en_name": "Players counted for health scaling",
+      "zh_help": "超出的玩家仍可参战，但不再增加生命。",
+      "en_help": "Extra players can still join the fight without adding more health.",
+      "default": 4
+    },
+    "mounted_trial.resistance.physical": {
+      "zh_name": "物理伤害抗性",
+      "en_name": "Physical",
+      "zh_help": "近战等普通物理和未归类伤害的入伤倍率，1 为正常，0 为免疫。",
+      "en_help": "Multiplier for melee, other ordinary physical and uncategorized damage, where 1 is normal and 0 is immune.",
+      "default": 0.8
+    },
+    "mounted_trial.resistance.pierce": {
+      "zh_name": "穿刺伤害抗性",
+      "en_name": "Pierce",
+      "zh_help": "箭矢、三叉戟等穿刺伤害的入伤倍率，1 为正常，0 为免疫。",
+      "en_help": "Multiplier for arrows, tridents and other piercing damage, where 1 is normal and 0 is immune.",
+      "default": 0.6
+    },
+    "mounted_trial.resistance.magic": {
+      "zh_name": "魔法伤害抗性",
+      "en_name": "Magic",
+      "zh_help": "药水等魔法伤害的入伤倍率，此类伤害无视护甲，1 为正常，0 为免疫。",
+      "en_help": "Multiplier for potions and other magic damage, which ignores armor, where 1 is normal and 0 is immune.",
+      "default": 0.8
+    },
+    "mounted_trial.resistance.fire": {
+      "zh_name": "火焰伤害抗性",
+      "en_name": "Fire",
+      "zh_help": "火焰、岩浆和燃烧伤害的入伤倍率，1 为正常，0 为免疫。",
+      "en_help": "Multiplier for fire, lava and burning damage, where 1 is normal and 0 is immune.",
+      "default": 1.0
+    },
+    "mounted_trial.resistance.lightning": {
+      "zh_name": "雷电伤害抗性",
+      "en_name": "Lightning",
+      "zh_help": "雷电伤害的入伤倍率，1 为正常，0 为免疫。",
+      "en_help": "Multiplier for lightning damage, where 1 is normal and 0 is immune.",
+      "default": 1.0
+    },
+    "mounted_trial.resistance.holy": {
+      "zh_name": "圣属性伤害抗性",
+      "en_name": "Holy",
+      "zh_help": "圣属性伤害的入伤倍率，大于 1 为弱点，1 为正常，0 为免疫。",
+      "en_help": "Multiplier for holy damage, where above 1 is a weakness, 1 is normal and 0 is immune.",
+      "default": 1.2
+    },
+    "mounted_trial.resistance.bleed_trigger": {
+      "zh_name": "出血触发伤害抗性",
+      "en_name": "Bleed trigger",
+      "zh_help": "出血触发伤害的入伤倍率，默认免疫，1 为正常。",
+      "en_help": "Multiplier for bleed damage, immune by default, where 1 is normal.",
+      "default": 0.0
+    },
+    "mounted_trial.resistance.frost_trigger": {
+      "zh_name": "冻伤触发伤害抗性",
+      "en_name": "Frost trigger",
+      "zh_help": "细雪等冻伤触发伤害的入伤倍率，默认免疫，1 为正常。",
+      "en_help": "Multiplier for powder snow and other frost damage, immune by default, where 1 is normal.",
+      "default": 0.0
     },
     "mounted_trial.creature_combat_mode": {
       "zh_name": "生物对战模式",

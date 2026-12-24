@@ -86,6 +86,16 @@ MOUNTED_ATTRIBUTE_HELP = {
     "armor": ("骑士的基础护甲值。", "The knight's base armor points."),
     "armor_toughness": ("降低高伤害单次攻击对护甲减伤的影响。", "Helps armor retain its effectiveness against heavy hits."),
 }
+MOUNTED_RESISTANCE_HELP = {
+    "physical": ("近战等普通物理和未归类伤害的入伤倍率，1 为正常，0 为免疫。", "Multiplier for melee, other ordinary physical and uncategorized damage, where 1 is normal and 0 is immune."),
+    "pierce": ("箭矢、三叉戟等穿刺伤害的入伤倍率，1 为正常，0 为免疫。", "Multiplier for arrows, tridents and other piercing damage, where 1 is normal and 0 is immune."),
+    "magic": ("药水等魔法伤害的入伤倍率，此类伤害无视护甲，1 为正常，0 为免疫。", "Multiplier for potions and other magic damage, which ignores armor, where 1 is normal and 0 is immune."),
+    "fire": ("火焰、岩浆和燃烧伤害的入伤倍率，1 为正常，0 为免疫。", "Multiplier for fire, lava and burning damage, where 1 is normal and 0 is immune."),
+    "lightning": ("雷电伤害的入伤倍率，1 为正常，0 为免疫。", "Multiplier for lightning damage, where 1 is normal and 0 is immune."),
+    "holy": ("圣属性伤害的入伤倍率，大于 1 为弱点，1 为正常，0 为免疫。", "Multiplier for holy damage, where above 1 is a weakness, 1 is normal and 0 is immune."),
+    "bleed_trigger": ("出血触发伤害的入伤倍率，默认免疫，1 为正常。", "Multiplier for bleed damage, immune by default, where 1 is normal."),
+    "frost_trigger": ("细雪等冻伤触发伤害的入伤倍率，默认免疫，1 为正常。", "Multiplier for powder snow and other frost damage, immune by default, where 1 is normal."),
+}
 MOUNTED_ATTACKS = {
     "sweep": ("鞍侧横扫", "Mounted sweep"),
     "backswing": ("反扫", "Backswing"),
@@ -205,6 +215,7 @@ def parameter_name(kind, identity):
 def group_name(path):
     parts = path.split("."); key = parts[-1]
     if path == "mounted_trial.attributes": return ("基础属性 · 重启生效", "Base attributes · Restart required")
+    if path == "mounted_trial.multiplayer": return ("多人血量加成", "Multiplayer health scaling")
     if path == "mounted_trial.hitboxes": return ("技能命中范围", "Skill hitboxes")
     if path == "mounted_trial.damage": return ("分段伤害", "Damage per strike")
     if path.startswith("mounted_trial.damage."): return MOUNTED_ATTACKS[key]
@@ -262,6 +273,8 @@ def group_help(path):
         "promised_consort": ("战斗设置在开战时生效。", "Combat settings apply when an encounter starts."),
         "mounted_trial": ("石棺大洞与骑战试炼共用。基础属性需要重启，战斗设置支持服务端重载。", "Shared by the Stone Coffin Fissure and mounted trials. Base attributes require a restart. Combat settings support server reloads."),
         "mounted_trial.attributes": ("仅在注册实体时读取，重启游戏或服务器后对新生成的骑士生效。", "Read at entity registration. Restart the game or server to apply changes to newly spawned knights."),
+        "mounted_trial.multiplayer": ("按本场同时参战的最高人数增加最大生命，有人离场或阵亡时不回落，脱战后重置。", "Maximum health follows the most players fighting at once, never drops mid-fight and resets after disengagement."),
+        "mounted_trial.resistance": ("各类伤害先乘对应倍率再计算护甲，1 为正常，0 为免疫，大于 1 为弱点。", "Each damage type is multiplied before armor, where 1 is normal, 0 is immune and above 1 is a weakness."),
         "mounted_trial.hitboxes": ("调整骑士及坐骑的技能命中范围，服务端重载配置后生效。", "Adjust hitboxes for the knight and steed after a server config reload."),
         "mounted_trial.damage": ("固定值加攻击力乘系数，最后乘总伤害倍率。", "Add flat damage to scaled attack damage, then apply the overall damage multiplier."),
         "mounted_trial.damage.crush": ("整招伤害由起手横扫和后续重砸按 40% 和 60% 分摊。", "The opening sweep deals 40% of the total damage and the finishing slam deals 60%."),
@@ -381,6 +394,12 @@ def value_row(row):
         en_help = "Buildup decays once when the delay ends, and each new gain restarts the delay."
     if path.startswith("mounted_trial.attributes."):
         zh_help, en_help = MOUNTED_ATTRIBUTE_HELP[key]
+    if path.startswith("mounted_trial.resistance."):
+        zh = zh.replace("来源倍率", "抗性")
+        zh_help, en_help = MOUNTED_RESISTANCE_HELP[key]
+    if path == "mounted_trial.multiplayer.health_per_extra_player":
+        zh_help = "0.45 表示每多一名玩家增加基础最大生命的 45%，中途加入时当前生命同步增加，设为 0 关闭。"
+        en_help = "0.45 adds 45% of base maximum health per extra player, raises current health by the same amount for late arrivals, and 0 disables scaling."
     if path == "mounted_trial.unload_resets_fight":
         en = "Reset fight on chunk unload"
         zh_help = "重新加载石棺大洞时重置存活骑士的战斗状态，关闭时保留生命值和阶段。"

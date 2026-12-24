@@ -81,6 +81,7 @@ roster_enabled|启用玩家参战名单|Player roster
 armor|护甲|Armor
 armor_toughness|盔甲韧性|Armor toughness
 max_active_players|参战人数上限
+max_scaled_players|计入血量加成的人数上限|Players counted for health scaling
 state_output|输出状态日志
 action_broadcast|播报技能|Announce skills
 health_per_extra_player|每增加一名玩家的生命加成

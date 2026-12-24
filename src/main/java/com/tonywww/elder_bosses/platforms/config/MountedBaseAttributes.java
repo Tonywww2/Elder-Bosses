@@ -26,8 +26,8 @@ public record MountedBaseAttributes(double baseHealth, double attackDamage, doub
         MOVEMENT_SPEED(MountedScale.distance(0.31), 0, 4),
         FOLLOW_RANGE(MountedScale.FLOOR_RADIUS + MountedScale.ENGAGEMENT_RADIUS, 1, 2048),
         KNOCKBACK_RESISTANCE(0.85, 0, 1),
-        ARMOR(12, 0, 30),
-        ARMOR_TOUGHNESS(5, 0, 20);
+        ARMOR(16, 0, 30),
+        ARMOR_TOUGHNESS(8, 0, 20);
 
         final String key = name().toLowerCase(Locale.ROOT);
         final double initial, min, max;

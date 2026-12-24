@@ -1,10 +1,12 @@
 package com.tonywww.elder_bosses.platforms.config;
 
 import com.tonywww.elder_bosses.combat.damage.DamageFormula;
+import com.tonywww.elder_bosses.combat.damage.ModDamageTypeTags;
 import com.tonywww.elder_bosses.combat.mounted.MountedDamage;
 import com.tonywww.elder_bosses.combat.mounted.MountedPattern;
 import com.tonywww.elder_bosses.combat.mounted.MountedPattern.Move;
 import com.tonywww.elder_bosses.combat.mounted.MountedRanges;
+import com.tonywww.elder_bosses.combat.mounted.MountedResistance;
 import com.tonywww.elder_bosses.combat.status.BuildupDecay;
 import com.tonywww.elder_bosses.combat.targeting.CreatureCombatMode;
 import com.tonywww.elder_bosses.network.NetworkLimits;
@@ -13,6 +15,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.world.damagesource.DamageSource;
 
 /** Immutable server settings shared by the fissure encounter and mounted trials. */
 public record MountedTrialSettings(
@@ -53,18 +56,26 @@ public record MountedTrialSettings(
         int frostSlowTicks,
         int frostImmunityTicks,
         MountedRanges hitboxes,
-        Map<MountedDamage, DamageFormula> damageFormulas
+        Map<MountedDamage, DamageFormula> damageFormulas,
+        double healthPerExtraPlayer,
+        int maxScaledPlayers,
+        Map<MountedResistance, Double> resistances
 ) {
     public static final MountedTrialSettings DEFAULTS = new MountedTrialSettings(
             CreatureCombatMode.DISABLED, 0.1, 60, true, 0.16, 50, 80, 0.65, 1.0, 0.30, 300, 480, 180, 260, 145,
             70, 105, 105, 130, 74, 76, 145, 170, 35, 220, 100,
             true, 100, 34, 40, 22, BuildupDecay.DEFAULT_DELAY_TICKS, BuildupDecay.DEFAULT_INTERVAL_TICKS,
-            BuildupDecay.DEFAULT_AMOUNT, 60, 100, MountedRanges.DEFAULTS, formulas(MountedDamage::defaults));
+            BuildupDecay.DEFAULT_AMOUNT, 60, 100, MountedRanges.DEFAULTS, formulas(MountedDamage::defaults),
+            0.45, 4, multipliers(MountedResistance::defaultMultiplier));
 
     public MountedTrialSettings {
         damageFormulas = Map.copyOf(damageFormulas);
         if (damageFormulas.size() != MountedDamage.values().length) {
             throw new IllegalArgumentException("Missing mounted attack damage formula");
+        }
+        resistances = Map.copyOf(resistances);
+        if (resistances.size() != MountedResistance.values().length) {
+            throw new IllegalArgumentException("Missing mounted resistance");
         }
     }
 
@@ -72,9 +83,20 @@ public record MountedTrialSettings(
         return damageFormulas.get(key);
     }
 
+    /** Incoming multiplier for this hit. Commands and the void keep their full damage. */
+    public double resistance(DamageSource source) {
+        return source.is(ModDamageTypeTags.BYPASSES_BOSS_SCALING) ? 1 : resistances.get(MountedResistance.of(source));
+    }
+
     private static Map<MountedDamage, DamageFormula> formulas(Function<MountedDamage, DamageFormula> read) {
         var values = new EnumMap<MountedDamage, DamageFormula>(MountedDamage.class);
         for (var key : MountedDamage.values()) values.put(key, read.apply(key));
+        return values;
+    }
+
+    private static Map<MountedResistance, Double> multipliers(Function<MountedResistance, Double> read) {
+        var values = new EnumMap<MountedResistance, Double>(MountedResistance.class);
+        for (var key : MountedResistance.values()) values.put(key, read.apply(key));
         return values;
     }
 
@@ -86,6 +108,16 @@ public record MountedTrialSettings(
     static Supplier<MountedTrialSettings> register(LocalizedConfigBuilder builder) {
         builder.push("mounted_trial");
         MountedBaseAttributes.register(builder);
+        builder.push("multiplayer");
+        var extraHealth = builder.defineInRange("health_per_extra_player", DEFAULTS.healthPerExtraPlayer(), 0.0, 10.0);
+        var scaledPlayers = builder.defineInRange("max_scaled_players", DEFAULTS.maxScaledPlayers(), 1, 16);
+        builder.pop();
+        builder.push("resistance");
+        var resistances = new EnumMap<MountedResistance, Supplier<Double>>(MountedResistance.class);
+        for (var key : MountedResistance.values()) {
+            resistances.put(key, builder.defineInRange(key.key(), key.defaultMultiplier(), 0.0, 100.0));
+        }
+        builder.pop();
         var mode = builder.define("creature_combat_mode", "disabled", CreatureCombatMode::valid);
         var weight = builder.defineInRange("creature_target_weight", DEFAULTS.creatureTargetWeight(), 0.0, 1.0);
         var grace = builder.defineInRange("disengage_grace_ticks", DEFAULTS.disengageGraceTicks(), 0, NetworkLimits.MAX_TICKS);
@@ -145,6 +177,7 @@ public record MountedTrialSettings(
                 counter.get(), hook.get(), breakout.get(), whirl.get(), orbit.get(), rushThrow.get(), stomp.get(),
                 frost.get(), threshold.get(), pulseFrost.get(), undertowFrost.get(), fanFrost.get(),
                 delay.get(), interval.get(), decay.get(), slow.get(), protection.get(),
-                MountedRanges.read(key -> dimensions.get(key).get()), formulas(key -> attacks.get(key).get()));
+                MountedRanges.read(key -> dimensions.get(key).get()), formulas(key -> attacks.get(key).get()),
+                extraHealth.get(), scaledPlayers.get(), multipliers(key -> resistances.get(key).get()));
     }
 }

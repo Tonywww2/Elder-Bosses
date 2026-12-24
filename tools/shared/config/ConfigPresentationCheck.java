@@ -5,6 +5,7 @@ import com.tonywww.elder_bosses.combat.mounted.MountedDamage;
 import com.tonywww.elder_bosses.combat.mounted.MountedPattern;
 import com.tonywww.elder_bosses.combat.mounted.MountedPattern.Move;
 import com.tonywww.elder_bosses.combat.mounted.MountedRanges;
+import com.tonywww.elder_bosses.combat.mounted.MountedResistance;
 import com.tonywww.elder_bosses.combat.targeting.CreatureCombatMode;
 import com.tonywww.elder_bosses.item.EquipmentSettings;
 import com.tonywww.elder_bosses.network.NetworkLimits;
@@ -104,15 +105,18 @@ public final class ConfigPresentationCheck {
         attacks.put(MountedDamage.RUSH_THROW,new DamageFormula(2,0.82));
         attacks.put(MountedDamage.STOMP,new DamageFormula(2,0.83));
         attacks.put(MountedDamage.PUNISH,new DamageFormula(3,1.05));
+        var resistances=new java.util.EnumMap<MountedResistance,Double>(Map.of(MountedResistance.PHYSICAL,0.8,MountedResistance.PIERCE,0.6,
+                MountedResistance.MAGIC,0.8,MountedResistance.FIRE,1.0,MountedResistance.LIGHTNING,1.0,MountedResistance.HOLY,1.2,
+                MountedResistance.BLEED_TRIGGER,0.0,MountedResistance.FROST_TRIGGER,0.0));
         var defaults=new MountedTrialSettings(CreatureCombatMode.DISABLED,0.1,60,true,0.16,50,80,0.65,1.0,0.30,300,480,
                 180,260,145,70,105,105,130,74,76,145,170,35,220,100,true,100,34,40,22,200,60,3,60,100,
-                MountedRanges.DEFAULTS,attacks);
+                MountedRanges.DEFAULTS,attacks,0.45,4,resistances);
         if(!values.mountedTrial().equals(defaults)) throw new AssertionError("Mounted trial defaults before load");
         String prefix="mounted_trial.";
         var fields=rows.stream().filter(row->((String)row.get("path")).startsWith(prefix)).toList();
         var dimensions=MountedRanges.Key.values();
-        int scalarFields=MountedTrialSettings.class.getRecordComponents().length-2;
-        if(fields.size()!=scalarFields+MountedBaseAttributes.class.getRecordComponents().length+dimensions.length+attacks.size()*2)
+        int scalarFields=MountedTrialSettings.class.getRecordComponents().length-3;
+        if(fields.size()!=scalarFields+MountedBaseAttributes.class.getRecordComponents().length+dimensions.length+attacks.size()*2+resistances.size())
             throw new AssertionError("Unexpected mounted trial setting count");
         for(String locale:List.of("en_us","zh_cn")) {
             var lang=com.google.gson.JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/elder_bosses/lang/"+locale+".json"))).getAsJsonObject();
@@ -164,8 +168,13 @@ public final class ConfigPresentationCheck {
             }
         }
         expectValidation(spec,prefix+"creature_target_weight",1.1,false);
+        String extraHealth=prefix+"multiplayer.health_per_extra_player",scaledPlayers=prefix+"multiplayer.max_scaled_players";
+        for(double bonus:List.of(-0.01,0.0,10.0,10.01)) expectValidation(spec,extraHealth,bonus,bonus>=0 && bonus<=10);
+        for(int count:List.of(0,1,16,17)) expectValidation(spec,scaledPlayers,count,count>=1 && count<=16);
+        for(var family:MountedResistance.values()) for(double multiplier:List.of(-0.01,0.0,100.0,100.01))
+            expectValidation(spec,prefix+"resistance."+family.key(),multiplier,multiplier>=0 && multiplier<=100);
         var config=com.electronwill.nightconfig.core.CommentedConfig.inMemory();
-        var base=new MountedBaseAttributes(1100,18,0.62,128,0.85,12,5);
+        var base=new MountedBaseAttributes(1100,18,0.62,128,0.85,16,8);
         if(!MountedBaseAttributes.read(config).equals(base)) throw new AssertionError("Missing mounted attribute defaults");
         spec.getClass().getMethod("correct",com.electronwill.nightconfig.core.CommentedConfig.class).invoke(spec,config);
         if(!MountedBaseAttributes.read(config).equals(base)) throw new AssertionError("Mounted attribute defaults differ from registration");
@@ -208,12 +217,17 @@ public final class ConfigPresentationCheck {
             config.set(path+"attack_ratio",custom.attackRatio());
             attacks.put(attack,custom);
         }
+        config.set(extraHealth,0.3);config.set(scaledPlayers,6);
+        for(var family:MountedResistance.values()) {
+            resistances.put(family,0.25+family.ordinal()*0.5);
+            config.set(prefix+"resistance."+family.key(),resistances.get(family));
+        }
         config.set(prefix+"frost_enabled",false);
         for(var entry:frost.entrySet()) config.set(prefix+entry.getKey(),entry.getValue());
         for(var entry:minimums.entrySet()) config.set(prefix+entry.getKey(),entry.getValue());
         spec.getClass().getMethod("afterReload").invoke(spec);
         var edited=new MountedTrialSettings(CreatureCombatMode.RETALIATE,0.5,0,false,0.25,11,1,0.4,0.0,0.8,136,150,94,
-                124,84,36,50,42,53,32,36,48,87,20,70,48,false,135,0,55,15,0,1,12,1,1,hitboxes,attacks);
+                124,84,36,50,42,53,32,36,48,87,20,70,48,false,135,0,55,15,0,1,12,1,1,hitboxes,attacks,0.3,6,resistances);
         var current=values.mountedTrial();
         if(!current.equals(edited)) throw new AssertionError("Mounted trial settings lost on reload");
         for(var key:dimensions) {
@@ -237,7 +251,7 @@ public final class ConfigPresentationCheck {
             if(!current.damage(attack).equals(attacks.get(attack)) || !defaults.damage(attack).equals(attack.defaults()))
                 throw new AssertionError("Incorrect damage snapshot for "+attack);
         }
-        System.out.println("Mounted trial registration attributes, "+dimensions.length+" hitbox settings, damage, translations, limits and in-memory reload passed.");
+        System.out.println("Mounted trial registration attributes, "+dimensions.length+" hitbox settings, damage, resistances, player scaling, translations, limits and in-memory reload passed.");
     }
     private static void checkCreatureCombat(Object spec,List<Map<String,Object>> rows) throws Exception {
         String malenia="malenia.targeting.creature_combat_mode";

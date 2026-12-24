@@ -450,8 +450,36 @@ creature_combat_mode = "all_living"
 | `movement_speed` | 0.62 | 接近目标时的移动速度，技能位移沿用动作轨迹 |
 | `follow_range` | 128 | 跟随距离，战斗场地边界另行判定 |
 | `knockback_resistance` | 0.85 | 击退抗性 |
-| `armor` | 12 | 护甲 |
-| `armor_toughness` | 5 | 盔甲韧性 |
+| `armor` | 16 | 护甲 |
+| `armor_toughness` | 8 | 盔甲韧性 |
+
+#### 多人血量加成
+
+`[mounted_trial.multiplayer]` 按本场同时参战的最高人数提高最大生命，支持服务端重载。
+
+| 字段 | 默认值 | 范围与作用 |
+| --- | ---: | --- |
+| `health_per_extra_player` | 0.45 | 0–10，每多一名玩家增加的基础最大生命比例。设为 0 关闭 |
+| `max_scaled_players` | 4 | 1–16，计入加成的人数上限。超出的玩家仍可参战 |
+
+默认配置下，1 至 4 人对应的最大生命为 1,100、1,595、2,090、2,585。中途有人加入时，最大生命与当前生命增加相同数值，已造成的伤害保留。有人离场或阵亡时不回落，全员脱战后恢复单人生命。创造、旁观和结盟玩家不计入，生物对战不增加生命。韧性容量按加成后的最大生命计算。
+
+#### 入伤抗性
+
+`[mounted_trial.resistance]` 是各类伤害的入伤倍率，范围 0–100，1 为正常，0 为免疫，大于 1 为弱点。先乘倍率再计算护甲，攻击融泥马时同样适用。默认值由原作减伤换算，支持服务端重载。
+
+| 字段 | 默认值 | 原作减伤 | 对应伤害 |
+| --- | ---: | ---: | --- |
+| `physical` | 0.8 | 标准 20 | 近战等普通物理伤害，以及不属于下列类别的伤害 |
+| `pierce` | 0.6 | 突刺 40 | `#elder_bosses:pierce`，默认为箭矢与三叉戟 |
+| `magic` | 0.8 | 魔法 20 | `#elder_bosses:magic`，本身无视护甲 |
+| `fire` | 1.0 | 火 0 | `#elder_bosses:fire`，含岩浆与燃烧 |
+| `lightning` | 1.0 | 雷 0 | `#elder_bosses:lightning` |
+| `holy` | 1.2 | 圣 -20 | `#elder_bosses:holy`，骑士的弱点 |
+| `bleed_trigger` | 0.0 | 免疫出血 | `#elder_bosses:bleed_trigger`，默认为空，供数据包添加 |
+| `frost_trigger` | 0.0 | 免疫冻伤 | `#elder_bosses:frost_trigger`，默认为细雪冻结 |
+
+原版近战只有一种伤害类型，无法区分原作的斩击 40 与打击 0，统一取标准值。`#elder_bosses:bypasses_boss_scaling` 内的伤害不受倍率影响，包括 `/kill` 和虚空。
 
 #### 技能命中范围
 

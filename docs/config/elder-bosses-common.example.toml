@@ -5283,9 +5283,35 @@ follow_range = 128.0
 # 击退抗性 / Knockback resistance — 0 表示无击退抗性，1 表示完全抵抗普通击退。 / Ranges from no resistance at 0 to full resistance to ordinary knockback at 1.
 knockback_resistance = 0.85
 # 护甲 / Armor — 骑士的基础护甲值。 / The knight's base armor points.
-armor = 12.0
+armor = 16.0
 # 盔甲韧性 / Armor toughness — 降低高伤害单次攻击对护甲减伤的影响。 / Helps armor retain its effectiveness against heavy hits.
-armor_toughness = 5.0
+armor_toughness = 8.0
+
+# 多人血量加成 / Multiplayer health scaling
+[mounted_trial.multiplayer]
+# 每增加一名玩家的生命加成 / Health per extra player — 0.45 表示每多一名玩家增加基础最大生命的 45%，中途加入时当前生命同步增加，设为 0 关闭。 / 0.45 adds 45% of base maximum health per extra player, raises current health by the same amount for late arrivals, and 0 disables scaling.
+health_per_extra_player = 0.45
+# 计入血量加成的人数上限 / Players counted for health scaling — 超出的玩家仍可参战，但不再增加生命。 / Extra players can still join the fight without adding more health.
+max_scaled_players = 4
+
+# 入伤抗性 / Incoming damage resistance
+[mounted_trial.resistance]
+# 物理伤害抗性 / Physical — 近战等普通物理和未归类伤害的入伤倍率，1 为正常，0 为免疫。 / Multiplier for melee, other ordinary physical and uncategorized damage, where 1 is normal and 0 is immune.
+physical = 0.8
+# 穿刺伤害抗性 / Pierce — 箭矢、三叉戟等穿刺伤害的入伤倍率，1 为正常，0 为免疫。 / Multiplier for arrows, tridents and other piercing damage, where 1 is normal and 0 is immune.
+pierce = 0.6
+# 魔法伤害抗性 / Magic — 药水等魔法伤害的入伤倍率，此类伤害无视护甲，1 为正常，0 为免疫。 / Multiplier for potions and other magic damage, which ignores armor, where 1 is normal and 0 is immune.
+magic = 0.8
+# 火焰伤害抗性 / Fire — 火焰、岩浆和燃烧伤害的入伤倍率，1 为正常，0 为免疫。 / Multiplier for fire, lava and burning damage, where 1 is normal and 0 is immune.
+fire = 1.0
+# 雷电伤害抗性 / Lightning — 雷电伤害的入伤倍率，1 为正常，0 为免疫。 / Multiplier for lightning damage, where 1 is normal and 0 is immune.
+lightning = 1.0
+# 圣属性伤害抗性 / Holy — 圣属性伤害的入伤倍率，大于 1 为弱点，1 为正常，0 为免疫。 / Multiplier for holy damage, where above 1 is a weakness, 1 is normal and 0 is immune.
+holy = 1.2
+# 出血触发伤害抗性 / Bleed trigger — 出血触发伤害的入伤倍率，默认免疫，1 为正常。 / Multiplier for bleed damage, immune by default, where 1 is normal.
+bleed_trigger = 0.0
+# 冻伤触发伤害抗性 / Frost trigger — 细雪等冻伤触发伤害的入伤倍率，默认免疫，1 为正常。 / Multiplier for powder snow and other frost damage, immune by default, where 1 is normal.
+frost_trigger = 0.0
 
 # 融泥骑士 / Putrescent Knight
 [mounted_trial]

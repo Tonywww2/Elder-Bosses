@@ -2507,7 +2507,7 @@ public final class MaleniaEntity extends PlatformMonster implements
                 currentConfig(),
                 activePhase() == MaleniaPhase.PHASE_TWO
         ).multiplier();
-        float resolvedAmount = (float) Math.min(amount * multiplier, Float.MAX_VALUE);
+        float resolvedAmount = scaleIncoming(amount, multiplier);
         applyingResolvedDamage = true;
         nativeHealthBeforeDamage = super.getHealth();
         resolvedPhaseHealthLoss = 0.0;

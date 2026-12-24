@@ -1436,7 +1436,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
                 && !PromisedConsortRangedDamage.excluded(source,sourceRangedConfig());
         if(wardHit) {
             sourceWard.retaliate(attacker);
-            amount*=(float)sourceRangedConfig().damageMultiplier();
+            amount=scaleIncoming(amount,sourceRangedConfig().damageMultiplier());
         }
         boolean wasApplyingIncomingDamage = applyingIncomingDamage;
         float healthBeforeIncomingDamage = getHealth();

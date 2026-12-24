@@ -118,6 +118,7 @@ public final class MountedTrialEntity extends PlatformMonster {
     private Move followUp = Move.IDLE;
     private int chainLength;
     private int reactionTarget = -1;
+    private int peakPlayers;
     private int ready;
     private int nextDecision;
     private int lastAttackTick;
@@ -240,6 +241,7 @@ public final class MountedTrialEntity extends PlatformMonster {
         data.putBoolean("Opening", opening);
         data.putBoolean("SeenOpening", seenOpening);
         data.putBoolean("Pivoted", pivoted);
+        data.putInt("PeakPlayers", peakPlayers);
         data.put("Tactics", tactics.save(tickCount));
         if (fissureVictory && moveKind() == Move.DEFEATED) {
             ListTag drops = new ListTag();
@@ -273,6 +275,7 @@ public final class MountedTrialEntity extends PlatformMonster {
         opening = data.getBoolean("Opening");
         seenOpening = data.getBoolean("SeenOpening");
         pivoted = data.getBoolean("Pivoted");
+        peakPlayers = data.getInt("PeakPlayers");
         tactics.restore(data.getCompound("Tactics"), tickCount);
         setNoGravity(true);
         face(site.facing());
@@ -502,6 +505,7 @@ public final class MountedTrialEntity extends PlatformMonster {
             }
             return;
         }
+        scaleHealth();
         checkPhase();
         healthBar.setProgress(Math.min(1, getHealth() / getMaxHealth()));
         for (Player player : level().players()) {
@@ -581,6 +585,18 @@ public final class MountedTrialEntity extends PlatformMonster {
             syncFrost();
         }
         if (lastAttackTick == tick) advanceBranch(target, tick);
+    }
+
+    /** Health follows the most players present at once and never drops mid-fight. A late arrival raises current and
+     * maximum health by the same amount, so the damage dealt so far and a triggered phase both stand. */
+    private void scaleHealth() {
+        peakPlayers = Math.max(peakPlayers, opponents.players());
+        int counted = Math.max(1, Math.min(peakPlayers, settings.maxScaledPlayers()));
+        float previous = getMaxHealth();
+        PlatformBossAttributes.setHealthScaling(this, settings.healthPerExtraPlayer() * (counted - 1));
+        float gained = getMaxHealth() - previous;
+        // Lowering the configured bonus only lowers the ceiling.
+        if (gained != 0) setHealth(getHealth() + Math.max(0, gained));
     }
 
     private void checkPhase() {
@@ -1287,6 +1303,8 @@ public final class MountedTrialEntity extends PlatformMonster {
         stagger.reset(level().getGameTime());
         entityData.set(METER, (byte) 0);
         entityData.set(STAGGER_DURATION, 0);
+        peakPlayers = 0;
+        PlatformBossAttributes.setHealthScaling(this, 0);
         resetCombatVitals();
         healthBar.setProgress(1);
         returnToStart();
@@ -1377,7 +1395,9 @@ public final class MountedTrialEntity extends PlatformMonster {
         if (previous != null && previous != actor) return false;
         float before = getHealth();
         Vec3 contactPoint = receiver.position();
-        boolean accepted = super.hurt(source, amount);
+        // Scale before the vanilla hit. On NeoForge an amount changed inside actuallyHurt is ignored.
+        double multiplier = settings.resistance(source);
+        boolean accepted = multiplier > 0 && super.hurt(source, (float) Math.min(amount * multiplier, Float.MAX_VALUE));
         if (accepted && splitShot && MountedPattern.split(moveKind())) {
             splitProjectiles.putIfAbsent(direct.getId(), actor);
         }

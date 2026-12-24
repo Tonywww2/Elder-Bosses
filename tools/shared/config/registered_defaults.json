@@ -14604,17 +14604,87 @@
   },
   {
     "path": "mounted_trial.attributes.armor",
-    "default": 12.0,
+    "default": 16.0,
     "comment": "中文：护甲。骑士的基础护甲值。\nEnglish: Armor. The knight's base armor points.\nRange: 0.0 ~ 30.0",
     "translation_key": "config.elder_bosses.mounted_trial.attributes.armor",
     "range": "0.0 ~ 30.0"
   },
   {
     "path": "mounted_trial.attributes.armor_toughness",
-    "default": 5.0,
+    "default": 8.0,
     "comment": "中文：盔甲韧性。降低高伤害单次攻击对护甲减伤的影响。\nEnglish: Armor toughness. Helps armor retain its effectiveness against heavy hits.\nRange: 0.0 ~ 20.0",
     "translation_key": "config.elder_bosses.mounted_trial.attributes.armor_toughness",
     "range": "0.0 ~ 20.0"
+  },
+  {
+    "path": "mounted_trial.multiplayer.health_per_extra_player",
+    "default": 0.45,
+    "comment": "中文：每增加一名玩家的生命加成。0.45 表示每多一名玩家增加基础最大生命的 45%，中途加入时当前生命同步增加，设为 0 关闭。\nEnglish: Health per extra player. 0.45 adds 45% of base maximum health per extra player, raises current health by the same amount for late arrivals, and 0 disables scaling.\nRange: 0.0 ~ 10.0",
+    "translation_key": "config.elder_bosses.mounted_trial.multiplayer.health_per_extra_player",
+    "range": "0.0 ~ 10.0"
+  },
+  {
+    "path": "mounted_trial.multiplayer.max_scaled_players",
+    "default": 4,
+    "comment": "中文：计入血量加成的人数上限。超出的玩家仍可参战，但不再增加生命。\nEnglish: Players counted for health scaling. Extra players can still join the fight without adding more health.\nRange: 1 ~ 16",
+    "translation_key": "config.elder_bosses.mounted_trial.multiplayer.max_scaled_players",
+    "range": "1 ~ 16"
+  },
+  {
+    "path": "mounted_trial.resistance.physical",
+    "default": 0.8,
+    "comment": "中文：物理伤害抗性。近战等普通物理和未归类伤害的入伤倍率，1 为正常，0 为免疫。\nEnglish: Physical. Multiplier for melee, other ordinary physical and uncategorized damage, where 1 is normal and 0 is immune.\nRange: 0.0 ~ 100.0",
+    "translation_key": "config.elder_bosses.mounted_trial.resistance.physical",
+    "range": "0.0 ~ 100.0"
+  },
+  {
+    "path": "mounted_trial.resistance.pierce",
+    "default": 0.6,
+    "comment": "中文：穿刺伤害抗性。箭矢、三叉戟等穿刺伤害的入伤倍率，1 为正常，0 为免疫。\nEnglish: Pierce. Multiplier for arrows, tridents and other piercing damage, where 1 is normal and 0 is immune.\nRange: 0.0 ~ 100.0",
+    "translation_key": "config.elder_bosses.mounted_trial.resistance.pierce",
+    "range": "0.0 ~ 100.0"
+  },
+  {
+    "path": "mounted_trial.resistance.magic",
+    "default": 0.8,
+    "comment": "中文：魔法伤害抗性。药水等魔法伤害的入伤倍率，此类伤害无视护甲，1 为正常，0 为免疫。\nEnglish: Magic. Multiplier for potions and other magic damage, which ignores armor, where 1 is normal and 0 is immune.\nRange: 0.0 ~ 100.0",
+    "translation_key": "config.elder_bosses.mounted_trial.resistance.magic",
+    "range": "0.0 ~ 100.0"
+  },
+  {
+    "path": "mounted_trial.resistance.fire",
+    "default": 1.0,
+    "comment": "中文：火焰伤害抗性。火焰、岩浆和燃烧伤害的入伤倍率，1 为正常，0 为免疫。\nEnglish: Fire. Multiplier for fire, lava and burning damage, where 1 is normal and 0 is immune.\nRange: 0.0 ~ 100.0",
+    "translation_key": "config.elder_bosses.mounted_trial.resistance.fire",
+    "range": "0.0 ~ 100.0"
+  },
+  {
+    "path": "mounted_trial.resistance.lightning",
+    "default": 1.0,
+    "comment": "中文：雷电伤害抗性。雷电伤害的入伤倍率，1 为正常，0 为免疫。\nEnglish: Lightning. Multiplier for lightning damage, where 1 is normal and 0 is immune.\nRange: 0.0 ~ 100.0",
+    "translation_key": "config.elder_bosses.mounted_trial.resistance.lightning",
+    "range": "0.0 ~ 100.0"
+  },
+  {
+    "path": "mounted_trial.resistance.holy",
+    "default": 1.2,
+    "comment": "中文：圣属性伤害抗性。圣属性伤害的入伤倍率，大于 1 为弱点，1 为正常，0 为免疫。\nEnglish: Holy. Multiplier for holy damage, where above 1 is a weakness, 1 is normal and 0 is immune.\nRange: 0.0 ~ 100.0",
+    "translation_key": "config.elder_bosses.mounted_trial.resistance.holy",
+    "range": "0.0 ~ 100.0"
+  },
+  {
+    "path": "mounted_trial.resistance.bleed_trigger",
+    "default": 0.0,
+    "comment": "中文：出血触发伤害抗性。出血触发伤害的入伤倍率，默认免疫，1 为正常。\nEnglish: Bleed trigger. Multiplier for bleed damage, immune by default, where 1 is normal.\nRange: 0.0 ~ 100.0",
+    "translation_key": "config.elder_bosses.mounted_trial.resistance.bleed_trigger",
+    "range": "0.0 ~ 100.0"
+  },
+  {
+    "path": "mounted_trial.resistance.frost_trigger",
+    "default": 0.0,
+    "comment": "中文：冻伤触发伤害抗性。细雪等冻伤触发伤害的入伤倍率，默认免疫，1 为正常。\nEnglish: Frost trigger. Multiplier for powder snow and other frost damage, immune by default, where 1 is normal.\nRange: 0.0 ~ 100.0",
+    "translation_key": "config.elder_bosses.mounted_trial.resistance.frost_trigger",
+    "range": "0.0 ~ 100.0"
   },
   {
     "path": "mounted_trial.creature_combat_mode",

@@ -71,6 +71,16 @@ public abstract class PlatformMonster extends Monster {
         return blocksIncomingDamage(source) || super.isInvulnerableTo(source);
     }
 
+    /** Scale a hit from inside actuallyHurt and return the amount to pass on. NeoForge settles from its damage
+     * container and never reads that argument, so the container has to change as well. */
+    protected final float scaleIncoming(float amount, double multiplier) {
+        //? if neoforge {
+        /*var container = damageContainers.peek();
+        container.setNewDamage((float) Math.min(container.getNewDamage() * multiplier, Float.MAX_VALUE));
+        *///?}
+        return (float) Math.min(amount * multiplier, Float.MAX_VALUE);
+    }
+
     protected final void resetCombatVitals() {
         participation.reset();
         clearFire();
