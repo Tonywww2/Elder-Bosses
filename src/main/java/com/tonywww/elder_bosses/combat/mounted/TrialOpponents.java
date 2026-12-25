@@ -1,5 +1,6 @@
 package com.tonywww.elder_bosses.combat.mounted;
 
+import static com.tonywww.elder_bosses.arena.MountedScale.ENGAGEMENT_HEIGHT;
 import static com.tonywww.elder_bosses.arena.MountedScale.ENGAGEMENT_RADIUS;
 import static com.tonywww.elder_bosses.arena.MountedScale.distance;
 
@@ -69,7 +70,7 @@ final class TrialOpponents {
         // Presence extends past the playable floor. A pillar may hide a participant, but never ejects one.
         if (boundary == null || !boundary.center().equals(arena)) {
             boundary = new EncounterBoundary(arena, ENGAGEMENT_RADIUS, arena.y - MountedTrialEntity.ARENA_HEIGHT,
-                    arena.y + MountedTrialEntity.ARENA_HEIGHT);
+                    arena.y + ENGAGEMENT_HEIGHT);
         }
         return boundary;
     }

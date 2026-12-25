@@ -1,25 +1,21 @@
-# 0.1.13
+# 0.1.14
 
 ## Putrescent Knight
 
-- Maximum health now rises by 45% for each extra player in the fight, counting up to 4 players. Late arrivals add health without undoing damage already dealt.
-- Added damage resistances based on the original game. The knight takes less damage from melee, arrows, tridents and magic, takes extra holy damage, and is immune to freezing.
-- Raised default armor from 12 to 16 and armor toughness from 5 to 8. Existing config files keep their old values.
-- All of these can be adjusted under `[mounted_trial]` in the common config.
+- Fixed the stagger bar almost never filling. It now starts to drain after 30 seconds without a hit instead of 6, and hits from up to 8 blocks away count in full, up from 4. Existing config files need no changes.
+- Raised the top of the fight area from 10 to 16 blocks above the arena center, so jumping or being launched no longer takes you out of the fight as easily.
 
-## Fixes for 1.21.1
+## Bosses without an arena
 
-- Malenia’s damage resistances now work on NeoForge, where they previously had no effect.
-- Radahn’s ranged guard now reduces damage from attackers 18 or more blocks away by 90% as intended.
+- When a boss has no arena, such as one summoned by command, the red boundary ring now appears once you are within 24 blocks of the edge. It used to appear only after you had left.
+- Malenia’s range is centered on herself in this case, so the ring moves with her.
 
 ## 融泥骑士
 
-- 新增多人血量加成。每多一名参战玩家，最大生命增加 45%，最多计入 4 人。中途加入只增加血量，不会抵消已造成的伤害。
-- 新增参考原作的入伤抗性。近战、箭矢、三叉戟和魔法伤害降低，圣属性伤害提高，免疫冰冻伤害。
-- 默认护甲由 12 提高到 16，盔甲韧性由 5 提高到 8。已有配置文件保留原来的数值。
-- 以上数值均可在主配置的 `[mounted_trial]` 中调整。
+- 修复韧性条几乎填不满的问题。现在连续 30 秒没有命中才开始衰减，原来是 6 秒。全额计入的攻击距离由 4 格提高到 8 格。已有配置文件不用修改。
+- 战斗范围的上限由场地中心以上 10 格提高到 16 格，跳跃或被击飞时不容易再被判定出界。
 
-## 1.21.1 修复
+## 没有场地的 Boss
 
-- 修复玛莲妮亚的入伤抗性在 NeoForge 上不生效的问题。
-- 修复拉塔恩远程防御时，对 18 格外攻击的 90% 减伤不生效的问题。
+- Boss 没有绑定场地时（例如用指令召唤），玩家距离边界不足 24 格就会看到红色边界圈。原来只有出界后才会显示。
+- 这种情况下玛莲妮亚的战斗范围以她自己为中心，边界圈会跟着她移动。

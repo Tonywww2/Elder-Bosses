@@ -7,6 +7,8 @@ public final class MountedScale {
     public static final double ARENA_HEIGHT = distance(5);
     /** Target retention extends beyond the floor. Never use this margin for terrain edits or pathing. */
     public static final int ENGAGEMENT_RADIUS = FLOOR_RADIUS + 8;
+    /** Also beyond the terrain relief, for opponents who jump or get launched. Only applies upwards. */
+    public static final double ENGAGEMENT_HEIGHT = distance(8);
 
     private MountedScale() {}
 

@@ -1356,6 +1356,9 @@ public final class MountedTrialEntity extends PlatformMonster {
     }
 
     @Override
+    protected boolean arenaBound() { return site != null; }
+
+    @Override
     protected EncounterBoundary encounterBoundary(ServerPlayer player) {
         return opponents.boundary();
     }
@@ -1408,14 +1411,15 @@ public final class MountedTrialEntity extends PlatformMonster {
             if (owner == null) owner = BossAggro.creatureAttacker(source).orElse(null);
             if (owner != null) {
                 opponents.damaged(owner, loss);
-                double distance = owner.position().subtract(contactPoint).horizontalDistance();
+                // Falloff bands and reactions are authored at the original rig's size.
+                double distance = owner.position().subtract(contactPoint).horizontalDistance() / SCALE;
                 double bonus = owner instanceof Player ? PlatformCuriosCompat.staggerMultiplier(owner) : 1.0;
                 stagger.hit(owner.getUUID(), source.getMsgId(), loss * bonus, distance, contactTick);
                 entityData.set(METER, stagger.meter(contactTick));
                 boolean eligible = owner == getTarget() && reactionTarget < 0 && tickCount >= ready
                         && !opening && !pulsePending && !stagger.pending(contactTick) && !stagger.stunned(contactTick)
                         && TrialCombo.canReact(moveKind(), (int) moveTick(0));
-                if (tactics.react(tickCount, distance / SCALE, eligible, getRandom().nextDouble())) {
+                if (tactics.react(tickCount, distance, eligible, getRandom().nextDouble())) {
                     reactionTarget = owner.getId();
                 }
             }

@@ -31,7 +31,8 @@ public record MountedThreat(int source, Vec3 origin, int ticks, boolean blade) {
         Vec3 feet = player.position(), center = trial.center();
         Vec3 local = feet.subtract(trial.arena());
         double radius = MountedScale.ENGAGEMENT_RADIUS;
-        if (!cfg.enabled() || local.horizontalDistanceSqr() > radius * radius || Math.abs(local.y) > MountedTrialEntity.ARENA_HEIGHT
+        if (!cfg.enabled() || local.horizontalDistanceSqr() > radius * radius
+                || local.y > MountedScale.ENGAGEMENT_HEIGHT || local.y < -MountedTrialEntity.ARENA_HEIGHT
                 || player.getEyePosition().distanceToSqr(center) > cfg.renderDistance() * cfg.renderDistance()) return null;
 
         int now = (int) MountedPattern.phase(move, trial.moveTick(0));

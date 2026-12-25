@@ -6,6 +6,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.ObjIntConsumer;
+import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -17,6 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
 public final class EncounterParticipation {
     public enum Exit { BOUNDARY, DIMENSION, DISCONNECT, DEATH, SPECTATOR }
     private static final int WARNING_REFRESH_TICKS = 10;
+    // Outlasts every refresh, so a preview never shows the urgency of a running countdown.
+    private static final int PREVIEW_TICKS = 40;
 
     private static final class Member {
         int spent;
@@ -27,13 +30,16 @@ public final class EncounterParticipation {
 
     private final Map<UUID, Member> members = new HashMap<>();
     private final ObjIntConsumer<UUID> warning;
+    private final Predicate<UUID> previewsEdge;
     private long previousTick = Long.MIN_VALUE;
     private boolean playerFight;
     private boolean present;
 
-    /** The recipient gets the remaining budget, or zero to dismiss a previously shown warning. */
-    public EncounterParticipation(ObjIntConsumer<UUID> warning) {
+    /** The recipient gets the remaining budget, or zero to dismiss a previously shown warning.
+     * Players inside are only notified while the predicate asks for an early look at the edge. */
+    public EncounterParticipation(ObjIntConsumer<UUID> warning, Predicate<UUID> previewsEdge) {
         this.warning = warning;
+        this.previewsEdge = previewsEdge;
     }
 
     private Member member(UUID id) {
@@ -72,14 +78,15 @@ public final class EncounterParticipation {
         while (entries.hasNext()) {
             var entry = entries.next();
             Member member = entry.getValue();
+            UUID id = entry.getKey();
             if (member.seen) {
                 present = true;
                 member.seen = false;
                 member.outside = false;
-                hideWarning(entry.getKey(), member);
+                if (previewsEdge.test(id)) warn(id, member, now, PREVIEW_TICKS);
+                else hideWarning(id, member);
                 continue;
             }
-            UUID id = entry.getKey();
             Exit reason = classify.apply(id);
             // Across a simulation gap only charge the interval if already outside at both ends.
             long cost = member.outside ? elapsed : 1;
@@ -92,12 +99,17 @@ public final class EncounterParticipation {
                 member.spent += (int) cost;
                 if (reason != Exit.BOUNDARY) {
                     hideWarning(id, member);
-                } else if (now >= member.nextWarning) {
-                    warning.accept(id, allowance - member.spent);
-                    member.nextWarning = now + WARNING_REFRESH_TICKS;
+                } else {
+                    warn(id, member, now, allowance - member.spent);
                 }
             }
         }
+    }
+
+    private void warn(UUID id, Member member, long now, int remainingTicks) {
+        if (now < member.nextWarning) return;
+        warning.accept(id, remainingTicks);
+        member.nextWarning = now + WARNING_REFRESH_TICKS;
     }
 
     private void hideWarning(UUID id, Member member) {

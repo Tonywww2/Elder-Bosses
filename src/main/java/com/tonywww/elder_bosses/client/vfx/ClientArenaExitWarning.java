@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.tonywww.elder_bosses.combat.targeting.EncounterBoundary;
 import com.tonywww.elder_bosses.platforms.client.PlatformVertexConsumer;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,10 +17,15 @@ import net.minecraft.world.phys.Vec3;
 
 /** Private server warnings remain visible even when the boss leaves entity tracking range. */
 public final class ClientArenaExitWarning {
-    private record Warning(Vec3 center, double radius, double minY, double maxY, long deadline, long expires) {}
+    /** Without an arena a boss can carry its range along, so the rim slides over from where it was last drawn. */
+    private record Warning(Vec3 from, Vec3 center, double radius, double minY, double maxY,
+                           long shown, long deadline, long expires) {
+        Vec3 centerAt(double now) { return from.lerp(center, Mth.clamp((now - shown) / 10, 0, 1)); }
+    }
     private static final Map<UUID, Warning> WARNINGS = new HashMap<>();
     // Refreshes arrive at most ten ticks apart. Don't leave a wall behind if its source unloads.
     private static final int STALE_TICKS = 15;
+    private static final double FULL_STRENGTH_DISTANCE = 6;
 
     private ClientArenaExitWarning() {}
 
@@ -32,8 +38,9 @@ public final class ClientArenaExitWarning {
             return;
         }
         long now = level.getGameTime();
-        WARNINGS.put(boss, new Warning(center, radius, minY, maxY, now + remainingTicks,
-                now + Math.min(STALE_TICKS, remainingTicks)));
+        Warning previous = WARNINGS.get(boss);
+        WARNINGS.put(boss, new Warning(previous == null ? center : previous.centerAt(now), center, radius, minY, maxY,
+                now, now + remainingTicks, now + Math.min(STALE_TICKS, remainingTicks)));
     }
 
     public static void hide(UUID boss) { WARNINGS.remove(boss); }
@@ -57,21 +64,28 @@ public final class ClientArenaExitWarning {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         Vec3 view = camera.getPosition();
-        double playerY = mc.player.getPosition(partialTick).y;
+        Vec3 player = mc.player.getPosition(partialTick);
+        double playerY = player.y;
         double now = mc.level.getGameTime() + (double) partialTick;
         var buffers = mc.renderBuffers().bufferSource();
         var consumer = buffers.getBuffer(Ring.TYPE);
         for (Warning warning : WARNINGS.values()) {
+            Vec3 center = warning.centerAt(now);
+            boolean verticalExit = playerY < warning.minY || playerY > warning.maxY;
+            // Full strength outside. From the inside it fades in while the player approaches the rim.
+            double inset = verticalExit ? 0 : warning.radius - player.subtract(center).horizontalDistance();
+            float strength = (float) Mth.clamp((EncounterBoundary.PREVIEW_DISTANCE - inset)
+                    / (EncounterBoundary.PREVIEW_DISTANCE - FULL_STRENGTH_DISTANCE), 0, 1);
+            if (strength <= 0) continue;
             // Anchor the luminous seam to the floor. On hills raise/lower it only when necessary.
-            double y = Mth.clamp(warning.center.y, playerY - 1.5, playerY + .75) + .07;
+            double y = Mth.clamp(center.y, playerY - 1.5, playerY + .75) + .07;
             if (playerY > warning.maxY) y = warning.maxY;
             if (playerY < warning.minY) y = warning.minY;
             y = Mth.clamp(y, warning.minY, warning.maxY);
             poses.pushPose();
             try {
-                poses.translate(warning.center.x - view.x, y - view.y, warning.center.z - view.z);
-                boolean verticalExit = playerY < warning.minY || playerY > warning.maxY;
-                draw(consumer, poses.last(), warning, now, y, verticalExit);
+                poses.translate(center.x - view.x, y - view.y, center.z - view.z);
+                draw(consumer, poses.last(), warning, now, y, verticalExit, strength);
             } finally {
                 poses.popPose();
             }
@@ -80,7 +94,7 @@ public final class ClientArenaExitWarning {
     }
 
     private static void draw(VertexConsumer out, PoseStack.Pose pose, Warning warning,
-                             double now, double y, boolean verticalExit) {
+                             double now, double y, boolean verticalExit, float strength) {
         float radius = (float) warning.radius;
         // Turn the gradient down from the ceiling if the player flew out through the top.
         boolean invert = warning.maxY - y < 2.5 && y - warning.minY > warning.maxY - y;
@@ -94,19 +108,22 @@ public final class ClientArenaExitWarning {
         for (int i = 0; i < Ring.SIDES; i += stride) {
             int end = i + stride;
             // Fade inwards along the horizontal rim, and cover the cap gently on a vertical exit.
-            band(out, pose, i, end, radius, 0, 168, verticalExit ? 0 : Math.max(0, radius - .8f),
+            band(out, pose, strength, i, end, radius, 0, 168, verticalExit ? 0 : Math.max(0, radius - .8f),
                     0, verticalExit ? 15 : 0, 0xff2720);
-            if (skirt != 0) band(out, pose, i, end, radius, skirt, 0, radius, 0, intensity, 0xd41022);
-            band(out, pose, i, end, radius, 0, intensity, radius, height, 0, 0xff1023);
-            band(out, pose, i, end, radius, 0, 210, radius, height * .032f, 160, 0xff4831);
+            if (skirt != 0) band(out, pose, strength, i, end, radius, skirt, 0, radius, 0, intensity, 0xd41022);
+            band(out, pose, strength, i, end, radius, 0, intensity, radius, height, 0, 0xff1023);
+            band(out, pose, strength, i, end, radius, 0, 210, radius, height * .032f, 160, 0xff4831);
             if ((i / stride & 1) == 0) {
-                band(out, pose, i, end, radius, dash, intensity + 36, radius, dash + height * .026f, intensity, 0xff4432);
+                band(out, pose, strength, i, end, radius, dash, intensity + 36,
+                        radius, dash + height * .026f, intensity, 0xff4432);
             }
         }
     }
 
-    private static void band(VertexConsumer out, PoseStack.Pose pose, int a, int b, float r0, float y0, int alpha0,
-                             float r1, float y1, int alpha1, int color) {
+    private static void band(VertexConsumer out, PoseStack.Pose pose, float strength, int a, int b, float r0, float y0,
+                             int alpha0, float r1, float y1, int alpha1, int color) {
+        alpha0 = Math.round(alpha0 * strength);
+        alpha1 = Math.round(alpha1 * strength);
         vertex(out, pose, a, r0, y0, color, alpha0);
         vertex(out, pose, b, r0, y0, color, alpha0);
         vertex(out, pose, b, r1, y1, color, alpha1);

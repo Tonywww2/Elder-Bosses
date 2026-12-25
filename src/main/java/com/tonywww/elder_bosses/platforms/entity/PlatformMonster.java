@@ -18,7 +18,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 
 public abstract class PlatformMonster extends Monster {
-    protected final EncounterParticipation participation = new EncounterParticipation(this::syncExitWarning);
+    protected final EncounterParticipation participation = new EncounterParticipation(this::syncExitWarning,
+            id -> level().getPlayerByUUID(id) instanceof ServerPlayer player && nearOpenEdge(player));
 
     protected PlatformMonster(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -29,6 +30,13 @@ public abstract class PlatformMonster extends Monster {
     protected abstract boolean creatureCombatEnabled();
 
     protected abstract EncounterBoundary encounterBoundary(ServerPlayer player);
+
+    /** Whether an arena building marks the edge of this fight. Command summons have none. */
+    protected abstract boolean arenaBound();
+
+    private boolean nearOpenEdge(ServerPlayer player) {
+        return !arenaBound() && encounterBoundary(player).inset(player.position()) < EncounterBoundary.PREVIEW_DISTANCE;
+    }
 
     // Check the owner at impact time. A shot can cross the boundary between two membership ticks.
     private boolean outsideEncounter(ServerPlayer player) {
@@ -51,7 +59,7 @@ public abstract class PlatformMonster extends Monster {
         if (remainingTicks > 0) {
             EncounterBoundary edge = encounterBoundary(player);
             // A change of eligibility (creative mode, alliances, etc.) alone isn't a spatial exit.
-            if (edge.radius() > 0 && !edge.contains(player.position())) {
+            if (edge.radius() > 0 && (!edge.contains(player.position()) || nearOpenEdge(player))) {
                 PlatformNetwork.sendTo(player, new ArenaExitWarningPacket(getUUID(), edge.center(), edge.radius(),
                         edge.minY(), edge.maxY(), remainingTicks));
                 return;

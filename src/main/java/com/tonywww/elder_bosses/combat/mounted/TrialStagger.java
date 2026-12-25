@@ -9,6 +9,10 @@ import java.util.UUID;
 final class TrialStagger {
     private record Source(UUID attacker, String kind) {}
 
+    // He leaps, charges and casts out of reach for much of a fight. The shared 120 ticks drained the meter
+    // between openings, so it only drains once nobody has landed a hit for half a minute.
+    private static final int DECAY_DELAY_TICKS = 600;
+
     private final StaggerTracker<Source> tracker = StaggerTracker.withDefaults(1);
     private MountedTrialSettings settings;
     private double maximum = 1;
@@ -23,7 +27,7 @@ final class TrialStagger {
         // Retain distance falloff and duplicate protection. Use a shorter burst window for the trial.
         tracker.configure(1, current.staggerCapacityRatio(), 40, 0.25,
                 StaggerTracker.DEFAULT_DISTANCE_BANDS, StaggerTracker.DEFAULT_SOURCE_DEDUPE_TICKS,
-                StaggerTracker.DEFAULT_DECAY_DELAY_TICKS, StaggerTracker.DEFAULT_DECAY_PER_TICK,
+                DECAY_DELAY_TICKS, StaggerTracker.DEFAULT_DECAY_PER_TICK,
                 current.staggerDurationTicks(), current.staggerImmunityTicks());
     }
 

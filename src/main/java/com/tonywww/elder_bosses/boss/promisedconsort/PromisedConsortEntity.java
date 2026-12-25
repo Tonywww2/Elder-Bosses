@@ -3552,6 +3552,9 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     }
 
     @Override
+    protected boolean arenaBound() { return arenaBinding != null; }
+
+    @Override
     protected EncounterBoundary encounterBoundary(ServerPlayer player) {
         return disengageBoundary();
     }

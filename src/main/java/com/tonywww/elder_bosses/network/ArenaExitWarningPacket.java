@@ -5,7 +5,8 @@ import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 
-/** Private to the player outside the encounter. Zero remaining ticks dismisses this boss's warning. */
+/** Private to a player outside the encounter, or near the edge of one without an arena.
+ * Zero remaining ticks dismisses this boss's warning. */
 public record ArenaExitWarningPacket(UUID boss, Vec3 center, double radius, double minY, double maxY, int remainingTicks) {
     public ArenaExitWarningPacket {
         Objects.requireNonNull(boss);

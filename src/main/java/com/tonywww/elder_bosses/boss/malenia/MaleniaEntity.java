@@ -466,6 +466,9 @@ public final class MaleniaEntity extends PlatformMonster implements
     private double arenaRadius() { return ElderBossesCommonConfig.VALUES.maleniaArenaRadius(); }
 
     @Override
+    protected boolean arenaBound() { return arenaBinding != null; }
+
+    @Override
     protected EncounterBoundary encounterBoundary(ServerPlayer player) {
         if (arenaBinding != null) {
             return new EncounterBoundary(arenaBinding.standingAnchor("arena_center"), arenaRadius(),
