@@ -67,7 +67,7 @@ class City:
         self.posts = {}
         self.gates = {}
         self.waypoints = {}
-        self.data = dict(format=1, entry=point(entry), yaw=yaw, safe=[], rot=[])
+        self.data = dict(format=1, entry=point(entry), yaw=yaw, safe=[], rot=[], seams=[])
 
     def number(self, b):
         if b not in self.ids:
@@ -125,6 +125,14 @@ class City:
     def rot(self, bounds):
         self.data['rot'].append(volume(bounds))
 
+    def seam(self, bounds, state):
+        """Small junctions in arena walls, applied after vanilla StructureStart placement."""
+        x,y,z,u,h,v=ordered(bounds)
+        if (u-x+1)*(h-y+1)*(v-z+1)>256:
+            raise ValueError('Arena seam too large')
+        self.data['seams'].append([*volume(bounds),self.number(state)])
+        self.box(*bounds,state)
+
     def waypoint(self,name,x,y,z):
         if name in self.waypoints:
             raise ValueError('Duplicate waypoint '+name)
@@ -145,6 +153,7 @@ class City:
             raise ValueError('A resting place requires a title and a landing: '+id)
         if title:
             self.titles[id]=title
+            entry['title']=True
         if reward:
             entry['reward']=[dict(item=full(item),count=n) for item,n in reward]
         self.set(x,y,z,block)

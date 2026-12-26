@@ -109,12 +109,15 @@ void illumination() {
 }
 
 Vec skyColor(Vec ray) {
-    Vec horizon=mix({.88f,.88f,.75f},{1.0f,.80f,.56f},cfg.warm);
-    Vec high=mix({.16f,.35f,.5f},{.23f,.40f,.61f},cfg.warm);
-    Vec low=mix({.12f,.20f,.21f},{.42f,.29f,.21f},cfg.warm);
+    Vec horizon=mix({.68f,.87f,.94f},{1.23f,.87f,.55f},cfg.warm);
+    Vec high=mix({.073f,.25f,.47f},{.17f,.32f,.55f},cfg.warm);
+    Vec low=mix({.044f,.121f,.154f},{.36f,.22f,.13f},cfg.warm);
     Vec color=ray.y>=0 ? mix(horizon,high,clamp(std::sqrt(ray.y*1.44f))) :
                             mix(horizon,low,clamp(std::sqrt(-ray.y*1.9f)));
     float bright=std::pow(max(0.f,cfg.sun.dot(ray)),12.f);
+    // Veils of distant mist break up long sightlines over the ring's void.
+    float veil=.5f+.5f*std::sin(ray.x*12.f+ray.z*8.f+ray.y*24.f);
+    color=color*(.89f+.11f*veil);
     return color+Vec{.88f,.64f,.29f}*bright;
 }
 

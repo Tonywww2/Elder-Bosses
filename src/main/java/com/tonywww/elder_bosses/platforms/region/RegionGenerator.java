@@ -9,6 +9,7 @@ import com.tonywww.elder_bosses.platforms.arena.PlatformArenaWorldgen;
 import com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaStructure;
 import com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaWorldgen;
 import com.tonywww.elder_bosses.region.LegacyRegion;
+import com.tonywww.elder_bosses.region.RegionPlan;
 import com.tonywww.elder_bosses.region.RegionPlot;
 import com.tonywww.elder_bosses.region.RegionTemplate;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Rotation;
@@ -90,6 +92,25 @@ public final class RegionGenerator extends ChunkGenerator {
         synchronized(this){
             if(template==null)template=new RegionTemplate(region);
             return template;
+        }
+    }
+
+    @Override public void applyBiomeDecoration(WorldGenLevel world, ChunkAccess chunk, StructureManager structures) {
+        super.applyBiomeDecoration(world, chunk, structures);
+        // A narrow doorway and the final landing in the root passage. Arena NBT and
+        // overworld generation stay untouched. A worker can only finish its own chunk.
+        var seams = RegionPlan.of(region).seams;
+        if (seams.isEmpty()) return;
+        int x = chunk.getPos().getMinBlockX(), z = chunk.getPos().getMinBlockZ();
+        var plot = RegionPlot.at(x, z);
+        for (var seam : seams) {
+            var lo = plot.world(seam.min());
+            var hi = plot.world(seam.max());
+            if (hi.getX() < x || hi.getZ() < z || lo.getX() > x+15 || lo.getZ() > z+15) continue;
+            for (var p : BlockPos.betweenClosed(Math.max(x,lo.getX()), lo.getY(), Math.max(z,lo.getZ()),
+                    Math.min(x+15,hi.getX()), hi.getY(), Math.min(z+15,hi.getZ()))) {
+                world.setBlock(p, seam.state(), 18);
+            }
         }
     }
 

@@ -627,3 +627,187 @@ def build(c):
     trusses(c)
     waterways(c)
     temple_roofs(c)
+
+    crowded_street(c)
+
+
+def shutters(c,x,y,z,facing,wood='spruce'):
+    c.set(x,y,z,f'{wood}_trapdoor[facing={facing},half=bottom,open=true,powered=false,waterlogged=false]')
+
+
+def well_fittings(c):
+    # A windlass suspended between the two well jambs. Leave a full column at
+    # the west ladder. The bucket hangs over the centre, clear of the grate.
+    for x in (318,322):
+        c.set(x,24,584,E)
+        c.set(x,25,584,'stripped_dark_oak_log')
+        c.set(x,28,584,D)
+        c.set(x,29,584,F)
+        for z in (582,586):
+            c.set(x,24,z,'bricks')
+        c.set(x,25,582,'cut_copper')
+    for x in (317,323):
+        c.set(x,29,584,D)
+        c.set(x,28,584,'chain')
+        c.set(x,27,584,'lantern[hanging=true]')
+    c.set(320,29,584,'dark_oak_log[axis=x]')
+    c.set(320,26,584,'water_cauldron[level=2]')
+    c.box(317,30,583,323,30,585,R)
+    c.box(318,31,584,322,31,584,H)
+    for x in (317,323):
+        c.set(x,31,584,'cut_copper')
+    for z in (582,586):
+        c.box(317,30,z,323,30,z,H)
+    for x in (318,322):
+        shutters(c,x,25,585,'south','dark_oak')
+    # The spillway curves around the stalls. Set the basin directly into the
+    # floor, with two plank crossings aligned to the side of the market.
+    wet = {(x,z) for x in (315,316) for z in range(587,599)}
+    wet.update((x,z) for x in (317,318) for z in (587,588))
+    wet.update((x,z) for x in range(310,315) for z in (597,598))
+    for x,z in sorted(wet):
+        c.set(x,22,z,'mossy_stone_bricks')
+        c.set(x,23,z,'water')
+        for u,v in ((x-1,z),(x+1,z),(x,z-1),(x,z+1)):
+            if (u,v) not in wet:
+                c.set(u,23,v,'weathered_divine_stone' if (u+v)%3 else B)
+    for z in (590,591,596):
+        c.box(314,23,z,317,23,z,'stripped_spruce_log[axis=x]')
+    c.set(316,24,588,'lily_pad')
+    c.set(315,24,594,'lily_pad')
+    for x,z in ((317,587),(311,599),(317,595),(323,583)):
+        c.set(x,23,z,'moss_block')
+        c.set(x,24,z,'flowering_azalea' if x%3==2 else 'azalea')
+    # An inset path around the ring and a change of material at the approaches.
+    for x in range(310,332):
+        for z in range(562,606):
+            if c.get(x,23,z) not in (T,S):
+                continue
+            d = (x-320)**2+(z-584)**2
+            if 19<=d<=26 or (x in (318,322) and z>590):
+                c.set(x,23,z,'weathered_divine_stone')
+            elif (z in (581,587) and x<316) or (x,z) in ((319,589),(321,589),(318,593),(322,593)):
+                c.set(x,23,z,'cut_sandstone')
+            elif 27<=d<=38 and (x+z)%2==0:
+                c.set(x,23,z,E)
+            elif ((x-305)*13+z*17)%31 in (1,2,5):
+                c.set(x,23,z,'smooth_sandstone' if d%3 else B)
+    for x,z in ((318,590),(322,590),(320,579),(320,589),(313,584)):
+        c.set(x,23,z,F)
+
+
+def stalls(c):
+    # A potter's stall, cloth seller, grain and fruit booths. The counters use
+    # actual goods and working basins instead of full-height crate walls.
+    c.box(312,24,590,313,25,591,A)
+    c.set(312,24,590,'loom')
+    c.set(312,24,591,'composter[level=6]')
+    c.set(313,24,590,'bricks')
+    c.set(313,25,590,'orange_terracotta')
+    c.set(313,24,591,'water_cauldron[level=3]')
+    c.set(313,25,589,'lantern')
+    c.set(312,25,589,'red_glazed_terracotta[facing=south]')
+    c.set(311,24,590,'hay_block[axis=x]')
+    c.set(311,25,590,'white_candle[candles=3,lit=true]')
+    c.box(311,27,586,311,27,590,'cyan_wool')
+    c.box(313,27,586,313,27,590,'light_blue_wool')
+    for x,z in ((313,579),(327,584),(315,567),(325,600)):
+        # A raised centre, scalloped hem and exposed timber rail.
+        c.box(x-2,28,z,x+2,28,z,'stripped_spruce_log[axis=x]')
+        c.box(x-1,24,z+2,x+1,24,z+2,L)
+        c.set(x-2,25,z+2,'lantern[hanging=true]')
+        c.set(x-2,26,z+2,'stripped_dark_oak_log')
+        c.set(x,25,z+2,'cake[bites=2]' if x<320 else 'pumpkin')
+        c.set(x+1,25,z+2,'melon' if z<580 else 'hay_block')
+        c.set(x-1,25,z+2,'composter[level=5]')
+        for j in (-2,2):
+            c.set(x+j,24,z+1,D)
+        for i in (-1,0,1):
+            shutters(c,x+i,24,z+3,'south')
+    c.set(313,25,580,'honeycomb_block')
+    c.set(314,25,580,'hay_block[axis=x]')
+    c.set(311,24,580,'stripped_dark_oak_log')
+    c.set(311,25,580,'lantern')
+    c.set(314,24,578,'blue_wool')
+    c.set(312,24,577,'light_blue_wool')
+    # Outer alleys carry stockpiles, a handcart with a pair of drag poles,
+    # and a slatted divider beside the dye-seller's shaded workbench.
+    for x,z in ((301,565),(303,574),(331,589),(323,563),(337,561),(288,591)):
+        c.set(x,24,z,'hay_block')
+        c.set(x+1,24,z,'hay_block[axis=x]')
+        c.set(x,25,z,'hay_block[axis=z]')
+        c.set(x-1,24,z,'composter[level=4]')
+        c.set(x+1,25,z,'pumpkin')
+    c.box(320,24,572,322,24,575,L)
+    c.box(320,25,572,321,25,573,'melon')
+    c.set(322,25,572,'pumpkin')
+    for x in (320,322):
+        c.box(x,24,576,x,24,577,'stripped_dark_oak_log[axis=z]')
+        shutters(c,x-1 if x==320 else x+1,24,574,'west' if x==320 else 'east','dark_oak')
+    # Small pavement runners follow the face of the ceramics stalls.
+    for z in (586,592):
+        for x in (310,311,312,313):
+            if c.get(x,24,z)==A:
+                c.set(x,24,z,'brown_carpet' if x%3 else 'orange_carpet')
+
+
+def bridge_gallery(c):
+    # Carved piers frame a 5 × 4 clear passage. The podium is one block thick.
+    for x in (306,309):
+        for z in (580,588):
+            c.box(x,24,z,x,26,z,S)
+            c.set(x,27,z,E)
+            c.set(x,28,z,F)
+        for z in (581,587):
+            c.set(x,27,z,S)
+        for z in range(581,588):
+            c.set(x,28,z,E if z in (583,585) else B)
+    for z in (577,578,579,580,587,588,589,590):
+        c.set(309,28,z,E if z%2 else B)
+        c.set(309,29,z,P)
+    for z in (579,589):
+        c.set(309,29,z,F)
+        c.set(309,30,z,'lantern')
+    for z in (578,590):
+        c.box(310,26,z,310,28,z,'light_blue_wool')
+        c.set(310,25,z,FROST)
+        c.set(310,29,z,W)
+    # A shallow, double-hipped slate cornice with hooked copper end pieces.
+    c.box(298,33,571,310,33,578,R)
+    c.box(299,34,572,309,34,577,R)
+    c.box(300,35,573,308,35,576,R)
+    c.box(300,36,574,308,36,575,H)
+    for x in (298,310):
+        for z in (571,578):
+            c.set(x,34,z,'cut_copper')
+            c.set(x,35,z,H)
+    for x in (299,304,309):
+        for z in (572,577):
+            c.set(x,29,z,S)
+            c.set(x,32,z,E)
+            c.set(x,33,z,F)
+            c.set(x,32,z+1,'stripped_dark_oak_log')
+    c.box(298,32,578,309,32,578,'stripped_dark_oak_log[axis=x]')
+    for x in (301,306):
+        c.set(x,31,578,'chain')
+        c.set(x,30,578,'lantern[hanging=true]')
+    # Blue and white cloth hangs from both ends. The priest's sight line is
+    # open on the east parapet, between the two lamps.
+    for x in (299,303):
+        c.box(x,30,578,x+1,31,578,BLUE)
+        c.set(x,29,578,FROST)
+    for x,z in ((299,571),(305,571),(298,579)):
+        c.set(x,24,z,'moss_block')
+        c.set(x,25,z,'flowering_azalea')
+    for x in (298,304):
+        c.box(x,24,577,x,27,577,S)
+        c.set(x,27,577,E)
+    c.box(299,27,576,303,27,577,'stripped_dark_oak_log[axis=x]')
+    c.set(301,26,577,'lantern[hanging=true]')
+
+
+def crowded_street(c):
+    well_fittings(c)
+    stalls(c)
+    bridge_gallery(c)
+

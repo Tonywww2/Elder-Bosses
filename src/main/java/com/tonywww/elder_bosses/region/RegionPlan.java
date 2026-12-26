@@ -23,10 +23,11 @@ import net.minecraft.world.phys.AABB;
 public final class RegionPlan {
     public record Gift(Item item, int count) {}
     public record Marker(String id, String block, BlockPos pos, BlockPos target, float yaw, String flag,
-                         List<String> requires, List<Gift> reward) {
+                         List<String> requires, List<Gift> reward, boolean titled) {
         public boolean rest() { return "legacy_rest".equals(block); }
     }
     public record Gate(String id, List<String> requires, BlockPos a, BlockPos b) {}
+    public record Seam(BlockPos min, BlockPos max, BlockState state) {}
     public record Post(String id, String kind, String encounter, BlockPos home, AABB bounds, float yaw,
                        BlockPos patrol, BlockPos tether, boolean once) {}
     public final LegacyRegion region;
@@ -36,6 +37,7 @@ public final class RegionPlan {
     public final Map<BlockPos, Marker> markers;
     public final Map<String, Marker> byId;
     public final List<Gate> gates;
+    public final List<Seam> seams;
     public final Map<String, Post> posts;
     public final List<AABB> safe;
     public final List<AABB> rot;
@@ -63,6 +65,12 @@ public final class RegionPlan {
         entry = point(root, "entry");
         yaw = root.get("yaw").getAsFloat();
         palette = strings(root, "palette").stream().map(RegionPlan::parse).toList();
+        var finishes = new ArrayList<Seam>();
+        for (var element : root.getAsJsonArray("seams")) {
+            var a = element.getAsJsonArray();
+            finishes.add(new Seam(pos(a, 0), pos(a, 3), palette.get(a.get(6).getAsInt())));
+        }
+        seams = List.copyOf(finishes);
         var positions = new HashMap<BlockPos, Marker>();
         var identifiers = new HashMap<String, Marker>();
         for (var element : root.getAsJsonArray("markers")) {
@@ -75,7 +83,7 @@ public final class RegionPlan {
             }
             var marker=new Marker(string(m,"id"),string(m,"block"),point(m,"pos"),point(m,"target"),
                     m.has("yaw")?m.get("yaw").getAsFloat():0, string(m,"flag"),
-                    strings(m,"requires"),List.copyOf(gifts));
+                    strings(m,"requires"),List.copyOf(gifts), m.has("title") && m.get("title").getAsBoolean());
             if (positions.put(marker.pos(),marker)!=null || identifiers.put(marker.id(),marker)!=null)
                 throw new IllegalArgumentException("Duplicate mechanism "+marker);
         }

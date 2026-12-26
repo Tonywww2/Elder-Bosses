@@ -224,9 +224,13 @@ function snipper(m) {
     box('hood','soot',0,23.5,-.65,7,7,7,'snipper');
     box('hood','mail',0,26.23,.5,7.5,2,7,'cord');
     box('hood','soot',0,25.1,3.2,5,4,4,'',[-24,0,0]);
-    box('hood','soot',0,27.45,1.3,5,1.5,5,'',[4,0,0]);
+    box('hood','soot',0,27.45,1.3,5.2,1.5,5,'',[4,0,0]);
     box('hood','soot',0,28.3,2.5,2.6,1.55,4,'',[-19,0,0]);
     box('hood','gilt',0,26.8,-4.06,1.6,1.6,.65,'',[0,0,45]);
+    // Split copper leaves fasten the cowl opposite the wax lamp.
+    box('hood','gilt',-3.95,25.2,-.75,1.4,2.5,1.7,'rivets',[0,0,-18]);
+    box('hood','rust',-4.45,26.8,-.45,1.2,4,1.3,'',[13,0,19]);
+    box('hood','gilt',-5.2,27.3,-.6,1.2,2.8,1,'',[16,0,45]);
     box('hood','veil',0,21.15,-4.1,6.7,2.3,.9,'cord');
     box('body','veil',0,19,0,7.3,2.5,5.8,'hem');
     box('body','ink',0,11,0,7,6,6);

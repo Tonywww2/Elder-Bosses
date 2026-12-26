@@ -14,7 +14,7 @@ function person(m,hip,neck,coat,width=8,thigh=3,bulk=0) {
     box('body',coat,0,(neck+hip)/2,0,width,neck-hip,5+bulk);
     box('body','hide',0,neck,0,5+bulk,2,4);
     box('body','hide',0,hip+.5,0,width+.4,2,5.5+bulk);
-    box('body','rust',0,hip+.5,-3-bulk/2,3,2,.6);
+    box('body','rust',0,hip+.5,-3-bulk/2,3,2.16,.6);
     const walk = clip('walk',20,true);
     walk.p('root',[0,0,.4,0],[5,0,0,0],[10,0,.4,0],[15,0,0,0]);
     walk.r('body',[0,-5,-7,0],[5,-6,0,2],[10,-5,7,0],[15,-6,0,-2]);
@@ -73,6 +73,7 @@ function porter(m) {
     box('head','wine',0,28.7,4.5,3,2,2,'cord');
     box('head','veil',-.5,26,4.4,1.6,6,1,'hem',[-15,0,-11]);
     box('head','bone',4.1,29.7,.6,1.65,4,2,'horn',[21,0,-38]);
+    box('head','bone',5,31.65,1.55,1,2.5,1,'horn',[26,0,17]);
     box('head','bone',-4,29.4,.6,1.65,3.5,2,'horn',[12,0,37]);
     box('head','hide',0,30.5,1,5,1.7,5.24,'cord');
     box('head','rope',0,31.65,1,4,1.4,3,'cord');
@@ -146,6 +147,8 @@ function priest(m) {
     if (!storm) {
         // The market priest wears a miniature loom with a cut-through centre.
         box('head','gilt',0,32,1,6,1,2,'cord');
+        box('head','rust',0,33.4,1,.8,2,.8);
+        box('head','ember',0,33.95,1,1.5,1.5,1.5,'tip',[0,0,45]);
         for(const [s] of sides) {
             box('head','gilt',s*2.6,33.5,1,1.2,4,1.3,'horn',[0,0,-s*13]);
             box('head','gilt',s*1.5,35.5,1,3.6,1.2,1.45+s*.04,'cord',[0,0,-s*28]);
