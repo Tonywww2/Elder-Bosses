@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "side": "elder_bosses:block/legacy/enir_marble",
+    "top": "elder_bosses:block/legacy/enir_marble",
+    "bottom": "elder_bosses:block/legacy/enir_marble"
+  }
+}

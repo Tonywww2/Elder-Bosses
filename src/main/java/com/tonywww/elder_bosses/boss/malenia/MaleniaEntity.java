@@ -1752,8 +1752,8 @@ public final class MaleniaEntity extends PlatformMonster implements
         return null;
     }
 
-    private void applyStaggerFromDamage(DamageSource source, double actualHealthLoss) {
-        if (actualHealthLoss <= 0.0
+    private void applyStaggerFromDamage(DamageSource source, double damage) {
+        if (damage <= 0.0
                 || staggerTracker == null
                 || isOpeningAeoniaSequence()
                 || (combatState() != MaleniaCombatState.PHASE_1
@@ -1774,7 +1774,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         );
         StaggerTracker.StaggerUpdate update = staggerTracker.applyHealthLoss(
                 sourceKey,
-                actualHealthLoss * com.tonywww.elder_bosses.platforms.compat.PlatformCuriosCompat.staggerMultiplier(attackingPlayer),
+                damage * com.tonywww.elder_bosses.platforms.compat.PlatformCuriosCompat.staggerMultiplier(attackingPlayer),
                 horizontalDistance,
                 level().getGameTime(),
                 hasHyperArmor(currentAction())
@@ -2501,7 +2501,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         if (MaleniaIncomingDamageResolver.isUnscaled(source)) {
             defeatDamageSource = source;
             resolvedPhaseHealthLoss = damageCurrentPhase(phaseHealthPool.currentHealth());
-            recordIncomingDamage(source, resolvedPhaseHealthLoss);
+            recordIncomingDamage(source, resolvedPhaseHealthLoss, amount);
             return;
         }
 
@@ -2520,10 +2520,10 @@ public final class MaleniaEntity extends PlatformMonster implements
         } finally {
             applyingResolvedDamage = false;
         }
-        recordIncomingDamage(source, resolvedPhaseHealthLoss);
+        recordIncomingDamage(source, resolvedPhaseHealthLoss, amount);
     }
 
-    private void recordIncomingDamage(DamageSource source, double actualHealthLoss) {
+    private void recordIncomingDamage(DamageSource source, double actualHealthLoss, double incoming) {
         if (actualHealthLoss > 0.0) {
             playHurtSound();
         }
@@ -2537,7 +2537,7 @@ public final class MaleniaEntity extends PlatformMonster implements
             BossAggro.creatureAttacker(source).filter(attacker -> BossAggro.canFight(this, attacker))
                     .ifPresent(attacker -> aggro.recordAggression(attacker, level().getGameTime()));
         }
-        applyStaggerFromDamage(source, actualHealthLoss);
+        applyStaggerFromDamage(source, staggerDamage(actualHealthLoss, incoming));
     }
 
     @Override
@@ -2874,7 +2874,7 @@ public final class MaleniaEntity extends PlatformMonster implements
         }
         defeatDamageSource = source;
         double actualHealthLoss = damageCurrentPhase(phaseHealthPool.currentHealth());
-        recordIncomingDamage(source, actualHealthLoss);
+        recordIncomingDamage(source, actualHealthLoss, actualHealthLoss);
     }
 
     private double damageCurrentPhase(double requestedDamage) {

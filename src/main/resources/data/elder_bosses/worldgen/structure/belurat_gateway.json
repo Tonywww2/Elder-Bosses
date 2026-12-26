@@ -1,0 +1,8 @@
+{
+  "type": "elder_bosses:region_gateway",
+  "region": "enir_ilim",
+  "biomes": "#elder_bosses:has_structure/belurat_gateway",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

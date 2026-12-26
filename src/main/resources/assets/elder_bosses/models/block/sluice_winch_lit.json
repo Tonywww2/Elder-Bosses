@@ -1,0 +1,529 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hoist_oak": "elder_bosses:block/legacy/hoist_oak",
+    "forged_bronze": "elder_bosses:block/legacy/forged_bronze",
+    "hammered_brass": "elder_bosses:block/legacy/hammered_brass",
+    "resting_ember": "elder_bosses:block/legacy/resting_ember",
+    "hoist_sash": "elder_bosses:block/legacy/hoist_sash",
+    "particle": "elder_bosses:block/legacy/hoist_oak"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        2,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hoist_oak",
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#hoist_oak",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#hoist_oak"
+        },
+        "east": {
+          "texture": "#hoist_oak",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#hoist_oak"
+        },
+        "south": {
+          "texture": "#hoist_oak"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        3
+      ],
+      "to": [
+        4,
+        4,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        5
+      ],
+      "to": [
+        4,
+        11,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hoist_oak"
+        },
+        "north": {
+          "texture": "#hoist_oak"
+        },
+        "east": {
+          "texture": "#hoist_oak"
+        },
+        "south": {
+          "texture": "#hoist_oak"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        11,
+        5
+      ],
+      "to": [
+        4,
+        12,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        2,
+        3
+      ],
+      "to": [
+        15,
+        4,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        4,
+        5
+      ],
+      "to": [
+        15,
+        11,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hoist_oak"
+        },
+        "north": {
+          "texture": "#hoist_oak"
+        },
+        "east": {
+          "texture": "#hoist_oak"
+        },
+        "south": {
+          "texture": "#hoist_oak"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        11,
+        5
+      ],
+      "to": [
+        15,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        7
+      ],
+      "to": [
+        1,
+        10,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass",
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        7,
+        7
+      ],
+      "to": [
+        16,
+        10,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        8,
+        10
+      ],
+      "to": [
+        16,
+        10,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "down": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        9,
+        11
+      ],
+      "to": [
+        15,
+        11,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#resting_ember"
+        },
+        "down": {
+          "texture": "#resting_ember"
+        },
+        "east": {
+          "texture": "#resting_ember"
+        },
+        "up": {
+          "texture": "#resting_ember"
+        },
+        "south": {
+          "texture": "#resting_ember"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        5,
+        4
+      ],
+      "to": [
+        12,
+        11,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hoist_sash"
+        },
+        "down": {
+          "texture": "#hoist_sash"
+        },
+        "north": {
+          "texture": "#hoist_sash"
+        },
+        "east": {
+          "texture": "#hoist_sash"
+        },
+        "up": {
+          "texture": "#hoist_sash"
+        },
+        "south": {
+          "texture": "#hoist_sash"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        6,
+        3
+      ],
+      "to": [
+        12,
+        10,
+        4
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hoist_sash"
+        },
+        "down": {
+          "texture": "#hoist_sash"
+        },
+        "north": {
+          "texture": "#hoist_sash"
+        },
+        "east": {
+          "texture": "#hoist_sash"
+        },
+        "up": {
+          "texture": "#hoist_sash"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        6,
+        12
+      ],
+      "to": [
+        12,
+        10,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hoist_sash"
+        },
+        "down": {
+          "texture": "#hoist_sash"
+        },
+        "east": {
+          "texture": "#hoist_sash"
+        },
+        "up": {
+          "texture": "#hoist_sash"
+        },
+        "south": {
+          "texture": "#hoist_sash"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        11,
+        5
+      ],
+      "to": [
+        12,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hoist_sash"
+        },
+        "up": {
+          "texture": "#hoist_sash"
+        },
+        "south": {
+          "texture": "#hoist_sash"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        12,
+        6
+      ],
+      "to": [
+        4,
+        14,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        12,
+        6
+      ],
+      "to": [
+        15,
+        14,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        4
+      ],
+      "to": [
+        11,
+        3,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#resting_ember"
+        },
+        "north": {
+          "texture": "#resting_ember"
+        },
+        "east": {
+          "texture": "#resting_ember"
+        },
+        "up": {
+          "texture": "#resting_ember"
+        },
+        "south": {
+          "texture": "#resting_ember"
+        }
+      }
+    }
+  ]
+}

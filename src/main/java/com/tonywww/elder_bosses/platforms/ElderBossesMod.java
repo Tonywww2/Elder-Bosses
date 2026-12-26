@@ -84,6 +84,8 @@ public final class ElderBossesMod {
         ModAttributes.register(modBus);
         ModEntities.register(modBus);
         ModBlocks.register(modBus);
+        com.tonywww.elder_bosses.platforms.region.RegionBlocks.register(modBus);
+        com.tonywww.elder_bosses.platforms.region.RegionGenerator.register(modBus);
         ModStructures.register(modBus);
         ModItems.register(modBus);
         com.tonywww.elder_bosses.platforms.registry.ModMobEffects.register(modBus);
@@ -103,5 +105,6 @@ public final class ElderBossesMod {
         PlatformArenaSpawning.register();
         com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaSummoning.register();
         com.tonywww.elder_bosses.platforms.arena.MountedArenaSummoning.register();
+        com.tonywww.elder_bosses.platforms.region.RegionEvents.register();
     }
 }

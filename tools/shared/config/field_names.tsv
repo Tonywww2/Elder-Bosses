@@ -44,9 +44,11 @@ follow_range|追踪距离
 knockback_resistance|击退抗性
 creature_combat_mode|生物对战模式|Creature combat mode
 creature_target_weight|其他生物锁定权重|Creature target weight
-stagger_capacity_ratio|韧性容量占最大生命比例|Stagger threshold as a fraction of maximum health
+stagger_capacity_health_ratio|韧性容量占最大生命比例|Stagger threshold as a fraction of maximum health
 stagger_duration_ticks|失衡持续时间|Stagger duration
 stagger_immunity_ticks|起身后失衡保护时间|Stagger immunity after recovery
+stagger_rapid_window_ticks|快速失衡保护统计窗口|Rapid stagger protection window
+stagger_rapid_fraction|快速失衡保护分档比例|Rapid stagger protection tier
 phase_health_ratio|脉冲解锁生命比例|Pulse unlock health fraction
 damage_multiplier|总伤害倍率|Overall damage multiplier
 split_cooldown_ticks|人马分袭冷却|Split charge cooldown
@@ -110,7 +112,8 @@ unload_resets_fight|区块卸载时重置战斗
 boss_ignores_arena_height_variation|忽略场地高度差
 damage_conversion_ratio|伤害转为架势累积的比例
 capacity_health_ratio|架势容量占生命上限的比例
-rapid_window_ticks|快速失衡保护统计窗口
+capacity_ratio|架势容量占生命上限的比例
+rapid_protection_window_ticks|快速失衡保护统计窗口|Rapid stagger protection window
 rapid_fraction|快速失衡保护分档比例
 distance_bands|距离分档规则
 source_dedupe_ticks|相同伤害来源去重窗口

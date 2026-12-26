@@ -1,0 +1,224 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "forged_bronze": "elder_bosses:block/legacy/forged_bronze",
+    "hammered_brass": "elder_bosses:block/legacy/hammered_brass",
+    "northlight": "elder_bosses:block/legacy/northlight",
+    "particle": "elder_bosses:block/legacy/forged_bronze"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        3,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "down": {
+          "texture": "#forged_bronze",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        3
+      ],
+      "to": [
+        14,
+        4,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        5
+      ],
+      "to": [
+        11,
+        7,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        7,
+        7
+      ],
+      "to": [
+        9,
+        9,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        9,
+        7
+      ],
+      "to": [
+        10,
+        11,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "down": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        11,
+        7
+      ],
+      "to": [
+        11,
+        13,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "down": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        13,
+        5
+      ],
+      "to": [
+        12,
+        14,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#northlight"
+        },
+        "down": {
+          "texture": "#northlight"
+        },
+        "north": {
+          "texture": "#northlight"
+        },
+        "east": {
+          "texture": "#northlight"
+        },
+        "up": {
+          "texture": "#northlight"
+        },
+        "south": {
+          "texture": "#northlight"
+        }
+      }
+    }
+  ]
+}

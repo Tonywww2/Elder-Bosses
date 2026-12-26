@@ -163,7 +163,7 @@ allow_natural_spawns = false
 
 项目规范见 [AGENTS.md](../../AGENTS.md)：不要求兼容任何旧配置或旧配置快照。字段、结构和默认值按当前版本直接调整，不增加旧字段别名、自动迁移或历史默认值回退。配置样例和测试同步采用当前设计。
 
-两个 Boss 的 `damage_conversion_ratio` 默认均为1.0；当前run预设的 `capacity_health_ratio` 为玛莲妮亚0.5、拉塔恩0.125。`rapid_window_ticks = 240` 和 `rapid_fraction = 0.25` 控制快速失衡保护：若 12 秒内冲到架势上限的 25%，当次增量停在 25%／50%／75% 档位，后续根据近期伤害速率动态降低转化比例，并以约每 12 秒 25% 的速度继续积累。两个门槛分别可调；已开始的战斗在服务端配置重载后读取当前规则。
+两个 Boss 的 `damage_conversion_ratio` 默认均为1.0。架势容量占生命上限的比例，玛莲妮亚为 `capacity_ratio = 0.25`，拉塔恩为 `capacity_health_ratio = 0.125`。架势按护甲与抗性减免前的伤害积累，提高 Boss 的护甲或抗性不会让它更难失衡。`rapid_protection_window_ticks = 40` 和 `rapid_fraction = 0.25` 控制快速失衡保护：若 2 秒内冲到架势上限的 25%，当次增量停在 25%／50%／75% 档位，后续根据近期伤害速率动态降低转化比例，最快每 2 秒积累 25%。融泥骑士在 `[mounted_trial]` 中使用 `stagger_rapid_window_ticks` 和 `stagger_rapid_fraction`，默认值相同。两个门槛分别可调；已开始的战斗在服务端配置重载后读取当前规则。
 
 | 根节 | 读取侧 | 用途 |
 | --- | --- | --- |
@@ -510,9 +510,11 @@ creature_combat_mode = "all_living"
 | `creature_target_weight` | 0.1 | 0–1，生物相对玩家的选敌权重。设为 0 仍可进行纯生物对战 |
 | `disengage_grace_ticks` | 60 | 0–1,000,000 tick。每位玩家本场累计离场时限，回场暂停计时，设为 0 时离场立即脱战 |
 | `unload_resets_fight` | true | 重新加载石棺大洞时重置存活骑士的战斗状态。关闭后保留生命和阶段 |
-| `stagger_capacity_ratio` | 0.16 | 0.01–1，最大生命乘以该值即为韧性容量 |
+| `stagger_capacity_health_ratio` | 0.2 | 0.01–1，最大生命乘以该值即为韧性容量 |
 | `stagger_duration_ticks` | 50 | 至少 11 tick，含最后 10 tick 的起身动作 |
 | `stagger_immunity_ticks` | 80 | 至少 1 tick，起身后防止连续失衡，期间可受伤 |
+| `stagger_rapid_window_ticks` | 40 | 1–1,000,000 tick。韧性涨满一档所用的时间短于该值时开始限速，之后每个窗口最多积累一档 |
+| `stagger_rapid_fraction` | 0.25 | 0.001–0.999，每档占韧性容量的比例 |
 | `phase_health_ratio` | 0.65 | 0.01–1，剩余生命比例首次不高于该值时解锁脉冲波 |
 | `damage_multiplier` | 1.0 | 0–10，乘在骑士和融泥马每段技能伤害公式的结果上 |
 | `magic_chance` | 0.3 | 0–1，二阶段满足条件时尝试选用灵火招式的概率。设为 0 仍会释放转阶段的脉冲波 |

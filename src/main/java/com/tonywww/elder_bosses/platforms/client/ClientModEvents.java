@@ -6,6 +6,7 @@ import com.tonywww.elder_bosses.client.hud.ClientBossVictoryBanner;
 import com.tonywww.elder_bosses.client.render.MaleniaRenderer;
 import com.tonywww.elder_bosses.client.render.mounted.MountedTrialRenderer;
 import com.tonywww.elder_bosses.client.render.mounted.TrialMountRenderer;
+import com.tonywww.elder_bosses.client.render.region.guard.RegionGuardRenderer;
 import com.tonywww.elder_bosses.client.render.PromisedConsortCloneRenderer;
 import com.tonywww.elder_bosses.client.render.PromisedConsortRenderer;
 import com.tonywww.elder_bosses.client.vfx.ConsortEnergyShader;
@@ -137,6 +138,8 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        ModEntities.GUARDS.forEach((kind, type) ->
+                event.registerEntityRenderer(type.get(), context -> new RegionGuardRenderer(context, kind)));
         event.registerEntityRenderer(ModEntities.MOUNTED_TRIAL.get(), MountedTrialRenderer::new);
         event.registerEntityRenderer(ModEntities.TRIAL_MOUNT.get(), TrialMountRenderer::new);
         event.registerEntityRenderer(ModEntities.MALENIA.get(), MaleniaRenderer::new);

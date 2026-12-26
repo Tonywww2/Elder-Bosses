@@ -3087,19 +3087,19 @@
       "en_help": "Multiplier converting effective damage into stagger buildup; does not alter health damage taken by the boss.",
       "default": 1.0
     },
-    "malenia.stagger.capacity_health_ratio": {
+    "malenia.stagger.capacity_ratio": {
       "zh_name": "架势容量占生命上限的比例",
-      "en_name": "Capacity health ratio",
+      "en_name": "Capacity ratio",
       "zh_help": "架势上限相对于Boss生命上限的比例。",
       "en_help": "Stagger capacity as a fraction of the boss's maximum health.",
-      "default": 0.5
+      "default": 0.25
     },
-    "malenia.stagger.rapid_window_ticks": {
+    "malenia.stagger.rapid_protection_window_ticks": {
       "zh_name": "快速失衡保护统计窗口 · tick",
-      "en_name": "Rapid window ticks · ticks",
+      "en_name": "Rapid stagger protection window · ticks",
       "zh_help": "统计近期架势增长的时间窗口，用于快速失衡保护。",
       "en_help": "Window for tracking recent stagger growth for rapid stagger protection.",
-      "default": 240
+      "default": 40
     },
     "malenia.stagger.rapid_fraction": {
       "zh_name": "快速失衡保护分档比例",
@@ -5998,12 +5998,12 @@
       "en_help": "Stagger capacity as a fraction of the boss's maximum health.",
       "default": 0.125
     },
-    "promised_consort.stagger.rapid_window_ticks": {
+    "promised_consort.stagger.rapid_protection_window_ticks": {
       "zh_name": "快速失衡保护统计窗口 · tick",
-      "en_name": "Rapid window ticks · ticks",
+      "en_name": "Rapid stagger protection window · ticks",
       "zh_help": "统计近期架势增长的时间窗口，用于快速失衡保护。",
       "en_help": "Window for tracking recent stagger growth for rapid stagger protection.",
-      "default": 240
+      "default": 40
     },
     "promised_consort.stagger.rapid_fraction": {
       "zh_name": "快速失衡保护分档比例",
@@ -17415,12 +17415,12 @@
       "en_help": "Reset the living knight when the fissure reloads, or disable to retain health and phase.",
       "default": true
     },
-    "mounted_trial.stagger_capacity_ratio": {
+    "mounted_trial.stagger_capacity_health_ratio": {
       "zh_name": "韧性容量占最大生命比例",
       "en_name": "Stagger threshold as a fraction of maximum health",
       "zh_help": "最大生命乘以此比例得到韧性容量，数值越小越容易失衡。",
       "en_help": "Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.",
-      "default": 0.16
+      "default": 0.2
     },
     "mounted_trial.stagger_duration_ticks": {
       "zh_name": "失衡持续时间 · tick",
@@ -17435,6 +17435,20 @@
       "zh_help": "起身后暂时免疫再次失衡，仍会受到伤害。",
       "en_help": "Prevents repeated stagger after recovery while still allowing damage.",
       "default": 80
+    },
+    "mounted_trial.stagger_rapid_window_ticks": {
+      "zh_name": "快速失衡保护统计窗口 · tick",
+      "en_name": "Rapid stagger protection window · ticks",
+      "zh_help": "韧性涨满一档所用的时间短于此值时开始限速，数值越小越容易失衡。",
+      "en_help": "Stagger buildup slows down once a tier fills faster than this, with lower values making the Putrescent Knight easier to stagger.",
+      "default": 40
+    },
+    "mounted_trial.stagger_rapid_fraction": {
+      "zh_name": "快速失衡保护分档比例",
+      "en_name": "Rapid stagger protection tier",
+      "zh_help": "每档占韧性容量的比例，限速后每个统计窗口最多积累一档。",
+      "en_help": "Share of the stagger threshold in each tier, with at most one tier gained per window once buildup slows down.",
+      "default": 0.25
     },
     "mounted_trial.phase_health_ratio": {
       "zh_name": "脉冲解锁生命比例",

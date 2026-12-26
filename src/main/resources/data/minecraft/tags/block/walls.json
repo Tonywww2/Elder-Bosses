@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "elder_bosses:belurat_brick_wall",
+    "elder_bosses:enir_marble_wall",
+    "elder_bosses:elphael_brick_wall",
+    "elder_bosses:elphael_marble_wall"
+  ]
+}

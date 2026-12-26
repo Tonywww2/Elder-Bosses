@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:desert",
+    "minecraft:windswept_savanna"
+  ]
+}

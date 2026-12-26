@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "elder_bosses:block/elphael_marble",
+        "weight": 3,
+        "y": 0
+      },
+      {
+        "model": "elder_bosses:block/elphael_marble",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "elder_bosses:block/elphael_marble",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "elder_bosses:block/elphael_marble",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "elder_bosses:block/elphael_marble_2",
+        "weight": 1,
+        "y": 0
+      },
+      {
+        "model": "elder_bosses:block/elphael_marble_2",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "elder_bosses:block/elphael_marble_2",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "elder_bosses:block/elphael_marble_2",
+        "weight": 1,
+        "y": 270
+      }
+    ]
+  }
+}

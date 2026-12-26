@@ -1,0 +1,42 @@
+{
+  "zh_cn": {
+    "entity.elder_bosses.porter": "挑担卒",
+    "entity.elder_bosses.shuttle_priest": "铜梭祭手",
+    "entity.elder_bosses.storm_priest": "雷祭手",
+    "entity.elder_bosses.well_beetle": "井甲虫",
+    "entity.elder_bosses.tile_crow": "叩瓦鸦",
+    "entity.elder_bosses.bog_moth": "沼灯蛾",
+    "entity.elder_bosses.beam_guard": "执梁卫",
+    "entity.elder_bosses.thunder_guard": "雷牌卫",
+    "entity.elder_bosses.frost_guard": "霜牌卫",
+    "entity.elder_bosses.wind_guard": "风牌卫",
+    "entity.elder_bosses.pole_guard": "撑杆卫",
+    "entity.elder_bosses.eave_archer": "檐弩手",
+    "entity.elder_bosses.bell_captain": "负钟卫长",
+    "entity.elder_bosses.wick_snipper": "剪烛人",
+    "entity.elder_bosses.wood_beetle": "凿木甲虫",
+    "entity.elder_bosses.chime_bloom": "风铃花",
+    "entity.elder_bosses.leaf_stitcher": "缝叶虫",
+    "entity.elder_bosses.hollow_claw": "空壳螯兽"
+  },
+  "en_us": {
+    "entity.elder_bosses.porter": "Yoke Bearer",
+    "entity.elder_bosses.shuttle_priest": "Copper Shuttle Acolyte",
+    "entity.elder_bosses.storm_priest": "Storm Acolyte",
+    "entity.elder_bosses.well_beetle": "Well Beetle",
+    "entity.elder_bosses.tile_crow": "Tileknocker Crow",
+    "entity.elder_bosses.bog_moth": "Bog Lantern Moth",
+    "entity.elder_bosses.beam_guard": "Beam Warden",
+    "entity.elder_bosses.thunder_guard": "Thunder Warden",
+    "entity.elder_bosses.frost_guard": "Frost Warden",
+    "entity.elder_bosses.wind_guard": "Gale Warden",
+    "entity.elder_bosses.pole_guard": "Measuring Pole Guard",
+    "entity.elder_bosses.eave_archer": "Eaves Arbalist",
+    "entity.elder_bosses.bell_captain": "Bell Captain",
+    "entity.elder_bosses.wick_snipper": "Wick Trimmer",
+    "entity.elder_bosses.wood_beetle": "Woodborer Beetle",
+    "entity.elder_bosses.chime_bloom": "Wind Chime Bloom",
+    "entity.elder_bosses.leaf_stitcher": "Leaf Stitcher",
+    "entity.elder_bosses.hollow_claw": "Hollow Carapace"
+  }
+}

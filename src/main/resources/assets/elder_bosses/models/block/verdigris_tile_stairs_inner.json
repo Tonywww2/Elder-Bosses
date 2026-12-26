@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "side": "elder_bosses:block/legacy/verdigris_tiles",
+    "top": "elder_bosses:block/legacy/verdigris_tiles",
+    "bottom": "elder_bosses:block/legacy/verdigris_tiles"
+  }
+}

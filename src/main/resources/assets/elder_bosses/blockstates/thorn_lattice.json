@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "elder_bosses:block/thorn_lattice",
+        "weight": 3,
+        "y": 0
+      },
+      {
+        "model": "elder_bosses:block/thorn_lattice_2",
+        "weight": 1,
+        "y": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "elder_bosses:block/legacy/enir_fluted_pillar",
+    "end": "elder_bosses:block/legacy/enir_fluted_pillar_top"
+  }
+}

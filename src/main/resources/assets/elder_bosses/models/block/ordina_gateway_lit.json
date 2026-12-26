@@ -1,0 +1,570 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "elphael_marble": "elder_bosses:block/legacy/elphael_marble",
+    "hammered_brass": "elder_bosses:block/legacy/hammered_brass",
+    "snow_tablet": "elder_bosses:block/legacy/snow_tablet",
+    "forged_bronze": "elder_bosses:block/legacy/forged_bronze",
+    "ordina_wax": "elder_bosses:block/legacy/ordina_wax",
+    "northlight": "elder_bosses:block/legacy/northlight",
+    "particle": "elder_bosses:block/legacy/elphael_marble"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        2,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#elphael_marble"
+        },
+        "down": {
+          "texture": "#elphael_marble",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#elphael_marble"
+        },
+        "east": {
+          "texture": "#elphael_marble"
+        },
+        "up": {
+          "texture": "#elphael_marble"
+        },
+        "south": {
+          "texture": "#elphael_marble"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        3
+      ],
+      "to": [
+        14,
+        3,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        5
+      ],
+      "to": [
+        11,
+        5,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#elphael_marble"
+        },
+        "north": {
+          "texture": "#elphael_marble"
+        },
+        "east": {
+          "texture": "#elphael_marble"
+        },
+        "south": {
+          "texture": "#elphael_marble"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        5,
+        5
+      ],
+      "to": [
+        13,
+        13,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#elphael_marble"
+        },
+        "down": {
+          "texture": "#elphael_marble"
+        },
+        "north": {
+          "texture": "#snow_tablet"
+        },
+        "east": {
+          "texture": "#elphael_marble"
+        },
+        "south": {
+          "texture": "#snow_tablet"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        13,
+        4
+      ],
+      "to": [
+        14,
+        14,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#elphael_marble"
+        },
+        "down": {
+          "texture": "#elphael_marble"
+        },
+        "north": {
+          "texture": "#elphael_marble"
+        },
+        "east": {
+          "texture": "#elphael_marble"
+        },
+        "up": {
+          "texture": "#elphael_marble"
+        },
+        "south": {
+          "texture": "#elphael_marble"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        14,
+        5
+      ],
+      "to": [
+        12,
+        15,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#elphael_marble"
+        },
+        "north": {
+          "texture": "#elphael_marble"
+        },
+        "east": {
+          "texture": "#elphael_marble"
+        },
+        "up": {
+          "texture": "#elphael_marble"
+        },
+        "south": {
+          "texture": "#elphael_marble"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        15,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass",
+          "cullface": "up"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        4
+      ],
+      "to": [
+        4,
+        5,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        5,
+        3
+      ],
+      "to": [
+        4,
+        8,
+        5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#ordina_wax"
+        },
+        "down": {
+          "texture": "#ordina_wax"
+        },
+        "north": {
+          "texture": "#ordina_wax"
+        },
+        "east": {
+          "texture": "#ordina_wax"
+        },
+        "south": {
+          "texture": "#ordina_wax"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        5,
+        11
+      ],
+      "to": [
+        4,
+        8,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#ordina_wax"
+        },
+        "down": {
+          "texture": "#ordina_wax"
+        },
+        "north": {
+          "texture": "#ordina_wax"
+        },
+        "east": {
+          "texture": "#ordina_wax"
+        },
+        "south": {
+          "texture": "#ordina_wax"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        8,
+        3
+      ],
+      "to": [
+        4,
+        10,
+        5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#northlight"
+        },
+        "north": {
+          "texture": "#northlight"
+        },
+        "east": {
+          "texture": "#northlight"
+        },
+        "up": {
+          "texture": "#northlight"
+        },
+        "south": {
+          "texture": "#northlight"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        8,
+        11
+      ],
+      "to": [
+        4,
+        10,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#northlight"
+        },
+        "north": {
+          "texture": "#northlight"
+        },
+        "east": {
+          "texture": "#northlight"
+        },
+        "up": {
+          "texture": "#northlight"
+        },
+        "south": {
+          "texture": "#northlight"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        3,
+        4
+      ],
+      "to": [
+        14,
+        5,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        5,
+        3
+      ],
+      "to": [
+        14,
+        8,
+        5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#ordina_wax"
+        },
+        "down": {
+          "texture": "#ordina_wax"
+        },
+        "north": {
+          "texture": "#ordina_wax"
+        },
+        "east": {
+          "texture": "#ordina_wax"
+        },
+        "south": {
+          "texture": "#ordina_wax"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        5,
+        11
+      ],
+      "to": [
+        14,
+        8,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#ordina_wax"
+        },
+        "down": {
+          "texture": "#ordina_wax"
+        },
+        "north": {
+          "texture": "#ordina_wax"
+        },
+        "east": {
+          "texture": "#ordina_wax"
+        },
+        "south": {
+          "texture": "#ordina_wax"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        8,
+        3
+      ],
+      "to": [
+        14,
+        10,
+        5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#northlight"
+        },
+        "north": {
+          "texture": "#northlight"
+        },
+        "east": {
+          "texture": "#northlight"
+        },
+        "up": {
+          "texture": "#northlight"
+        },
+        "south": {
+          "texture": "#northlight"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        8,
+        11
+      ],
+      "to": [
+        14,
+        10,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#northlight"
+        },
+        "north": {
+          "texture": "#northlight"
+        },
+        "east": {
+          "texture": "#northlight"
+        },
+        "up": {
+          "texture": "#northlight"
+        },
+        "south": {
+          "texture": "#northlight"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        6,
+        4
+      ],
+      "to": [
+        9,
+        12,
+        5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#northlight"
+        },
+        "down": {
+          "texture": "#northlight"
+        },
+        "north": {
+          "texture": "#northlight"
+        },
+        "east": {
+          "texture": "#northlight"
+        },
+        "up": {
+          "texture": "#northlight"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        6,
+        11
+      ],
+      "to": [
+        9,
+        12,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#northlight"
+        },
+        "down": {
+          "texture": "#northlight"
+        },
+        "east": {
+          "texture": "#northlight"
+        },
+        "up": {
+          "texture": "#northlight"
+        },
+        "south": {
+          "texture": "#northlight"
+        }
+      }
+    }
+  ]
+}

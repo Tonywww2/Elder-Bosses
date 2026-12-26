@@ -626,17 +626,17 @@
     "range": "0.0 ~ 1.0"
   },
   {
-    "path": "malenia.stagger.capacity_health_ratio",
-    "default": 0.5,
-    "comment": "中文：架势容量占生命上限的比例。架势上限相对于Boss生命上限的比例。\nEnglish: Capacity health ratio. Stagger capacity as a fraction of the boss's maximum health.\nRange: 0.001 ~ 1.0",
-    "translation_key": "config.elder_bosses.malenia.stagger.capacity_health_ratio",
+    "path": "malenia.stagger.capacity_ratio",
+    "default": 0.25,
+    "comment": "中文：架势容量占生命上限的比例。架势上限相对于Boss生命上限的比例。\nEnglish: Capacity ratio. Stagger capacity as a fraction of the boss's maximum health.\nRange: 0.001 ~ 1.0",
+    "translation_key": "config.elder_bosses.malenia.stagger.capacity_ratio",
     "range": "0.001 ~ 1.0"
   },
   {
-    "path": "malenia.stagger.rapid_window_ticks",
-    "default": 240,
-    "comment": "中文：快速失衡保护统计窗口 · tick。统计近期架势增长的时间窗口，用于快速失衡保护。\nEnglish: Rapid window ticks · ticks. Window for tracking recent stagger growth for rapid stagger protection.\nRange: 1 ~ 1000000",
-    "translation_key": "config.elder_bosses.malenia.stagger.rapid_window_ticks",
+    "path": "malenia.stagger.rapid_protection_window_ticks",
+    "default": 40,
+    "comment": "中文：快速失衡保护统计窗口 · tick。统计近期架势增长的时间窗口，用于快速失衡保护。\nEnglish: Rapid stagger protection window · ticks. Window for tracking recent stagger growth for rapid stagger protection.\nRange: 1 ~ 1000000",
+    "translation_key": "config.elder_bosses.malenia.stagger.rapid_protection_window_ticks",
     "range": "1 ~ 1000000"
   },
   {
@@ -3350,10 +3350,10 @@
     "range": "0.001 ~ 1.0"
   },
   {
-    "path": "promised_consort.stagger.rapid_window_ticks",
-    "default": 240,
-    "comment": "中文：快速失衡保护统计窗口 · tick。统计近期架势增长的时间窗口，用于快速失衡保护。\nEnglish: Rapid window ticks · ticks. Window for tracking recent stagger growth for rapid stagger protection.\nRange: 1 ~ 1000000",
-    "translation_key": "config.elder_bosses.promised_consort.stagger.rapid_window_ticks",
+    "path": "promised_consort.stagger.rapid_protection_window_ticks",
+    "default": 40,
+    "comment": "中文：快速失衡保护统计窗口 · tick。统计近期架势增长的时间窗口，用于快速失衡保护。\nEnglish: Rapid stagger protection window · ticks. Window for tracking recent stagger growth for rapid stagger protection.\nRange: 1 ~ 1000000",
+    "translation_key": "config.elder_bosses.promised_consort.stagger.rapid_protection_window_ticks",
     "range": "1 ~ 1000000"
   },
   {
@@ -14713,10 +14713,10 @@
     "translation_key": "config.elder_bosses.mounted_trial.unload_resets_fight"
   },
   {
-    "path": "mounted_trial.stagger_capacity_ratio",
-    "default": 0.16,
+    "path": "mounted_trial.stagger_capacity_health_ratio",
+    "default": 0.2,
     "comment": "中文：韧性容量占最大生命比例。最大生命乘以此比例得到韧性容量，数值越小越容易失衡。\nEnglish: Stagger threshold as a fraction of maximum health. Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.\nRange: 0.01 ~ 1.0",
-    "translation_key": "config.elder_bosses.mounted_trial.stagger_capacity_ratio",
+    "translation_key": "config.elder_bosses.mounted_trial.stagger_capacity_health_ratio",
     "range": "0.01 ~ 1.0"
   },
   {
@@ -14732,6 +14732,20 @@
     "comment": "中文：起身后失衡保护时间 · tick。起身后暂时免疫再次失衡，仍会受到伤害。\nEnglish: Stagger immunity after recovery · ticks. Prevents repeated stagger after recovery while still allowing damage.\nRange: 1 ~ 1000000",
     "translation_key": "config.elder_bosses.mounted_trial.stagger_immunity_ticks",
     "range": "1 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.stagger_rapid_window_ticks",
+    "default": 40,
+    "comment": "中文：快速失衡保护统计窗口 · tick。韧性涨满一档所用的时间短于此值时开始限速，数值越小越容易失衡。\nEnglish: Rapid stagger protection window · ticks. Stagger buildup slows down once a tier fills faster than this, with lower values making the Putrescent Knight easier to stagger.\nRange: 1 ~ 1000000",
+    "translation_key": "config.elder_bosses.mounted_trial.stagger_rapid_window_ticks",
+    "range": "1 ~ 1000000"
+  },
+  {
+    "path": "mounted_trial.stagger_rapid_fraction",
+    "default": 0.25,
+    "comment": "中文：快速失衡保护分档比例。每档占韧性容量的比例，限速后每个统计窗口最多积累一档。\nEnglish: Rapid stagger protection tier. Share of the stagger threshold in each tier, with at most one tier gained per window once buildup slows down.\nRange: 0.001 ~ 0.999",
+    "translation_key": "config.elder_bosses.mounted_trial.stagger_rapid_fraction",
+    "range": "0.001 ~ 0.999"
   },
   {
     "path": "mounted_trial.phase_health_ratio",

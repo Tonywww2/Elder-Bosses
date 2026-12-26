@@ -1450,7 +1450,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         }
         applyThresholdGates();
         double resolvedIncomingHealthLoss = Math.max(0.0, healthBeforeIncomingDamage - getHealth());
-        recordIncomingDamage(source, resolvedIncomingHealthLoss, owner, rangedHit);
+        recordIncomingDamage(source, resolvedIncomingHealthLoss, amount, owner, rangedHit);
     }
 
     private boolean canTakeDamage(DamageSource source) {
@@ -1648,7 +1648,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         setCombatTarget(living);
     }
 
-    private void recordIncomingDamage(DamageSource source, double actualLoss,
+    private void recordIncomingDamage(DamageSource source, double actualLoss, double incoming,
                                       Optional<ServerPlayer> owner, boolean rangedHit) {
         if (actualLoss > 0.0) tryAcquireDamageAttacker(source);
         if (actualLoss > 0 && rangedHit) {
@@ -1704,7 +1704,8 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         );
         pendingStaggerByHit.merge(
             hitKey,
-            new PendingStagger(actualLoss * com.tonywww.elder_bosses.platforms.compat.PlatformCuriosCompat.staggerMultiplier(owner.orElseThrow()), distance, defer),
+            new PendingStagger(staggerDamage(actualLoss, incoming)
+                    * com.tonywww.elder_bosses.platforms.compat.PlatformCuriosCompat.staggerMultiplier(owner.orElseThrow()), distance, defer),
             PendingStagger::merge
         );
         }
@@ -1735,7 +1736,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
         ) {
         StaggerTracker.StaggerUpdate update = staggerTracker.applyHealthLoss(
             new StaggerSourceKey(hitKey.playerId(), hitKey.directSourceId()),
-            pending.actualLoss(),
+            pending.damage(),
             pending.distance(),
             gameTime,
             pending.deferStun()
@@ -3841,7 +3842,7 @@ public final class PromisedConsortEntity extends PlatformMonster implements
             entry.putUUID("Player", key.playerId());
             entry.putUUID("DirectSource", key.directSourceId());
             entry.putLong("GameTick", key.gameTick());
-            entry.putDouble("ActualLoss", value.actualLoss());
+            entry.putDouble("ActualLoss", value.damage());
             entry.putDouble("Distance", value.distance());
             entry.putBoolean("DeferStun", value.deferStun());
             pendingStagger.add(entry);
@@ -4104,10 +4105,10 @@ public final class PromisedConsortEntity extends PlatformMonster implements
     private record IncomingHitKey(UUID playerId, UUID directSourceId, long gameTick) {
     }
 
-    private record PendingStagger(double actualLoss, double distance, boolean deferStun) {
+    private record PendingStagger(double damage, double distance, boolean deferStun) {
         private PendingStagger merge(PendingStagger other) {
             return new PendingStagger(
-                    actualLoss + other.actualLoss,
+                    damage + other.damage,
                     Math.min(distance, other.distance),
                     deferStun || other.deferStun
             );

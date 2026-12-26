@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "elder_bosses:block/enir_fluted_pillar"
+    },
+    "axis=x": {
+      "model": "elder_bosses:block/enir_fluted_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "elder_bosses:block/enir_fluted_pillar",
+      "x": 90
+    }
+  }
+}

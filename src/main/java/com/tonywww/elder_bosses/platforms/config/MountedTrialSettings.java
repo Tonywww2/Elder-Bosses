@@ -26,6 +26,8 @@ public record MountedTrialSettings(
         double staggerCapacityRatio,
         int staggerDurationTicks,
         int staggerImmunityTicks,
+        int staggerRapidWindowTicks,
+        double staggerRapidFraction,
         double phaseHealthRatio,
         double damageMultiplier,
         double magicChance,
@@ -62,7 +64,7 @@ public record MountedTrialSettings(
         Map<MountedResistance, Double> resistances
 ) {
     public static final MountedTrialSettings DEFAULTS = new MountedTrialSettings(
-            CreatureCombatMode.DISABLED, 0.1, 60, true, 0.16, 50, 80, 0.65, 1.0, 0.30, 300, 480, 180, 260, 145,
+            CreatureCombatMode.DISABLED, 0.1, 60, true, 0.20, 50, 80, 40, 0.25, 0.65, 1.0, 0.30, 300, 480, 180, 260, 145,
             70, 105, 105, 130, 74, 76, 145, 170, 35, 220, 100,
             true, 100, 34, 40, 22, BuildupDecay.DEFAULT_DELAY_TICKS, BuildupDecay.DEFAULT_INTERVAL_TICKS,
             BuildupDecay.DEFAULT_AMOUNT, 60, 100, MountedRanges.DEFAULTS, formulas(MountedDamage::defaults),
@@ -122,9 +124,11 @@ public record MountedTrialSettings(
         var weight = builder.defineInRange("creature_target_weight", DEFAULTS.creatureTargetWeight(), 0.0, 1.0);
         var grace = builder.defineInRange("disengage_grace_ticks", DEFAULTS.disengageGraceTicks(), 0, NetworkLimits.MAX_TICKS);
         var unloadReset = builder.define("unload_resets_fight", DEFAULTS.unloadResetsFight());
-        var capacity = builder.defineInRange("stagger_capacity_ratio", DEFAULTS.staggerCapacityRatio(), 0.01, 1.0);
+        var capacity = builder.defineInRange("stagger_capacity_health_ratio", DEFAULTS.staggerCapacityRatio(), 0.01, 1.0);
         var duration = builder.defineInRange("stagger_duration_ticks", DEFAULTS.staggerDurationTicks(), 11, NetworkLimits.MAX_TICKS);
         var immunity = builder.defineInRange("stagger_immunity_ticks", DEFAULTS.staggerImmunityTicks(), 1, NetworkLimits.MAX_TICKS);
+        var rapidWindow = builder.defineInRange("stagger_rapid_window_ticks", DEFAULTS.staggerRapidWindowTicks(), 1, NetworkLimits.MAX_TICKS);
+        var rapidFraction = builder.defineInRange("stagger_rapid_fraction", DEFAULTS.staggerRapidFraction(), 0.001, 0.999);
         var phase = builder.defineInRange("phase_health_ratio", DEFAULTS.phaseHealthRatio(), 0.01, 1.0);
         var damage = builder.defineInRange("damage_multiplier", DEFAULTS.damageMultiplier(), 0.0, 10.0);
         var magic = builder.defineInRange("magic_chance", DEFAULTS.magicChance(), 0.0, 1.0);
@@ -172,7 +176,8 @@ public record MountedTrialSettings(
         builder.pop(2);
         return () -> new MountedTrialSettings(CreatureCombatMode.parse(mode.get()), weight.get(),
                 grace.get(), unloadReset.get(), capacity.get(),
-                duration.get(), immunity.get(), phase.get(), damage.get(), magic.get(), split.get(), pulse.get(),
+                duration.get(), immunity.get(), rapidWindow.get(), rapidFraction.get(),
+                phase.get(), damage.get(), magic.get(), split.get(), pulse.get(),
                 relay.get(), undertow.get(), fan.get(), sweep.get(), glide.get(), spit.get(), slam.get(),
                 counter.get(), hook.get(), breakout.get(), whirl.get(), orbit.get(), rushThrow.get(), stomp.get(),
                 frost.get(), threshold.get(), pulseFrost.get(), undertowFrost.get(), fanFrost.get(),

@@ -8,6 +8,10 @@ import com.tonywww.elder_bosses.boss.malenia.MaleniaEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortCloneEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortEntity;
 import com.tonywww.elder_bosses.boss.promisedconsort.PromisedConsortGravityRockEntity;
+import com.tonywww.elder_bosses.region.guard.GuardKind;
+import com.tonywww.elder_bosses.region.guard.RegionGuardEntity;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -89,6 +93,21 @@ public final class ModEntities {
                     .noSave().noSummon().sized(TrialMountEntity.FOOTPRINT, TrialMountEntity.HEIGHT)
                     .clientTrackingRange(16).updateInterval(1)
                     .build(ElderBosses.MOD_ID + ":trial_mount"));
+
+    public static final Map<GuardKind, Supplier<EntityType<RegionGuardEntity>>> GUARDS = registerGuards();
+
+    private static Map<GuardKind, Supplier<EntityType<RegionGuardEntity>>> registerGuards() {
+        var guards = new EnumMap<GuardKind, Supplier<EntityType<RegionGuardEntity>>>(GuardKind.class);
+        for (GuardKind kind : GuardKind.values()) {
+            guards.put(kind, ENTITIES.register(kind.id(), () ->
+                    EntityType.Builder.<RegionGuardEntity>of(
+                                    (type, level) -> new RegionGuardEntity(type, level, kind), MobCategory.MONSTER)
+                            .sized(kind.width(), kind.height())
+                            .clientTrackingRange(5).updateInterval(2)
+                            .build(ElderBosses.MOD_ID + ":" + kind.id())));
+        }
+        return Map.copyOf(guards);
+    }
 
     private ModEntities() {
     }

@@ -24,8 +24,8 @@ final class TrialStagger {
         }
         if (current.equals(settings)) return;
         settings = current;
-        // Retain distance falloff and duplicate protection. Use a shorter burst window for the trial.
-        tracker.configure(1, current.staggerCapacityRatio(), 40, 0.25,
+        // Retain distance falloff and duplicate protection.
+        tracker.configure(1, current.staggerCapacityRatio(), current.staggerRapidWindowTicks(), current.staggerRapidFraction(),
                 StaggerTracker.DEFAULT_DISTANCE_BANDS, StaggerTracker.DEFAULT_SOURCE_DEDUPE_TICKS,
                 DECAY_DELAY_TICKS, StaggerTracker.DEFAULT_DECAY_PER_TICK,
                 current.staggerDurationTicks(), current.staggerImmunityTicks());

@@ -1,0 +1,11 @@
+{
+  "type": "elder_bosses:enir_ilim",
+  "generator": {
+    "type": "elder_bosses:legacy_region",
+    "region": "enir_ilim",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "elder_bosses:enir_ilim"
+    }
+  }
+}

@@ -23,6 +23,7 @@ public final class ModEntityEvents {
     }
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        ModEntities.GUARDS.forEach((kind, type) -> event.put(type.get(), kind.attributes()));
         event.put(ModEntities.MOUNTED_TRIAL.get(),
                 MountedTrialEntity.createAttributes(MountedBaseAttributes.forRegistration()).build());
         // COMMON config is not loaded yet. Malenia and the consort apply their loaded values

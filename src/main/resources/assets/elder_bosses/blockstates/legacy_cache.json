@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "elder_bosses:block/legacy_cache"
+    },
+    "lit=true": {
+      "model": "elder_bosses:block/legacy_cache_lit"
+    }
+  }
+}

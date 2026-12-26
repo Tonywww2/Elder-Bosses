@@ -4,7 +4,7 @@
   "package": "com.tonywww.elder_bosses.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "elder_bosses.refmap.json",
-  "mixins": ["ConsortGrabServerInputMixin", "BossHealthAttributeMixin", "ArenaPlaceCommandMixin"],
+  "mixins": ["ConsortGrabServerInputMixin", "BossHealthAttributeMixin", "ArenaPlaceCommandMixin", "RegionTravelMixin"],
   "client": ["ConsortGrabCameraMixin", "ConsortGrabPlayerModelMixin", "ConsortGrabClientPlayerMixin", "ConsortGrabMouseMixin", "BossShaderWorldPassMixin", "GreatRuneInventoryPreviewMixin", "BossMusicVolumeMixin", "BossMusicChannelAccessor", "ConfiguredListTypeMixin"],
   "injectors": {
     "defaultRequire": 1

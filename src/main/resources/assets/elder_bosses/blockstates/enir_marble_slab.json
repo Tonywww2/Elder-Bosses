@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "elder_bosses:block/enir_marble_slab"
+    },
+    "type=top": {
+      "model": "elder_bosses:block/enir_marble_slab_top"
+    },
+    "type=double": {
+      "model": "elder_bosses:block/enir_marble"
+    }
+  }
+}

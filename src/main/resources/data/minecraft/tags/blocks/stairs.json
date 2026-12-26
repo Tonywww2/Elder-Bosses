@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "elder_bosses:belurat_brick_stairs",
+    "elder_bosses:belurat_roof_stairs",
+    "elder_bosses:enir_marble_stairs",
+    "elder_bosses:elphael_brick_stairs",
+    "elder_bosses:elphael_marble_stairs",
+    "elder_bosses:verdigris_tile_stairs"
+  ]
+}

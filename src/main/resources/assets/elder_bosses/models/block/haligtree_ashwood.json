@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "elder_bosses:block/legacy/haligtree_ashwood",
+    "end": "elder_bosses:block/legacy/haligtree_ashwood_top"
+  }
+}

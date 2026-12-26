@@ -1,0 +1,367 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "thorn_lattice": "elder_bosses:block/legacy/thorn_lattice",
+    "hammered_brass": "elder_bosses:block/legacy/hammered_brass",
+    "forged_bronze": "elder_bosses:block/legacy/forged_bronze",
+    "particle": "elder_bosses:block/legacy/thorn_lattice"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        2,
+        15
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "down": {
+          "texture": "#thorn_lattice",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        3,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hammered_brass"
+        },
+        "north": {
+          "texture": "#hammered_brass"
+        },
+        "east": {
+          "texture": "#hammered_brass"
+        },
+        "up": {
+          "texture": "#hammered_brass"
+        },
+        "south": {
+          "texture": "#hammered_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        4
+      ],
+      "to": [
+        12,
+        5,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        11,
+        12,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#forged_bronze"
+        },
+        "north": {
+          "texture": "#forged_bronze"
+        },
+        "east": {
+          "texture": "#forged_bronze"
+        },
+        "up": {
+          "texture": "#forged_bronze"
+        },
+        "south": {
+          "texture": "#forged_bronze"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        12,
+        6
+      ],
+      "to": [
+        10,
+        15,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        15,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice",
+          "cullface": "up"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        5,
+        6
+      ],
+      "to": [
+        5,
+        12,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "down": {
+          "texture": "#thorn_lattice"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        12,
+        6
+      ],
+      "to": [
+        4,
+        14,
+        7
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        5,
+        3
+      ],
+      "to": [
+        13,
+        12,
+        5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "down": {
+          "texture": "#thorn_lattice"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        12,
+        3
+      ],
+      "to": [
+        12,
+        14,
+        4
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        11
+      ],
+      "to": [
+        8,
+        12,
+        13
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "down": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        12,
+        11
+      ],
+      "to": [
+        7,
+        14,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#thorn_lattice"
+        },
+        "north": {
+          "texture": "#thorn_lattice"
+        },
+        "east": {
+          "texture": "#thorn_lattice"
+        },
+        "up": {
+          "texture": "#thorn_lattice"
+        },
+        "south": {
+          "texture": "#thorn_lattice"
+        }
+      }
+    }
+  ]
+}

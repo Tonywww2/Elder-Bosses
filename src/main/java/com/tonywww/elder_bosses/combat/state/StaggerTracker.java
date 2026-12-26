@@ -256,8 +256,8 @@ public final class StaggerTracker<S> {
         double quarter = capacity * rapidFraction;
         if (milestoneElapsedTicks < 0) milestoneElapsedTicks = 0;
         recentRawRate += rawIncrease / rapidWindowTicks;
-        int tier = Math.min((int) Math.floor(stagger / quarter), (int) Math.ceil(1.0 / rapidFraction) - 1);
-        double boundary = Math.min(capacity, (tier + 1.0) * quarter);
+        int tier = rapidTier();
+        double boundary = tier == lastRapidTier() ? capacity : (tier + 1.0) * quarter;
         double targetRate = quarter / rapidWindowTicks;
         double dynamicRatio = rapidLimited ? Math.min(1.0, targetRate / Math.max(recentRawRate, 1e-12)) : 1.0;
         double appliedIncrease = Math.min(rawIncrease * dynamicRatio, Math.min(capacity - stagger, boundary - stagger));
@@ -440,8 +440,7 @@ public final class StaggerTracker<S> {
             milestoneTier = 0;
             milestoneElapsedTicks = -1;
         } else {
-            int currentTier = Math.min((int) Math.floor(stagger / (capacity * rapidFraction)),
-                    (int) Math.ceil(1.0 / rapidFraction) - 1);
+            int currentTier = rapidTier();
             if (currentTier < milestoneTier) {
                 milestoneTier = currentTier;
                 milestoneElapsedTicks = 0;
@@ -479,6 +478,15 @@ public final class StaggerTracker<S> {
         resetRapidControl();
         stunnedUntilExclusive = Math.addExact(gameTick, stunnedTicks);
         immunityUntilExclusive = Math.addExact(stunnedUntilExclusive, immunityTicks);
+    }
+
+    private int lastRapidTier() {
+        return (int) Math.ceil(1.0 / rapidFraction) - 1;
+    }
+
+    /** The tolerance keeps a meter resting on a boundary out of the tier below, where rounding would pin it. */
+    private int rapidTier() {
+        return Math.min((int) Math.floor(stagger / (capacity * rapidFraction) + 1e-9), lastRapidTier());
     }
 
     private void resetRapidControl() {

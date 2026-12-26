@@ -89,18 +89,22 @@ public final class PlatformMaleniaArenaStructure extends Structure {
             if(!ground.getFluidState().isEmpty() || !ground.isFaceSturdy(EmptyBlockGetter.INSTANCE,position.atY(sample.surfaceY()-1),Direction.UP))return Optional.empty();
         }
         BlockPos origin=horizontalOrigin.atY(height.getAsInt());
+        // Biome validation uses the surface doorway, not the cave biome at the boss floor.
+        return Optional.of(new GenerationStub(entry.atY(entryHeight),builder -> addPieces(definition,origin,rotation,builder::addPiece)));
+    }
+
+    public static void addPieces(PlatformMaleniaArenaWorldgen.Definition definition, BlockPos origin,
+                                 Rotation rotation, java.util.function.Consumer<PlatformArenaPiece> pieces) {
+        var loaded=definition.loaded();
         var metadata=loaded.layout().instanceMetadata(origin,rotation,loaded.hashes().get("worldgen_root"));
         var hashes=new net.minecraft.nbt.CompoundTag();loaded.hashes().forEach(hashes::putString);
         metadata.put("TemplateHashes",hashes);
         metadata.putBoolean("Natural",true);
-        // Biome validation uses the surface doorway, not the cave biome at the boss floor.
-        return Optional.of(new GenerationStub(entry.atY(entryHeight),builder -> {
-            for(var part:loaded.layout().parts()) {
-                var data=metadata.copy();data.putString("Part",part.name());
-                builder.addPiece(new PlatformArenaPiece(ModStructures.MALENIA_ARENA_PIECE.get(),loaded.templates().get(part.name()),
-                        part.placementOrigin(origin,rotation),rotation,data));
-            }
-        }));
+        for(var part:loaded.layout().parts()) {
+            var data=metadata.copy();data.putString("Part",part.name());
+            pieces.accept(new PlatformArenaPiece(ModStructures.MALENIA_ARENA_PIECE.get(),loaded.templates().get(part.name()),
+                    part.placementOrigin(origin,rotation),rotation,data));
+        }
     }
 
     private boolean allowedSurfaceBiome(GenerationContext context,BlockPos position,int surfaceY) {

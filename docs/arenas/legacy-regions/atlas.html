@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>塔与树 · 双区域关卡图册 | Elder Bosses</title>
+<link rel="stylesheet" href="atlas.css">
+<body>
+<main>
+<header>
+ <div class="stamp"><svg viewBox="0 0 46 46" width="38" height="38" aria-hidden="true"><path d="M23 1 45 23 23 45 1 23ZM23 7v32M8 23h30M17 31V18l6-6 6 6v13M13 23l10 10 10-10" fill="none" stroke="currentColor"/></svg>
+ <div><b>ELDER BOSSES</b><div>塔与树　/　关卡设计图册</div></div></div>
+ <nav><a href="README.md">设计总案 ↗</a><a href="city.md">街区布局 ↗</a><a href="sources.md">原作考据 ↗</a></nav>
+</header>
+<div class="regions" role="group" aria-label="选择区域">
+<button data-region="tower"><small>01　/　ASCENT</small>贝瑞特 <i>至</i> 神之门</button>
+<button data-region="tree"><small>02　/　DESCENT</small>圣树树冠 <i>至</i> 圣树底层</button>
+</div>
+<div class="spread">
+<section class="plate">
+ <div class="toolbar">
+  <div class="modes" role="group" aria-label="图纸类型">
+   <button data-mode="plan">俯视图</button><button data-mode="profile">展开剖面</button>
+  </div>
+  <div class="options">
+   <button id="extras" aria-pressed="true">支路与捷径</button><button id="zoom" aria-pressed="false">放大</button>
+  </div>
+ </div>
+ <div id="sheet"><div id="map"></div></div>
+ <div class="legend"><span><i></i>建议首访</span><span><i class="branch"></i>探索 / 绕行</span><span><i class="back"></i>回程 / 解锁</span><span><i class="warp"></i>传送</span><span><em>◇</em> 候场 / 休息</span></div>
+</section>
+<aside>
+ <div class="kicker" id="which"></div>
+ <div id="heading"><div id="index"></div><h1 id="title"></h1></div>
+ <div id="coord"></div>
+ <div class="arrows"><button id="prev" aria-label="上一站">←</button><select id="jump" aria-label="跳至地点"></select><button id="next" aria-label="下一站">→</button></div>
+ <div id="copy" aria-live="polite"></div>
+ <div id="watch"><a id="enemy" href="#">查看驻敌设计 ↗</a><p id="guards"></p></div>
+ <div class="bottom"><b>线路概览</b><p id="story"></p><div id="stats"></div></div>
+</aside>
+</div>
+<footer><span id="note"></span><span>设计提案 · 非实机测绘　 /　 ← → 切换站点</span></footer>
+<section aria-label="场景与生物设定">
+ <div class="kicker">ART DIRECTION　 /　 方块场景与生物概念　 ·　 点击看大图</div>
+ <div id="art"></div>
+</section>
+<dialog id="viewer"><button id="close">关闭　×</button><img alt=""><p></p></dialog>
+</main>
+<script src="stations.js"></script><script src="plates.js"></script><script src="atlas.js"></script>
+</body>
+</html>

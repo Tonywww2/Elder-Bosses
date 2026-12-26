@@ -55,7 +55,8 @@ occluded_outline_opacity_multiplier|地面被遮挡时，边框透明度相对�
 surface_offset|指示器抬高到实际地面之上的距离，用于避免闪烁。|Height above real terrain for indicators, used to avoid flicker.
 damage_conversion_ratio|有效伤害转为架势累积的倍率；不改变Boss实际承受的生命伤害。|Multiplier converting effective damage into stagger buildup; does not alter health damage taken by the boss.
 capacity_health_ratio|架势上限相对于Boss生命上限的比例。|Stagger capacity as a fraction of the boss's maximum health.
-rapid_window_ticks|统计近期架势增长的时间窗口，用于快速失衡保护。|Window for tracking recent stagger growth for rapid stagger protection.
+capacity_ratio|架势上限相对于Boss生命上限的比例。|Stagger capacity as a fraction of the boss's maximum health.
+rapid_protection_window_ticks|统计近期架势增长的时间窗口，用于快速失衡保护。|Window for tracking recent stagger growth for rapid stagger protection.
 rapid_fraction|快速增长触发的分档比例；0.25表示按25%容量档位保护。|Capacity fraction for rapid growth protection tiers; 0.25 means 25% capacity tiers.
 distance_bands|距离分档列表。每项包含max_distance和multiplier，按距离从小到大填写；最后一档max_distance=-1覆盖剩余距离。|Distance band list. Each entry contains max_distance and multiplier; use ascending distances and end with max_distance=-1 to cover the remaining distance.
 damage|伤害公式使用flat固定加值与attack_ratio攻击力系数；列表按技能段顺序填写。1点伤害为半颗心。|Damage formulas use flat and attack_ratio; lists follow skill stage order. One damage point is half a heart.
@@ -129,10 +130,12 @@ rain_tracking_chance|小光柱在玩家周围随机落下的概率；预警期�
 gap_close_weight_multiplier|超过近战距离时，各突进技能的选招权重倍率。|Selection weight multiplier for gap closers beyond melee distance.
 creature_combat_mode|disabled 免疫非玩家生物伤害，含玩家的宠物和可追溯至生物的投射物，retaliate 仅反击或接受外部指定目标，all_living 还会主动寻找附近可战斗的生物。|disabled blocks damage from mobs, including pets and projectiles traced to mobs, retaliate responds to attacks and assigned targets, all_living also seeks nearby eligible mobs.
 creature_target_weight|生物与玩家同时参战时的选敌权重，玩家为1，设为0时优先选择玩家，外部指派的目标优先锁定。|Creature score relative to players at 1, with 0 favoring players whenever present and external assignments taking priority
-stagger_capacity_ratio|最大生命乘以此比例得到韧性容量，数值越小越容易失衡。|Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.
+stagger_capacity_health_ratio|最大生命乘以此比例得到韧性容量，数值越小越容易失衡。|Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.
 stagger_duration_ticks|失衡后留给玩家反击的时间，包含最后10 tick的起身动作。|Time available to counterattack, including the final 10 ticks of the recovery motion.
 max_scaled_players|超出的玩家仍可参战，但不再增加生命。|Extra players can still join the fight without adding more health.
 stagger_immunity_ticks|起身后暂时免疫再次失衡，仍会受到伤害。|Prevents repeated stagger after recovery while still allowing damage.
+stagger_rapid_window_ticks|韧性涨满一档所用的时间短于此值时开始限速，数值越小越容易失衡。|Stagger buildup slows down once a tier fills faster than this, with lower values making the Putrescent Knight easier to stagger.
+stagger_rapid_fraction|每档占韧性容量的比例，限速后每个统计窗口最多积累一档。|Share of the stagger threshold in each tier, with at most one tier gained per window once buildup slows down.
 phase_health_ratio|剩余生命比例首次降至该值或更低时解锁脉冲波。|Unlocks the pulse when the remaining health fraction first reaches or falls below this value.
 damage_multiplier|调整融泥骑士与融泥马造成的伤害，设为0可无伤练习。|Scales damage dealt by both the Putrescent Knight and Putrescent Steed, with zero allowing harmless practice.
 split_cooldown_ticks|两次人马分袭开始之间的最短间隔，长短连段共用。|Minimum time between split charge starts, shared by both short and long sequences.

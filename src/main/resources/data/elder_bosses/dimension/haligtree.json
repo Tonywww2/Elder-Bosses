@@ -1,0 +1,11 @@
+{
+  "type": "elder_bosses:haligtree",
+  "generator": {
+    "type": "elder_bosses:legacy_region",
+    "region": "haligtree",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "elder_bosses:haligtree"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "elder_bosses:block/haligtree_ashwood"
+    },
+    "axis=x": {
+      "model": "elder_bosses:block/haligtree_ashwood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "elder_bosses:block/haligtree_ashwood",
+      "x": 90
+    }
+  }
+}

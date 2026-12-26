@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "elder_bosses:block/elphael_bricks",
+        "weight": 3,
+        "y": 0
+      },
+      {
+        "model": "elder_bosses:block/elphael_bricks_2",
+        "weight": 1,
+        "y": 0
+      }
+    ]
+  }
+}

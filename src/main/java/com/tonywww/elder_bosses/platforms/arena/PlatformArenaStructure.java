@@ -79,18 +79,22 @@ public final class PlatformArenaStructure extends Structure {
         }).iterator();
         if (!terrain.supportsColumns(columns, height.getAsInt(), site.samples().size())) return Optional.empty();
         BlockPos origin = horizontalOrigin.atY(height.getAsInt());
+        return Optional.of(new GenerationStub(origin, builder -> addPieces(definition, origin, rotation, builder::addPiece)));
+    }
+
+    public static void addPieces(PlatformArenaWorldgen.Definition definition, BlockPos origin,
+                                 Rotation rotation, java.util.function.Consumer<PlatformArenaPiece> pieces) {
+        var loaded = definition.loaded();
         var metadata = loaded.layout().instanceMetadata(origin, rotation, loaded.hashes().get("root"));
         var hashes = new net.minecraft.nbt.CompoundTag();
         loaded.hashes().forEach(hashes::putString);
         metadata.put("TemplateHashes", hashes);
-        return Optional.of(new GenerationStub(origin, builder -> {
-            for (var part : loaded.layout().parts()) {
-                var partMetadata = metadata.copy();
-                partMetadata.putString("Part", part.name());
-                builder.addPiece(new PlatformArenaPiece(ModStructures.ARENA_PIECE.get(), loaded.templates().get(part.name()),
-                        part.placementOrigin(origin, rotation), rotation, partMetadata));
-            }
-        }));
+        for (var part : loaded.layout().parts()) {
+            var partMetadata = metadata.copy();
+            partMetadata.putString("Part", part.name());
+            pieces.accept(new PlatformArenaPiece(ModStructures.ARENA_PIECE.get(), loaded.templates().get(part.name()),
+                    part.placementOrigin(origin, rotation), rotation, partMetadata));
+        }
     }
 
     private static int surfaceHeight(GenerationContext context, BlockPos position) {

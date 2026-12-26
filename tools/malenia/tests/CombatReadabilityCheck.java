@@ -16,11 +16,11 @@ public final class CombatReadabilityCheck {
         var combat=ElderBossesCommonConfig.VALUES.maleniaCombatSnapshot();
         var maleniaStagger = combat.stagger();
         var consortStagger = ElderBossesCommonConfig.VALUES.promisedConsortCombatSnapshot().stagger();
-        check(maleniaStagger.damageConversionRatio() == 1.0 && maleniaStagger.capacityHealthRatio() == .5
-                && maleniaStagger.rapidWindowTicks() == 240 && maleniaStagger.rapidFraction() == .25,
+        check(maleniaStagger.damageConversionRatio() == 1.0 && maleniaStagger.capacityHealthRatio() == .25
+                && maleniaStagger.rapidWindowTicks() == 40 && maleniaStagger.rapidFraction() == .25,
                 "Malenia stagger defaults differ from the current spec");
-        check(consortStagger.damageConversionRatio() == 1.0 && consortStagger.capacityHealthRatio() == .5
-                && consortStagger.rapidWindowTicks() == 240 && consortStagger.rapidFraction() == .25,
+        check(consortStagger.damageConversionRatio() == 1.0 && consortStagger.capacityHealthRatio() == .125
+                && consortStagger.rapidWindowTicks() == 40 && consortStagger.rapidFraction() == .25,
                 "Consort stagger defaults differ from the current spec");
         var skills=ElderBossesCommonConfig.VALUES.maleniaSkillSnapshot();
         var catalog=new MaleniaActionCatalog(skills);

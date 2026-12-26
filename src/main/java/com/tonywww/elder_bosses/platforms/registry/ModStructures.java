@@ -6,6 +6,7 @@ import com.tonywww.elder_bosses.platforms.arena.PlatformArenaPiece;
 import com.tonywww.elder_bosses.platforms.arena.PlatformArenaStructure;
 import com.tonywww.elder_bosses.platforms.arena.PlatformFissureStructure;
 import com.tonywww.elder_bosses.platforms.arena.PlatformMaleniaArenaStructure;
+import com.tonywww.elder_bosses.platforms.region.RegionGatewayStructure;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -22,6 +23,10 @@ public final class ModStructures {
     private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, ElderBosses.MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, ElderBosses.MOD_ID);
 
+    public static final Supplier<StructureType<RegionGatewayStructure>> REGION_GATEWAY = STRUCTURES.register(
+            "region_gateway", () -> () -> RegionGatewayStructure.CODEC);
+    public static final Supplier<StructurePieceType> REGION_GATEWAY_PIECE = PIECES.register(
+            "region_gateway_piece", () -> RegionGatewayStructure.Gateway::new);
     public static final Supplier<StructureType<PlatformArenaStructure>> ARENA = STRUCTURES.register(
             "promised_consort_arena", () -> () -> PlatformArenaStructure.CODEC);
     public static final Supplier<StructurePieceType> ARENA_PIECE = PIECES.register(

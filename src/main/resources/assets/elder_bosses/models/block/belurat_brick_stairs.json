@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "side": "elder_bosses:block/legacy/belurat_bricks",
+    "top": "elder_bosses:block/legacy/belurat_bricks",
+    "bottom": "elder_bosses:block/legacy/belurat_bricks"
+  }
+}

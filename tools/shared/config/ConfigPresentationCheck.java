@@ -108,7 +108,7 @@ public final class ConfigPresentationCheck {
         var resistances=new java.util.EnumMap<MountedResistance,Double>(Map.of(MountedResistance.PHYSICAL,0.8,MountedResistance.PIERCE,0.6,
                 MountedResistance.MAGIC,0.8,MountedResistance.FIRE,1.0,MountedResistance.LIGHTNING,1.0,MountedResistance.HOLY,1.2,
                 MountedResistance.BLEED_TRIGGER,0.0,MountedResistance.FROST_TRIGGER,0.0));
-        var defaults=new MountedTrialSettings(CreatureCombatMode.DISABLED,0.1,60,true,0.16,50,80,0.65,1.0,0.30,300,480,
+        var defaults=new MountedTrialSettings(CreatureCombatMode.DISABLED,0.1,60,true,0.2,50,80,40,0.25,0.65,1.0,0.30,300,480,
                 180,260,145,70,105,105,130,74,76,145,170,35,220,100,true,100,34,40,22,200,60,3,60,100,
                 MountedRanges.DEFAULTS,attacks,0.45,4,resistances);
         if(!values.mountedTrial().equals(defaults)) throw new AssertionError("Mounted trial defaults before load");
@@ -129,7 +129,7 @@ public final class ConfigPresentationCheck {
         for(String mode:List.of("disabled","retaliate","all_living"))
             expectValidation(spec,prefix+"creature_combat_mode",mode,true);
         expectValidation(spec,prefix+"creature_combat_mode","unknown",false);
-        var minimums=new LinkedHashMap<>(Map.of("disengage_grace_ticks",0,"stagger_duration_ticks",11,"stagger_immunity_ticks",1,
+        var minimums=new LinkedHashMap<>(Map.of("disengage_grace_ticks",0,"stagger_duration_ticks",11,"stagger_immunity_ticks",1,"stagger_rapid_window_ticks",1,
                 "frost_decay_delay_ticks",0,"frost_decay_interval_ticks",1,"frost_slow_ticks",1,"frost_immunity_ticks",1));
         for(var move:List.of(Move.SPLIT,Move.PULSE,Move.RELAY,Move.UNDERTOW,Move.FAN,Move.SWEEP,Move.GLIDE,
                 Move.SPIT,Move.SLAM,Move.COUNTER,Move.HOOK,Move.BREAKOUT,Move.WHIRL,Move.ORBIT,Move.RUSH_THROW,Move.STOMP)) {
@@ -152,10 +152,11 @@ public final class ConfigPresentationCheck {
             expectValidation(spec,prefix+key,10_000,true);
             expectValidation(spec,prefix+key,10_001,false);
         }
-        for(String key:List.of("stagger_capacity_ratio","phase_health_ratio")) {
+        for(String key:List.of("stagger_capacity_health_ratio","phase_health_ratio")) {
             expectValidation(spec,prefix+key,0.0,false);
             expectValidation(spec,prefix+key,1.01,false);
         }
+        for(double tier:List.of(0.0,0.001,0.999,1.0)) expectValidation(spec,prefix+"stagger_rapid_fraction",tier,tier>0 && tier<1);
         expectValidation(spec,prefix+"damage_multiplier",-0.1,false);
         for(double chance:List.of(-0.01,0.0,1.0,1.01)) expectValidation(spec,prefix+"magic_chance",chance,chance>=0 && chance<=1);
         for(var attack:MountedDamage.values()) {
@@ -206,7 +207,8 @@ public final class ConfigPresentationCheck {
         config.set(prefix+"creature_combat_mode","retaliate");
         config.set(prefix+"creature_target_weight",0.5);
         config.set(prefix+"unload_resets_fight",false);
-        config.set(prefix+"stagger_capacity_ratio",0.25);
+        config.set(prefix+"stagger_capacity_health_ratio",0.25);
+        config.set(prefix+"stagger_rapid_fraction",0.3);
         config.set(prefix+"phase_health_ratio",0.4);
         config.set(prefix+"damage_multiplier",0.0);
         config.set(prefix+"magic_chance",0.8);
@@ -226,7 +228,7 @@ public final class ConfigPresentationCheck {
         for(var entry:frost.entrySet()) config.set(prefix+entry.getKey(),entry.getValue());
         for(var entry:minimums.entrySet()) config.set(prefix+entry.getKey(),entry.getValue());
         spec.getClass().getMethod("afterReload").invoke(spec);
-        var edited=new MountedTrialSettings(CreatureCombatMode.RETALIATE,0.5,0,false,0.25,11,1,0.4,0.0,0.8,136,150,94,
+        var edited=new MountedTrialSettings(CreatureCombatMode.RETALIATE,0.5,0,false,0.25,11,1,1,0.3,0.4,0.0,0.8,136,150,94,
                 124,84,36,50,42,53,32,36,48,87,20,70,48,false,135,0,55,15,0,1,12,1,1,hitboxes,attacks,0.3,6,resistances);
         var current=values.mountedTrial();
         if(!current.equals(edited)) throw new AssertionError("Mounted trial settings lost on reload");

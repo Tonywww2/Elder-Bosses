@@ -62,6 +62,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DIVINE_STONE_STAIRS.get());
                         output.accept(ModItems.DIVINE_BALUSTRADE.get());
                         output.accept(ModItems.DIVINE_PILLAR.get());
+                        com.tonywww.elder_bosses.platforms.region.RegionBlocks.display(output);
                     })
                     .build()
     );

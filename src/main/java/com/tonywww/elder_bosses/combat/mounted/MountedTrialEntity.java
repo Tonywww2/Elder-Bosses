@@ -1349,6 +1349,8 @@ public final class MountedTrialEntity extends PlatformMonster {
     // Keep only entity IDs for this split. Lane changes and the short-chain cut share the action.
     private final Map<Integer, Integer> splitProjectiles = new HashMap<>();
     private long contactTick = Long.MIN_VALUE;
+    // What the last hit brought past invulnerability frames, already scaled by resistance but not by armour.
+    private float incoming;
 
     @Override
     protected boolean creatureCombatEnabled() {
@@ -1366,6 +1368,12 @@ public final class MountedTrialEntity extends PlatformMonster {
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
         return moveKind() == Move.DORMANT || super.isInvulnerableTo(source);
+    }
+
+    @Override
+    protected void actuallyHurt(DamageSource source, float amount) {
+        super.actuallyHurt(source, amount);
+        incoming = amount;
     }
 
     private boolean receive(DamageSource source, float amount, Entity receiver) {
@@ -1414,7 +1422,8 @@ public final class MountedTrialEntity extends PlatformMonster {
                 // Falloff bands and reactions are authored at the original rig's size.
                 double distance = owner.position().subtract(contactPoint).horizontalDistance() / SCALE;
                 double bonus = owner instanceof Player ? PlatformCuriosCompat.staggerMultiplier(owner) : 1.0;
-                stagger.hit(owner.getUUID(), source.getMsgId(), loss * bonus, distance, contactTick);
+                stagger.hit(owner.getUUID(), source.getMsgId(), staggerDamage(loss, incoming / multiplier) * bonus,
+                        distance, contactTick);
                 entityData.set(METER, stagger.meter(contactTick));
                 boolean eligible = owner == getTarget() && reactionTarget < 0 && tickCount >= ready
                         && !opening && !pulsePending && !stagger.pending(contactTick) && !stagger.stunned(contactTick)

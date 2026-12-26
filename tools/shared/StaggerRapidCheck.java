@@ -65,6 +65,14 @@ public final class StaggerRapidCheck {
         paused.pauseDecay(242);
         near(paused.snapshot(242).stagger(),36);
         near(paused.snapshot(243).stagger(),34);
+        // The last tier can round to just under the capacity. Every tier size must still fill the meter.
+        for (double fraction : new double[]{.05, .1, .2, .3, .999}) for (int health = 900; health <= 4500; health += 45) {
+            var full = new StaggerTracker<String>(health, 1, .16, 1, fraction,
+                    StaggerTracker.DEFAULT_DISTANCE_BANDS, 0, 120, 0, 70, 80);
+            boolean broken = false;
+            for (int tick = 0; tick < 100 && !broken; tick++) broken = full.applyHealthLoss("a", 1e6, 0, tick).triggered();
+            check(broken, "Meter never fills with tier " + fraction + " and health " + health);
+        }
         System.out.println("StaggerRapidCheck passed: "+checks);
     }
 }

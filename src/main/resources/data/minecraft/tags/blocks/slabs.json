@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "elder_bosses:haligtree_silt_slab"
+    "elder_bosses:haligtree_silt_slab",
+    "elder_bosses:belurat_brick_slab",
+    "elder_bosses:belurat_roof_slab",
+    "elder_bosses:enir_marble_slab",
+    "elder_bosses:elphael_brick_slab",
+    "elder_bosses:elphael_marble_slab",
+    "elder_bosses:verdigris_tile_slab"
   ]
 }

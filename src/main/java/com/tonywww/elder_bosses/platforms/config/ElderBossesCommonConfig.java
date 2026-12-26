@@ -323,8 +323,8 @@ public final class ElderBossesCommonConfig {
 
         builder.push("stagger");
         staggerDamageConversionRatio = builder.defineInRange("damage_conversion_ratio", 1.0, 0.0, 1.0);
-        staggerCapacityHealthRatio = builder.defineInRange("capacity_health_ratio", 0.25, 0.001, 1.0);
-        staggerRapidWindowTicks = builder.defineInRange("rapid_window_ticks", 240, 1, NetworkLimits.MAX_TICKS);
+        staggerCapacityHealthRatio = builder.defineInRange("capacity_ratio", 0.25, 0.001, 1.0);
+        staggerRapidWindowTicks = builder.defineInRange("rapid_protection_window_ticks", 40, 1, NetworkLimits.MAX_TICKS);
         staggerRapidFraction = builder.defineInRange("rapid_fraction", 0.25, 0.001, 0.999);
         staggerDistanceBands = builder.defineList(
             "distance_bands", defaultDistanceBandConfigs(), ElderBossesCommonConfig::isDistanceBand);

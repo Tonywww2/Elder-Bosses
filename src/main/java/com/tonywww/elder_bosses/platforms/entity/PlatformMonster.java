@@ -89,6 +89,12 @@ public abstract class PlatformMonster extends Monster {
         return (float) Math.min(amount * multiplier, Float.MAX_VALUE);
     }
 
+    /** Stagger counts a harmful hit before the boss's own armour and resistances, so raising those never makes it
+     * harder to break. Damage that other mods add while the hit resolves only shows up in the health loss. */
+    protected static double staggerDamage(double healthLoss, double incoming) {
+        return healthLoss > 0 && incoming > healthLoss ? Math.min(incoming, Float.MAX_VALUE) : healthLoss;
+    }
+
     protected final void resetCombatVitals() {
         participation.reset();
         clearFire();

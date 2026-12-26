@@ -248,10 +248,10 @@ leash_grace_ticks = 60
 [malenia.stagger]
 # 伤害转为架势累积的比例 / Damage conversion ratio — 有效伤害转为架势累积的倍率；不改变Boss实际承受的生命伤害。 / Multiplier converting effective damage into stagger buildup; does not alter health damage taken by the boss.
 damage_conversion_ratio = 1.0
-# 架势容量占生命上限的比例 / Capacity health ratio — 架势上限相对于Boss生命上限的比例。 / Stagger capacity as a fraction of the boss's maximum health.
-capacity_health_ratio = 0.5
-# 快速失衡保护统计窗口 · tick / Rapid window ticks · ticks — 统计近期架势增长的时间窗口，用于快速失衡保护。 / Window for tracking recent stagger growth for rapid stagger protection.
-rapid_window_ticks = 240
+# 架势容量占生命上限的比例 / Capacity ratio — 架势上限相对于Boss生命上限的比例。 / Stagger capacity as a fraction of the boss's maximum health.
+capacity_ratio = 0.25
+# 快速失衡保护统计窗口 · tick / Rapid stagger protection window · ticks — 统计近期架势增长的时间窗口，用于快速失衡保护。 / Window for tracking recent stagger growth for rapid stagger protection.
+rapid_protection_window_ticks = 40
 # 快速失衡保护分档比例 / Rapid fraction — 快速增长触发的分档比例；0.25表示按25%容量档位保护。 / Capacity fraction for rapid growth protection tiers; 0.25 means 25% capacity tiers.
 rapid_fraction = 0.25
 # 相同伤害来源去重窗口 · tick / dedupe ticks · ticks
@@ -1278,8 +1278,8 @@ retaliation_attack_ratio = 0.25
 damage_conversion_ratio = 1.0
 # 架势容量占生命上限的比例 / Capacity health ratio — 架势上限相对于Boss生命上限的比例。 / Stagger capacity as a fraction of the boss's maximum health.
 capacity_health_ratio = 0.125
-# 快速失衡保护统计窗口 · tick / Rapid window ticks · ticks — 统计近期架势增长的时间窗口，用于快速失衡保护。 / Window for tracking recent stagger growth for rapid stagger protection.
-rapid_window_ticks = 240
+# 快速失衡保护统计窗口 · tick / Rapid stagger protection window · ticks — 统计近期架势增长的时间窗口，用于快速失衡保护。 / Window for tracking recent stagger growth for rapid stagger protection.
+rapid_protection_window_ticks = 40
 # 快速失衡保护分档比例 / Rapid fraction — 快速增长触发的分档比例；0.25表示按25%容量档位保护。 / Capacity fraction for rapid growth protection tiers; 0.25 means 25% capacity tiers.
 rapid_fraction = 0.25
 # 相同伤害来源去重窗口 · tick / dedupe ticks · ticks
@@ -5324,11 +5324,15 @@ disengage_grace_ticks = 60
 # 区块卸载时重置战斗 / Reset fight on chunk unload — 重新加载石棺大洞时重置存活骑士的战斗状态，关闭时保留生命值和阶段。 / Reset the living knight when the fissure reloads, or disable to retain health and phase.
 unload_resets_fight = true
 # 韧性容量占最大生命比例 / Stagger threshold as a fraction of maximum health — 最大生命乘以此比例得到韧性容量，数值越小越容易失衡。 / Maximum health times this fraction sets the stagger threshold, with lower values making the Putrescent Knight easier to stagger.
-stagger_capacity_ratio = 0.16
+stagger_capacity_health_ratio = 0.2
 # 失衡持续时间 · tick / Stagger duration · ticks — 失衡后留给玩家反击的时间，包含最后10 tick的起身动作。 / Time available to counterattack, including the final 10 ticks of the recovery motion.
 stagger_duration_ticks = 50
 # 起身后失衡保护时间 · tick / Stagger immunity after recovery · ticks — 起身后暂时免疫再次失衡，仍会受到伤害。 / Prevents repeated stagger after recovery while still allowing damage.
 stagger_immunity_ticks = 80
+# 快速失衡保护统计窗口 · tick / Rapid stagger protection window · ticks — 韧性涨满一档所用的时间短于此值时开始限速，数值越小越容易失衡。 / Stagger buildup slows down once a tier fills faster than this, with lower values making the Putrescent Knight easier to stagger.
+stagger_rapid_window_ticks = 40
+# 快速失衡保护分档比例 / Rapid stagger protection tier — 每档占韧性容量的比例，限速后每个统计窗口最多积累一档。 / Share of the stagger threshold in each tier, with at most one tier gained per window once buildup slows down.
+stagger_rapid_fraction = 0.25
 # 脉冲解锁生命比例 / Pulse unlock health fraction — 剩余生命比例首次降至该值或更低时解锁脉冲波。 / Unlocks the pulse when the remaining health fraction first reaches or falls below this value.
 phase_health_ratio = 0.65
 # 总伤害倍率 / Overall damage multiplier — 调整融泥骑士与融泥马造成的伤害，设为0可无伤练习。 / Scales damage dealt by both the Putrescent Knight and Putrescent Steed, with zero allowing harmless practice.
